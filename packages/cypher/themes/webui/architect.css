@@ -1,0 +1,20 @@
+/* Cypher — Architect — Signal Hierarchy. Generated from themes/architect/tokens.json. */
+[data-skin='cypher-architect'] {
+  color-scheme: dark;
+  --bg: #15181e;
+  --bg-elevated: #212631;
+  --surface: #1b1f27;
+  --border: rgba(233, 231, 222, 0.14);
+  --text: #e9e7de;
+  --text-muted: #9f9c90;
+  --text-faint: #918e7c;
+  --accent: #86a8ff;
+  --accent-hover: #a7c0ff;
+  --on-accent: #10131a;
+  --ok: #63bd90;
+  --warn: #dfb05e;
+  --error: #e07a6d;
+  --font-sans: 'Literata', 'Literata Fallback', Georgia, serif;
+  --font-mono: 'Red Hat Mono', 'RHM Fallback', 'Courier New', monospace;
+  --radius: 6px;
+}

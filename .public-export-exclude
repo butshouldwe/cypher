@@ -1,0 +1,61 @@
+# Private forge workflows and machine/agent configuration. Contributor gates live in CONTRIBUTING.md.
+.forgejo
+.agents
+.claude
+.codex
+.lyra
+.mcp.json
+AGENTS.md
+CLAUDE.md
+skills-lock.json
+# Private agent design gate depends on the excluded workflow payloads.
+.github/workflows/design-quality.yml
+# Internal execution context and planning: retained on the canonical forge, not public documentation.
+CONTEXT.md
+INDEX.md
+CYPHER-BLOG-TEMPLATE-BRIEF.md
+CYPHER-COMPONENT-CANON.md
+CYPHER-COMPONENT-INVENTORY.md
+CYPHER-DIAGRAMMING-PACKAGE.md
+CYPHER-DS-AUDIT.md
+CYPHER-EVERYTHING-REMAINING.md
+CYPHER-LANDING-PAGE-BRIEF.md
+CYPHER-MOTHERLODE.md
+CYPHER-NORTH-STAR-SPEC.md
+CYPHER-PRD.md
+CYPHER-SITE-SURFACE-QUEUE.md
+CYPHER-THEMES-BRIEF.md
+CYPHER-TYPE-TRIALS.md
+CYPHER-UI-INFRA-CATALOG.md
+CYPHER-WORKSPACE-INVENTORY.md
+DESIGN-DNA.md
+DESIGN-INTELLIGENCE-PACK.md
+ENGINEERING-RECORD.md
+FABLE-HANDOFF-PROMPT.md
+FABLE-REMAINING-BUILD.md
+FABLE-RUNWAY-CHECK.md
+HERMES-OPPORTUNITIES.md
+INSPIRA-ADAPTATION.md
+PRODUCT.md
+progress.md
+REASONING_RECEIPT.md
+# Internal evidence, research/prototype assets, experiments, and review records.
+receipts
+reports
+artifacts
+experiments
+brand-exploration
+# Brand-site app embeds internal ADRs and a staff ledger; public library demos remain included.
+apps/landing
+# One-off capture script and committed debug output, not contributor tooling.
+apps/argus-base-demo/vv.mjs
+apps/docs/debug-storybook.log
+# Internal registry operations; public registry instructions are in docs/PUBLIC-EXPORT.md.
+docs/REGISTRY.md
+# Never export local credentials/configuration even if accidentally tracked later.
+.npmrc
+.env
+.env.*
+**/.env
+**/.env.*
+**/.npmrc

@@ -1,0 +1,8 @@
+{
+  "extends": "../../packages/cypher/tsconfig.app.json",
+  "compilerOptions": {
+    "composite": true,
+    "outDir": "./dist"
+  },
+  "include": [".storybook/**/*.ts", ".storybook/**/*.tsx"]
+}

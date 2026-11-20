@@ -1,0 +1,83 @@
+{
+  "name": "Cypher — Hermes Agent — Messenger Protocol",
+  "type": "dark",
+  "colors": {
+    "editor.background": "#141520",
+    "editor.foreground": "#efeadd",
+    "editorLineNumber.foreground": "#918a76",
+    "editorCursor.foreground": "#d9a94e",
+    "editor.selectionBackground": "#0e0f18",
+    "editor.lineHighlightBackground": "#1b1c2b",
+    "editorWhitespace.foreground": "rgba(239, 234, 221, 0.05)",
+    "sideBar.background": "#1b1c2b",
+    "sideBar.foreground": "#cfc9b8",
+    "activityBar.background": "#0e0f18",
+    "activityBar.foreground": "#d9a94e",
+    "statusBar.background": "#d9a94e",
+    "statusBar.foreground": "#171204",
+    "titleBar.activeBackground": "#1b1c2b",
+    "titleBar.activeForeground": "#efeadd",
+    "tab.activeBackground": "#141520",
+    "tab.activeForeground": "#efeadd",
+    "tab.inactiveBackground": "#1b1c2b",
+    "panel.background": "#1b1c2b",
+    "terminal.background": "#101120",
+    "terminal.foreground": "#efeadd",
+    "button.background": "#d9a94e",
+    "button.foreground": "#171204",
+    "focusBorder": "#d9a94e",
+    "list.activeSelectionBackground": "#0e0f18",
+    "list.hoverBackground": "#1b1c2b"
+  },
+  "tokenColors": [
+    {
+      "scope": ["comment"],
+      "settings": {
+        "foreground": "#918a76",
+        "fontStyle": "italic"
+      }
+    },
+    {
+      "scope": ["string"],
+      "settings": {
+        "foreground": "#cfc9b8"
+      }
+    },
+    {
+      "scope": ["keyword", "storage.type", "storage.modifier"],
+      "settings": {
+        "foreground": "#e8c07a"
+      }
+    },
+    {
+      "scope": ["constant.numeric", "constant.language"],
+      "settings": {
+        "foreground": "#e8c07a"
+      }
+    },
+    {
+      "scope": ["entity.name.function", "support.function"],
+      "settings": {
+        "foreground": "#e8c07a"
+      }
+    },
+    {
+      "scope": ["variable", "support.variable"],
+      "settings": {
+        "foreground": "#cfc9b8"
+      }
+    },
+    {
+      "scope": ["entity.name.tag"],
+      "settings": {
+        "foreground": "#d9a94e"
+      }
+    },
+    {
+      "scope": ["entity.name.type", "support.type", "support.class"],
+      "settings": {
+        "foreground": "#e8c07a"
+      }
+    }
+  ]
+}

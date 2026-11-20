@@ -1,0 +1,243 @@
+import { Group } from '@visx/group';
+import { scaleLinear } from '@visx/scale';
+import { forwardRef, type ComponentPropsWithoutRef } from 'react';
+import { ChartContainer } from './chart-container';
+
+// 4,096 cells (64×64 for square data) retain useful density while bounding SVG work.
+const MAX_RENDERED_CELLS = 4_096;
+const MAX_BUCKETS_PER_AXIS = 64;
+
+interface HeatmapBucket {
+  mean: number;
+  min: number;
+  max: number;
+}
+
+interface HeatmapSummary {
+  cells: Array<Array<HeatmapBucket | null>>;
+  sourceColumnCount: number;
+}
+
+function rangeForBucket(index: number, bucketCount: number, sourceCount: number) {
+  return [
+    Math.ceil((index * sourceCount) / bucketCount),
+    Math.ceil(((index + 1) * sourceCount) / bucketCount) - 1,
+  ] as const;
+}
+
+function summarizeMatrix(matrix: number[][]): HeatmapSummary | undefined {
+  let cellCount = 0;
+  let columnCount = 0;
+  for (const row of matrix) {
+    cellCount += row.length;
+    columnCount = Math.max(columnCount, row.length);
+  }
+
+  if (cellCount <= MAX_RENDERED_CELLS || columnCount === 0) return undefined;
+
+  const rowCount = matrix.length;
+  const targetRows = Math.min(rowCount, MAX_BUCKETS_PER_AXIS);
+  const targetColumns = Math.min(columnCount, MAX_BUCKETS_PER_AXIS);
+  const accumulators = Array.from({ length: targetRows }, () =>
+    Array.from({ length: targetColumns }, () => ({
+      sum: 0,
+      count: 0,
+      min: Infinity,
+      max: -Infinity,
+    })),
+  );
+
+  for (let rowIndex = 0; rowIndex < rowCount; rowIndex += 1) {
+    const bucketRow = Math.min(targetRows - 1, Math.floor((rowIndex * targetRows) / rowCount));
+    const row = matrix[rowIndex] ?? [];
+    for (let colIndex = 0; colIndex < row.length; colIndex += 1) {
+      const bucketColumn = Math.min(
+        targetColumns - 1,
+        Math.floor((colIndex * targetColumns) / columnCount),
+      );
+      const accumulator = accumulators[bucketRow]?.[bucketColumn];
+      if (!accumulator) continue;
+
+      const value = row[colIndex] ?? 0;
+      accumulator.sum += value;
+      accumulator.count += 1;
+      accumulator.min = Math.min(accumulator.min, value);
+      accumulator.max = Math.max(accumulator.max, value);
+    }
+  }
+
+  const cells = accumulators.map((row) =>
+    row.map((accumulator) => {
+      if (accumulator.count === 0) return null;
+      return {
+        mean: accumulator.sum / accumulator.count,
+        min: accumulator.min,
+        max: accumulator.max,
+      };
+    }),
+  );
+
+  return { cells, sourceColumnCount: columnCount };
+}
+
+function formatRange(labels: string[] | undefined, start: number, end: number) {
+  const first = labels?.[start] ?? start;
+  if (start === end) return String(first);
+  return `${first}–${labels?.[end] ?? end}`;
+}
+
+function summarizeLabels(
+  labels: string[],
+  ranges: Array<readonly [number, number]>,
+  maxLabels: number,
+) {
+  const step = Math.max(1, Math.ceil(ranges.length / maxLabels));
+  return ranges.flatMap(([start, end], index) =>
+    index % step === 0 || index === ranges.length - 1
+      ? [{ index, label: formatRange(labels, start, end) }]
+      : [],
+  );
+}
+
+export interface CypherHeatmapProps extends Omit<ComponentPropsWithoutRef<'div'>, 'children'> {
+  /**
+   * Row-major matrix of values. Matrices above 4,096 values are mean-aggregated;
+   * each bucket tooltip retains its source range, minimum, and maximum.
+   */
+  data: number[][];
+  rowLabels?: string[];
+  colLabels?: string[];
+  height?: number;
+  loading?: boolean;
+  error?: string;
+}
+
+/** Heatmap — density matrix (e.g. activity by day×hour) in accent heat. */
+export const CypherHeatmap = forwardRef<HTMLDivElement, CypherHeatmapProps>(
+  ({ data, rowLabels, colLabels, height = 260, loading, error, ...props }, ref) => {
+    const matrix = data ?? [];
+    const summary = summarizeMatrix(matrix);
+    const renderMatrix = summary?.cells ?? matrix;
+    let max = 1;
+    for (const row of renderMatrix) {
+      for (const cell of row) {
+        const value = typeof cell === 'number' ? cell : cell?.mean;
+        if (value === undefined) continue;
+        if (value > max) max = value;
+      }
+    }
+    const opacity = scaleLinear({ domain: [0, max], range: [0.06, 1] });
+    return (
+      <ChartContainer
+        ref={ref}
+        height={height}
+        {...(loading !== undefined && { loading })}
+        error={error}
+        isEmpty={matrix.length === 0}
+        {...props}
+      >
+        {({ width, height: h }) => {
+          const left = rowLabels ? 56 : 8;
+          const bottom = colLabels ? 22 : 8;
+          const rows = renderMatrix.length;
+          const cols = renderMatrix[0]?.length ?? 0;
+          const cw = (width - left - 8) / cols;
+          const ch = (h - bottom - 8) / rows;
+          const columnGap = Math.min(1.5, Math.max(0, cw * 0.25));
+          const rowGap = Math.min(1.5, Math.max(0, ch * 0.25));
+          const cellWidth = Math.max(0, cw - columnGap);
+          const cellHeight = Math.max(0, ch - rowGap);
+          const cellRadius = Math.min(1.5, cellWidth / 2, cellHeight / 2);
+          const rowRanges = summary
+            ? Array.from({ length: rows }, (_, index) => rangeForBucket(index, rows, matrix.length))
+            : undefined;
+          const colRanges = summary
+            ? Array.from({ length: cols }, (_, index) =>
+                rangeForBucket(index, cols, summary.sourceColumnCount),
+              )
+            : undefined;
+          const visibleRowLabels =
+            rowRanges && rowLabels
+              ? summarizeLabels(
+                  rowLabels,
+                  rowRanges,
+                  Math.max(1, Math.floor((h - bottom - 8) / 14)),
+                )
+              : rowLabels?.map((label, index) => ({ index, label }));
+          const visibleColLabels =
+            colRanges && colLabels
+              ? summarizeLabels(
+                  colLabels,
+                  colRanges,
+                  Math.max(1, Math.floor((width - left - 8) / 40)),
+                )
+              : colLabels?.map((label, index) => ({ index, label }));
+          return (
+            <svg
+              width={width}
+              height={h}
+              role="img"
+              aria-label={summary ? 'Heatmap (mean-aggregated summary)' : 'Heatmap'}
+            >
+              <Group left={left} top={8}>
+                {renderMatrix.map((row, r) =>
+                  row.map((cell, c) => {
+                    if (cell === null) return null;
+                    const value = typeof cell === 'number' ? cell : cell.mean;
+                    const title =
+                      typeof cell === 'number'
+                        ? `${rowLabels?.[r] ?? r} · ${colLabels?.[c] ?? c}: ${value}`
+                        : `${formatRange(rowLabels, ...(rowRanges?.[r] ?? [r, r]))} · ${formatRange(colLabels, ...(colRanges?.[c] ?? [c, c]))}: mean ${cell.mean}; min ${cell.min}; max ${cell.max}`;
+                    return (
+                      <rect
+                        key={`${r}-${c}`}
+                        x={c * cw}
+                        y={r * ch}
+                        width={cellWidth}
+                        height={cellHeight}
+                        rx={cellRadius}
+                        fill="var(--cy-accent)"
+                        fillOpacity={opacity(value)}
+                      >
+                        <title>{title}</title>
+                      </rect>
+                    );
+                  }),
+                )}
+                {visibleRowLabels?.map(({ index, label }) => (
+                  <text
+                    key={label}
+                    x={-8}
+                    y={index * ch + ch / 2}
+                    dy="0.32em"
+                    textAnchor="end"
+                    fontFamily="var(--cy-font-mono)"
+                    fontSize={9}
+                    fill="var(--cy-ink-muted)"
+                  >
+                    {label}
+                  </text>
+                ))}
+                {visibleColLabels?.map(({ index, label }) => (
+                  <text
+                    key={label}
+                    x={index * cw + cw / 2}
+                    y={h - bottom + 4}
+                    textAnchor="middle"
+                    fontFamily="var(--cy-font-mono)"
+                    fontSize={8}
+                    fill="var(--cy-ink-faint)"
+                  >
+                    {label}
+                  </text>
+                ))}
+              </Group>
+            </svg>
+          );
+        }}
+      </ChartContainer>
+    );
+  },
+);
+
+CypherHeatmap.displayName = 'CypherHeatmap';

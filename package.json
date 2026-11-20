@@ -1,0 +1,22 @@
+{
+  "name": "cypher",
+  "private": true,
+  "scripts": {
+    "build": "turbo build",
+    "dev": "turbo dev",
+    "test": "turbo test",
+    "lint": "turbo lint",
+    "typecheck": "turbo typecheck",
+    "format": "oxfmt",
+    "format:check": "oxfmt --check",
+    "publish:check": "turbo publish:check",
+    "deadcode": "fallow",
+    "knip": "knip"
+  },
+  "devDependencies": {
+    "oxfmt": "0.61.0",
+    "turbo": "^2.10.7",
+    "typescript": "7.0.2"
+  },
+  "packageManager": "pnpm@12.6.0"
+}

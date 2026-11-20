@@ -1,0 +1,61 @@
+<link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+<style>
+  @font-face {
+    font-family: 'Literata';
+    src: url('./fonts/literata-latin-opsz-normal.woff2') format('woff2');
+    font-weight: 200 900;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: 'Red Hat Mono';
+    src: url('./fonts/red-hat-mono-latin-wght-normal.woff2') format('woff2');
+    font-weight: 300 700;
+    font-display: swap;
+  }
+  /* Scored-bout chrome: the score grid on the dark table. */
+  #root {
+    background-image:
+      linear-gradient(rgba(240, 239, 232, 0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(240, 239, 232, 0.05) 1px, transparent 1px);
+    background-size: 36px 36px;
+  }
+  /* Give the brand lockup room to breathe. */
+  .sidebar-header,
+  [class*='sidebar-header'] {
+    padding-block: 16px 12px;
+  }
+  .sidebar-header a img,
+  [class*='sidebar-header'] img {
+    max-height: 52px !important;
+    width: auto !important;
+  }
+  /* Selected sidebar item: Storybook paints white on the teal selection
+     pill (3.15:1). Cypher's accent carries dark "on" ink (#0a1512, 5.9:1).
+     Scoped to the explorer tree — the unscoped version also repainted the
+     addons panel's selected tab to 1.04:1 on the dark panel. */
+  #storybook-explorer-tree [data-selected='true'],
+  #storybook-explorer-tree [data-selected='true'] * {
+    color: #0a1512 !important;
+  }
+  /* Section roots read as ledger labels. */
+  .sidebar-subheading,
+  [class*='sidebar-subheading'] {
+    font-family: 'Red Hat Mono', monospace !important;
+    letter-spacing: 0.14em !important;
+    font-size: 0.62rem !important;
+  }
+  /* Mobile menu renders as a bottom-drawer over the sidebar's own region
+     (#storybook-sidebar-region, stable id from Storybook's source). Give it
+     top room for the device safe area (notch/status bar), same max(baseline,
+     env()) pattern as sidebar.variants.ts's AppShell drawer, so scrolling up
+     reaches the wordmark instead of stopping short under the drawer's
+     chrome. Desktop's persistent sidebar is untouched. */
+  @media (max-width: 640px) {
+    #storybook-sidebar-region,
+    .sidebar-container,
+    [class*='sidebar-container'] {
+      padding-top: max(12px, env(safe-area-inset-top));
+      scroll-padding-top: max(12px, env(safe-area-inset-top));
+    }
+  }
+</style>

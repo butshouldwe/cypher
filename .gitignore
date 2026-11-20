@@ -1,0 +1,17 @@
+node_modules/
+dist/
+.turbo/
+*.tsbuildinfo
+coverage/
+.env
+.env.local
+.next/
+storybook-static/
+.impeccable/
+
+# Chromatic build artifacts
+chromatic-report.xml
+chromatic-diagnostics.json
+chromatic-build-*.xml
+.claude/.a11y-gate-stamp
+.claude/worktrees/

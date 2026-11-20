@@ -1,0 +1,461 @@
+/*
+ * Argus demo skin — the §3.2 boundary proof.
+ *
+ * Every selector below targets either an Argus data-* attribute (the
+ * primitive's public styling contract — see packages/argus/src/parts/*)
+ * or a class this demo owns (argus-demo-*). Nothing here imports
+ * @butshouldwe/cypher; the two palettes below are literal color/type
+ * values COPIED from packages/cypher/themes/audit-planetarium/tokens.json
+ * (primary) and packages/cypher/themes/hermes/tokens.json (secondary) —
+ * copied once, never imported, so the demo can drift from cypher's
+ * tokens without ever depending on them.
+ */
+
+/* ————————————————————— Palettes ————————————————————— */
+
+[data-palette='planetarium'] {
+  /* audit-planetarium tokens.json — color.surface / color.ink / color.accent / color.line */
+  --demo-canvas: #080b12;
+  --demo-paper: #0d1119;
+  --demo-paper-raised: #121724;
+  --demo-pressed: #05070c;
+  --demo-ink: #d8dbe2;
+  --demo-ink-soft: #b3b9c6;
+  --demo-ink-muted: #959daf;
+  --demo-ink-faint: #7c8393;
+  --demo-line: rgba(217, 185, 106, 0.2);
+  --demo-line-strong: rgba(217, 185, 106, 0.49);
+  --demo-accent: #d9b96a;
+  --demo-accent-deep: #e8cf8e;
+  --demo-accent-soft: rgba(217, 185, 106, 0.13);
+  --demo-accent-on: #080b12;
+  --demo-font-display: 'Literata', Georgia, serif;
+  --demo-font-mono: 'Red Hat Mono', 'Courier New', monospace;
+  /* audit-planetarium tokens.json — motion (celestial mechanics: apoapsis, never bounces) */
+  --demo-settle-duration: 400ms;
+  --demo-settle-easing: cubic-bezier(0.12, 0.9, 0.2, 1);
+  --demo-fast-duration: 160ms;
+}
+
+[data-palette='hermes'] {
+  /* hermes tokens.json — color.surface / color.ink / color.accent / color.line */
+  --demo-canvas: #141520;
+  --demo-paper: #1b1c2b;
+  --demo-paper-raised: #212236;
+  --demo-pressed: #0e0f18;
+  --demo-ink: #efeadd;
+  --demo-ink-soft: #cfc9b8;
+  --demo-ink-muted: #a49d8a;
+  --demo-ink-faint: #918a76;
+  --demo-line: rgba(239, 234, 221, 0.14);
+  --demo-line-strong: rgba(239, 234, 221, 0.32);
+  --demo-accent: #d9a94e;
+  --demo-accent-deep: #e8c07a;
+  --demo-accent-soft: rgba(217, 169, 78, 0.16);
+  --demo-accent-on: #171204;
+  --demo-font-display: 'Literata', Georgia, serif;
+  --demo-font-mono: 'Red Hat Mono', 'Courier New', monospace;
+  /* hermes tokens.json — motion (the messenger arrives: swift approach, soft landing) */
+  --demo-settle-duration: 200ms;
+  --demo-settle-easing: cubic-bezier(0.22, 1, 0.36, 1);
+  --demo-fast-duration: 110ms;
+}
+
+/* Reduced motion: every animated rule in this sheet reads these two custom
+   properties (or Argus's own --argus-settle-*) rather than hardcoding a
+   duration, so collapsing them here is a single, total kill switch. */
+@media (prefers-reduced-motion: reduce) {
+  [data-palette] {
+    --demo-settle-duration: 0.01ms;
+    --demo-fast-duration: 0.01ms;
+  }
+}
+
+/* ————————————————————— Base ————————————————————— */
+
+.argus-demo-root {
+  background: var(--demo-canvas);
+  color: var(--demo-ink);
+  font-family: var(--demo-font-display);
+  min-height: 100dvh;
+  padding: clamp(16px, 4vw, 40px);
+  box-sizing: border-box;
+}
+
+.argus-demo-root *,
+.argus-demo-root *::before,
+.argus-demo-root *::after {
+  box-sizing: border-box;
+}
+
+.argus-demo-heading {
+  font-family: var(--demo-font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.2em;
+  text-transform: lowercase;
+  color: var(--demo-accent);
+  margin: 0 0 20px;
+}
+
+/* ————————————————————— Mosaic index ————————————————————— */
+
+.argus-demo-mosaic {
+  columns: 4 220px;
+  column-gap: 14px;
+}
+
+@media (max-width: 720px) {
+  .argus-demo-mosaic {
+    columns: 2 160px;
+  }
+}
+
+/* Every mosaic plate is an Argus.Trigger — the primitive's own styling
+   hook, data-argus-trigger, carries the itemId; this class is layout-only. */
+.argus-demo-plate {
+  position: relative;
+  display: block;
+  width: 100%;
+  break-inside: avoid;
+  margin: 0 0 14px;
+  padding: 0;
+  border: 1px solid var(--demo-line);
+  border-radius: 4px;
+  background: var(--demo-paper);
+  cursor: pointer;
+  overflow: hidden;
+  transition:
+    border-color var(--demo-fast-duration) var(--demo-settle-easing),
+    transform var(--demo-fast-duration) var(--demo-settle-easing);
+}
+
+.argus-demo-plate img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.argus-demo-plate:hover {
+  border-color: var(--demo-line-strong);
+  transform: translateY(-2px);
+}
+
+/* The transition anchor for the Aperture morph (data-phase on the Viewer)
+   — a plate mid-flight into the open view dims so the eye follows the
+   frame, not two copies of the same image. */
+[data-argus-trigger][data-selected] {
+  outline: 2px solid var(--demo-accent);
+  outline-offset: 2px;
+}
+
+/* ————————————————————— Backdrop + Viewer ————————————————————— */
+
+/* Base UI's Backdrop only mounts while open, so "present == visible" is
+   the whole rule — no separate open/closed state to key off. */
+[data-argus-backdrop] {
+  background: color-mix(in srgb, var(--demo-pressed) 88%, transparent);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+[data-argus-viewer] {
+  background: transparent;
+  color: var(--demo-ink);
+  font-family: var(--demo-font-display);
+  display: flex;
+  flex-direction: column;
+}
+
+/* A left/right rail needs the viewer itself in a row: the media+caption
+   column on one side, the full-height rail on the other. Top/bottom rails
+   (the default) just stack in the viewer's own column flow — no override
+   needed. `:has()` degrades safely: without support, a left/right rail
+   falls back to stacking above/below the media instead of beside it —
+   readable, if not the intended layout. */
+[data-argus-viewer]:has([data-argus-filmstrip][data-side='left']),
+[data-argus-viewer]:has([data-argus-filmstrip][data-side='right']) {
+  flex-direction: row;
+}
+
+[data-argus-viewer][data-orientation='portrait'] {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* ————————————————————— Media stage ————————————————————— */
+
+/* Groups Media + Caption into one column so a side rail has a single
+   sibling to sit beside, instead of competing with Caption for the row. */
+.argus-demo-main {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.argus-demo-stage {
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(16px, 4vw, 48px);
+}
+
+/* Aspect-locked (§6): the stage always fills the available flex space at a
+   fixed box, so paging between a 3:4 and a 16:9 plate never reflows the
+   chrome around it — only the image inside (object-fit: contain) changes. */
+[data-argus-media] {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+[data-argus-frame] {
+  max-width: 100%;
+  max-height: 100%;
+  transform-origin: center center;
+}
+
+[data-argus-frame] img,
+[data-argus-frame] video {
+  display: block;
+  max-width: 100%;
+  max-height: min(78dvh, 900px);
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  border-radius: 2px;
+  box-shadow: 0 24px 64px color-mix(in srgb, var(--demo-pressed) 70%, transparent);
+}
+
+[data-argus-frame][data-zoomed='true'] {
+  cursor: zoom-out;
+}
+
+[data-argus-media][data-error] {
+  min-width: 240px;
+  min-height: 160px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px dashed var(--demo-line-strong);
+  color: var(--demo-ink-faint);
+  font-family: var(--demo-font-mono);
+  font-size: 0.75rem;
+}
+
+/* ————————————————————— Caption plate ————————————————————— */
+
+[data-argus-caption] {
+  font-family: var(--demo-font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.02em;
+  color: var(--demo-ink-soft);
+  background: color-mix(in srgb, var(--demo-paper) 82%, transparent);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border-top: 1px solid var(--demo-line);
+  padding: 12px clamp(16px, 4vw, 48px);
+  max-width: 72ch;
+  margin: 0 auto;
+  text-align: center;
+}
+
+/* ————————————————————— Chrome buttons ————————————————————— */
+
+.argus-demo-chrome-btn {
+  appearance: none;
+  border: 1px solid var(--demo-line);
+  background: color-mix(in srgb, var(--demo-paper) 70%, transparent);
+  color: var(--demo-ink);
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition:
+    background var(--demo-fast-duration) var(--demo-settle-easing),
+    border-color var(--demo-fast-duration) var(--demo-settle-easing);
+}
+
+.argus-demo-chrome-btn:hover {
+  background: var(--demo-accent-soft);
+  border-color: var(--demo-line-strong);
+}
+
+.argus-demo-chrome-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+[data-argus-close] {
+  position: absolute;
+  top: max(16px, env(safe-area-inset-top, 0px));
+  inset-inline-end: max(16px, env(safe-area-inset-right, 0px));
+  z-index: 3;
+}
+
+[data-argus-previous],
+[data-argus-next] {
+  position: absolute;
+  top: 50%;
+  translate: 0 -50%;
+  z-index: 3;
+}
+
+[data-argus-previous] {
+  inset-inline-start: max(12px, env(safe-area-inset-left, 0px));
+}
+
+[data-argus-next] {
+  inset-inline-end: max(12px, env(safe-area-inset-right, 0px));
+}
+
+/* A left/right rail sits exactly where Previous/Next default to — give the
+   button on that edge room so it floats over the media, not the rail. */
+[data-argus-viewer]:has([data-argus-filmstrip][data-side='left']) [data-argus-previous] {
+  inset-inline-start: calc(88px + max(12px, env(safe-area-inset-left, 0px)));
+}
+
+[data-argus-viewer]:has([data-argus-filmstrip][data-side='right']) [data-argus-next] {
+  inset-inline-end: calc(88px + max(12px, env(safe-area-inset-right, 0px)));
+}
+
+/* ————————————————————— Filmstrip rail ————————————————————— */
+
+[data-argus-filmstrip] {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: color-mix(in srgb, var(--demo-paper) 88%, transparent);
+  border-top: 1px solid var(--demo-line);
+  padding: 8px;
+  flex-shrink: 0;
+}
+
+[data-argus-filmstrip][data-side='left'],
+[data-argus-filmstrip][data-side='right'] {
+  flex-direction: column;
+  border-top: none;
+  flex-shrink: 0;
+}
+
+[data-argus-filmstrip][data-side='left'] {
+  order: -1;
+  border-inline-end: 1px solid var(--demo-line);
+}
+
+[data-argus-filmstrip][data-side='right'] {
+  border-inline-start: 1px solid var(--demo-line);
+}
+
+[data-argus-filmstrip-track] {
+  gap: 8px;
+  padding: 4px;
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-argus-filmstrip-track] {
+    scroll-behavior: auto;
+  }
+}
+
+[data-argus-filmstrip-track]:focus-visible {
+  outline: none;
+}
+
+[data-argus-thumb] {
+  appearance: none;
+  border: 2px solid transparent;
+  border-radius: 3px;
+  padding: 0;
+  width: 72px;
+  height: 72px;
+  overflow: hidden;
+  cursor: pointer;
+  background: var(--demo-paper);
+  transition: border-color var(--demo-fast-duration) var(--demo-settle-easing);
+}
+
+[data-argus-filmstrip][data-side='left'] [data-argus-thumb],
+[data-argus-filmstrip][data-side='right'] [data-argus-thumb] {
+  width: 100%;
+  height: 72px;
+}
+
+[data-argus-thumb] img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+[data-argus-thumb][data-selected] {
+  border-color: var(--demo-accent);
+}
+
+[data-argus-filmstrip-prev],
+[data-argus-filmstrip-next] {
+  flex-shrink: 0;
+}
+
+[data-argus-filmstrip][data-side='left'] [data-argus-filmstrip-prev],
+[data-argus-filmstrip][data-side='left'] [data-argus-filmstrip-next],
+[data-argus-filmstrip][data-side='right'] [data-argus-filmstrip-prev],
+[data-argus-filmstrip][data-side='right'] [data-argus-filmstrip-next] {
+  width: 100%;
+}
+
+/* Video plates: the demo's own data-kind hook (passed through Trigger's
+   ...rest spread — see gallery.tsx), not part of Argus's contract. */
+.argus-demo-plate[data-kind='video']::after {
+  content: '▶';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--demo-pressed) 60%, transparent);
+  color: var(--demo-ink);
+  font-size: 0.85rem;
+  pointer-events: none;
+}
+
+/* ————————————————————— Focus rings (AAA-visible) ————————————————————— */
+
+.argus-demo-plate:focus-visible,
+[data-argus-thumb]:focus-visible,
+.argus-demo-chrome-btn:focus-visible,
+[data-argus-previous]:focus-visible,
+[data-argus-next]:focus-visible,
+[data-argus-close]:focus-visible,
+[data-argus-trigger]:focus-visible {
+  outline: 3px solid var(--demo-accent-deep);
+  outline-offset: 3px;
+}
+
+/* ————————————————————— Print ————————————————————— */
+
+@media print {
+  .argus-demo-mosaic {
+    columns: 2 240px;
+  }
+
+  [data-argus-viewer],
+  [data-argus-backdrop] {
+    display: none !important;
+  }
+}

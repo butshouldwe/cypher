@@ -1,0 +1,31 @@
+{
+  "name": "argus-demo",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Dependency-free reference demo for @butshouldwe/argus — proves the headless boundary by styling entirely off data-* attributes.",
+  "type": "module",
+  "scripts": {
+    "dev": "storybook dev -p 6007",
+    "build": "storybook build",
+    "typecheck": "tsc --noEmit",
+    "lint": "oxlint"
+  },
+  "dependencies": {
+    "@butshouldwe/argus": "workspace:*",
+    "react": "^19.2.8",
+    "react-dom": "^19.2.8"
+  },
+  "devDependencies": {
+    "@storybook/addon-a11y": "^10.5.5",
+    "@storybook/addon-docs": "^10.5.5",
+    "@storybook/react": "^10.5.5",
+    "@storybook/react-vite": "^10.5.5",
+    "@types/react": "^19.2.18",
+    "@types/react-dom": "^19.2.4",
+    "@vitejs/plugin-react": "^5.2.0",
+    "oxlint": "^1.76.0",
+    "storybook": "^10.5.5",
+    "typescript": "7.0.2",
+    "vite": "^8.0.16"
+  }
+}

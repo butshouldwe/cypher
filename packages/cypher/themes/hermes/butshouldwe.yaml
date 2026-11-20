@@ -1,0 +1,61 @@
+# Generated from packages/cypher/themes/core/tokens.json — do not edit by hand.
+# Regenerate: node scripts/emit-hermes-skins.mjs · Install: cp themes/hermes/*.yaml ~/.hermes/skins/
+name: 'butshouldwe'
+description: 'butshouldwe Core — warm paper, black ink, evidence-blue'
+colors:
+  banner_border: '#2352c8'
+  banner_title: '#fdfbf3'
+  banner_accent: '#dce4fa'
+  banner_dim: '#a89f8e'
+  banner_text: '#faf7ec'
+  ui_accent: '#2352c8'
+  ui_label: '#a89f8e'
+  ui_ok: '#2d6f52'
+  ui_error: '#a93529'
+  ui_warn: '#8a6116'
+  prompt: '#faf7ec'
+  input_rule: '#2352c8'
+  response_border: '#2352c8'
+  status_bar_bg: '#1c1a15'
+  status_bar_text: '#faf7ec'
+  status_bar_strong: '#fdfbf3'
+  status_bar_dim: '#a89f8e'
+  status_bar_good: '#2d6f52'
+  status_bar_warn: '#8a6116'
+  status_bar_bad: '#a93529'
+  status_bar_critical: '#a93529'
+  session_label: '#a89f8e'
+  session_border: '#5f5a50'
+  selection_bg: '#43403a'
+  completion_menu_bg: '#1c1a15'
+  completion_menu_current_bg: '#43403a'
+  completion_menu_meta_bg: '#1c1a15'
+  completion_menu_meta_current_bg: '#43403a'
+spinner:
+  waiting_faces:
+    - '(?)'
+    - '(·)'
+    - '(‥)'
+  thinking_faces:
+    - '(?)'
+    - '(!)'
+    - '(¿)'
+    - '(·)'
+  thinking_verbs:
+    - 'weighing evidence'
+    - 'pressure-testing'
+    - 'asking the question'
+    - 'checking sources'
+    - 'hearing the counterargument'
+    - 'filing the entry'
+  wings:
+    - ['⟪?', '?⟫']
+    - ['⟪·', '·⟫']
+branding:
+  agent_name: 'butshouldwe?'
+  welcome: 'Technology moves fast. The question is whether it should.'
+  goodbye: 'The ledger stays open. ?'
+  response_label: ' ? butshouldwe '
+  prompt_symbol: '?'
+  help_header: 'but should we? — Commands'
+tool_prefix: '┊'

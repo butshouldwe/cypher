@@ -1,0 +1,20 @@
+/* Cypher — butshouldwe Core — Evidence Workshop. Generated from themes/core/tokens.json. */
+[data-skin='cypher-core'] {
+  color-scheme: light;
+  --bg: #f1eee4;
+  --bg-elevated: #fdfbf3;
+  --surface: #faf7ec;
+  --border: #d9d2c2;
+  --text: #1c1a15;
+  --text-muted: #5f5a50;
+  --text-faint: #6f6a5e;
+  --accent: #2352c8;
+  --accent-hover: #1c429f;
+  --on-accent: #fdfbf3;
+  --ok: #2d6f52;
+  --warn: #8a6116;
+  --error: #a93529;
+  --font-sans: 'Literata', 'Literata Fallback', Georgia, serif;
+  --font-mono: 'Red Hat Mono', 'RHM Fallback', 'Courier New', monospace;
+  --radius: 999px;
+}

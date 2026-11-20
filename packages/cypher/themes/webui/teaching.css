@@ -1,0 +1,20 @@
+/* Cypher — Teaching — Clearroom. Generated from themes/teaching/tokens.json. */
+[data-skin='cypher-teaching'] {
+  color-scheme: light;
+  --bg: #f7f5ee;
+  --bg-elevated: #ffffff;
+  --surface: #fdfcf6;
+  --border: #ddd9cb;
+  --text: #20211c;
+  --text-muted: #60615f;
+  --text-faint: #6f7066;
+  --accent: #2d7a58;
+  --accent-hover: #215f44;
+  --on-accent: #fdfcf6;
+  --ok: #2d7a58;
+  --warn: #8a6116;
+  --error: #a93529;
+  --font-sans: 'Literata', 'Literata Fallback', Georgia, serif;
+  --font-mono: 'Red Hat Mono', 'RHM Fallback', 'Courier New', monospace;
+  --radius: 999px;
+}

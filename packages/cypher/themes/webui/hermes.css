@@ -1,0 +1,20 @@
+/* Cypher — Hermes Agent — Messenger Protocol. Generated from themes/hermes/tokens.json. */
+[data-skin='cypher-hermes'] {
+  color-scheme: dark;
+  --bg: #141520;
+  --bg-elevated: #212236;
+  --surface: #1b1c2b;
+  --border: rgba(239, 234, 221, 0.14);
+  --text: #efeadd;
+  --text-muted: #a49d8a;
+  --text-faint: #918a76;
+  --accent: #d9a94e;
+  --accent-hover: #e8c07a;
+  --on-accent: #171204;
+  --ok: #63bd90;
+  --warn: #d9a94e;
+  --error: #e07a6d;
+  --font-sans: 'Literata', 'Literata Fallback', Georgia, serif;
+  --font-mono: 'Red Hat Mono', 'RHM Fallback', 'Courier New', monospace;
+  --radius: 999px;
+}

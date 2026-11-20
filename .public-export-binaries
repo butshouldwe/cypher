@@ -1,0 +1,18 @@
+# Reviewed binaries allowed in the public export: <sha256>  <path>.
+# Path AND bytes must match; changing a font requires a reviewed update here.
+97bc5aa317653eb249d66782c8533e5f1bd7d27a97b5265155a3d1700e785b7b  apps/docs/public/fonts/literata-latin-opsz-italic.woff2
+29de894c768689feef6ab4ef274a9a16d19bfc5b0c3cbfcdac80ef220816210c  apps/docs/public/fonts/literata-latin-opsz-normal.woff2
+1208125700289bea95bb483528ac82b8f519919507f5a958d3649b76f26f5b4c  apps/docs/public/fonts/red-hat-mono-latin-wght-italic.woff2
+f4bef0a36dbd4f8a34ce60ba67af24babb1334de1637c0f2680e2e18c112c2b3  apps/docs/public/fonts/red-hat-mono-latin-wght-normal.woff2
+97bc5aa317653eb249d66782c8533e5f1bd7d27a97b5265155a3d1700e785b7b  apps/landing/public/fonts/literata-latin-opsz-italic.woff2
+29de894c768689feef6ab4ef274a9a16d19bfc5b0c3cbfcdac80ef220816210c  apps/landing/public/fonts/literata-latin-opsz-normal.woff2
+1208125700289bea95bb483528ac82b8f519919507f5a958d3649b76f26f5b4c  apps/landing/public/fonts/red-hat-mono-latin-wght-italic.woff2
+f4bef0a36dbd4f8a34ce60ba67af24babb1334de1637c0f2680e2e18c112c2b3  apps/landing/public/fonts/red-hat-mono-latin-wght-normal.woff2
+09e48237261b84a90f2d6011c050d10d4bacd060cd884a10fe4edf69c0bf3870  packages/cypher/fonts/literata-latin-ext-opsz-italic.woff2
+1160835f4cdae6a86572ed501c13b62b341480cc7c13fc88ba0c21efdf1fcd73  packages/cypher/fonts/literata-latin-ext-opsz-normal.woff2
+97bc5aa317653eb249d66782c8533e5f1bd7d27a97b5265155a3d1700e785b7b  packages/cypher/fonts/literata-latin-opsz-italic.woff2
+29de894c768689feef6ab4ef274a9a16d19bfc5b0c3cbfcdac80ef220816210c  packages/cypher/fonts/literata-latin-opsz-normal.woff2
+9f96662224b14c0daa787806c91e255f32412098a31d95408f5865e1e295bd9b  packages/cypher/fonts/red-hat-mono-latin-ext-wght-italic.woff2
+772e09e0b85fae466ecf6f2e337b856e6aa0a7b68447dfb91341ed7419353a52  packages/cypher/fonts/red-hat-mono-latin-ext-wght-normal.woff2
+1208125700289bea95bb483528ac82b8f519919507f5a958d3649b76f26f5b4c  packages/cypher/fonts/red-hat-mono-latin-wght-italic.woff2
+f4bef0a36dbd4f8a34ce60ba67af24babb1334de1637c0f2680e2e18c112c2b3  packages/cypher/fonts/red-hat-mono-latin-wght-normal.woff2

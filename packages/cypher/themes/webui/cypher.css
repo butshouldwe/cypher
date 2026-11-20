@@ -1,0 +1,20 @@
+/* Cypher — Cypher — Battle Ledger. Generated from themes/cypher/tokens.json. */
+[data-skin='cypher-cypher'] {
+  color-scheme: dark;
+  --bg: #101013;
+  --bg-elevated: #1d1d23;
+  --surface: #17171c;
+  --border: rgba(240, 239, 232, 0.16);
+  --text: #f0efe8;
+  --text-muted: #a3a299;
+  --text-faint: #8f8e83;
+  --accent: #4dd6c6;
+  --accent-hover: #7fe6da;
+  --on-accent: #0a1512;
+  --ok: #5fc492;
+  --warn: #e0b25c;
+  --error: #e57265;
+  --font-sans: 'Literata', 'Literata Fallback', Georgia, serif;
+  --font-mono: 'Red Hat Mono', 'RHM Fallback', 'Courier New', monospace;
+  --radius: 4px;
+}

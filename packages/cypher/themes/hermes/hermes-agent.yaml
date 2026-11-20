@@ -1,0 +1,61 @@
+# Generated from packages/cypher/themes/hermes/tokens.json — do not edit by hand.
+# Regenerate: node scripts/emit-hermes-skins.mjs · Install: cp themes/hermes/*.yaml ~/.hermes/skins/
+name: 'hermes-agent'
+description: 'Hermes Agent — mythic messenger, night-indigo and bronze'
+colors:
+  banner_border: '#d9a94e'
+  banner_title: '#efeadd'
+  banner_accent: '#e8c07a'
+  banner_dim: '#918a76'
+  banner_text: '#cfc9b8'
+  ui_accent: '#d9a94e'
+  ui_label: '#e8c07a'
+  ui_ok: '#63bd90'
+  ui_error: '#e07a6d'
+  ui_warn: '#d9a94e'
+  prompt: '#efeadd'
+  input_rule: '#d9a94e'
+  response_border: '#d9a94e'
+  status_bar_bg: '#0e0f18'
+  status_bar_text: '#cfc9b8'
+  status_bar_strong: '#e8c07a'
+  status_bar_dim: '#918a76'
+  status_bar_good: '#63bd90'
+  status_bar_warn: '#d9a94e'
+  status_bar_bad: '#e07a6d'
+  status_bar_critical: '#e07a6d'
+  session_label: '#e8c07a'
+  session_border: '#918a76'
+  selection_bg: '#212236'
+  completion_menu_bg: '#0e0f18'
+  completion_menu_current_bg: '#212236'
+  completion_menu_meta_bg: '#0e0f18'
+  completion_menu_meta_current_bg: '#212236'
+spinner:
+  waiting_faces:
+    - '(⚕)'
+    - '(∿)'
+    - '(➳)'
+  thinking_faces:
+    - '(⚕)'
+    - '(∿)'
+    - '(➳)'
+    - '(≋)'
+  thinking_verbs:
+    - 'routing'
+    - 'dispatching'
+    - 'crossing boundaries'
+    - 'carrying word'
+    - 'taking flight'
+    - 'reading the winds'
+  wings:
+    - ['⟨⟜', '⟝⟩']
+    - ['⟨∿', '∿⟩']
+branding:
+  agent_name: 'Hermes Agent'
+  welcome: 'The messenger is at your desk. Where to?'
+  goodbye: 'Swift roads. ⚕'
+  response_label: ' ⚕ hermes '
+  prompt_symbol: '❯'
+  help_header: '⚕ Messenger Protocol — Commands'
+tool_prefix: '┊'

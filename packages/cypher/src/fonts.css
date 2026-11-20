@@ -1,0 +1,124 @@
+/* ─── Web fonts, registered under the TOKEN names ─────────────────────
+   Every theme's typography.families stack (tokens.gen.ts) references
+   'Literata' and 'Red Hat Mono' — but fontsource's own CSS registers
+   each family as '<Name> Variable', a name no token mentions. A consumer
+   importing fontsource CSS therefore loads nothing under the name the
+   tokens ask for: text silently renders the metric-tuned Georgia/Courier
+   fallbacks instead. Twice-bitten already — cypher's own Storybook dodged
+   this in JS (registering FontFace objects under the token names, now
+   replaced by this file, see apps/docs/.storybook/preview.ts) and
+   butshouldwe.com dodged it by hand-rolling this exact CSS file as a
+   consumer-side patch (blog src/styles/fonts.css). This file is the
+   package finally owning the fix, so no consumer has to re-invent it.
+
+   Only Literata and Red Hat Mono are declared here because those are the
+   only families any theme's `themeFonts` manifest (tokens.gen.ts) actually
+   ships as web fonts. Bubblegum and daydream's first-choice display/body
+   families ('Baloo 2', 'Quicksand') are a deliberate exception, not a gap:
+   per their theme notes ("only Red Hat Mono is force-loaded so nothing
+   404s"), those themes intentionally ride the system-ui fallback in their
+   stacks today — no @font-face for them exists anywhere, in any theme,
+   in this package. Registering faces for fonts nothing currently ships
+   would be a scope increase past what the tokens declare, not a trap fix.
+   The contract test in fonts.test.ts asserts this file stays in lockstep
+   with the manifest, so a future theme that DOES start shipping one of
+   those families under a first-choice name will fail CI here until this
+   file registers it.
+
+   The woff2 files live in ../fonts (bundled into the package, not
+   resolved through a consumer's node_modules) so this export works
+   whether or not the consumer has fontsource installed. @font-face is
+   lazy by design — a face only downloads when an active theme's stack
+   and rendered text actually use it.
+
+   Descriptors and unicode-ranges are copied verbatim from fontsource's
+   own generated CSS (@fontsource-variable/literata, @fontsource-variable/
+   red-hat-mono, both OFL-licensed — see ../fonts/OFL.txt). */
+
+/* Literata — editorial voice (opsz files carry the optical-size axis). */
+@font-face {
+  font-family: 'Literata';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 900;
+  src: url('../fonts/literata-latin-opsz-normal.woff2') format('woff2-variations');
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Literata';
+  font-style: italic;
+  font-display: swap;
+  font-weight: 200 900;
+  src: url('../fonts/literata-latin-opsz-italic.woff2') format('woff2-variations');
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Literata';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 900;
+  src: url('../fonts/literata-latin-ext-opsz-normal.woff2') format('woff2-variations');
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
+    U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F,
+    U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Literata';
+  font-style: italic;
+  font-display: swap;
+  font-weight: 200 900;
+  src: url('../fonts/literata-latin-ext-opsz-italic.woff2') format('woff2-variations');
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
+    U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F,
+    U+A720-A7FF;
+}
+
+/* Red Hat Mono — instrument voice. */
+@font-face {
+  font-family: 'Red Hat Mono';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 300 700;
+  src: url('../fonts/red-hat-mono-latin-wght-normal.woff2') format('woff2-variations');
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Red Hat Mono';
+  font-style: italic;
+  font-display: swap;
+  font-weight: 300 700;
+  src: url('../fonts/red-hat-mono-latin-wght-italic.woff2') format('woff2-variations');
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Red Hat Mono';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 300 700;
+  src: url('../fonts/red-hat-mono-latin-ext-wght-normal.woff2') format('woff2-variations');
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
+    U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F,
+    U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Red Hat Mono';
+  font-style: italic;
+  font-display: swap;
+  font-weight: 300 700;
+  src: url('../fonts/red-hat-mono-latin-ext-wght-italic.woff2') format('woff2-variations');
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
+    U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F,
+    U+A720-A7FF;
+}

@@ -1,0 +1,61 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="Overview/Getting Started" />
+
+# Getting Started
+
+## Install & import
+
+```tsx
+import { Button, Card, ThemeToggle } from '@cypher/react';
+import '@cypher/react/styles.css';
+```
+
+Set a theme on the document (or any subtree):
+
+```html
+<html data-theme="core"></html>
+```
+
+## Build a surface
+
+```tsx
+import { Container, Section, Text, Button } from '@cypher/react';
+
+export function Hero() {
+  return (
+    <Section>
+      <Container>
+        <Text as="h1" variant="display">
+          But should we ship it<span className="text-accent italic">?</span>
+        </Text>
+        <Button intent="primary">Read the writing →</Button>
+      </Container>
+    </Section>
+  );
+}
+```
+
+## The split-file pattern
+
+Every component is four files — enforced, not stylistic:
+
+```
+button.tsx          — the component (forwardRef, flat API)
+button.variants.ts  — tailwind-variants (tv()) — all the styling
+button.stories.tsx  — stories (each renders as a test)
+button.test.tsx     — unit + interaction tests
+```
+
+Follow it for anything you add. The stories glob turns every story into a
+test automatically; the a11y addon audits each one.
+
+## Switch worlds at runtime
+
+```tsx
+import { switchTheme } from '@cypher/react';
+switchTheme('architect'); // fonts stage, View Transition runs, attribute flips
+```
+
+That's the whole system: tokens underneath, flat components on top, five
+worlds one attribute away.

@@ -1,0 +1,42 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="Overview/AI Workflow" />
+
+# AI Workflow
+
+Cypher is built for agents as much as for people. This Storybook exposes an
+**MCP server** so AI tools can read the component catalog, fetch documented
+props, and check their work — no hallucinated APIs.
+
+## The MCP server
+
+`@storybook/addon-mcp` is wired in `.storybook/main.ts`. When Storybook runs
+in dev mode it serves an MCP endpoint (default `http://localhost:6006/mcp`).
+Point an MCP-capable client (Claude Code, Cursor, etc.) at it and the agent
+can:
+
+- **list every documented component** and its stories,
+- **fetch a component's real props** before using them (no guessing),
+- **read story source** as usage examples,
+- **run the story test suite** to verify a change.
+
+## The rule for agents
+
+> Never use a prop you haven't confirmed via the MCP tools. Query the
+> component's documentation first; only use properties that are explicitly
+> documented or shown in an example story.
+
+This is the difference between an agent that ships working UI and one that
+ships plausible-looking UI that doesn't compile.
+
+## Beyond Storybook
+
+- **`DESIGN.md`** (in `packages/cypher/`) is the agent-consumable contract —
+  the rules, the theme table, and the full component surface, generated from
+  the token pipeline.
+- **Diagrams accept Mermaid.** Agents already write Mermaid fluently;
+  `<Flowchart mermaid={source} />` renders it in the active theme.
+- **Every story is a test**, so an agent's change is verifiable the moment
+  it's made.
+
+The system is a language. These are the ways machines read it.

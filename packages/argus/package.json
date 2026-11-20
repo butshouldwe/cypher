@@ -1,0 +1,84 @@
+{
+  "name": "@butshouldwe/argus",
+  "version": "0.1.1",
+  "description": "Argus — a focused, accessible, headless lightbox primitive. From glance to gaze.",
+  "homepage": "https://github.com/butshouldwe/cypher#readme",
+  "bugs": {
+    "url": "https://github.com/butshouldwe/cypher/issues"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/butshouldwe/cypher.git",
+    "directory": "packages/argus"
+  },
+  "files": [
+    "dist"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./*": {
+      "types": "./dist/*.d.ts",
+      "import": "./dist/*.js"
+    }
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "tsdown",
+    "dev": "tsdown --watch",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "lint": "oxlint",
+    "typecheck": "tsc --noEmit -p tsconfig.app.json",
+    "format": "oxfmt",
+    "publish:check": "node ../../scripts/publish-check.mjs",
+    "size": "size-limit"
+  },
+  "dependencies": {
+    "@base-ui/react": "1.6.0"
+  },
+  "devDependencies": {
+    "@arethetypeswrong/cli": "0.18.5",
+    "@size-limit/preset-small-lib": "^12.1.0",
+    "@testing-library/react": "^16.3.2",
+    "@types/node": "^26.1.2",
+    "@types/react": "^19.2.18",
+    "@types/react-dom": "^19.2.4",
+    "@vitejs/plugin-react": "^5.2.0",
+    "jsdom": "^29.1.1",
+    "oxlint": "1.82.0",
+    "publint": "0.3.22",
+    "size-limit": "^13.0.3",
+    "tsdown": "0.22.14",
+    "typescript": "7.0.2",
+    "vitest": "^4.1.10",
+    "vitest-axe": "^0.1.0"
+  },
+  "peerDependencies": {
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "size-limit": [
+    {
+      "name": "Argus core via barrel",
+      "path": "dist/index.js",
+      "import": "*",
+      "limit": "10 KB",
+      "ignore": [
+        "react",
+        "react-dom",
+        "@base-ui/react"
+      ]
+    }
+  ]
+}

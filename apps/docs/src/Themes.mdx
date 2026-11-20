@@ -1,0 +1,61 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="Foundations/Themes" />
+
+# Many Worlds
+
+Cypher ships twenty-four complete themes: ten **stable** worlds in the live
+**Theme** toolbar (paintbrush icon, top of the canvas) and fourteen more
+**experimental** worlds staged in [Theme Frontier](/?path=/story/foundations-theme-frontier)
+until they earn promotion. Each is a _physics_, not a palette: node
+silhouettes, motion, density, and grammar all diverge.
+
+A sample of that divergence, across three stable worlds:
+
+|                | **core**                      | **cypher**                      | **architect**                              |
+| -------------- | ----------------------------- | ------------------------------- | ------------------------------------------ |
+| physics        | documents on a workshop table | a scored bout under stage light | live traces on the operations room's glass |
+| canvas         | `#f1eee4`                     | `#101013`                       | `#15181e`                                  |
+| ink            | `#1c1a15`                     | `#f0efe8`                       | `#e9e7de`                                  |
+| accent         | `#2352c8`                     | `#4dd6c6`                       | `#86a8ff`                                  |
+| display        | Literata                      | Red Hat Mono                    | Red Hat Mono                               |
+| control radius | 999px                         | 4px                             | 6px                                        |
+| motion (base)  | 300ms                         | 190ms                           | 220ms                                      |
+| diagram node   | rounded                       | sharp-rect                      | chamfered                                  |
+
+The full token contract (all twelve groups, every world) lives in
+`themes/<id>/tokens.json` — this table is a taste, not the source of truth.
+
+## The ten stable worlds
+
+| World               | Physics                                                                                |
+| ------------------- | -------------------------------------------------------------------------------------- |
+| **core**            | documents on a workshop table                                                          |
+| **cypher**          | a scored bout under stage light                                                        |
+| **architect**       | live traces on the operations room's glass                                             |
+| **hermes**          | dispatches crossing the night sky between worlds                                       |
+| **teaching**        | morning light on a well-kept classroom table                                           |
+| **creation-engine** | probability forged into craft under constraint                                         |
+| **crt-rain**        | the interface resolves out of phosphor rain, scanline by scanline                      |
+| **marble-circuit**  | ancient order wired from within: marble panels, chrome frames, lapis circuitry         |
+| **bubblegum**       | a sweet shop at eye level: everything rounded, glossy, and one bounce from a giggle    |
+| **daydream**        | a nap in a hammock at golden hour: lavender air, everything soft-edged and drifting up |
+
+See every stable world side by side, live, in **Foundations → Theme Proof**
+or flip between them in **Foundations → Theme Switcher**. The fourteen
+experimental worlds each get their own full-page proof in
+**Foundations → Theme Frontier**.
+
+## How the switch works
+
+Every theme is a `[data-theme='<id>']` block of `--cy-*` custom properties,
+generated from `themes/<id>/tokens.json` by the emitter. Set the attribute on
+any element and its whole subtree re-resolves:
+
+```tsx
+import { switchTheme } from '@cypher/react';
+switchTheme('architect'); // stages fonts, runs a View Transition, flips the attribute
+```
+
+The wordmark keeps its serif in every world — a stable anchor across the
+mono-display themes (Cypher, Architect, Hermes).

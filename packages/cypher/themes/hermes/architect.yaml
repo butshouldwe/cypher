@@ -1,0 +1,61 @@
+# Generated from packages/cypher/themes/architect/tokens.json — do not edit by hand.
+# Regenerate: node scripts/emit-hermes-skins.mjs · Install: cp themes/hermes/*.yaml ~/.hermes/skins/
+name: 'architect'
+description: 'Architect — signal hierarchy, operations-room glass'
+colors:
+  banner_border: '#86a8ff'
+  banner_title: '#e9e7de'
+  banner_accent: '#a7c0ff'
+  banner_dim: '#918e7c'
+  banner_text: '#c6c3b8'
+  ui_accent: '#86a8ff'
+  ui_label: '#a7c0ff'
+  ui_ok: '#63bd90'
+  ui_error: '#e07a6d'
+  ui_warn: '#dfb05e'
+  prompt: '#e9e7de'
+  input_rule: '#86a8ff'
+  response_border: '#86a8ff'
+  status_bar_bg: '#101318'
+  status_bar_text: '#c6c3b8'
+  status_bar_strong: '#a7c0ff'
+  status_bar_dim: '#918e7c'
+  status_bar_good: '#63bd90'
+  status_bar_warn: '#dfb05e'
+  status_bar_bad: '#e07a6d'
+  status_bar_critical: '#e07a6d'
+  session_label: '#a7c0ff'
+  session_border: '#918e7c'
+  selection_bg: '#212631'
+  completion_menu_bg: '#101318'
+  completion_menu_current_bg: '#212631'
+  completion_menu_meta_bg: '#101318'
+  completion_menu_meta_current_bg: '#212631'
+spinner:
+  waiting_faces:
+    - '(▣)'
+    - '(◉)'
+    - '(◫)'
+  thinking_faces:
+    - '(▣)'
+    - '(◉)'
+    - '(⌖)'
+    - '(⌗)'
+  thinking_verbs:
+    - 'tracing signals'
+    - 'probing the topology'
+    - 'reading the instruments'
+    - 'plotting the route'
+    - 'checking the panel'
+    - 'earning the hue'
+  wings:
+    - ['⟪▣', '▣⟫']
+    - ['⟪⌖', '⌖⟫']
+branding:
+  agent_name: 'Architect'
+  welcome: 'Operations room live. Every hue earns its place.'
+  goodbye: 'Signals quiet. ▣'
+  response_label: ' ▣ architect '
+  prompt_symbol: '»'
+  help_header: '▣ Signal Hierarchy — Commands'
+tool_prefix: '╎'

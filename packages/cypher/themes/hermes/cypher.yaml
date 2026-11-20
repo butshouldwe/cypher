@@ -1,0 +1,61 @@
+# Generated from packages/cypher/themes/cypher/tokens.json — do not edit by hand.
+# Regenerate: node scripts/emit-hermes-skins.mjs · Install: cp themes/hermes/*.yaml ~/.hermes/skins/
+name: 'cypher'
+description: 'Cypher — battle ledger, dark and disciplined'
+colors:
+  banner_border: '#4dd6c6'
+  banner_title: '#f0efe8'
+  banner_accent: '#7fe6da'
+  banner_dim: '#8f8e83'
+  banner_text: '#cfcec5'
+  ui_accent: '#4dd6c6'
+  ui_label: '#7fe6da'
+  ui_ok: '#5fc492'
+  ui_error: '#e57265'
+  ui_warn: '#e0b25c'
+  prompt: '#f0efe8'
+  input_rule: '#4dd6c6'
+  response_border: '#4dd6c6'
+  status_bar_bg: '#0a0a0d'
+  status_bar_text: '#cfcec5'
+  status_bar_strong: '#7fe6da'
+  status_bar_dim: '#8f8e83'
+  status_bar_good: '#5fc492'
+  status_bar_warn: '#e0b25c'
+  status_bar_bad: '#e57265'
+  status_bar_critical: '#e57265'
+  session_label: '#7fe6da'
+  session_border: '#8f8e83'
+  selection_bg: '#1d1d23'
+  completion_menu_bg: '#0a0a0d'
+  completion_menu_current_bg: '#1d1d23'
+  completion_menu_meta_bg: '#0a0a0d'
+  completion_menu_meta_current_bg: '#1d1d23'
+spinner:
+  waiting_faces:
+    - '(▮)'
+    - '(▯)'
+    - '(▪)'
+  thinking_faces:
+    - '(▮)'
+    - '(▯)'
+    - '(⌁)'
+    - '(≡)'
+  thinking_verbs:
+    - 'scoring the bout'
+    - 'counting reps'
+    - 'reading the ledger'
+    - 'calling the round'
+    - 'weighing in'
+    - 'ringing the bell'
+  wings:
+    - ['⟪▮', '▮⟫']
+    - ['⟪≡', '≡⟫']
+branding:
+  agent_name: 'Cypher'
+  welcome: 'Clean reps. Evidence beats vibes.'
+  goodbye: 'Bell to bell. ▮'
+  response_label: ' ▮ cypher '
+  prompt_symbol: '▸'
+  help_header: '▮ Cypher — Commands'
+tool_prefix: '│'

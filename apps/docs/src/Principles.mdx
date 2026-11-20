@@ -1,0 +1,64 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="Overview/Principles" />
+
+# Principles
+
+The rules that make Cypher _Cypher_. They're enforced, not aspirational —
+the ones with a checkable form run in CI.
+
+### 1 · Semantic tokens only
+
+Components reference `--cy-*` properties (or the Tailwind utilities mapped to
+them). Raw hex or px in a component is a review failure. See **Foundations →
+Design Tokens**.
+
+### 2 · Flat API, no compound namespaces
+
+No `.Root/.Trigger`. Overlays take `trigger`/`title`/`footer` props; menus take
+a `MenuEntry[]`; Select/Tabs/ToggleGroup are data-driven. Two-export pairs
+(`Accordion` + `AccordionItem`) are fine — the line is namespace _objects_.
+
+### 3 · One attribute switches worlds
+
+`data-theme="<id>"` on any subtree. Fonts stage before the flip. Twenty-one
+themes, zero per-component work.
+
+### 4 · The lockup keeps its serif
+
+Render the wordmark and the standalone `?` with `var(--cy-logo-font)` — a
+stable anchor across the mono-display themes.
+
+### 5 · Motion is CSS-first, gated, reversible
+
+Complex orchestration only reaches for the Motion library. Every animation is
+gated by `--cy-motion` and has a `prefers-reduced-motion` path.
+
+### 6 · Honest states are designed
+
+`EmptyState`, `ErrorState`, `LoadingState` are components, not afterthoughts.
+Never fake data; never a blank apology; never a dark-pattern timer.
+
+### 7 · Every story is a test
+
+Stories render as unit tests via the portable-stories harness. Interaction
+tests drive real behavior. a11y runs on every story (`a11y.test: 'error'`).
+Writing the demo _is_ writing the proof.
+
+### 8 · Diagrams read the grammar, not colors
+
+`grammarFor(theme)` resolves node silhouette, edge voice, and grid from
+tokens. Same model, different world.
+
+---
+
+<div
+  style={{
+    fontFamily: 'Literata, serif',
+    fontStyle: 'italic',
+    color: 'var(--cy-ink-muted, #5f5a50)',
+  }}
+>
+  World-class is the floor — not functional, not "good enough," but impactful, emotional, delivered
+  with deliberate consistency.
+</div>

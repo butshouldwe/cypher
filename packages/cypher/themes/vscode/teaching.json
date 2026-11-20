@@ -1,0 +1,83 @@
+{
+  "name": "Cypher — Teaching — Clearroom",
+  "type": "light",
+  "colors": {
+    "editor.background": "#f7f5ee",
+    "editor.foreground": "#20211c",
+    "editorLineNumber.foreground": "#6f7066",
+    "editorCursor.foreground": "#2d7a58",
+    "editor.selectionBackground": "#ddeee5",
+    "editor.lineHighlightBackground": "#fdfcf6",
+    "editorWhitespace.foreground": "rgba(32, 33, 28, 0.05)",
+    "sideBar.background": "#fdfcf6",
+    "sideBar.foreground": "#45463f",
+    "activityBar.background": "#ebe8dd",
+    "activityBar.foreground": "#2d7a58",
+    "statusBar.background": "#2d7a58",
+    "statusBar.foreground": "#fdfcf6",
+    "titleBar.activeBackground": "#fdfcf6",
+    "titleBar.activeForeground": "#20211c",
+    "tab.activeBackground": "#f7f5ee",
+    "tab.activeForeground": "#20211c",
+    "tab.inactiveBackground": "#fdfcf6",
+    "panel.background": "#fdfcf6",
+    "terminal.background": "#f0ede2",
+    "terminal.foreground": "#20211c",
+    "button.background": "#2d7a58",
+    "button.foreground": "#fdfcf6",
+    "focusBorder": "#2d7a58",
+    "list.activeSelectionBackground": "#ebe8dd",
+    "list.hoverBackground": "#fdfcf6"
+  },
+  "tokenColors": [
+    {
+      "scope": ["comment"],
+      "settings": {
+        "foreground": "#6f7066",
+        "fontStyle": "italic"
+      }
+    },
+    {
+      "scope": ["string"],
+      "settings": {
+        "foreground": "#45463f"
+      }
+    },
+    {
+      "scope": ["keyword", "storage.type", "storage.modifier"],
+      "settings": {
+        "foreground": "#215f44"
+      }
+    },
+    {
+      "scope": ["constant.numeric", "constant.language"],
+      "settings": {
+        "foreground": "#215f44"
+      }
+    },
+    {
+      "scope": ["entity.name.function", "support.function"],
+      "settings": {
+        "foreground": "#215f44"
+      }
+    },
+    {
+      "scope": ["variable", "support.variable"],
+      "settings": {
+        "foreground": "#45463f"
+      }
+    },
+    {
+      "scope": ["entity.name.tag"],
+      "settings": {
+        "foreground": "#2d7a58"
+      }
+    },
+    {
+      "scope": ["entity.name.type", "support.type", "support.class"],
+      "settings": {
+        "foreground": "#215f44"
+      }
+    }
+  ]
+}

@@ -1,0 +1,64 @@
+<style>
+  /* Docs story blocks follow the active theme's canvas. Without this the
+     blocks stay Storybook-white while components paint theme ink — under
+     the dark default that rendered ghost buttons at 1.15:1. */
+  .docs-story,
+  .sbdocs .sb-story {
+    background: var(--cy-surface-canvas);
+  }
+  /* Docs (MDX) prose polish — tables, code, headings in the Cypher voice. */
+  .sbdocs.sbdocs-content {
+    font-family: 'Literata', Georgia, serif;
+    --sb-fg: #1c1a15;
+  }
+  .sbdocs table {
+    border-collapse: collapse;
+    width: 100%;
+    margin: 1.25rem 0;
+    font-size: 0.9rem;
+    font-family: 'Literata', Georgia, serif;
+    box-shadow:
+      0 1px 2px rgba(28, 26, 21, 0.05),
+      0 6px 16px rgba(28, 26, 21, 0.05);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  .sbdocs table thead th {
+    background: #f1eee4;
+    border-bottom: 1.5px solid #a89f8e;
+    text-align: left;
+    padding: 9px 14px;
+    font-family: 'Red Hat Mono', monospace;
+    font-size: 0.64rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #5f5a50;
+  }
+  .sbdocs table td {
+    border-bottom: 1px solid #e4ddcd;
+    padding: 8px 14px;
+    vertical-align: top;
+    color: #43403a;
+  }
+  .sbdocs table tr:last-child td {
+    border-bottom: 0;
+  }
+  .sbdocs table tbody tr:nth-child(even) td {
+    background: #faf7ec;
+  }
+  .sbdocs table code,
+  .sbdocs code {
+    font-family: 'Red Hat Mono', monospace;
+    font-size: 0.82em;
+    background: #f1eee4;
+    border: 1px solid #d9d2c2;
+    border-radius: 5px;
+    padding: 0.06em 0.36em;
+  }
+  .sbdocs h1,
+  .sbdocs h2,
+  .sbdocs h3 {
+    font-family: 'Literata', Georgia, serif;
+    letter-spacing: -0.01em;
+  }
+</style>

@@ -1,0 +1,1747 @@
+@import 'tailwindcss';
+@source './';
+@import './tokens/themes.gen.css';
+@import './tokens/tailwind-theme.gen.css';
+
+@layer base {
+  body {
+    background-color: var(--cy-surface-canvas);
+    color: var(--cy-ink);
+    font-family: var(--cy-font-body);
+    font-optical-sizing: auto;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    background-image: var(--cy-texture-image);
+    background-size: var(--cy-texture-size);
+  }
+
+  ::selection {
+    background: var(--cy-accent-soft);
+    color: var(--cy-ink);
+  }
+
+  :focus-visible {
+    outline: none;
+    box-shadow: var(--cy-focus-ring);
+    border-radius: var(--cy-radius-focus);
+  }
+}
+
+/* Indeterminate progress sweep (reduced-motion callers disable via utility) */
+@keyframes cy-indeterminate {
+  0% {
+    margin-inline-start: -35%;
+  }
+  100% {
+    margin-inline-start: 100%;
+  }
+}
+
+/* AI-state motion: the agent's pulse, shimmering thought, arriving ink */
+@keyframes cy-think-pulse {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.35;
+    transform: scale(0.8);
+  }
+}
+@keyframes cy-shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+@keyframes cy-caret {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0;
+  }
+}
+
+/* Expressive tier: beam lap, marquee band, scroll-driven parallax */
+@keyframes cy-beam {
+  to {
+    transform: rotate(1turn);
+  }
+}
+/* Border-beam comet: a bright dash travels the normalized (pathLength=100) perimeter */
+@keyframes cy-beam-travel {
+  to {
+    stroke-dashoffset: -100;
+  }
+}
+/* Orbital electron: rides the motion-path ellipse */
+@keyframes cy-orbit {
+  to {
+    offset-distance: 100%;
+  }
+}
+@keyframes cy-marquee {
+  to {
+    transform: translateX(calc(-100% - var(--marquee-gap, 3rem)));
+  }
+}
+@keyframes cy-parallax {
+  from {
+    transform: translateY(calc(var(--parallax-depth, 0.3) * -60px));
+  }
+  to {
+    transform: translateY(calc(var(--parallax-depth, 0.3) * 60px));
+  }
+}
+
+/*
+ * Runtime density — a mode, not a theme (Atlassian/Ant lesson). Set
+ * data-density on any subtree; rhythm tokens (--cy-stack*, --cy-section-
+ * block) re-resolve through --cy-density. Gutters and the 44px target
+ * floor do not shrink.
+ */
+[data-density='cozy'] {
+  --cy-density: 1;
+}
+[data-density='compact'] {
+  --cy-density: 0.8;
+}
+
+/*
+ * Pixelate — the 3D tile cascade. JS writes --px-x/--px-y (pointer ratios)
+ * and per-tile --tx/--ty/--jx/--jy/--jz once; CSS hypot() derives each
+ * tile's distance from the pointer for its delay (nearest first), lift and
+ * scale (small near the pointer → large outward). Transform/opacity only.
+ * Reduced motion: the pixelated state still applies — instantly, no wave.
+ */
+[data-cy-pixelate] {
+  perspective: 800px;
+}
+[data-cy-pixelate] .cy-pixelate-tile {
+  --px-d: hypot(calc(var(--tx, 0.5) - var(--px-x, 0.5)), calc(var(--ty, 0.5) - var(--px-y, 0.5)));
+  opacity: 0;
+  transition:
+    transform var(--cy-dur-base) var(--cy-ease),
+    opacity var(--cy-dur-base) var(--cy-ease);
+  transition-delay: calc(var(--px-d) * 0.4s);
+}
+[data-cy-pixelate][data-pixelated='true'] .cy-pixelate-tile {
+  opacity: 1;
+  /* Promote only while the cascade is live, so 400 idle tiles never each hold a layer. */
+  will-change: transform, opacity;
+  transform: rotateX(calc(var(--jx, 0) * 22deg)) rotateY(calc(var(--jy, 0) * 22deg))
+    translateZ(calc((0.15 + var(--px-d) * 0.75 + var(--jz, 0) * 0.25) * 56px))
+    scale(calc(0.55 + var(--px-d) * 0.65));
+}
+[data-cy-pixelate] img {
+  transition:
+    opacity var(--cy-dur-base) var(--cy-ease),
+    filter var(--cy-dur-base) var(--cy-ease);
+}
+[data-cy-pixelate][data-pixelated='true'] img {
+  opacity: 0.22;
+  filter: saturate(0.55);
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-cy-pixelate] .cy-pixelate-tile,
+  [data-cy-pixelate] img {
+    transition: none;
+  }
+  /* Drop the 3D lift: the pixelated state resolves to a flat, static mosaic. */
+  [data-cy-pixelate][data-pixelated='true'] .cy-pixelate-tile {
+    transform: none;
+  }
+}
+
+/*
+ * Scroll-driven pieces (TracingBeam, ContainerScroll) — CSS scroll/view
+ * timelines, zero scroll listeners. Engines without animation-timeline get
+ * the settled end state (@supports fallback); reduced motion gets it too.
+ */
+@keyframes cy-trace {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+.cy-tracing-progress {
+  transform-origin: top;
+  animation: cy-trace auto linear both;
+  animation-timeline: view();
+  animation-range: entry 20% exit 80%;
+}
+@keyframes cy-container-scroll {
+  from {
+    transform: perspective(1000px) rotateX(18deg) scale(0.92);
+  }
+  to {
+    transform: perspective(1000px) rotateX(0deg) scale(1);
+  }
+}
+.cy-container-scroll-card {
+  animation: cy-container-scroll auto var(--cy-ease) both;
+  animation-timeline: view();
+  animation-range: entry 0% cover 40%;
+}
+@supports not (animation-timeline: view()) {
+  .cy-tracing-progress,
+  .cy-container-scroll-card {
+    animation: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cy-tracing-progress,
+  .cy-container-scroll-card {
+    animation: none;
+  }
+}
+
+/*
+ * Media suite — Carousel apparatus (§4). Parallax rides a horizontal view
+ * timeline (zero scroll listeners): slides scale/fade toward the viewport
+ * edges and peak at center. Ken-Burns is opt-in ambience that pauses under
+ * pointer or keyboard attention. Engines without inline view timelines get
+ * flat slides; reduced motion stills both.
+ */
+@keyframes cy-carousel-parallax {
+  0%,
+  100% {
+    opacity: 0.55;
+    transform: scale(0.92);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+[data-carousel][data-parallax] .cy-carousel-slide {
+  animation: cy-carousel-parallax auto linear both;
+  animation-timeline: view(inline);
+}
+@keyframes cy-ken-burns {
+  from {
+    transform: scale(1.02);
+    transform-origin: 32% 38%;
+  }
+  to {
+    transform: scale(1.09) translate(1.2%, -0.8%);
+    transform-origin: 32% 38%;
+  }
+}
+[data-carousel][data-kenburns] .cy-carousel-slide :is(img, video) {
+  animation: cy-ken-burns 14s var(--cy-ease) infinite alternate;
+}
+/* :active pauses on pointer/touch-hold too, so touch users (no hover) can stop the drift */
+[data-carousel][data-kenburns]:is(:hover, :focus-within, :active)
+  .cy-carousel-slide
+  :is(img, video) {
+  animation-play-state: paused;
+}
+@supports not (animation-timeline: view()) {
+  [data-carousel][data-parallax] .cy-carousel-slide {
+    animation: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-carousel][data-parallax] .cy-carousel-slide,
+  [data-carousel][data-kenburns] .cy-carousel-slide :is(img, video) {
+    animation: none;
+  }
+}
+
+/*
+ * Media suite — Lightbox chrome (§4). The dark room is the base; themes
+ * retint the room (--cy-lb-* vars) and dress the frame. Both portal
+ * siblings (backdrop + popup) carry the vars. Theme selectors assume
+ * data-theme on an ancestor of the portal (the app root).
+ */
+.cy-lightbox,
+.cy-lightbox-backdrop {
+  /* Scrim alpha rides the transparency gate: 0.88 normally, fully opaque
+     when the gate reads 0 — a zeroed blur must not leave page bleed-through
+     (Lyra review of #142, P2-1). */
+  --cy-lb-scrim: oklch(14.5% 0.01 260 / calc(1 - 0.12 * var(--cy-transparency)));
+  --cy-lb-chrome: oklch(93% 0.005 260);
+  --cy-lb-chrome-soft: oklch(74% 0.01 260);
+  --cy-lb-line: oklch(50% 0.01 260 / 0.5);
+}
+
+/* hermes — the Illuminated gold bezel: the plate sits in gilt light */
+[data-theme='hermes'] .cy-lightbox {
+  --cy-lb-chrome: color-mix(in oklab, var(--cy-accent) 70%, white);
+  --cy-lb-line: color-mix(in oklab, var(--cy-accent) 40%, transparent);
+}
+[data-theme='hermes'] .cy-lightbox .cy-lightbox-frame {
+  outline: 1px solid color-mix(in oklab, var(--cy-accent) 65%, transparent);
+  outline-offset: 6px;
+  box-shadow:
+    0 0 0 2px color-mix(in oklab, var(--cy-accent) 22%, transparent),
+    0 0 44px -12px var(--cy-accent);
+}
+
+/* crt-rain — shutter-blink open: the tube blinks awake, then phosphor halo */
+@keyframes cy-lb-shutter {
+  0% {
+    clip-path: inset(49% 0);
+    filter: brightness(2.6);
+  }
+  55% {
+    clip-path: inset(38% 0);
+    filter: brightness(1.9);
+  }
+  100% {
+    clip-path: inset(0 0);
+    filter: brightness(1);
+  }
+}
+[data-theme='crt-rain'] .cy-lightbox {
+  animation: cy-lb-shutter 260ms var(--cy-ease) both;
+  --cy-lb-chrome: color-mix(in oklab, var(--cy-accent) 80%, white);
+  --cy-lb-line: color-mix(in oklab, var(--cy-accent) 35%, transparent);
+}
+[data-theme='crt-rain'] .cy-lightbox .cy-lightbox-frame {
+  box-shadow: 0 0 36px -8px var(--cy-accent);
+}
+
+/* architect — dimension-callout frame: witness ticks at the corners */
+[data-theme='architect'] .cy-lightbox .cy-lightbox-frame {
+  outline: 1px solid var(--cy-lb-line);
+  outline-offset: 10px;
+}
+[data-theme='architect'] .cy-lightbox .cy-lightbox-frame::after {
+  content: '';
+  position: absolute;
+  inset: -16px;
+  pointer-events: none;
+  background:
+    linear-gradient(var(--cy-lb-chrome), var(--cy-lb-chrome)) left top / 1px 12px,
+    linear-gradient(var(--cy-lb-chrome), var(--cy-lb-chrome)) left top / 12px 1px,
+    linear-gradient(var(--cy-lb-chrome), var(--cy-lb-chrome)) right top / 1px 12px,
+    linear-gradient(var(--cy-lb-chrome), var(--cy-lb-chrome)) right top / 12px 1px,
+    linear-gradient(var(--cy-lb-chrome), var(--cy-lb-chrome)) left bottom / 1px 12px,
+    linear-gradient(var(--cy-lb-chrome), var(--cy-lb-chrome)) left bottom / 12px 1px,
+    linear-gradient(var(--cy-lb-chrome), var(--cy-lb-chrome)) right bottom / 1px 12px,
+    linear-gradient(var(--cy-lb-chrome), var(--cy-lb-chrome)) right bottom / 12px 1px;
+  background-repeat: no-repeat;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-theme='crt-rain'] .cy-lightbox {
+    animation: none;
+  }
+}
+
+/*
+ * Media suite — Lightbox v2 (Argus skin, ARGUS-PRD §3.3). The ambience axis
+ * itself (planetarium/gallery) lives entirely as --cy-lbx-* custom
+ * properties set inline by lightbox-v2.variants.ts's tv() variants — this
+ * block only covers what tv() can't reach: Argus.Filmstrip renders its
+ * on-screen paging buttons content-less by design (data-argus-filmstrip-prev/
+ * -next, aria-label only, no className hook), and the v3 phone-landscape
+ * responsive rule (ARGUS-PRD §3.1) — both styled off the inherited
+ * --cy-lbx-* vars so they always match the active ambience.
+ */
+.cy-lightbox-v2 [data-argus-filmstrip-prev],
+.cy-lightbox-v2 [data-argus-filmstrip-next] {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  block-size: 1.75rem;
+  inline-size: 1.75rem;
+  cursor: pointer;
+  border-radius: var(--cy-radius-control);
+  border: 1px solid var(--cy-lbx-line);
+  background: transparent;
+  color: var(--cy-lbx-chrome);
+  font: inherit;
+  transition: border-color var(--cy-dur-fast) var(--cy-ease);
+}
+.cy-lightbox-v2 [data-argus-filmstrip-prev]:hover,
+.cy-lightbox-v2 [data-argus-filmstrip-next]:hover {
+  border-color: var(--cy-lbx-chrome);
+}
+.cy-lightbox-v2 [data-argus-filmstrip-prev]::before {
+  content: '‹';
+}
+.cy-lightbox-v2 [data-argus-filmstrip-next]::before {
+  content: '›';
+}
+.cy-lightbox-v2 [data-argus-filmstrip][data-side='left'] [data-argus-filmstrip-prev]::before,
+.cy-lightbox-v2 [data-argus-filmstrip][data-side='right'] [data-argus-filmstrip-prev]::before {
+  content: '⌃';
+}
+.cy-lightbox-v2 [data-argus-filmstrip][data-side='left'] [data-argus-filmstrip-next]::before,
+.cy-lightbox-v2 [data-argus-filmstrip][data-side='right'] [data-argus-filmstrip-next]::before {
+  content: '⌄';
+}
+
+/* Phone landscape: reclaim the row for the image, same doctrine as the
+   filmstrip-in-landscape policy ARGUS-PRD §3.1 hands to consumer CSS. */
+@media (max-height: 500px) {
+  .cy-lightbox-v2[data-orientation='landscape'] [data-argus-filmstrip] {
+    display: none;
+  }
+}
+
+/* LampHeading — the operations-room light breathes, barely */
+@keyframes cy-lamp-breathe {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.72;
+  }
+}
+
+/*
+ * ScrollProgress — reading position as a bar, on the CSS scroll() timeline.
+ * Scroll-tied state, not autonomous motion, so it stays under reduced
+ * motion; engines without scroll timelines hide it rather than lie with a
+ * full bar.
+ */
+@keyframes cy-scroll-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+.cy-scroll-progress {
+  transform-origin: left;
+  animation: cy-scroll-progress auto linear both;
+  animation-timeline: scroll(root block);
+}
+@supports not (animation-timeline: scroll()) {
+  .cy-scroll-progress {
+    display: none;
+  }
+}
+
+/*
+ * LivingMark (§Q): the ? as a prominent, material, state-bearing object.
+ * Layers: .cy-mark-track (the material) · .cy-mark-fill (progress fill,
+ * stroke-order) · .cy-mark-sweep (travelling specular) · .cy-mark-dot (the
+ * state seat) · .cy-mark-halo (pops/orbits). One contract property feeds
+ * everything: --cy-mark-progress (0-1). Effects are per-theme below; the
+ * glyph never distorts. Idle handshake selectors are written twice because
+ * data-theme may sit on :root (same element as data-idle) or on a scoped
+ * container below it.
+ */
+@property --cy-mark-progress {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+
+.cy-living-mark {
+  display: inline-block;
+  height: var(--cy-mark-size, 4rem);
+  aspect-ratio: 2 / 3;
+  overflow: visible;
+}
+.cy-mark-track {
+  fill: none;
+  stroke: var(--cy-mark-color, currentColor);
+  stroke-width: 14;
+  stroke-linecap: round;
+}
+.cy-mark-fill,
+.cy-mark-sweep {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 14;
+  stroke-linecap: round;
+}
+.cy-mark-fill {
+  stroke-dasharray: var(--cy-mark-progress, 0) 1;
+}
+.cy-mark-sweep {
+  stroke-dasharray: 0.18 2;
+  stroke-dashoffset: calc(0.18 - 1.18 * var(--cy-mark-progress, 0));
+}
+.cy-mark-dot {
+  fill: var(--cy-mark-dot, var(--cy-mark-color, currentColor));
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.cy-mark-halo {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 3;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+/* scroll channel: reading progress off the CSS scroll timeline, no listeners */
+@keyframes cy-mark-scroll {
+  from {
+    --cy-mark-progress: 0;
+  }
+  to {
+    --cy-mark-progress: 1;
+  }
+}
+.cy-living-mark[data-channel='scroll'] {
+  animation: cy-mark-scroll auto linear both;
+  animation-timeline: scroll(root block);
+}
+@supports not (animation-timeline: scroll()) {
+  .cy-living-mark[data-channel='scroll'] {
+    animation: none;
+  }
+}
+
+/*
+ * Background variant: the ? as a large, high-impact ambient graphic for
+ * heroes and section backdrops. Decorative and click-through; place it in a
+ * positioned, overflow-clipped container and let it bleed off an edge. Impact
+ * comes from scale (80vmin by default), accent ink, a bold stroke, and a broad
+ * glow; per-theme mark effects still ride the layers underneath. Dial toward a
+ * quiet watermark with --cy-mark-bg-opacity and --cy-mark-bg-ink.
+ */
+.cy-living-mark[data-variant='background'] {
+  color: var(--cy-mark-bg-ink, var(--cy-accent));
+  opacity: var(--cy-mark-bg-opacity, 1);
+  pointer-events: none;
+  filter: drop-shadow(
+    0 0 calc(var(--cy-mark-size, 80vmin) * 0.05)
+      color-mix(in oklab, var(--cy-accent) 45%, transparent)
+  );
+}
+.cy-living-mark[data-variant='background'] .cy-mark-track {
+  stroke-width: 16;
+}
+
+/* ---- hermes · Signal shimmer: light down a wire; scroll drives the sweep */
+[data-theme='hermes'] .cy-mark-sweep {
+  stroke: color-mix(in srgb, var(--cy-accent) 55%, white);
+  filter: drop-shadow(0 0 5px var(--cy-accent));
+}
+@keyframes cy-mark-sweep-travel {
+  from {
+    stroke-dashoffset: 0.18;
+  }
+  to {
+    stroke-dashoffset: -1;
+  }
+}
+[data-theme='hermes'] .cy-living-mark:hover .cy-mark-sweep {
+  animation: cy-mark-sweep-travel 1.1s var(--cy-ease, ease-in-out) infinite;
+}
+
+/* Idle theatre: ease the veil in (and out on wake) instead of popping in.
+   Keyframes fire on mount; a plain transition wouldn't. Reduced-motion snaps. */
+.cy-idle-stage[data-state='on'] {
+  animation: cy-idle-in var(--cy-dur-slow, 760ms) var(--cy-ease, cubic-bezier(0.33, 1, 0.68, 1))
+    both;
+}
+.cy-idle-stage[data-state='waking'] {
+  animation: cy-idle-out var(--cy-dur-base, 320ms) var(--cy-ease, cubic-bezier(0.33, 1, 0.68, 1))
+    both;
+}
+@keyframes cy-idle-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes cy-idle-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cy-idle-stage[data-state='on'],
+  .cy-idle-stage[data-state='waking'] {
+    animation: none;
+  }
+}
+[data-theme='hermes'] .cy-mark-dot {
+  fill: var(--cy-accent);
+}
+/* idle handshake: the signal settles to a carrier hum */
+[data-theme='hermes'][data-idle='first'] .cy-mark-sweep,
+[data-idle='first'] [data-theme='hermes'] .cy-mark-sweep {
+  opacity: 0.45;
+  filter: none;
+}
+
+/* ---- core · Ink glisten: wet sheen once on load, stroke fills with reading */
+[data-theme='core'] .cy-mark-track {
+  stroke: color-mix(in srgb, var(--cy-ink) 55%, transparent);
+}
+[data-theme='core'] .cy-mark-fill {
+  stroke: var(--cy-accent-deep);
+}
+[data-theme='core'] .cy-mark-sweep {
+  stroke: color-mix(in srgb, white 65%, var(--cy-ink));
+  animation: cy-mark-sweep-travel 1.8s var(--cy-ease-settle, ease-out) 0.3s 1 both;
+}
+@keyframes cy-mark-breathe {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.1);
+  }
+}
+[data-theme='core'] .cy-mark-dot {
+  fill: var(--cy-accent);
+  /* a calm ~50bpm */
+  animation: cy-mark-breathe 1.2s ease-in-out infinite;
+}
+[data-theme='core'][data-idle='first'] .cy-mark-dot,
+[data-idle='first'] [data-theme='core'] .cy-mark-dot {
+  animation-duration: 2.4s;
+}
+
+/* ---- crt-rain · Phosphor bloom: one stop brighter, scanline pass, rare glitch */
+[data-theme='crt-rain'] .cy-mark-track {
+  stroke: var(--cy-accent);
+  filter: drop-shadow(0 0 4px color-mix(in srgb, var(--cy-accent) 75%, transparent))
+    brightness(1.25);
+}
+@keyframes cy-mark-scanline {
+  0%,
+  90% {
+    stroke-dashoffset: 0.18;
+  }
+  100% {
+    stroke-dashoffset: -1;
+  }
+}
+[data-theme='crt-rain'] .cy-mark-sweep {
+  stroke: color-mix(in srgb, white 70%, var(--cy-accent));
+  stroke-dasharray: 0.05 2;
+  animation: cy-mark-scanline 7s linear infinite;
+}
+@keyframes cy-mark-cursor {
+  0%,
+  49% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+[data-theme='crt-rain'] .cy-mark-dot {
+  fill: var(--cy-accent);
+  animation: cy-mark-cursor 1.1s step-end infinite;
+}
+@keyframes cy-mark-glitch {
+  0%,
+  96.4%,
+  97.6%,
+  100% {
+    transform: translate(0, 0);
+  }
+  96.8% {
+    transform: translate(-1.5px, 1px);
+  }
+  97.2% {
+    transform: translate(1.5px, -0.5px);
+  }
+}
+[data-theme='crt-rain'] .cy-living-mark {
+  animation: cy-mark-glitch 11s step-end infinite;
+}
+/* idle handshake: it rains inside the glyph */
+@keyframes cy-mark-rain {
+  from {
+    stroke-dashoffset: 0;
+  }
+  to {
+    stroke-dashoffset: -0.48;
+  }
+}
+[data-theme='crt-rain'][data-idle='first'] .cy-mark-fill,
+[data-idle='first'] [data-theme='crt-rain'] .cy-mark-fill {
+  stroke: color-mix(in srgb, var(--cy-accent) 40%, transparent);
+  stroke-dasharray: 0.06 0.1;
+  animation: cy-mark-rain 1.6s linear infinite;
+}
+
+/* ---- creation-engine · Ember breathing: forge-glow in the stroke */
+@keyframes cy-mark-ember {
+  0%,
+  100% {
+    filter: drop-shadow(0 0 3px color-mix(in srgb, var(--cy-accent) 60%, transparent));
+  }
+  50% {
+    filter: drop-shadow(0 0 9px color-mix(in srgb, var(--cy-accent) 85%, transparent))
+      brightness(1.15);
+  }
+}
+[data-theme='creation-engine'] .cy-mark-track {
+  stroke: var(--cy-accent);
+  animation: cy-mark-ember 3.4s ease-in-out infinite;
+}
+@keyframes cy-mark-spark {
+  from {
+    transform: scale(1);
+    opacity: 1;
+    stroke-width: 3;
+  }
+  to {
+    transform: scale(2.4);
+    opacity: 0;
+    stroke-width: 0.5;
+  }
+}
+/* sparks drift from the dot on interaction */
+[data-theme='creation-engine'] .cy-living-mark:active .cy-mark-halo {
+  stroke: var(--cy-accent);
+  animation: cy-mark-spark 0.7s var(--cy-ease, ease-out) 1;
+}
+/* smolders hotter at idle */
+[data-theme='creation-engine'][data-idle='first'] .cy-mark-track,
+[data-idle='first'] [data-theme='creation-engine'] .cy-mark-track {
+  animation-duration: 1.8s;
+}
+
+/* ---- bubblegum · Candy gloss: pointer-positioned specular, jelly wobble, pop */
+[data-theme='bubblegum'] .cy-mark-sweep {
+  stroke: color-mix(in srgb, white 85%, var(--cy-accent));
+  stroke-dasharray: 0.12 2;
+  stroke-dashoffset: calc(
+    0.15 - 0.5 * var(--live-local-pointer-x-ratio, 0.4) - 0.5 *
+      var(--live-local-pointer-y-ratio, 0.2)
+  );
+}
+@keyframes cy-mark-jelly {
+  0%,
+  100% {
+    stroke-width: 14;
+  }
+  33% {
+    stroke-width: 15.5;
+  }
+  66% {
+    stroke-width: 13;
+  }
+}
+[data-theme='bubblegum'] .cy-living-mark:hover .cy-mark-sweep {
+  animation: cy-mark-jelly 0.9s ease-in-out infinite;
+}
+@keyframes cy-mark-pop {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.35);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+[data-theme='bubblegum'] .cy-living-mark:active .cy-mark-dot {
+  animation: cy-mark-pop 0.35s var(--cy-ease-expressive, ease-out) 1;
+}
+[data-theme='bubblegum'] .cy-living-mark:active .cy-mark-halo {
+  stroke: color-mix(in srgb, white 60%, var(--cy-accent));
+  animation: cy-mark-spark 0.5s ease-out 1;
+}
+
+/* ---- cypher · Stage light: a lit sign holding steady under the ring lights */
+@keyframes cy-mark-neon {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.82;
+  }
+}
+[data-theme='cypher'] .cy-mark-track {
+  stroke: var(--cy-accent);
+  filter: drop-shadow(0 0 6px color-mix(in srgb, var(--cy-accent) 55%, transparent));
+  animation: cy-mark-neon 3.6s ease-in-out infinite;
+}
+[data-theme='cypher'] .cy-mark-dot {
+  /* the decision light, held bright */
+  fill: var(--cy-accent-deep);
+  filter: drop-shadow(0 0 5px color-mix(in srgb, var(--cy-accent) 60%, transparent));
+}
+
+/* ---- architect · Live trace: a telemetry blip runs the curl on the glass */
+[data-theme='architect'] .cy-mark-track {
+  stroke: color-mix(in srgb, var(--cy-ink) 42%, transparent);
+}
+[data-theme='architect'] .cy-mark-sweep {
+  stroke: var(--cy-accent);
+  stroke-dasharray: 0.12 2;
+  filter: drop-shadow(0 0 4px color-mix(in srgb, var(--cy-accent) 55%, transparent));
+  animation: cy-mark-sweep-travel 3.2s linear infinite;
+}
+[data-theme='architect'] .cy-mark-dot {
+  /* the plotted point */
+  fill: var(--cy-accent);
+}
+
+/* ---- teaching · Morning light: the calmest world, a slow warm glow rest */
+@keyframes cy-mark-daylight {
+  0%,
+  100% {
+    filter: drop-shadow(0 1px 4px color-mix(in srgb, var(--cy-accent) 12%, transparent));
+  }
+  50% {
+    filter: drop-shadow(0 1px 9px color-mix(in srgb, var(--cy-accent) 26%, transparent));
+  }
+}
+[data-theme='teaching'] .cy-mark-track {
+  stroke: var(--cy-ink);
+}
+[data-theme='teaching'] .cy-mark-dot {
+  fill: var(--cy-accent);
+}
+[data-theme='teaching'] .cy-living-mark {
+  /* a fixed warmth at rest; the keyframe breathes it when motion is allowed */
+  filter: drop-shadow(0 1px 5px color-mix(in srgb, var(--cy-accent) 16%, transparent));
+  animation: cy-mark-daylight 6.5s ease-in-out infinite;
+}
+
+/* ---- marble-circuit · Chrome glint: a cool specular glides over lapis inlay */
+[data-theme='marble-circuit'] .cy-mark-track {
+  /* lapis inlay set in the marble */
+  stroke: var(--cy-accent);
+}
+[data-theme='marble-circuit'] .cy-mark-sweep {
+  /* polished chrome catching the light */
+  stroke: color-mix(in srgb, white 78%, var(--cy-accent));
+  stroke-dasharray: 0.16 2;
+  animation: cy-mark-sweep-travel 4.6s var(--cy-ease-settle, ease-in-out) infinite;
+}
+[data-theme='marble-circuit'] .cy-mark-dot {
+  fill: var(--cy-accent);
+}
+
+/* ---- daydream · Drift: the mark floats, a soft haze pooling beneath it */
+@keyframes cy-mark-drift {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-3px);
+  }
+}
+[data-theme='daydream'] .cy-mark-track {
+  stroke: var(--cy-ink);
+}
+[data-theme='daydream'] .cy-mark-dot {
+  fill: var(--cy-accent);
+}
+[data-theme='daydream'] .cy-living-mark {
+  filter: drop-shadow(0 5px 12px color-mix(in srgb, var(--cy-accent) 22%, transparent));
+  /* a smooth dreamy hover, not the world's springy bounce: drift, not pop */
+  animation: cy-mark-drift 4.8s ease-in-out infinite;
+}
+
+/*
+ * Reduced motion: presence survives, motion does not. The mark composes into
+ * one still, deliberate pose: every autonomous layer animation dies and the
+ * sweep settles as a single specular on the upper-left shoulder, where light
+ * naturally catches the bowl. This is the pose Chromatic captures, so it is
+ * tuned to read as finished, not merely paused. The [data-theme] variant
+ * outranks the per-theme sweep rules so all ten worlds land the same still
+ * glint. The scroll channel stays alive (scroll-tied state, not autonomous
+ * motion; the ScrollProgress precedent).
+ */
+@media (prefers-reduced-motion: reduce) {
+  .cy-living-mark:not([data-channel='scroll']),
+  .cy-living-mark path,
+  .cy-living-mark circle {
+    animation: none !important;
+  }
+  [data-theme] .cy-living-mark .cy-mark-sweep,
+  .cy-living-mark .cy-mark-sweep {
+    stroke-dasharray: 0.15 2;
+    stroke-dashoffset: -0.11;
+    opacity: 0.55;
+  }
+}
+
+/* ---- deco-pixel-engine · Marquee chase: bulbs run the stroke */
+[data-theme='deco-pixel-engine'] .cy-mark-track {
+  stroke: color-mix(in srgb, var(--cy-accent) 40%, transparent);
+}
+@keyframes cy-mark-marquee {
+  from {
+    stroke-dashoffset: 0;
+  }
+  to {
+    stroke-dashoffset: -0.12;
+  }
+}
+[data-theme='deco-pixel-engine'] .cy-mark-fill {
+  stroke: var(--cy-accent);
+  stroke-dasharray: 0.04 0.08;
+  animation: cy-mark-marquee 0.9s steps(6) infinite;
+}
+[data-theme='deco-pixel-engine'] .cy-mark-dot {
+  /* the last bulb, always lit */
+  fill: var(--cy-accent);
+  filter: drop-shadow(0 0 6px color-mix(in srgb, var(--cy-accent) 70%, transparent));
+}
+/* idle handshake: the chase slows to a heartbeat */
+[data-theme='deco-pixel-engine'][data-idle='first'] .cy-mark-fill,
+[data-idle='first'] [data-theme='deco-pixel-engine'] .cy-mark-fill {
+  animation-duration: 3.6s;
+}
+
+/* ---- living-protocol · Leaf-buds: the stroke sprouts at idle, dew on the dot */
+[data-theme='living-protocol'] .cy-mark-track {
+  stroke: color-mix(in srgb, var(--cy-ink) 70%, transparent);
+}
+[data-theme='living-protocol'] .cy-mark-dot {
+  fill: var(--cy-accent);
+}
+[data-theme='living-protocol'] .cy-mark-sweep {
+  stroke: color-mix(in srgb, white 40%, var(--cy-accent));
+}
+@keyframes cy-mark-sprout {
+  from {
+    stroke-dasharray: 0 1;
+  }
+  to {
+    stroke-dasharray: 0.3 1;
+  }
+}
+[data-theme='living-protocol'][data-idle='first'] .cy-mark-fill,
+[data-idle='first'] [data-theme='living-protocol'] .cy-mark-fill {
+  stroke: var(--cy-accent);
+  animation: cy-mark-sprout 6s var(--cy-ease-settle, ease-out) both;
+}
+
+/* ---- pearl-protocol · Nacre sheen: pointer-driven y2k chrome rainbow */
+[data-theme='pearl-protocol'] .cy-mark-track {
+  stroke: color-mix(in srgb, var(--cy-ink) 78%, transparent);
+}
+[data-theme='pearl-protocol'] .cy-mark-sweep {
+  stroke: color-mix(in srgb, white 55%, var(--cy-accent));
+  stroke-dasharray: 0.22 2;
+  stroke-dashoffset: calc(
+    0.2 - 0.6 * var(--live-local-pointer-x-ratio, 0.45) - 0.4 *
+      var(--live-local-pointer-y-ratio, 0.3)
+  );
+  filter: hue-rotate(calc(var(--live-local-pointer-x-ratio, 0.5) * 160deg)) saturate(1.4);
+}
+[data-theme='pearl-protocol'] .cy-mark-dot {
+  /* the seed pearl */
+  fill: color-mix(in srgb, white 40%, var(--cy-accent));
+}
+
+/* ---- tension-press · Letterpress deboss: impression deepens with scroll */
+[data-theme='tension-press'] .cy-mark-track {
+  stroke: var(--cy-ink);
+  filter: drop-shadow(0 calc(1px + var(--cy-mark-progress, 0) * 1.5px) 0 rgba(250, 247, 238, 0.7))
+    drop-shadow(0 calc(-0.5px - var(--cy-mark-progress, 0) * 1px) 0 rgba(20, 18, 16, 0.4));
+}
+[data-theme='tension-press'] .cy-mark-dot {
+  /* the full stop the press hits hardest */
+  fill: var(--cy-accent);
+}
+
+/* ---- audit-planetarium · The orbital: the dot is a small body around the curl */
+@keyframes cy-mark-orbit {
+  from {
+    transform: rotate(0turn);
+  }
+  to {
+    transform: rotate(1turn);
+  }
+}
+[data-theme='audit-planetarium'] .cy-mark-track {
+  stroke: color-mix(in srgb, var(--cy-ink) 88%, transparent);
+}
+[data-theme='audit-planetarium'] .cy-mark-dot {
+  fill: var(--cy-accent);
+  transform-box: view-box;
+  transform-origin: 50px 45px;
+  animation: cy-mark-orbit 26s linear infinite;
+}
+/* reading surfaces: the orbit unwinds with progress and docks home at page end */
+[data-theme='audit-planetarium'] .cy-living-mark[data-channel='scroll'] .cy-mark-dot {
+  animation: none;
+  transform: rotate(calc(-1turn * (1 - var(--cy-mark-progress, 0))));
+}
+/* idle handshake: the orbit slows toward the long exposure */
+[data-theme='audit-planetarium'][data-idle='first'] .cy-mark-dot,
+[data-idle='first'] [data-theme='audit-planetarium'] .cy-mark-dot {
+  animation-duration: 52s;
+}
+
+/* DaydreamTheatre — clouds cross in front; transform-only drift */
+@keyframes cy-daydream-drift {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(calc(100vw + 140vmin));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cy-daydream-cloud {
+    animation: none !important;
+  }
+}
+
+/* ---- single-source · Candle caustic: the mark is the light source */
+[data-theme='single-source'] .cy-mark-track {
+  stroke: var(--cy-ink);
+  filter: drop-shadow(0 0 10px color-mix(in srgb, var(--cy-accent) 45%, transparent))
+    drop-shadow(0 0 32px color-mix(in srgb, var(--cy-accent) 22%, transparent));
+}
+@keyframes cy-mark-flame {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  47% {
+    opacity: 0.92;
+  }
+  52% {
+    opacity: 1;
+  }
+  81% {
+    opacity: 0.96;
+  }
+}
+[data-theme='single-source'] .cy-mark-dot {
+  /* the flame seat */
+  fill: var(--cy-accent);
+  filter: drop-shadow(0 0 8px color-mix(in srgb, var(--cy-accent) 65%, transparent));
+  animation: cy-mark-flame 5.2s ease-in-out infinite;
+}
+[data-theme='single-source'][data-idle='first'] .cy-mark-track,
+[data-idle='first'] [data-theme='single-source'] .cy-mark-track {
+  /* the light settles lower */
+  filter: drop-shadow(0 0 6px color-mix(in srgb, var(--cy-accent) 30%, transparent));
+}
+
+/* ---- riso-proof · Misregistration breath: two ink layers drift and re-register */
+@keyframes cy-mark-misregister {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  50% {
+    transform: translate(1px, -1px);
+  }
+}
+@keyframes cy-mark-misregister-b {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  50% {
+    transform: translate(-1px, 1px);
+  }
+}
+[data-theme='riso-proof'] .cy-mark-track {
+  stroke: var(--cy-ink);
+}
+[data-theme='riso-proof'] .cy-mark-fill {
+  /* the blue plate, printed slightly off */
+  stroke: rgba(47, 107, 255, 0.55);
+  stroke-dasharray: none;
+  animation: cy-mark-misregister 7s ease-in-out infinite;
+}
+[data-theme='riso-proof'] .cy-mark-sweep {
+  /* the pink plate breathes the other way */
+  stroke: rgba(255, 90, 165, 0.4);
+  stroke-dasharray: none;
+  stroke-dashoffset: 0;
+  animation: cy-mark-misregister-b 7s ease-in-out infinite;
+}
+[data-theme='riso-proof'] .cy-mark-dot {
+  /* a registration target */
+  fill: var(--cy-accent);
+}
+
+/* ---- frequency-cloister · Standing wave: the mark is the signal source */
+@keyframes cy-mark-ring {
+  0%,
+  100% {
+    filter: drop-shadow(0 0 6px color-mix(in srgb, var(--cy-accent) 40%, transparent));
+  }
+  50% {
+    filter: drop-shadow(0 0 16px color-mix(in srgb, var(--cy-accent) 65%, transparent));
+  }
+}
+[data-theme='frequency-cloister'] .cy-mark-track {
+  stroke: var(--cy-ink);
+  animation: cy-mark-ring 5.6s ease-in-out infinite;
+}
+[data-theme='frequency-cloister'] .cy-mark-dot {
+  /* the fundamental */
+  fill: var(--cy-accent);
+}
+[data-theme='frequency-cloister'][data-idle='first'] .cy-mark-track,
+[data-idle='first'] [data-theme='frequency-cloister'] .cy-mark-track {
+  /* room tone drops 3dB */
+  animation-duration: 11s;
+}
+
+/* CoreTheatre — marginalia draw in, hold, fade, re-trace (12s cycle) */
+@keyframes cy-workshop-trace {
+  0% {
+    stroke-dasharray: 0 1;
+    opacity: 0;
+  }
+  6% {
+    opacity: 1;
+  }
+  16% {
+    stroke-dasharray: 1 1;
+    opacity: 1;
+  }
+  72% {
+    stroke-dasharray: 1 1;
+    opacity: 0.85;
+  }
+  86%,
+  100% {
+    stroke-dasharray: 1 1;
+    opacity: 0;
+  }
+}
+.cy-workshop-mark {
+  stroke-dasharray: 0 1;
+  opacity: 0;
+  animation: cy-workshop-trace 12s var(--cy-ease-settle, ease-out) infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .cy-workshop-mark {
+    animation: none !important;
+  }
+}
+
+/* ---- argument-transit · Transit beacon blink */
+@keyframes cy-mark-beacon {
+  0%,
+  8% {
+    opacity: 1;
+  }
+  12%,
+  100% {
+    opacity: 1;
+  }
+  9%,
+  11% {
+    opacity: 0.25;
+  }
+}
+[data-theme='argument-transit'] .cy-mark-track {
+  stroke: var(--cy-ink);
+}
+[data-theme='argument-transit'] .cy-mark-dot {
+  /* the station beacon on the service cadence */
+  fill: var(--cy-accent);
+  animation: cy-mark-beacon 4s linear infinite;
+}
+[data-theme='argument-transit'][data-idle='first'] .cy-mark-dot,
+[data-idle='first'] [data-theme='argument-transit'] .cy-mark-dot {
+  /* night-service cadence */
+  animation-duration: 9s;
+}
+
+/* ---- field-systems · Surveyor-flag flutter with tick marks */
+[data-theme='field-systems'] .cy-mark-track {
+  stroke: var(--cy-ink);
+}
+[data-theme='field-systems'] .cy-mark-fill {
+  /* tick marks run the curl like a measuring tape */
+  stroke: var(--cy-accent);
+  stroke-dasharray: 0.012 0.088;
+  opacity: 0.85;
+}
+@keyframes cy-mark-flutter {
+  0%,
+  86%,
+  100% {
+    transform: skewX(0deg);
+  }
+  90% {
+    transform: skewX(-7deg);
+  }
+  94% {
+    transform: skewX(5deg);
+  }
+  97% {
+    transform: skewX(-2deg);
+  }
+}
+[data-theme='field-systems'] .cy-mark-dot {
+  /* the flag planted at the claim */
+  fill: var(--cy-accent);
+  animation: cy-mark-flutter 6s ease-in-out infinite;
+}
+
+/*
+ * OrbitalAtom (expressive) is the "many worlds" mark: a nucleus with electrons
+ * riding tilted elliptical orbits on the CSS motion path (cy-orbit, defined
+ * above). Per-instance values arrive as inline custom properties: --cy-orbit-
+ * path (the shared ellipse, set on the root and inherited) and --cy-orbit-dur /
+ * -delay / -rest (per electron). Animation is offset-distance only, which is
+ * compositor-friendly and never triggers layout.
+ *
+ * The still frame (reduced motion, or the [data-paused] prop) parks each
+ * electron at its designed --cy-orbit-rest so the composition holds, instead of
+ * snapping to a random phase. Every world re-pigments through currentColor to
+ * --cy-accent; a few worlds below take a distinct, reduced-motion-safe signature.
+ */
+.cy-orbital-electron {
+  offset-path: var(--cy-orbit-path);
+  offset-distance: 0%;
+  animation: cy-orbit var(--cy-orbit-dur, 3s) linear infinite;
+  animation-delay: var(--cy-orbit-delay, 0s);
+}
+[data-cy-orbital][data-paused] .cy-orbital-electron {
+  animation: none;
+  offset-distance: var(--cy-orbit-rest, 25%);
+}
+@media (prefers-reduced-motion: reduce) {
+  .cy-orbital-electron {
+    animation: none;
+    offset-distance: var(--cy-orbit-rest, 25%);
+  }
+}
+
+/* Optional glow: a static accent halo on the bodies, safe under reduced motion. */
+[data-cy-orbital][data-glow] .cy-orbital-electron,
+[data-cy-orbital][data-glow] .cy-orbital-nucleus {
+  filter: drop-shadow(0 0 2.5px color-mix(in oklab, var(--cy-accent) 65%, transparent));
+}
+
+/* architect: construction lines, so the orbits read as drafted dashed guides */
+[data-theme='architect'] .cy-orbital-ring {
+  stroke-dasharray: 1.4 1.4;
+  opacity: 0.42;
+}
+/* crt-rain: phosphor bloom, the bodies glow in accent, one stop brighter */
+[data-theme='crt-rain'] .cy-orbital-electron,
+[data-theme='crt-rain'] .cy-orbital-nucleus {
+  filter: drop-shadow(0 0 3px color-mix(in oklab, var(--cy-accent) 80%, transparent))
+    brightness(1.12);
+}
+/* creation-engine: the nucleus smolders warm, a forge core */
+[data-theme='creation-engine'] .cy-orbital-nucleus {
+  filter: drop-shadow(0 0 3.5px color-mix(in oklab, var(--cy-accent) 78%, transparent));
+}
+
+/* ----------------------------------------------------------------------
+ * Idle first signs, wave 2 — the remaining worlds notice you've gone.
+ * Each handshake speaks its theme's own LivingMark signature language;
+ * all are CSS-only and stilled under reduced motion below.
+ * -------------------------------------------------------------------- */
+@keyframes cy-mark-idle-beat {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.55;
+  }
+}
+@keyframes cy-mark-idle-flutter {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  50% {
+    transform: translateX(0.7px);
+  }
+}
+@keyframes cy-mark-idle-misregister {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  50% {
+    transform: translate(0.8px, -0.5px);
+  }
+}
+@keyframes cy-mark-idle-sheen {
+  0%,
+  100% {
+    filter: hue-rotate(0deg);
+  }
+  50% {
+    filter: hue-rotate(38deg);
+  }
+}
+@keyframes cy-mark-idle-bounce {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  30% {
+    transform: translateY(-3px);
+  }
+  55% {
+    transform: translateY(0);
+  }
+  70% {
+    transform: translateY(-1px);
+  }
+}
+/* cypher: the stage light dims to a slow beat */
+[data-theme='cypher'][data-idle='first'] .cy-mark-dot,
+[data-idle='first'] [data-theme='cypher'] .cy-mark-dot {
+  animation: cy-mark-idle-beat 2.3s ease-in-out infinite;
+}
+/* architect: night shift — the live trace slows to a heartbeat blip */
+[data-theme='architect'][data-idle='first'] .cy-mark-sweep,
+[data-idle='first'] [data-theme='architect'] .cy-mark-sweep {
+  opacity: 0.35;
+}
+[data-theme='architect'][data-idle='first'] .cy-mark-dot,
+[data-idle='first'] [data-theme='architect'] .cy-mark-dot {
+  animation: cy-mark-idle-beat 3.4s ease-in-out infinite;
+}
+/* teaching: gentle breath — morning light waits patiently */
+[data-theme='teaching'][data-idle='first'] .cy-mark-dot,
+[data-idle='first'] [data-theme='teaching'] .cy-mark-dot {
+  animation: cy-mark-breathe 3.2s ease-in-out infinite;
+}
+/* marble-circuit: the chrome glint stills; the circuit hums under marble */
+[data-theme='marble-circuit'][data-idle='first'] .cy-mark-fill,
+[data-idle='first'] [data-theme='marble-circuit'] .cy-mark-fill {
+  animation: cy-mark-idle-beat 4s ease-in-out infinite;
+}
+/* bubblegum: the dot bounces on its spring, waiting to play */
+[data-theme='bubblegum'][data-idle='first'] .cy-mark-dot,
+[data-idle='first'] [data-theme='bubblegum'] .cy-mark-dot {
+  animation: cy-mark-idle-bounce 2.6s var(--cy-ease-expressive, ease-in-out) infinite;
+}
+/* daydream: the drift deepens toward the dream */
+[data-theme='daydream'][data-idle='first'] .cy-mark-fill,
+[data-idle='first'] [data-theme='daydream'] .cy-mark-fill {
+  animation: cy-mark-idle-beat 6s ease-in-out infinite;
+}
+/* field-systems: the surveyor flag flutters in site weather */
+[data-theme='field-systems'][data-idle='first'] .cy-mark-sweep,
+[data-idle='first'] [data-theme='field-systems'] .cy-mark-sweep {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: cy-mark-idle-flutter 1.8s ease-in-out infinite;
+}
+/* pearl-protocol: the nacre sheen plays over the pearl film */
+[data-theme='pearl-protocol'][data-idle='first'] .cy-mark-fill,
+[data-idle='first'] [data-theme='pearl-protocol'] .cy-mark-fill {
+  animation: cy-mark-idle-sheen 5s ease-in-out infinite;
+}
+/* riso-proof: the two inks breathe out of register overnight */
+[data-theme='riso-proof'][data-idle='first'] .cy-mark-fill,
+[data-idle='first'] [data-theme='riso-proof'] .cy-mark-fill {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: cy-mark-idle-misregister 3.4s ease-in-out infinite;
+}
+/* tension-press: motion-free by design — the impression simply deepens */
+[data-theme='tension-press'][data-idle='first'] .cy-mark-track,
+[data-idle='first'] [data-theme='tension-press'] .cy-mark-track {
+  opacity: 0.92;
+}
+[data-theme='tension-press'][data-idle='first'] .cy-mark-fill,
+[data-idle='first'] [data-theme='tension-press'] .cy-mark-fill {
+  opacity: 0.85;
+}
+/* tapestry-of-claims: the claim knot tightens before the loom resumes */
+[data-theme='tapestry-of-claims'] .cy-mark-track {
+  stroke: var(--cy-line-strong);
+  stroke-dasharray: 2 2;
+}
+[data-theme='tapestry-of-claims'] .cy-mark-fill {
+  stroke: var(--cy-accent);
+  filter: drop-shadow(
+    0 0 var(--cy-radius-surface) color-mix(in srgb, var(--cy-accent) 34%, transparent)
+  );
+}
+[data-theme='tapestry-of-claims'] .cy-mark-sweep {
+  stroke: var(--cy-chart-series-5);
+  filter: drop-shadow(
+    0 0 var(--cy-border-strong) color-mix(in srgb, var(--cy-chart-series-5) 54%, transparent)
+  );
+}
+[data-theme='tapestry-of-claims'] .cy-mark-dot {
+  fill: var(--cy-chart-series-3);
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+  transform-box: fill-box;
+  transform-origin: center;
+}
+@keyframes cy-mark-claim-stitch {
+  0%,
+  52%,
+  100% {
+    opacity: 0.2;
+    stroke-dashoffset: 0.18;
+  }
+  78% {
+    opacity: 1;
+    stroke-dashoffset: -1;
+  }
+}
+@keyframes cy-mark-claim-knot {
+  0%,
+  100% {
+    transform: rotate(-4deg) scale(calc(1 - 0.1 * var(--cy-motion, 1)));
+  }
+  44% {
+    transform: rotate(5deg) scale(calc(1 + 0.08 * var(--cy-motion, 1)));
+  }
+  58% {
+    transform: rotate(0deg) scale(1);
+  }
+}
+[data-theme='tapestry-of-claims'][data-idle='first'] .cy-mark-dot,
+[data-idle='first'] [data-theme='tapestry-of-claims'] .cy-mark-dot {
+  animation: cy-mark-claim-knot calc(var(--cy-dur-slow) * 4) var(--cy-ease-expressive) infinite;
+}
+[data-theme='tapestry-of-claims'][data-idle='first'] .cy-mark-sweep,
+[data-idle='first'] [data-theme='tapestry-of-claims'] .cy-mark-sweep {
+  animation: cy-mark-claim-stitch calc(var(--cy-dur-slow) * 6) var(--cy-ease-expressive) infinite;
+}
+/* warchiefs-table: the scrying lens searches one border and returns north */
+[data-theme='warchiefs-table'] .cy-mark-track {
+  stroke: var(--cy-line-strong);
+}
+[data-theme='warchiefs-table'] .cy-mark-fill {
+  stroke: var(--cy-accent);
+  filter: drop-shadow(
+    0 0 var(--cy-radius-focus) color-mix(in srgb, var(--cy-accent) 34%, transparent)
+  );
+}
+[data-theme='warchiefs-table'] .cy-mark-sweep {
+  stroke: var(--cy-chart-series-5);
+  filter: drop-shadow(
+    0 0 var(--cy-border-heavy) color-mix(in srgb, var(--cy-chart-series-5) 48%, transparent)
+  );
+}
+[data-theme='warchiefs-table'] .cy-mark-dot {
+  fill: var(--cy-accent);
+  transform-box: view-box;
+  transform-origin: 50% 50%;
+}
+@keyframes cy-mark-scrying-compass {
+  0%,
+  100% {
+    transform: rotate(0deg) scale(calc(1 - 0.06 * var(--cy-motion, 1)));
+    filter: drop-shadow(
+      0 0 var(--cy-border-hairline) color-mix(in srgb, var(--cy-chart-series-5) 30%, transparent)
+    );
+  }
+  38% {
+    transform: rotate(7deg) scale(calc(1 + 0.06 * var(--cy-motion, 1)));
+    filter: drop-shadow(
+      var(--cy-border-strong) var(--cy-border-hairline) var(--cy-radius-surface)
+        color-mix(in srgb, var(--cy-chart-series-5) 62%, transparent)
+    );
+  }
+  64% {
+    transform: rotate(-3deg);
+  }
+}
+@keyframes cy-mark-scrying-arc {
+  0%,
+  54%,
+  100% {
+    opacity: 0.2;
+    stroke-dashoffset: 0.18;
+  }
+  76% {
+    opacity: 0.9;
+    stroke-dashoffset: -1;
+  }
+}
+[data-theme='warchiefs-table'][data-idle='first'] .cy-mark-dot,
+[data-idle='first'] [data-theme='warchiefs-table'] .cy-mark-dot {
+  animation: cy-mark-scrying-compass calc(var(--cy-dur-slow) * 5) var(--cy-ease-expressive) infinite;
+}
+[data-theme='warchiefs-table'][data-idle='first'] .cy-mark-sweep,
+[data-idle='first'] [data-theme='warchiefs-table'] .cy-mark-sweep {
+  animation: cy-mark-scrying-arc calc(var(--cy-dur-slow) * 6) var(--cy-ease-expressive) infinite;
+}
+
+/* masque-of-knives: a half-mask catches candlelight before the private dance */
+[data-theme='masque-of-knives'] .cy-mark-track {
+  stroke: var(--cy-line-strong);
+}
+[data-theme='masque-of-knives'] .cy-mark-fill {
+  stroke: var(--cy-accent);
+  filter: drop-shadow(
+    0 0 var(--cy-radius-plate) color-mix(in srgb, var(--cy-accent) 36%, transparent)
+  );
+}
+[data-theme='masque-of-knives'] .cy-mark-dot {
+  fill: var(--cy-state-flag);
+  transform-box: fill-box;
+  transform-origin: center;
+}
+@keyframes cy-mark-half-mask-glint {
+  0%,
+  72%,
+  100% {
+    opacity: 0.34;
+    transform: translateX(calc(-1 * var(--cy-border-hairline) * var(--cy-motion, 1)))
+      scaleX(calc(1 - 0.28 * var(--cy-motion, 1)));
+  }
+  82% {
+    opacity: 1;
+    transform: translateX(calc(var(--cy-border-hairline) * var(--cy-motion, 1)))
+      scaleX(calc(1 + 0.08 * var(--cy-motion, 1)));
+  }
+}
+[data-theme='masque-of-knives'][data-idle='first'] .cy-mark-sweep,
+[data-idle='first'] [data-theme='masque-of-knives'] .cy-mark-sweep {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: cy-mark-half-mask-glint calc(var(--cy-dur-slow) * 6) var(--cy-ease-expressive) infinite;
+}
+
+/* blood-cathedral: the reliquary coal wakes before the midnight office */
+[data-theme='blood-cathedral'] .cy-mark-track {
+  stroke: var(--cy-line-strong);
+}
+[data-theme='blood-cathedral'] .cy-mark-fill {
+  stroke: var(--cy-accent);
+  filter: drop-shadow(
+    0 0 var(--cy-radius-focus) color-mix(in srgb, var(--cy-accent) 42%, transparent)
+  );
+}
+[data-theme='blood-cathedral'] .cy-mark-sweep {
+  stroke: var(--cy-chart-series-2);
+  filter: drop-shadow(
+    0 0 var(--cy-border-heavy) color-mix(in srgb, var(--cy-chart-series-2) 58%, transparent)
+  );
+}
+[data-theme='blood-cathedral'] .cy-mark-dot {
+  fill: var(--cy-chart-series-2);
+  transform-box: fill-box;
+  transform-origin: center;
+}
+@keyframes cy-mark-reliquary-coal {
+  0%,
+  100% {
+    transform: scale(calc(1 - 0.1 * var(--cy-motion, 1)));
+    filter: drop-shadow(
+      0 0 var(--cy-border-strong) color-mix(in srgb, var(--cy-accent) 38%, transparent)
+    );
+  }
+  48% {
+    transform: scale(calc(1 + 0.08 * var(--cy-motion, 1)));
+    filter: drop-shadow(
+      0 0 var(--cy-stack-tight) color-mix(in srgb, var(--cy-accent) 78%, transparent)
+    );
+  }
+}
+@keyframes cy-mark-reliquary-glint {
+  0%,
+  58%,
+  100% {
+    opacity: 0.18;
+    stroke-dashoffset: 0.18;
+  }
+  82% {
+    opacity: 1;
+    stroke-dashoffset: -1;
+  }
+}
+[data-theme='blood-cathedral'][data-idle='first'] .cy-mark-dot,
+[data-idle='first'] [data-theme='blood-cathedral'] .cy-mark-dot {
+  animation: cy-mark-reliquary-coal calc(var(--cy-dur-slow) * 4) var(--cy-ease-expressive) infinite;
+}
+[data-theme='blood-cathedral'][data-idle='first'] .cy-mark-sweep,
+[data-idle='first'] [data-theme='blood-cathedral'] .cy-mark-sweep {
+  animation: cy-mark-reliquary-glint calc(var(--cy-dur-slow) * 6) var(--cy-ease-expressive) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-idle='first'] .cy-mark-dot,
+  [data-idle='first'] .cy-mark-fill,
+  [data-idle='first'] .cy-mark-sweep,
+  [data-theme][data-idle='first'] .cy-mark-dot,
+  [data-theme][data-idle='first'] .cy-mark-fill,
+  [data-theme][data-idle='first'] .cy-mark-sweep {
+    animation: none;
+  }
+}
+
+/* Refrain: one line crosses the whole band — container width + own width. */
+@keyframes cy-refrain {
+  from {
+    transform: translate(0, -50%);
+  }
+  to {
+    transform: translate(calc(-100cqw - 100%), -50%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cy-refrain-line {
+    animation: none !important;
+  }
+}
+
+/*
+ * CYPHER-LIST-STYLING — the `.cy-prose` list contract (blog#14, 58d1fff).
+ *
+ * The single definition of the reading-surface list grammar: a flex-column
+ * rhythm, a hyphen bullet (never an em-dash — brand ban, 58d1fff) in
+ * --cy-ink-faint, mono decimal ordinals in --cy-accent for ol, and an
+ * interpunct one level down. The React `Prose` component (prose.variants.ts)
+ * carries this class literally on its root instead of re-declaring these
+ * rules as Tailwind arbitrary variants, so <Prose> markup and any bare
+ * `class="cy-prose"` markup a non-React surface writes by hand — MDX, CMS,
+ * rendered Markdown — resolve through the exact same selectors below. Token-
+ * pure throughout: every color is a --cy-* custom property, so every
+ * all theme worlds re-voice this with zero per-theme rules.
+ *
+ * check/flag markers are opt-in `.cy-list-check`/`.cy-list-flag` item
+ * classes for the same two glyphs the `List` component offers via
+ * `marker="check"|"flag"` (list.variants.ts: --cy-affirm / --cy-flag) —
+ * for markup that can't render <List> either.
+ */
+.cy-prose ul,
+.cy-prose ol {
+  margin: 1.5rem 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+  padding: 0 0 0 1.25rem;
+}
+.cy-prose ul > li,
+.cy-prose ol > li {
+  padding-left: 0.5rem;
+  line-height: 1.65;
+}
+.cy-prose ul > li {
+  list-style-type: '- ';
+}
+.cy-prose ul > li::marker {
+  color: var(--cy-ink-faint);
+}
+.cy-prose ol > li {
+  list-style-type: decimal;
+}
+.cy-prose ol > li::marker {
+  font-family: var(--cy-font-mono);
+  font-size: 0.85em;
+  color: var(--cy-accent);
+}
+/* Nested lists sit closer to the item they belong to than a fresh block does. */
+.cy-prose li > ul,
+.cy-prose li > ol {
+  margin-top: 0.625rem;
+}
+/* One level down, the bullet shifts to a mid-dot so depth reads at a glance. */
+.cy-prose ul ul > li {
+  list-style-type: '· ';
+}
+
+.cy-prose li.cy-list-check {
+  list-style-type: '✓ ';
+}
+.cy-prose li.cy-list-check::marker {
+  color: var(--cy-affirm);
+}
+.cy-prose li.cy-list-flag {
+  list-style-type: '⚑ ';
+}
+.cy-prose li.cy-list-flag::marker {
+  color: var(--cy-flag);
+}
+
+/*
+ * CYPHER-BLOCKQUOTE-STYLING — the `.cy-prose blockquote` pull-quote contract
+ * (same shape as CYPHER-LIST-STYLING above: one shipped definition, not a
+ * second hand-ported copy).
+ *
+ * Reproduces the `Blockquote` component's `ledger` tone (blockquote.variants.ts,
+ * its default) for bare `<blockquote>` markup a non-React surface writes by
+ * hand — MDX, CMS, rendered Markdown — which never imports `<Blockquote>`:
+ * the ruled top/bottom frame, the oversized hanging quotation mark in
+ * --cy-accent, and the display-scale italic claim. The React `Prose`
+ * component carries the literal `cy-prose` class on its root, so this rule
+ * reaches <Prose>'s blockquotes too; the Tailwind arbitrary-variant
+ * blockquote rule Prose carried on its own before this (a plain ruled-italic
+ * treatment with no hanging mark) is deleted from prose.variants.ts in favour
+ * of this one definition. Token-pure: every color is a --cy-* custom
+ * property, so every theme world re-voices this with zero per-theme
+ * rules.
+ *
+ * Structural difference from the React component, scoped honestly per the
+ * gap this file's own contract test documents: `Blockquote` renders the mark
+ * as a sibling <span> inside a flex row it controls, and files
+ * attribution/source in a <figcaption> the component owns. Bare
+ * `<blockquote>` markup has only the element itself — no figure, no
+ * figcaption slot for an MDX/CMS pipeline to hook into — so the mark below
+ * is generated with `::before` and hung into a reserved
+ * `padding-inline-start` instead of laid out in a flex row, and there is no
+ * bare-markup equivalent of the citation line: this contract does not
+ * attempt to style a trailing "— Attribution" paragraph, because nothing
+ * about bare markup distinguishes it from any other paragraph in the quote.
+ * Only `ledger` (the component's default tone) is reproduced; `margin` and
+ * `feature` have no bare-markup trigger to key off. Glyph, scale, and color
+ * tokens match `ledger` exactly; the mark's inline offset is an optical
+ * estimate (a `::before` pseudo has no real layout box to measure against,
+ * unlike the flex `gap` the component lays the mark out with), not a
+ * pixel-measured port.
+ */
+.cy-prose blockquote {
+  container-type: inline-size;
+  position: relative;
+  margin: 1.75rem 0 0;
+  max-width: 46ch;
+  padding: 1.5rem 0 1.5rem clamp(2rem, 9cqw, 3rem);
+  border-top: 1px solid var(--cy-line-strong);
+  border-bottom: 1px solid var(--cy-line-strong);
+  font-family: var(--cy-font-display);
+  font-size: clamp(1.15rem, 5cqw, 1.5rem);
+  font-weight: 500;
+  font-style: italic;
+  line-height: 1.5;
+  color: var(--cy-ink);
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+.cy-prose blockquote > * + * {
+  margin-top: 1em;
+}
+.cy-prose blockquote::before {
+  content: '“';
+  position: absolute;
+  top: 0;
+  left: 0;
+  font-family: var(--cy-font-display);
+  font-size: clamp(2.4rem, 11cqw, 3.4rem);
+  font-style: normal;
+  line-height: 0.85;
+  color: var(--cy-accent);
+  pointer-events: none;
+  user-select: none;
+  transition:
+    transform var(--cy-dur-base) var(--cy-ease),
+    color var(--cy-dur-base) var(--cy-ease);
+}
+.cy-prose blockquote:hover::before {
+  color: var(--cy-accent-deep);
+  transform: translateY(calc(var(--cy-motion, 1) * -0.14rem));
+}

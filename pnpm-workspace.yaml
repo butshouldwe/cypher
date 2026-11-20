@@ -1,0 +1,42 @@
+packages:
+  - 'experiments/*'
+  - 'packages/*'
+  - 'apps/*'
+
+# Build sibling packages from source, including before their public npm launch.
+# Manifest versions remain ordinary semver for npm/Forgejo publish compatibility.
+linkWorkspacePackages: true
+
+onlyBuiltDependencies:
+  - better-sqlite3
+  - esbuild
+
+minimumReleaseAgeExclude:
+  - '@butshouldwe/argus'
+  - '@butshouldwe/argus-base'
+
+# Security remediation pin (Dependabot alert). pnpm 10 reads overrides from
+# here, not from a package.json "pnpm" field — it warns and ignores that one.
+#
+# valibot >=1.4.2 fixes GHSA-5qjj-4xww-7phc (record() issue paths can make
+# flatten() throw for inherited Object property names). @storybook/mcp pins
+# valibot to an exact 1.2.0 as a hard dependency — still true on its latest,
+# 0.7.0 — so no upstream release can float us to the fix, and a clean resolve
+# still pulls 1.2.0 back in. This pin also clears the unmet peer that comes
+# with it: that same package's @valibot/to-json-schema@1.7.1 asks for ^1.4.0
+# against the pinned 1.2.0. Drop once @storybook/mcp unpins.
+#
+# The brace-expansion / fast-uri / find-my-way / postcss pins that lived here
+# are gone: every dependent's own floor has since moved past the advisory, so
+# a from-scratch resolve now lands on 5.0.8 / 3.1.4 / 9.7.0 / 8.5.23 unaided.
+overrides:
+  valibot: ^1.4.2
+
+allowBuilds:
+  better-sqlite3: true
+  esbuild: true
+
+# pnpm 12.6: `pnpm add <pkg>` also adds its @types/* package to devDependencies
+saveTypes: true
+# pnpm 12.6: keep one version of a dependency when it satisfies every range in the workspace
+autoDedupe: true

@@ -1,0 +1,87 @@
+import { curveMonotoneX } from '@visx/curve';
+import { GridRows } from '@visx/grid';
+import { Group } from '@visx/group';
+import { scaleLinear, scalePoint } from '@visx/scale';
+import { AreaClosed, LinePath } from '@visx/shape';
+import { forwardRef, type ComponentPropsWithoutRef } from 'react';
+import { chartColor } from './chart-color-scale';
+import { ChartFrame } from './chart-frame';
+
+export interface LineSeries {
+  id: string;
+  label?: string;
+  points: { x: string; y: number }[];
+}
+
+export interface CypherLineChartProps extends Omit<ComponentPropsWithoutRef<'div'>, 'children'> {
+  series: LineSeries[];
+  /** Fill under each line. */
+  area?: boolean;
+  height?: number;
+  loading?: boolean;
+  error?: string;
+}
+
+/** Live traces: monotone lines over quiet grid rows. */
+export const CypherLineChart = forwardRef<HTMLDivElement, CypherLineChartProps>(
+  ({ series, area = false, height = 280, loading, error, ...props }, ref) => {
+    const xDomain = series[0]?.points.map((p) => p.x) ?? [];
+    const maxY = Math.max(1, ...series.flatMap((s) => s.points.map((p) => p.y)));
+    return (
+      <ChartFrame
+        ref={ref}
+        ariaLabel="Line chart"
+        height={height}
+        {...(loading !== undefined && { loading })}
+        error={error}
+        isEmpty={series.length === 0}
+        {...props}
+      >
+        {({ xMax, yMax, axes }) => {
+          const xScale = scalePoint({ domain: xDomain, range: [0, xMax] });
+          const yScale = scaleLinear({ domain: [0, maxY], range: [yMax, 0], nice: true });
+          return (
+            <>
+              <GridRows
+                scale={yScale}
+                width={xMax}
+                numTicks={4}
+                stroke="var(--cy-line)"
+                strokeOpacity={0.6}
+              />
+              {series.map((entry, index) => {
+                const color = chartColor(index);
+                return (
+                  <Group key={entry.id}>
+                    {area && (
+                      <AreaClosed
+                        data={entry.points}
+                        x={(p) => xScale(p.x) ?? 0}
+                        y={(p) => yScale(p.y)}
+                        yScale={yScale}
+                        curve={curveMonotoneX}
+                        fill={color}
+                        fillOpacity={0.12}
+                      />
+                    )}
+                    <LinePath
+                      data={entry.points}
+                      x={(p) => xScale(p.x) ?? 0}
+                      y={(p) => yScale(p.y)}
+                      curve={curveMonotoneX}
+                      stroke={color}
+                      strokeWidth={1.6}
+                    />
+                  </Group>
+                );
+              })}
+              {axes({ xScale, yScale })}
+            </>
+          );
+        }}
+      </ChartFrame>
+    );
+  },
+);
+
+CypherLineChart.displayName = 'CypherLineChart';

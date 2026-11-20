@@ -1,0 +1,29 @@
+{
+  "$schema": "https://turbo.build/schema.json",
+  "globalDependencies": ["**/.env.*local"],
+  "tasks": {
+    "build": {
+      "dependsOn": ["^build"],
+      "outputs": ["dist/**", ".tsbuildinfo"]
+    },
+    "dev": {
+      "cache": false,
+      "persistent": true
+    },
+    "test": {
+      "dependsOn": ["build"],
+      "inputs": ["src/**", "test/**", "**/*.test.*", "**/*.spec.*"]
+    },
+    "lint": {},
+    "typecheck": {
+      // Apps typecheck against the library's emitted dist/*.d.ts, so
+      // upstream builds must exist first (CI runners start with no dist).
+      "dependsOn": ["^build", "^typecheck"]
+    },
+    "publish:check": {
+      "dependsOn": ["build"]
+    },
+    "format": {},
+    "deadcode": {}
+  }
+}

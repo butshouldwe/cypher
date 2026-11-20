@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="300" height="64" viewBox="0 0 300 64">
+  <style>
+    .name { font: 700 24px 'Red Hat Mono', 'Courier New', monospace; letter-spacing: 0.06em; }
+    .by   { font: 400 12.5px 'Literata', Georgia, serif; font-style: italic; }
+    .tag  { font: 500 7px 'Red Hat Mono', monospace; letter-spacing: 0.22em; fill: #a3a299; }
+  </style>
+  <!-- The Turn: the cypher circle opens; the question steps in to take its turn. -->
+  <g transform="translate(6,8)" fill="none" stroke="#f0efe8" stroke-width="3" stroke-linecap="round">
+    <path d="M12.5,10.5 A17,17 0 1 0 30.3,9.2" />
+    <path d="M12.5,10.5 C18.2,4.3 25,6.8 25,14.3 L25,21" stroke="#4dd6c6" stroke-width="3.4" />
+    <circle cx="25" cy="29.5" r="3" fill="#4dd6c6" stroke="none" />
+  </g>
+  <text x="64" y="33" class="name" fill="#f0efe8">Cypher</text>
+  <text x="64" y="52" class="by" fill="#a3a299">by butshouldwe<tspan fill="#4dd6c6" font-weight="700">?</tspan></text>
+  <text x="196" y="33" class="tag">THE DESIGN SYSTEM</text>
+</svg>

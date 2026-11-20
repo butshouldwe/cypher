@@ -1,0 +1,490 @@
+/*
+ * argus-base-demo — hand-rolled chrome, styled entirely against `[data-argus-base-*]` selectors
+ * and this file's own classes. Zero imports from either twin's source; the two palettes below are
+ * literal values copied out of cypher's `themes/audit-planetarium/tokens.json` and
+ * `themes/hermes/tokens.json` (color + font-family only), hardcoded here as demo-owned custom
+ * properties — never imported.
+ */
+
+:root,
+[data-palette='planetarium'] {
+  --demo-canvas: #080b12;
+  --demo-paper: #0d1119;
+  --demo-paper-raised: #121724;
+  --demo-pressed: #05070c;
+  --demo-ink: #d8dbe2;
+  --demo-ink-soft: #b3b9c6;
+  --demo-ink-muted: #959daf;
+  --demo-line: rgba(217, 185, 106, 0.2);
+  --demo-line-strong: rgba(217, 185, 106, 0.49);
+  --demo-accent: #d9b96a;
+  --demo-accent-deep: #e8cf8e;
+  --demo-accent-on: #080b12;
+  --demo-flag: #e05c5c;
+  --demo-affirm: #63b98a;
+  --demo-font-display: 'Literata', Georgia, serif;
+  --demo-font-mono: 'Red Hat Mono', 'Courier New', monospace;
+}
+
+[data-palette='hermes'] {
+  --demo-canvas: #141520;
+  --demo-paper: #1b1c2b;
+  --demo-paper-raised: #212236;
+  --demo-pressed: #0e0f18;
+  --demo-ink: #efeadd;
+  --demo-ink-soft: #cfc9b8;
+  --demo-ink-muted: #a49d8a;
+  --demo-line: rgba(239, 234, 221, 0.14);
+  --demo-line-strong: rgba(239, 234, 221, 0.32);
+  --demo-accent: #d9a94e;
+  --demo-accent-deep: #e8c07a;
+  --demo-accent-on: #171204;
+  --demo-flag: #e07a6d;
+  --demo-affirm: #63bd90;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--demo-canvas);
+  color: var(--demo-ink);
+  font-family: var(--demo-font-display);
+}
+
+/* ---------------------------------------------------------------------- */
+/* AAA focus rings — every focusable demo control shares this treatment.  */
+/* ---------------------------------------------------------------------- */
+
+.demo-stage :is(button, [tabindex]):focus-visible {
+  outline: 3px solid var(--demo-accent);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.demo-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---------------------------------------------------------------------- */
+/* Mosaic trigger wall — CSS columns masonry.                             */
+/* ---------------------------------------------------------------------- */
+
+.demo-stage {
+  min-height: 100vh;
+  background: var(--demo-canvas);
+  padding: clamp(16px, 3vw, 40px);
+}
+
+.demo-wall {
+  columns: 4 220px;
+  column-gap: 12px;
+}
+
+@media (max-width: 640px) {
+  .demo-wall {
+    columns: 2 160px;
+  }
+}
+
+.demo-wall-trigger {
+  display: block;
+  width: 100%;
+  break-inside: avoid;
+  margin: 0 0 12px;
+  padding: 0;
+  border: 1px solid var(--demo-line);
+  border-radius: 6px;
+  background: var(--demo-paper);
+  cursor: pointer;
+  overflow: hidden;
+  transition:
+    border-color 160ms ease,
+    transform 160ms ease;
+}
+
+.demo-wall-trigger:hover {
+  border-color: var(--demo-line-strong);
+  transform: translateY(-1px);
+}
+
+.demo-wall-trigger[data-selected] {
+  border-color: var(--demo-accent);
+  box-shadow: 0 0 0 1px var(--demo-accent);
+}
+
+.demo-wall-thumb {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.demo-wall-trigger[data-kind='video']::after {
+  content: '▶';
+  position: absolute;
+}
+
+/* ---------------------------------------------------------------------- */
+/* Viewer — native <dialog>. Backdrop is the platform's own top-layer     */
+/* scrim; ::backdrop is the first real exercise of the no-portal stance.  */
+/* ---------------------------------------------------------------------- */
+
+[data-argus-base-viewer] {
+  background: transparent;
+}
+
+[data-argus-base-viewer]::backdrop {
+  background: color-mix(in srgb, var(--demo-pressed) 88%, transparent);
+  backdrop-filter: blur(6px);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-argus-base-viewer]::backdrop {
+    animation: demo-backdrop-in 240ms ease;
+  }
+}
+
+@keyframes demo-backdrop-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Grid, not flex-column: `filmstripSide` can put the rail on any of the four edges, and only a
+   grid lets media/caption/filmstrip swap positions cleanly without reordering the JSX (order
+   there is deliberately Media → nav → caption → Filmstrip, matching reading/tab order). */
+.demo-viewer-chrome {
+  position: relative;
+  display: grid;
+  width: 100%;
+  height: 100%;
+  grid-template-columns: 1fr;
+  grid-template-rows: 1fr auto auto;
+  grid-template-areas: 'media' 'caption' 'filmstrip';
+}
+
+.demo-viewer-chrome[data-filmstrip-side='top'] {
+  grid-template-rows: auto auto 1fr;
+  grid-template-areas: 'filmstrip' 'caption' 'media';
+}
+
+.demo-viewer-chrome[data-filmstrip-side='left'] {
+  grid-template-columns: auto 1fr;
+  grid-template-rows: 1fr auto;
+  grid-template-areas:
+    'filmstrip media'
+    'filmstrip caption';
+}
+
+.demo-viewer-chrome[data-filmstrip-side='right'] {
+  grid-template-columns: 1fr auto;
+  grid-template-rows: 1fr auto;
+  grid-template-areas:
+    'media filmstrip'
+    'caption filmstrip';
+}
+
+[data-argus-base-media] {
+  grid-area: media;
+}
+
+.demo-caption-plate {
+  grid-area: caption;
+}
+
+[data-argus-base-filmstrip] {
+  /* A scroll container that sizes to its content is not a scroll container:
+     without these, the grid column grows to the full 200-item extent, the
+     primitive measures a 14512px viewport, and virtualization honestly
+     mounts everything (bake-off probe find — invisible to screenshots). */
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  grid-area: filmstrip;
+}
+
+/* ---------------------------------------------------------------------- */
+/* Media stage.                                                           */
+/* ---------------------------------------------------------------------- */
+
+[data-argus-base-media] {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+  overflow: hidden;
+}
+
+[data-argus-base-frame] {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  max-width: 100%;
+  max-height: 100%;
+}
+
+[data-argus-base-frame] img,
+[data-argus-base-frame] video {
+  max-width: 100%;
+  /* Viewport-based, not percentage: a % chain through flex/grid tracks is
+     indefinite (content inflates the track and overflow crops the plate —
+     caught in the Fable round, capture 03). dvh needs no ancestor chain. */
+  max-height: min(76dvh, 1000px);
+  object-fit: contain;
+  border-radius: 4px;
+}
+
+[data-argus-base-media][data-error] [data-argus-base-frame] {
+  color: var(--demo-flag);
+}
+
+.demo-media-error {
+  padding: 16px 24px;
+  border: 1px solid var(--demo-flag);
+  border-radius: 6px;
+  background: var(--demo-paper);
+  color: var(--demo-flag);
+  font-family: var(--demo-font-mono);
+  font-size: 0.85rem;
+}
+
+/* Swipe-to-dismiss progress — mirrors truthfully against the dismiss custom property the gesture
+   engine stamps on the ancestor dialog while a drag is live. Purely decorative fade, gated by
+   prefers-reduced-motion below. */
+[data-argus-base-viewer][data-dismissing] .demo-viewer-chrome {
+  opacity: calc(1 - (var(--argus-base-dismiss-progress, 0) * 0.6));
+}
+
+/* ---------------------------------------------------------------------- */
+/* Quiet circular chrome buttons — Close/Previous/Next.                   */
+/* ---------------------------------------------------------------------- */
+
+.demo-nav,
+.demo-close {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  border: 1px solid var(--demo-line);
+  background: color-mix(in srgb, var(--demo-paper) 80%, transparent);
+  color: var(--demo-ink);
+  cursor: pointer;
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease;
+  /* `‹`/`›`/`✕` are chrome glyphs anchored to a physical screen position, not reading-direction
+     text — without this, the Unicode bidi algorithm auto-mirrors ‹/› under `dir="rtl"` and
+     silently swaps which arrow points which way (found via the RTL self-VV capture). */
+  direction: ltr;
+}
+
+.demo-nav:hover:not(:disabled),
+.demo-close:hover {
+  background: var(--demo-paper-raised);
+  border-color: var(--demo-line-strong);
+}
+
+.demo-nav:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.demo-nav::before {
+  font-family: var(--demo-font-mono);
+  font-size: 1.1rem;
+  line-height: 1;
+}
+
+.demo-nav-previous {
+  top: 50%;
+  left: 16px;
+  transform: translateY(-50%);
+}
+
+.demo-nav-previous::before {
+  content: '‹';
+}
+
+.demo-nav-next {
+  top: 50%;
+  right: 16px;
+  transform: translateY(-50%);
+}
+
+.demo-nav-next::before {
+  content: '›';
+}
+
+/* A left/right rail otherwise sits directly under Previous/Next at their default 16px offset —
+   push the arrow clear of the rail's own footprint (72px cell + 2×8px padding = 88px). */
+.demo-viewer-chrome[data-filmstrip-side='left'] .demo-nav-previous {
+  left: calc(88px + 16px);
+}
+
+.demo-viewer-chrome[data-filmstrip-side='right'] .demo-nav-next {
+  right: calc(88px + 16px);
+}
+
+/* RTL: the reading-order arrows still point where the eye expects on a mirrored layout — the
+   native `dir` attribute flips inline logical directions; these two stay physically anchored so
+   Previous/Next never swap sides underneath the reader's thumb. */
+
+.demo-close {
+  top: 16px;
+  right: 16px;
+}
+
+.demo-close::before {
+  content: '✕';
+  font-size: 0.9rem;
+}
+
+/* ---------------------------------------------------------------------- */
+/* Caption plate.                                                         */
+/* ---------------------------------------------------------------------- */
+
+.demo-caption-plate {
+  flex: 0 0 auto;
+  display: flex;
+  justify-content: center;
+  padding: 8px 16px;
+}
+
+.demo-caption-plate:empty {
+  display: none;
+}
+
+[data-argus-base-caption] {
+  max-width: 62ch;
+  padding: 8px 16px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--demo-paper) 85%, transparent);
+  border: 1px solid var(--demo-line);
+  color: var(--demo-ink-soft);
+  font-family: var(--demo-font-mono);
+  font-size: 0.8rem;
+  text-align: center;
+}
+
+/* ---------------------------------------------------------------------- */
+/* Filmstrip rail — fixed 72px cells, snap, selected ring, paging seam.   */
+/* ---------------------------------------------------------------------- */
+
+[data-argus-base-filmstrip] {
+  flex: 0 0 auto;
+  padding: 8px;
+  background: color-mix(in srgb, var(--demo-paper) 90%, transparent);
+  border-top: 1px solid var(--demo-line);
+}
+
+[data-argus-base-filmstrip][data-side='top'] {
+  border-top: none;
+  border-bottom: 1px solid var(--demo-line);
+}
+
+[data-argus-base-filmstrip][data-side='left'],
+[data-argus-base-filmstrip][data-side='right'] {
+  border-top: none;
+  border-inline: 1px solid var(--demo-line);
+  height: 100%;
+}
+
+.demo-filmstrip-track {
+  scrollbar-width: thin;
+  scrollbar-color: var(--demo-line-strong) transparent;
+}
+
+[data-argus-base-filmstrip-thumb] {
+  border: 1px solid var(--demo-line);
+  border-radius: 4px;
+  background: var(--demo-paper-raised);
+  cursor: pointer;
+  transition:
+    border-color 160ms ease,
+    box-shadow 160ms ease;
+}
+
+[data-argus-base-filmstrip-thumb][data-selected] {
+  border-color: var(--demo-accent);
+  box-shadow: 0 0 0 2px var(--demo-accent);
+}
+
+[data-argus-base-filmstrip-thumb-error] {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--demo-pressed);
+  color: var(--demo-flag);
+}
+
+[data-argus-base-filmstrip-thumb-error]::after {
+  content: '?';
+  font-family: var(--demo-font-mono);
+}
+
+.demo-filmstrip-page {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 28px;
+  border: none;
+  background: transparent;
+  color: var(--demo-ink-muted);
+  cursor: pointer;
+}
+
+.demo-filmstrip-page:hover:not(:disabled) {
+  color: var(--demo-accent);
+}
+
+.demo-filmstrip-page:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+.demo-filmstrip-page[data-direction='previous']::before {
+  content: '‹';
+}
+
+.demo-filmstrip-page[data-direction='next']::before {
+  content: '›';
+}
+
+/* ---------------------------------------------------------------------- */
+/* Reduced motion — every non-functional animation/transition in this     */
+/* file is gated out. Functional inline styles inside argus-base itself   */
+/* (touch-action, will-change) are unaffected; this only governs paint.   */
+/* ---------------------------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .demo-wall-trigger,
+  .demo-nav,
+  .demo-close,
+  [data-argus-base-filmstrip-thumb],
+  [data-argus-base-viewer]::backdrop {
+    transition: none !important;
+    animation: none !important;
+  }
+
+  .demo-wall-trigger:hover {
+    transform: none;
+  }
+}

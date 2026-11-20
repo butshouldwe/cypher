@@ -1,0 +1,146 @@
+{
+  "name": "@butshouldwe/cypher",
+  "version": "0.3.9",
+  "description": "Cypher — the butshouldwe design system: five theme worlds over one token spine, React 19 components, diagram grammar, CSS-first motion.",
+  "homepage": "https://github.com/butshouldwe/cypher#readme",
+  "bugs": {
+    "url": "https://github.com/butshouldwe/cypher/issues"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/butshouldwe/cypher.git",
+    "directory": "packages/cypher"
+  },
+  "files": [
+    "LICENSE",
+    "dist",
+    "src/tokens/themes.gen.css",
+    "src/fonts.css",
+    "themes/favicons",
+    "fonts"
+  ],
+  "type": "module",
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./*": {
+      "types": "./dist/*.d.ts",
+      "import": "./dist/*.js"
+    },
+    "./styles.css": "./dist/styles.css",
+    "./themes.css": "./src/tokens/themes.gen.css",
+    "./favicons/*": "./themes/favicons/*",
+    "./fonts.css": "./src/fonts.css"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "node scripts/emit-tokens.mjs && tsdown && cp src/styles.css dist/styles.css && mkdir -p dist/tokens && cp src/tokens/themes.gen.css src/tokens/tailwind-theme.gen.css dist/tokens/",
+    "generate:tokens": "node scripts/emit-tokens.mjs",
+    "dev": "tsdown --watch",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "lint": "oxlint",
+    "typecheck": "tsc --noEmit -p tsconfig.app.json",
+    "format": "oxfmt",
+    "publish:check": "node ../../scripts/publish-check.mjs",
+    "size": "size-limit",
+    "generate:favicons": "node scripts/emit-favicons.mjs"
+  },
+  "dependencies": {
+    "@base-ui/react": "1.6.0",
+    "@butshouldwe/argus": "0.1.1",
+    "@chenglou/pretext": "^0.0.8",
+    "@tanstack/react-table": "^8.21.3",
+    "@visx/axis": "^4.0.0",
+    "@visx/curve": "^4.0.0",
+    "@visx/geo": "^4.0.0",
+    "@visx/grid": "^4.0.0",
+    "@visx/group": "^4.0.0",
+    "@visx/heatmap": "^4.0.0",
+    "@visx/hierarchy": "^4.0.0",
+    "@visx/responsive": "^4.0.0",
+    "@visx/scale": "^4.0.0",
+    "@visx/shape": "^4.0.0",
+    "@visx/tooltip": "^4.0.0",
+    "cnfast": "^0.1.0",
+    "d3-sankey": "^0.12.3",
+    "motion": "^12.43.0",
+    "prop-for-that": "0.7.12",
+    "qrcode": "^1.5.4",
+    "tailwind-merge": "^3.6.0",
+    "tailwind-variants": "^3.3.0",
+    "topojson-client": "^3.1.0",
+    "world-atlas": "^2.0.2"
+  },
+  "devDependencies": {
+    "@arethetypeswrong/cli": "0.18.5",
+    "@size-limit/preset-small-lib": "^12.1.0",
+    "@storybook/react": "^10.5.5",
+    "@tailwindcss/vite": "^4.3.3",
+    "@testing-library/react": "^16.3.2",
+    "@types/d3-sankey": "^0.12.5",
+    "@types/qrcode": "^1.5.6",
+    "@types/react": "^19.2.18",
+    "@types/react-dom": "^19.2.4",
+    "@types/topojson-client": "^3.1.5",
+    "@types/topojson-specification": "^1.0.5",
+    "@vitejs/plugin-react": "^5.2.0",
+    "jsdom": "^29.1.1",
+    "oxlint": "1.82.0",
+    "publint": "0.3.22",
+    "size-limit": "^13.0.3",
+    "storybook": "^10.5.5",
+    "tsdown": "0.22.14",
+    "typescript": "7.0.2",
+    "vitest": "^4.1.10",
+    "vitest-axe": "^0.1.0"
+  },
+  "peerDependencies": {
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "tailwindcss": "^4.3.1"
+  },
+  "size-limit": [
+    {
+      "name": "Button via barrel",
+      "path": "dist/index.js",
+      "import": "{ Button }",
+      "limit": "25 KB",
+      "ignore": [
+        "react",
+        "react-dom"
+      ]
+    },
+    {
+      "name": "CommandPalette via barrel",
+      "path": "dist/index.js",
+      "import": "{ CommandPalette }",
+      "limit": "70 KB",
+      "ignore": [
+        "react",
+        "react-dom"
+      ]
+    },
+    {
+      "name": "Flowchart via barrel",
+      "path": "dist/index.js",
+      "import": "{ Flowchart }",
+      "limit": "40 KB",
+      "ignore": [
+        "react",
+        "react-dom"
+      ]
+    }
+  ]
+}

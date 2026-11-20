@@ -1,0 +1,41 @@
+import { forwardRef, useEffect, useState, type ComponentPropsWithoutRef } from 'react';
+import type { ThemeId } from '../../tokens/tokens.gen';
+import { ShaderCanvas, type ShaderCanvasProps } from './shader-canvas';
+import { themeShaders } from './theme-shaders';
+
+export interface ThemeShaderProps
+  extends
+    Omit<ComponentPropsWithoutRef<'div'>, 'children'>,
+    Pick<ShaderCanvasProps, 'quality' | 'fallback' | 'label'> {
+  /** Force a theme's signature (stories/capture). Omit to follow data-theme. */
+  theme?: ThemeId;
+}
+
+/*
+ * ThemeShader — the signature ambient of whichever world is active. Reads
+ * the live data-theme (or takes a forced one), mounts that theme's
+ * registered fragment on ShaderCanvas; colors re-dye automatically because
+ * the runtime re-reads tokens on theme flips. One canvas per mount: the
+ * signature is a surface dressing, not a particle system to multiply.
+ */
+export const ThemeShader = forwardRef<HTMLDivElement, ThemeShaderProps>(
+  ({ theme: forced, ...props }, ref) => {
+    const [observed, setObserved] = useState<ThemeId | undefined>(undefined);
+
+    useEffect(() => {
+      if (forced !== undefined) return;
+      const root = document.documentElement;
+      const read = () => setObserved(root.dataset['theme'] as ThemeId | undefined);
+      read();
+      const observer = new MutationObserver(read);
+      observer.observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+      return () => observer.disconnect();
+    }, [forced]);
+
+    const theme = forced ?? observed ?? 'core';
+    const signature = themeShaders[theme] ?? themeShaders.core;
+    return <ShaderCanvas ref={ref} key={theme} fragment={signature.fragment} {...props} />;
+  },
+);
+
+ThemeShader.displayName = 'ThemeShader';

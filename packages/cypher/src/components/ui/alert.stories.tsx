@@ -1,0 +1,193 @@
+// TODO(token): allow 375px, 375px — specimen and fixture values have no semantic token equivalent.
+import type { Meta, StoryObj } from '@storybook/react';
+import { useState } from 'react';
+import { PropMatrix } from '@/stories/snapshot';
+import { Alert } from './alert';
+
+const meta = {
+  title: 'Content/Alert',
+  component: Alert,
+  parameters: { chromatic: { disableSnapshot: true }, layout: 'centered' },
+  tags: ['autodocs'],
+  argTypes: {
+    tone: { control: 'inline-radio', options: ['info', 'success', 'warning', 'error'] },
+  },
+  args: { tone: 'info', title: 'Heads up.', children: 'The eval set was refreshed overnight.' },
+} satisfies Meta<typeof Alert>;
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+const TONES = ['info', 'success', 'warning', 'error'] as const;
+const HEADLINE = {
+  info: 'Note filed.',
+  success: 'Claim accepted.',
+  warning: 'Evidence thin.',
+  error: 'Red flag raised.',
+} as const;
+
+// The ten curated worlds this elevation batch snapshots.
+const THEMES = [
+  'core',
+  'cypher',
+  'architect',
+  'hermes',
+  'teaching',
+  'creation-engine',
+  'crt-rain',
+  'marble-circuit',
+  'bubblegum',
+  'daydream',
+] as const;
+
+export const Playground: Story = {
+  parameters: { layout: 'padded' },
+  render: (args) => (
+    <div className="w-[30rem] max-w-full">
+      <Alert {...args} />
+    </div>
+  ),
+};
+
+/**
+ * The four severities. Each carries a distinct glyph shape, a hairline tone
+ * edge, and a spoken word, so the tone reads the same to a screen reader, to a
+ * colour-blind reader, and to the eye.
+ */
+export const Tones: Story = {
+  render: () => (
+    <div className="flex w-[30rem] max-w-full flex-col gap-3">
+      <Alert title="Heads up.">The eval set was refreshed overnight.</Alert>
+      <Alert tone="success" title="Claim accepted.">
+        Three sources verified.
+      </Alert>
+      <Alert tone="warning" title="Evidence thin.">
+        One source, no counterargument yet.
+      </Alert>
+      <Alert tone="error" title="Red flag.">
+        The benchmark doesn&apos;t match production traffic.
+      </Alert>
+    </div>
+  ),
+};
+
+/** Title only. The notice can carry a single line with no body. */
+export const TitleOnly: Story = {
+  render: () => (
+    <div className="flex w-[30rem] max-w-full flex-col gap-3">
+      <Alert tone="success" title="Saved. Every field is on the record." />
+      <Alert tone="warning" title="Two claims still need a second source." />
+    </div>
+  ),
+};
+
+function DismissibleList() {
+  const [open, setOpen] = useState<(typeof TONES)[number][]>([...TONES]);
+  return (
+    <div className="flex w-[30rem] max-w-full flex-col gap-3">
+      {open.map((tone) => (
+        <Alert
+          key={tone}
+          tone={tone}
+          title={HEADLINE[tone]}
+          dismissLabel={`Dismiss ${tone} notice`}
+          onDismiss={() => setOpen((list) => list.filter((t) => t !== tone))}
+        >
+          Dismiss to clear it from the stack.
+        </Alert>
+      ))}
+      {open.length === 0 && (
+        <p className="font-mono text-[0.65rem] tracking-[0.1em] text-ink-faint uppercase">
+          all notices cleared
+        </p>
+      )}
+    </div>
+  );
+}
+
+/**
+ * Dismissible. Pass onDismiss for a real, labelled close that grows to the
+ * theme's touch target on coarse pointers; hover and focus settle under
+ * prefers-reduced-motion.
+ */
+export const Dismissible: Story = { render: () => <DismissibleList /> };
+
+/** Long-form body: the copy wraps and the mark holds its place at the top. */
+export const LongForm: Story = {
+  parameters: { layout: 'padded' },
+  render: () => (
+    <div className="w-[30rem] max-w-full">
+      <Alert tone="warning" title="This claim needs a second look." onDismiss={() => {}}>
+        The single supporting source is a vendor benchmark run on synthetic traffic, and no
+        counterargument has been logged yet. Treat the number as provisional until an independent
+        run lands in the ledger.
+      </Alert>
+    </div>
+  ),
+};
+
+/** Mobile-first proof at 375px: the notice, its body, and the dismiss all fit. */
+export const Narrow: Story = {
+  parameters: { layout: 'padded' },
+  render: () => (
+    <div className="w-[375px] max-w-full space-y-4 rounded-plate border border-line bg-canvas p-4">
+      <p className="font-mono text-[0.6rem] tracking-[0.1em] text-ink-faint uppercase">
+        375px · touch
+      </p>
+      <Alert tone="error" title="Red flag raised." onDismiss={() => {}}>
+        The benchmark doesn&apos;t match production traffic, so the headline number is not
+        comparable.
+      </Alert>
+      <Alert tone="info" title="One short note." />
+    </div>
+  ),
+};
+
+/** CAPTURED. Every tone, plain and dismissible, on one paper. */
+export const Snapshot: Story = {
+  parameters: { chromatic: { disableSnapshot: false } },
+  render: () => (
+    <PropMatrix
+      cols={{ variant: ['plain', 'dismissible'] }}
+      rows={{ tone: TONES }}
+      render={({ tone, variant }) => (
+        <div className="w-[20rem]">
+          <Alert
+            tone={tone}
+            title="Claim status"
+            {...(variant === 'dismissible' && { onDismiss: () => {} })}
+          >
+            Evidence summary for this tone.
+          </Alert>
+        </div>
+      )}
+    />
+  ),
+};
+
+/** CAPTURED. All ten worlds: one severity set re-pigmented by each theme. */
+export const Themes: Story = {
+  parameters: { layout: 'fullscreen', chromatic: { disableSnapshot: false } },
+  render: () => (
+    <div className="grid grid-cols-1 gap-px bg-line sm:grid-cols-2">
+      {THEMES.map((theme) => (
+        <div key={theme} data-theme={theme} className="bg-canvas p-6">
+          <p className="mb-3 font-mono text-[0.6rem] tracking-[0.14em] text-ink-faint uppercase">
+            {theme}
+          </p>
+          <div className="flex flex-col gap-2.5">
+            {TONES.map((tone) => (
+              <Alert
+                key={tone}
+                tone={tone}
+                title={HEADLINE[tone]}
+                {...(tone === 'error' && { onDismiss: () => {} })}
+              >
+                Evidence summary for this tone.
+              </Alert>
+            ))}
+          </div>
+        </div>
+      ))}
+    </div>
+  ),
+};

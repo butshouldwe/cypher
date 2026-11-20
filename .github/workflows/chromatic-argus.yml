@@ -1,0 +1,62 @@
+name: Chromatic (argus)
+
+# The argus demo has its OWN Chromatic project, separate from cypher's
+# (ARGUS-PRD §3.2 — the package must read as independently adoptable).
+# Scoped to argus paths so unrelated PRs never burn its snapshots.
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'packages/argus/**'
+      - 'apps/argus-demo/**'
+  pull_request:
+    paths:
+      - 'packages/argus/**'
+      - 'apps/argus-demo/**'
+
+concurrency:
+  group: chromatic-argus-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  chromatic:
+    name: Visual tests (argus demo)
+    # Requires the CHROMATIC_ARGUS_PROJECT_TOKEN repo secret. (A job-level
+    # `if` on the secrets context is invalid YAML per GitHub — do not re-add.)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0 # Chromatic needs full git history to locate the baseline
+      - uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 26
+          registry-url: https://registry.npmjs.org
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # Build Storybook with pnpm ourselves, then hand Chromatic the built dir —
+      # so the action never has to guess the package manager in this workspace.
+      # `...` builds workspace dependencies first — the demo consumes
+      # @butshouldwe/argus via its built dist, which a cold CI tree lacks.
+      - run: pnpm --filter 'argus-demo...' build
+      - uses: chromaui/action@b46fae7df99a74cc2201b00cb59ec498c3346530 # v18.15.0
+        id: chromatic
+        with:
+          projectToken: ${{ secrets.CHROMATIC_ARGUS_PROJECT_TOKEN }}
+          storybookBuildDir: apps/argus-demo/storybook-static
+          exitZeroOnChanges: true # PR reports visual changes; accept them in Chromatic's UI
+          autoAcceptChanges: main # main is the baseline — its changes auto-accept
+      - if: always()
+        run: |
+          {
+            echo "### Chromatic (argus)"
+            echo "- Build: ${{ steps.chromatic.outputs.buildUrl }}"
+            echo "- Storybook: ${{ steps.chromatic.outputs.storybookUrl }}"
+            echo "- Visual changes: ${{ steps.chromatic.outputs.changeCount }}"
+            echo "- Errors: ${{ steps.chromatic.outputs.errorCount }}"
+          } >> "$GITHUB_STEP_SUMMARY"

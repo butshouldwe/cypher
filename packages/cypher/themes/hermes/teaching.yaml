@@ -1,0 +1,61 @@
+# Generated from packages/cypher/themes/teaching/tokens.json — do not edit by hand.
+# Regenerate: node scripts/emit-hermes-skins.mjs · Install: cp themes/hermes/*.yaml ~/.hermes/skins/
+name: 'teaching'
+description: 'Teaching — clearroom, generous clarity'
+colors:
+  banner_border: '#2d7a58'
+  banner_title: '#ffffff'
+  banner_accent: '#ddeee5'
+  banner_dim: '#aca795'
+  banner_text: '#fdfcf6'
+  ui_accent: '#2d7a58'
+  ui_label: '#aca795'
+  ui_ok: '#2d7a58'
+  ui_error: '#a93529'
+  ui_warn: '#8a6116'
+  prompt: '#fdfcf6'
+  input_rule: '#2d7a58'
+  response_border: '#2d7a58'
+  status_bar_bg: '#20211c'
+  status_bar_text: '#fdfcf6'
+  status_bar_strong: '#ffffff'
+  status_bar_dim: '#aca795'
+  status_bar_good: '#2d7a58'
+  status_bar_warn: '#8a6116'
+  status_bar_bad: '#a93529'
+  status_bar_critical: '#a93529'
+  session_label: '#aca795'
+  session_border: '#60615f'
+  selection_bg: '#45463f'
+  completion_menu_bg: '#20211c'
+  completion_menu_current_bg: '#45463f'
+  completion_menu_meta_bg: '#20211c'
+  completion_menu_meta_current_bg: '#45463f'
+spinner:
+  waiting_faces:
+    - '(✎)'
+    - '(…)'
+    - '(☞)'
+  thinking_faces:
+    - '(✎)'
+    - '(☞)'
+    - '(✓)'
+    - '(…)'
+  thinking_verbs:
+    - 'laying it out'
+    - 'walking through it'
+    - 'drawing the steps'
+    - 'making it plain'
+    - 'checking understanding'
+    - 'starting from the top'
+  wings:
+    - ['⟪✎', '✎⟫']
+    - ['⟪→', '→⟫']
+branding:
+  agent_name: 'Teaching'
+  welcome: 'One step at a time. Nothing rushes the learner.'
+  goodbye: 'Well learned. ✓'
+  response_label: ' ✎ teaching '
+  prompt_symbol: '→'
+  help_header: '✎ Clearroom — Commands'
+tool_prefix: '┆'

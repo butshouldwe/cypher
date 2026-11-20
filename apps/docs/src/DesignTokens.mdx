@@ -1,0 +1,35 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="Foundations/Design Tokens" />
+
+# Design Tokens
+
+The contract. Every component reads semantic `--cy-*` custom properties —
+never raw hex or px. Twelve groups, generated from `tokens.json` into CSS
+and TypeScript by `scripts/emit-tokens.mjs`.
+
+| Group           | What it covers                                        | Example token                   |
+| --------------- | ----------------------------------------------------- | ------------------------------- |
+| **color**       | surface · ink · line · accent · state · status · code | `--cy-accent`, `--cy-ink-muted` |
+| **typography**  | families + 7-role scale (display→meta)                | `--cy-type-display-size`        |
+| **space**       | page frame, section rhythm, stack scale               | `--cy-section-block`            |
+| **radius**      | surface · plate · control · focus                     | `--cy-radius-control`           |
+| **border**      | hairline · strong · heavy                             | `--cy-border-strong`            |
+| **shadow**      | card · card-hover · focus ring                        | `--cy-shadow-card`              |
+| **texture**     | the theme's ground (graph paper, ledger rules…)       | `--cy-texture-image`            |
+| **motion**      | ease curves + fast/base/slow durations                | `--cy-dur-base`, `--cy-ease`    |
+| **diagram**     | node shape, edge voice, grid, label                   | `--cy-diagram-node-bg`          |
+| **chart**       | 5-series palette (CSS vars → SVG re-themes)           | `--cy-chart-series-1`           |
+| **interaction** | density, target min, hover lift, press shift          | `--cy-target-min`               |
+| **logo**        | wordmark, the serif anchor                            | `--cy-logo-font`                |
+
+## Why semantic-only
+
+A component that writes `bg-accent` (mapped to `var(--cy-accent)`) works in
+all twenty-four themes with zero changes. A component that writes `bg-[#2352c8]`
+works in one. That's the whole difference between 170 components and 170 ×
+24 themes of rework.
+
+**The one sanctioned bridge** between the token layer and prop-for-that
+runtime state: `--cy-motion: calc(1 - var(--live-prefer-reduced-motion, 0))`.
+Otherwise `--cy-*` (theme) and `--live-*` (runtime) never mix.
