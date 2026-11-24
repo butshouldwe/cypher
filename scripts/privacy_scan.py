@@ -4,9 +4,11 @@ Usage:
   python scripts/privacy_scan.py --rev BASE..HEAD   scan each commit in the range
   python scripts/privacy_scan.py --thread NUMBER    scan an issue or pull request's text
 
-Commit mode reads each commit's message, file names and added lines. A merge commit is read
-against each of its parents. Blobs are read directly, so Git attributes hide nothing. Binary
-blobs (a NUL byte in the first 8000 bytes, Git's own test) are skipped and listed.
+Commit mode reads each commit's message, file names and added lines. For a merge commit, a
+line counts as added only when it is new against every parent, so content already accepted on
+either side is not scanned again, and a line the merge resolution itself adds still is. Blobs
+are read directly, so Git attributes hide nothing. Every blob is scanned, binary or not, and
+UTF-16 and UTF-32 text with a byte-order mark is decoded first.
 
 Thread mode reads the title and body of issue or pull request NUMBER, its comments, its
 reviews and its review comments, through the GitHub API. It needs GITHUB_REPOSITORY and
@@ -23,6 +25,7 @@ printed.
 from __future__ import annotations
 
 import argparse
+import codecs
 import json
 import os
 import re
@@ -36,7 +39,6 @@ from pathlib import Path
 
 PATTERNS_ENV = "PRIVACY_PATTERNS_FILE"
 PRIVATE = "private-pattern"
-BINARY_PROBE = 8000
 
 PATTERNS: dict[str, re.Pattern[str]] = {
     "secret-manager-reference": re.compile(r"\b(?:op|bws|vault|sm)://[\w.-]+/[\w./-]+"),
@@ -63,7 +65,6 @@ PATTERNS: dict[str, re.Pattern[str]] = {
     "private-key-header": re.compile(r"-{5}BEGIN [A-Z\d ]*PRIVATE KEY(?: BLOCK)?-{5}"),
 }
 
-_HUNK = re.compile(rb"^@@ -\d+(?:,\d+)? \+(\d+)(?:,\d+)? @@")
 _PRINTABLE_PATH = re.compile(r"[ -~]+")
 _GITLINK = b"160000"
 
@@ -92,7 +93,7 @@ def load_private_patterns(environ: dict[str, str]) -> list[re.Pattern[str]]:
             continue
         try:
             patterns.append(re.compile(line.strip(), re.IGNORECASE))
-        except re.error as exc:
+        except (re.error, OverflowError, RecursionError, ValueError) as exc:
             raise PatternListError(
                 f"line {number} of the private pattern list is not a valid regular expression"
             ) from exc
@@ -142,50 +143,63 @@ def changed_blobs(repo: str, commit: str, parent: str | None) -> Iterator[tuple[
             yield path, old.decode("ascii"), new.decode("ascii")
 
 
-def is_binary(repo: str, blob: str) -> bool:
-    return b"\x00" in git(repo, "cat-file", "blob", blob)[:BINARY_PROBE]
+_BOMS = (
+    (codecs.BOM_UTF32_LE, "utf-32"), (codecs.BOM_UTF32_BE, "utf-32"),
+    (codecs.BOM_UTF16_LE, "utf-16"), (codecs.BOM_UTF16_BE, "utf-16"),
+)
 
 
-def added_lines(repo: str, old: str, new: str) -> Iterator[tuple[int, str]]:
-    """Yield (line number, text) for each line the new blob adds over the old one."""
-    if set(old) == {"0"}:
-        content = git(repo, "cat-file", "blob", new)
-        lines = content.split(b"\n")
-        if content.endswith(b"\n"):
-            lines.pop()
-        for number, raw in enumerate(lines, start=1):
-            yield number, raw.decode("utf-8", "replace")
-        return
-    patch = git(repo, "diff", "--no-color", "--no-ext-diff", "--no-textconv", "--text",
-                "--unified=0", old, new)
-    line_no, in_hunk = 0, False
-    for raw in patch.split(b"\n"):
-        if raw.startswith(b"@@") and (m := _HUNK.match(raw)):
-            line_no, in_hunk = int(m.group(1)), True
-        elif in_hunk and raw.startswith(b"+"):
-            yield line_no, raw[1:].decode("utf-8", "replace")
-            line_no += 1
+def decode(content: bytes) -> str:
+    """Text for scanning. A byte-order mark picks UTF-16 or UTF-32; anything else is read as
+    UTF-8 with replacement, so NUL bytes or binary data around a match do not hide it."""
+    for bom, encoding in _BOMS:
+        if content.startswith(bom):
+            return content.decode(encoding, "replace")
+    return content.decode("utf-8", "replace")
+
+
+def blob_lines(repo: str, blob: str) -> list[str]:
+    return decode(git(repo, "cat-file", "blob", blob)).split("\n")
+
+
+def added_lines(repo: str, old: str | None, new: str) -> dict[str, int]:
+    """Map each line the new blob adds over the old one to its first line number."""
+    lines = blob_lines(repo, new)
+    if old is None or set(old) == {"0"}:
+        before: set[str] = set()
+    else:
+        before = set(blob_lines(repo, old))
+    added: dict[str, int] = {}
+    for number, text in enumerate(lines, start=1):
+        if text not in before:
+            added.setdefault(text, number)
+    return added
 
 
 def scan_commit(repo: str, commit: str, parents: list[str],
-                private: list[re.Pattern[str]], skipped: list[str]) -> list[Hit]:
+                private: list[re.Pattern[str]]) -> list[Hit]:
     hits = text_hits(commit_message(repo, commit), f"commit={commit} message", private)
-    changes = [change for parent in parents or [None]
-               for change in changed_blobs(repo, commit, parent)]
-    paths = sorted({path for path, _, _ in changes})
-    for path, old, new in changes:
+    # path -> (new blob, {parent: old blob}); a path unchanged against a parent is absent there.
+    per_parent = [dict((path, (old, new)) for path, old, new in changed_blobs(repo, commit, parent))
+                  for parent in parents or [None]]
+    # A merge adds a path's content only where it differs from every parent.
+    changed = set.intersection(*(set(changes) for changes in per_parent))
+    paths = sorted(changed)
+    for path in paths:
+        new = per_parent[0][path][1]
         shown = path.decode("utf-8", "replace")
         in_name = matching_patterns(shown, private)
         place = f"commit={commit} path={shown}"
         if in_name or not _PRINTABLE_PATH.fullmatch(shown):
             place = f"commit={commit} file-index={paths.index(path)}"
         hits += [Hit(name, f"{place} name") for name in in_name]
-        if is_binary(repo, new):
-            skipped.append(place)
-            continue
+        added: dict[str, int] | None = None
+        for changes in per_parent:
+            this = added_lines(repo, changes[path][0], new)
+            added = this if added is None else {t: n for t, n in added.items() if t in this}
         hits += [
             Hit(name, f"{place} line={number}")
-            for number, text in added_lines(repo, old, new)
+            for text, number in sorted((added or {}).items(), key=lambda item: item[1])
             for name in matching_patterns(text, private)
         ]
     return list(dict.fromkeys(hits))
@@ -193,13 +207,10 @@ def scan_commit(repo: str, commit: str, parents: list[str],
 
 def scan_commits(repo: str, rev: str, private: list[re.Pattern[str]]) -> tuple[int, list[Hit]]:
     commits = commits_with_parents(repo, rev)
-    skipped: list[str] = []
     hits = [hit for commit, parents in commits
-            for hit in scan_commit(repo, commit, parents, private, skipped)]
+            for hit in scan_commit(repo, commit, parents, private)]
     for commit, _ in commits:
         print(f"scanned commit={commit}")
-    for place in skipped:
-        print(f"skipped binary {place}")
     return len(commits), hits
 
 
@@ -272,6 +283,9 @@ def main(argv: list[str] | None = None) -> int:
         return 2
     except (urllib.error.URLError, OSError, ValueError) as exc:
         print(f"error: GitHub API read failed ({type(exc).__name__})", file=sys.stderr)
+        return 2
+    except RecursionError:
+        print("error: a pattern is too complex to run", file=sys.stderr)
         return 2
     if not private:
         print("note: no private pattern list; private names were not checked")

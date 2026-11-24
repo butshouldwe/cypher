@@ -1,14 +1,16 @@
 name: Privacy
 
 # D4: block secrets, private names and private references from reaching this repo.
-# Scans only what is new: the commits a pull request or push adds, plus the pull
-# request's title, body, comments and reviews. History before e6e8b31 is the accepted start.
+# Scans only what is new: the commits a pull request or push adds, plus issue and pull
+# request text. History before this workflow is the accepted starting point.
 
 on:
   pull_request:
     types: [opened, edited, synchronize, reopened, ready_for_review]
   push:
     branches: [main]
+  issues:
+    types: [opened, edited]
   issue_comment:
     types: [created, edited]
   pull_request_review:
@@ -21,41 +23,63 @@ permissions:
   issues: read
   pull-requests: read
 
-concurrency:
-  group: privacy-${{ github.event.pull_request.number || github.event.issue.number || github.sha }}
-  cancel-in-progress: true
-
 jobs:
+  # The required check. Runs only for code events, so a text event can never stand in for it.
   scan:
     name: Privacy scan
+    if: github.event_name == 'pull_request' || github.event_name == 'push'
+    concurrency:
+      group: privacy-commits-${{ github.event.pull_request.number || github.sha }}
+      cancel-in-progress: true
     # Jog while cypher is private; set CI_RUNNER=ubuntu-latest at the flip (D16).
     runs-on: ${{ vars.CI_RUNNER || 'jog' }}
     timeout-minutes: 10
     steps:
-      # Comment and review events check out the default branch, never pull request code.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          fetch-depth: ${{ (github.event_name != 'pull_request' && github.event_name != 'push') && 1 || 0 }}
+          fetch-depth: 0
           persist-credentials: false
+
+      # The scanner that reads the private list always comes from main, not from the change.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          path: .privacy-trusted
+          sparse-checkout: scripts/privacy_scan.py
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+
+      - name: Choose the scanner
+        run: |
+          scanner=.privacy-trusted/scripts/privacy_scan.py
+          if [ ! -f "$scanner" ]; then
+            # Bootstrap only: main has no scanner until the change that adds it merges.
+            echo "::warning::main has no scanner yet; using this change's copy"
+            scanner=scripts/privacy_scan.py
+          fi
+          echo "SCANNER=$scanner" >> "$GITHUB_ENV"
 
       - name: Load the private pattern list
         env:
           PRIVACY_PATTERNS: ${{ secrets.PRIVACY_PATTERNS }}
+          FORK: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository }}
         run: |
           if [ -z "$PRIVACY_PATTERNS" ]; then
-            echo "::warning::PRIVACY_PATTERNS is not available; private names are not checked"
-            exit 0
+            if [ "$FORK" = true ]; then
+              echo "::warning::fork pull requests get no secrets; private names are not checked"
+              exit 0
+            fi
+            echo "::error::the PRIVACY_PATTERNS secret is missing or empty"
+            exit 1
           fi
           umask 077
           printf '%s\n' "$PRIVACY_PATTERNS" > "$RUNNER_TEMP/privacy-patterns.txt"
           echo "PRIVACY_PATTERNS_FILE=$RUNNER_TEMP/privacy-patterns.txt" >> "$GITHUB_ENV"
 
-      - name: Test the scanner
-        if: github.event_name == 'pull_request' || github.event_name == 'push'
-        run: env -u PRIVACY_PATTERNS_FILE python3 -m unittest scripts/test_privacy_scan.py
+      - name: Test this change's scanner
+        run: env -u PRIVACY_PATTERNS_FILE python3 -B -m unittest scripts/test_privacy_scan.py
 
       - name: Scan new commits
-        if: github.event_name == 'pull_request' || github.event_name == 'push'
         env:
           BASE_REF: ${{ github.base_ref }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
@@ -69,11 +93,51 @@ jobs:
           else
             range="$BEFORE..$AFTER"
           fi
-          python3 scripts/privacy_scan.py --rev "$range"
+          python3 -B "$SCANNER" --rev "$range"
 
       - name: Scan pull request text
-        if: github.event.pull_request.number || github.event.issue.number
+        if: github.event_name == 'pull_request'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          THREAD: ${{ github.event.pull_request.number }}
+        run: python3 -B "$SCANNER" --thread "$THREAD"
+
+  # Text events: new or edited issues, comments and reviews. Never runs pull request code.
+  text:
+    name: Privacy text scan
+    if: github.event_name != 'pull_request' && github.event_name != 'push'
+    concurrency:
+      group: privacy-text-${{ github.event.pull_request.number || github.event.issue.number }}
+      cancel-in-progress: true
+    runs-on: ${{ vars.CI_RUNNER || 'jog' }}
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          sparse-checkout: scripts/privacy_scan.py
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+
+      - name: Load the private pattern list
+        env:
+          PRIVACY_PATTERNS: ${{ secrets.PRIVACY_PATTERNS }}
+          FORK: ${{ github.event.pull_request && github.event.pull_request.head.repo.full_name != github.repository }}
+        run: |
+          if [ -z "$PRIVACY_PATTERNS" ]; then
+            if [ "$FORK" = true ]; then
+              echo "::warning::fork pull request events get no secrets; private names are not checked"
+              exit 0
+            fi
+            echo "::error::the PRIVACY_PATTERNS secret is missing or empty"
+            exit 1
+          fi
+          umask 077
+          printf '%s\n' "$PRIVACY_PATTERNS" > "$RUNNER_TEMP/privacy-patterns.txt"
+          echo "PRIVACY_PATTERNS_FILE=$RUNNER_TEMP/privacy-patterns.txt" >> "$GITHUB_ENV"
+
+      - name: Scan the thread's text
         env:
           GITHUB_TOKEN: ${{ github.token }}
           THREAD: ${{ github.event.pull_request.number || github.event.issue.number }}
-        run: python3 scripts/privacy_scan.py --thread "$THREAD"
+        run: python3 -B scripts/privacy_scan.py --thread "$THREAD"

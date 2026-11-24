@@ -101,12 +101,47 @@ class CommitMode(unittest.TestCase):
         self.assertEqual(result.returncode, 1)
         self.assertIn("message line=1", result.stdout)
 
-    def test_binary_blob_is_skipped_and_listed(self):
+    def test_nul_bytes_do_not_hide_a_match(self):
         blob = b"\x00\x01" + DIRTY["private-network-address"].encode() + b"\n"
         head = self.repo.commit({"font.woff2": blob})
         result = scan("--repo", self.repo.root, "--rev", f"{self.base}..{head}")
+        self.assertEqual(result.returncode, 1, result.stdout)
+
+    def test_utf16_text_is_decoded(self):
+        blob = DIRTY["api-key-literal"].encode("utf-16")
+        head = self.repo.commit({"notes.txt": blob})
+        result = scan("--repo", self.repo.root, "--rev", f"{self.base}..{head}")
+        self.assertEqual(result.returncode, 1, result.stdout)
+        self.assertIn("HIT api-key-literal", result.stdout)
+
+    def test_merge_does_not_rescan_accepted_base_content(self):
+        self.repo.git("checkout", "-q", "-b", "topic")
+        topic = self.repo.commit({"b.ts": CLEAN})
+        self.repo.git("checkout", "-q", "main")
+        main = self.repo.commit({"a.ts": CLEAN + DIRTY["private-network-address"] + "\n"})
+        self.repo.git("checkout", "-q", "topic")
+        self.repo.git("merge", "-q", "--no-edit", "main")
+        head = self.repo.git("rev-parse", "HEAD")
+        result = scan("--repo", self.repo.root, "--rev", f"{main}..{head}")
         self.assertEqual(result.returncode, 0, result.stdout)
-        self.assertIn("skipped binary", result.stdout)
+        self.assertNotEqual(topic, head)
+
+    def test_merge_resolution_is_scanned(self):
+        self.repo.git("checkout", "-q", "-b", "topic")
+        self.repo.commit({"a.ts": "topic\n"})
+        self.repo.git("checkout", "-q", "main")
+        main = self.repo.commit({"a.ts": "main\n"})
+        self.repo.git("checkout", "-q", "topic")
+        subprocess.run(["git", "merge", "-q", "--no-commit", "main"], cwd=self.repo.root,
+                       env=GIT_ENV, capture_output=True)
+        Path(self.repo.root, "a.ts").write_text(DIRTY["absolute-service-path"] + "\n",
+                                                encoding="utf-8")
+        self.repo.git("add", "a.ts")
+        self.repo.git("commit", "-q", "--no-edit")
+        head = self.repo.git("rev-parse", "HEAD")
+        result = scan("--repo", self.repo.root, "--rev", f"{main}..{head}")
+        self.assertEqual(result.returncode, 1, result.stdout)
+        self.assertIn("HIT absolute-service-path", result.stdout)
 
     def test_private_pattern_file_is_used_and_not_printed(self):
         word = j("zebra", "lantern")
@@ -125,6 +160,16 @@ class CommitMode(unittest.TestCase):
         result = scan("--repo", self.repo.root, "--rev", self.base,
                       PRIVACY_PATTERNS_FILE=str(Path(self.tmp.name, "missing.txt")))
         self.assertEqual(result.returncode, 2)
+
+    def test_oversized_pattern_exits_2_without_quoting_it(self):
+        patterns = Path(self.tmp.name, "..", "huge.txt").resolve()
+        patterns.write_text("a{99999999999}\n", encoding="utf-8")
+        self.addCleanup(patterns.unlink)
+        result = scan("--repo", self.repo.root, "--rev", self.base,
+                      PRIVACY_PATTERNS_FILE=str(patterns))
+        self.assertEqual(result.returncode, 2, result.stderr)
+        self.assertNotIn("99999999999", result.stdout + result.stderr)
+        self.assertNotIn("Traceback", result.stderr)
 
     def test_bad_revision_exits_2(self):
         self.assertEqual(scan("--repo", self.repo.root, "--rev", "nope..HEAD").returncode, 2)
