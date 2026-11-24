@@ -1,0 +1,61 @@
+name: Privacy text
+
+# D4 for text: new or edited issues, comments and reviews. A separate workflow, so these
+# events never publish a run of the required Privacy scan check. Runs only the scanner
+# from main, never pull request code.
+
+on:
+  issues:
+    types: [opened, edited]
+  issue_comment:
+    types: [created, edited]
+  pull_request_review:
+    types: [submitted, edited]
+  pull_request_review_comment:
+    types: [created, edited]
+
+permissions:
+  contents: read
+  issues: read
+  pull-requests: read
+
+concurrency:
+  group: privacy-text-${{ github.event.pull_request.number || github.event.issue.number }}
+  cancel-in-progress: true
+
+jobs:
+  text:
+    name: Privacy text scan
+    # Jog while cypher is private; set CI_RUNNER=ubuntu-latest at the flip (D16).
+    runs-on: ${{ vars.CI_RUNNER || 'jog' }}
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          sparse-checkout: scripts/privacy_scan.py
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+
+      - name: Load the private pattern list
+        env:
+          PRIVACY_PATTERNS: ${{ secrets.PRIVACY_PATTERNS }}
+          FORK: ${{ github.event.pull_request && github.event.pull_request.head.repo.full_name != github.repository }}
+        run: |
+          if [ -z "$PRIVACY_PATTERNS" ]; then
+            if [ "$FORK" = true ]; then
+              echo "::warning::fork pull request events get no secrets; private names are not checked"
+              exit 0
+            fi
+            echo "::error::the PRIVACY_PATTERNS secret is missing or empty"
+            exit 1
+          fi
+          umask 077
+          printf '%s\n' "$PRIVACY_PATTERNS" > "$RUNNER_TEMP/privacy-patterns.txt"
+          echo "PRIVACY_PATTERNS_FILE=$RUNNER_TEMP/privacy-patterns.txt" >> "$GITHUB_ENV"
+
+      - name: Scan the thread's text
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          THREAD: ${{ github.event.pull_request.number || github.event.issue.number }}
+        run: python3 -B scripts/privacy_scan.py --thread "$THREAD"

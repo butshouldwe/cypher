@@ -114,6 +114,22 @@ class CommitMode(unittest.TestCase):
         self.assertEqual(result.returncode, 1, result.stdout)
         self.assertIn("HIT api-key-literal", result.stdout)
 
+    def test_bomless_wide_text_is_decoded(self):
+        sample = DIRTY["api-key-literal"]
+        for encoding in ("utf-16-le", "utf-16-be", "utf-32-le", "utf-32-be"):
+            with self.subTest(encoding):
+                head = self.repo.commit({f"{encoding}.txt": sample.encode(encoding)})
+                result = scan("--repo", self.repo.root, "--rev", f"{self.base}..{head}")
+                self.assertEqual(result.returncode, 1, result.stdout)
+                self.base = head
+
+    def test_added_duplicate_of_an_existing_line_is_scanned(self):
+        line = DIRTY["private-network-address"] + "\n"
+        accepted = self.repo.commit({"c.txt": line})
+        head = self.repo.commit({"c.txt": line + line})
+        result = scan("--repo", self.repo.root, "--rev", f"{accepted}..{head}")
+        self.assertEqual(result.returncode, 1, result.stdout)
+
     def test_merge_does_not_rescan_accepted_base_content(self):
         self.repo.git("checkout", "-q", "-b", "topic")
         topic = self.repo.commit({"b.ts": CLEAN})

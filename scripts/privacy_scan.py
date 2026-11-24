@@ -5,10 +5,10 @@ Usage:
   python scripts/privacy_scan.py --thread NUMBER    scan an issue or pull request's text
 
 Commit mode reads each commit's message, file names and added lines. For a merge commit, a
-line counts as added only when it is new against every parent, so content already accepted on
+line counts as added only as often as it is new against every parent, so content accepted on
 either side is not scanned again, and a line the merge resolution itself adds still is. Blobs
-are read directly, so Git attributes hide nothing. Every blob is scanned, binary or not, and
-UTF-16 and UTF-32 text with a byte-order mark is decoded first.
+are read directly, so Git attributes hide nothing. Every blob is scanned, binary or not. A blob
+with NUL bytes is also read whole as UTF-16 and UTF-32, with or without a byte-order mark.
 
 Thread mode reads the title and body of issue or pull request NUMBER, its comments, its
 reviews and its review comments, through the GitHub API. It needs GITHUB_REPOSITORY and
@@ -25,7 +25,6 @@ printed.
 from __future__ import annotations
 
 import argparse
-import codecs
 import json
 import os
 import re
@@ -33,6 +32,7 @@ import subprocess
 import sys
 import urllib.error
 import urllib.request
+from collections import Counter
 from collections.abc import Iterator
 from dataclasses import dataclass
 from pathlib import Path
@@ -65,6 +65,7 @@ PATTERNS: dict[str, re.Pattern[str]] = {
     "private-key-header": re.compile(r"-{5}BEGIN [A-Z\d ]*PRIVATE KEY(?: BLOCK)?-{5}"),
 }
 
+_HUNK = re.compile(rb"^@@ -\d+(?:,\d+)? \+(\d+)(?:,\d+)? @@")
 _PRINTABLE_PATH = re.compile(r"[ -~]+")
 _GITLINK = b"160000"
 
@@ -143,48 +144,47 @@ def changed_blobs(repo: str, commit: str, parent: str | None) -> Iterator[tuple[
             yield path, old.decode("ascii"), new.decode("ascii")
 
 
-_BOMS = (
-    (codecs.BOM_UTF32_LE, "utf-32"), (codecs.BOM_UTF32_BE, "utf-32"),
-    (codecs.BOM_UTF16_LE, "utf-16"), (codecs.BOM_UTF16_BE, "utf-16"),
-)
+_WIDE = ("utf-16-le", "utf-16-be", "utf-32-le", "utf-32-be")
 
 
-def decode(content: bytes) -> str:
-    """Text for scanning. A byte-order mark picks UTF-16 or UTF-32; anything else is read as
-    UTF-8 with replacement, so NUL bytes or binary data around a match do not hide it."""
-    for bom, encoding in _BOMS:
-        if content.startswith(bom):
-            return content.decode(encoding, "replace")
-    return content.decode("utf-8", "replace")
+def wide_texts(content: bytes) -> list[str]:
+    """Extra readings of content that may be UTF-16 or UTF-32, with or without a byte-order
+    mark. Text with no NUL byte cannot be either, so it gets none."""
+    if b"\x00" not in content:
+        return []
+    return [content[offset:].decode(encoding, "replace")
+            for encoding in _WIDE
+            for offset in range(0, 4 if encoding.startswith("utf-32") else 2)]
 
 
-def blob_lines(repo: str, blob: str) -> list[str]:
-    return decode(git(repo, "cat-file", "blob", blob)).split("\n")
-
-
-def added_lines(repo: str, old: str | None, new: str) -> dict[str, int]:
-    """Map each line the new blob adds over the old one to its first line number."""
-    lines = blob_lines(repo, new)
+def added_lines(repo: str, old: str | None, new: str) -> list[tuple[int, str]]:
+    """(line number, text) for each line the new blob adds over the old one, duplicates kept.
+    Lines are read as UTF-8 with replacement, so NUL bytes around a match do not hide it."""
     if old is None or set(old) == {"0"}:
-        before: set[str] = set()
-    else:
-        before = set(blob_lines(repo, old))
-    added: dict[str, int] = {}
-    for number, text in enumerate(lines, start=1):
-        if text not in before:
-            added.setdefault(text, number)
+        content = git(repo, "cat-file", "blob", new)
+        lines = content.split(b"\n")
+        if content.endswith(b"\n"):
+            lines.pop()
+        return [(number, raw.decode("utf-8", "replace")) for number, raw in enumerate(lines, 1)]
+    patch = git(repo, "diff", "--no-color", "--no-ext-diff", "--no-textconv", "--text",
+                "--unified=0", old, new)
+    added, line_no, in_hunk = [], 0, False
+    for raw in patch.split(b"\n"):
+        if raw.startswith(b"@@") and (m := _HUNK.match(raw)):
+            line_no, in_hunk = int(m.group(1)), True
+        elif in_hunk and raw.startswith(b"+"):
+            added.append((line_no, raw[1:].decode("utf-8", "replace")))
+            line_no += 1
     return added
 
 
 def scan_commit(repo: str, commit: str, parents: list[str],
                 private: list[re.Pattern[str]]) -> list[Hit]:
     hits = text_hits(commit_message(repo, commit), f"commit={commit} message", private)
-    # path -> (new blob, {parent: old blob}); a path unchanged against a parent is absent there.
-    per_parent = [dict((path, (old, new)) for path, old, new in changed_blobs(repo, commit, parent))
+    per_parent = [{path: (old, new) for path, old, new in changed_blobs(repo, commit, parent)}
                   for parent in parents or [None]]
-    # A merge adds a path's content only where it differs from every parent.
-    changed = set.intersection(*(set(changes) for changes in per_parent))
-    paths = sorted(changed)
+    # A merge adds content to a path only where the path differs from every parent.
+    paths = sorted(set.intersection(*(set(changes) for changes in per_parent)))
     for path in paths:
         new = per_parent[0][path][1]
         shown = path.decode("utf-8", "replace")
@@ -193,15 +193,21 @@ def scan_commit(repo: str, commit: str, parents: list[str],
         if in_name or not _PRINTABLE_PATH.fullmatch(shown):
             place = f"commit={commit} file-index={paths.index(path)}"
         hits += [Hit(name, f"{place} name") for name in in_name]
-        added: dict[str, int] | None = None
-        for changes in per_parent:
-            this = added_lines(repo, changes[path][0], new)
-            added = this if added is None else {t: n for t, n in added.items() if t in this}
-        hits += [
-            Hit(name, f"{place} line={number}")
-            for text, number in sorted((added or {}).items(), key=lambda item: item[1])
-            for name in matching_patterns(text, private)
-        ]
+        added = added_lines(repo, per_parent[0][path][0], new)
+        # A line counts for a merge only as often as it is new against every parent.
+        for changes in per_parent[1:]:
+            budget = Counter(text for _, text in added_lines(repo, changes[path][0], new))
+            kept = []
+            for number, text in added:
+                if budget[text] > 0:
+                    budget[text] -= 1
+                    kept.append((number, text))
+            added = kept
+        hits += [Hit(name, f"{place} line={number}")
+                 for number, text in added for name in matching_patterns(text, private)]
+        # Possible UTF-16 or UTF-32 content is read whole in each encoding.
+        for index, text in enumerate(wide_texts(git(repo, "cat-file", "blob", new))):
+            hits += [Hit(name, f"{place} wide={index}") for name in matching_patterns(text, private)]
     return list(dict.fromkeys(hits))
 
 
