@@ -1,0 +1,79 @@
+name: Privacy
+
+# D4: block secrets, private names and private references from reaching this repo.
+# Scans only what is new: the commits a pull request or push adds, plus the pull
+# request's title, body, comments and reviews. History before e6e8b31 is the accepted start.
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened, ready_for_review]
+  push:
+    branches: [main]
+  issue_comment:
+    types: [created, edited]
+  pull_request_review:
+    types: [submitted, edited]
+  pull_request_review_comment:
+    types: [created, edited]
+
+permissions:
+  contents: read
+  issues: read
+  pull-requests: read
+
+concurrency:
+  group: privacy-${{ github.event.pull_request.number || github.event.issue.number || github.sha }}
+  cancel-in-progress: true
+
+jobs:
+  scan:
+    name: Privacy scan
+    # Jog while cypher is private; set CI_RUNNER=ubuntu-latest at the flip (D16).
+    runs-on: ${{ vars.CI_RUNNER || 'jog' }}
+    timeout-minutes: 10
+    steps:
+      # Comment and review events check out the default branch, never pull request code.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: ${{ (github.event_name != 'pull_request' && github.event_name != 'push') && 1 || 0 }}
+          persist-credentials: false
+
+      - name: Load the private pattern list
+        env:
+          PRIVACY_PATTERNS: ${{ secrets.PRIVACY_PATTERNS }}
+        run: |
+          if [ -z "$PRIVACY_PATTERNS" ]; then
+            echo "::warning::PRIVACY_PATTERNS is not available; private names are not checked"
+            exit 0
+          fi
+          umask 077
+          printf '%s\n' "$PRIVACY_PATTERNS" > "$RUNNER_TEMP/privacy-patterns.txt"
+          echo "PRIVACY_PATTERNS_FILE=$RUNNER_TEMP/privacy-patterns.txt" >> "$GITHUB_ENV"
+
+      - name: Test the scanner
+        if: github.event_name == 'pull_request' || github.event_name == 'push'
+        run: env -u PRIVACY_PATTERNS_FILE python3 -m unittest scripts/test_privacy_scan.py
+
+      - name: Scan new commits
+        if: github.event_name == 'pull_request' || github.event_name == 'push'
+        env:
+          BASE_REF: ${{ github.base_ref }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.event.after }}
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
+            range="origin/$BASE_REF..$HEAD_SHA"
+          elif [ "$BEFORE" = 0000000000000000000000000000000000000000 ]; then
+            range="$AFTER"
+          else
+            range="$BEFORE..$AFTER"
+          fi
+          python3 scripts/privacy_scan.py --rev "$range"
+
+      - name: Scan pull request text
+        if: github.event.pull_request.number || github.event.issue.number
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          THREAD: ${{ github.event.pull_request.number || github.event.issue.number }}
+        run: python3 scripts/privacy_scan.py --thread "$THREAD"
