@@ -26,7 +26,8 @@ jobs:
     name: Visual tests (argus demo)
     # Requires the CHROMATIC_ARGUS_PROJECT_TOKEN repo secret. (A job-level
     # `if` on the secrets context is invalid YAML per GitHub — do not re-add.)
-    runs-on: ubuntu-latest
+    # Jog while cypher is private; set CI_RUNNER=ubuntu-latest at the flip (D16).
+    runs-on: ${{ vars.CI_RUNNER || 'jog' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
