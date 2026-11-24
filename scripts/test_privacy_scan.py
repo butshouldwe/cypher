@@ -187,6 +187,16 @@ class CommitMode(unittest.TestCase):
         self.assertNotIn("99999999999", result.stdout + result.stderr)
         self.assertNotIn("Traceback", result.stderr)
 
+    def test_submodule_entry_name_is_scanned(self):
+        name = DIRTY["private-network-hostname"]
+        self.repo.git("update-index", "--add", "--cacheinfo", f"160000,{self.base},{name}")
+        self.repo.git("commit", "-q", "-m", "add submodule")
+        head = self.repo.git("rev-parse", "HEAD")
+        result = scan("--repo", self.repo.root, "--rev", f"{self.base}..{head}")
+        self.assertEqual(result.returncode, 1, result.stdout)
+        self.assertIn("HIT private-network-hostname", result.stdout)
+        self.assertNotIn(name, result.stdout)
+
     def test_bad_revision_exits_2(self):
         self.assertEqual(scan("--repo", self.repo.root, "--rev", "nope..HEAD").returncode, 2)
 

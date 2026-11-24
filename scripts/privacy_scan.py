@@ -140,8 +140,10 @@ def changed_blobs(repo: str, commit: str, parent: str | None) -> Iterator[tuple[
     fields = out.split(b"\x00")
     for meta, path in zip(fields[0::2], fields[1::2], strict=False):
         _, new_mode, old, new, status = meta[1:].split(b" ")
-        if status != b"D" and new_mode != _GITLINK:
-            yield path, old.decode("ascii"), new.decode("ascii")
+        if status != b"D":
+            # A submodule entry's name is scanned; its commit id is not content.
+            content = new.decode("ascii") if new_mode != _GITLINK else ""
+            yield path, old.decode("ascii"), content
 
 
 _WIDE = ("utf-16-le", "utf-16-be", "utf-32-le", "utf-32-be")
@@ -193,6 +195,8 @@ def scan_commit(repo: str, commit: str, parents: list[str],
         if in_name or not _PRINTABLE_PATH.fullmatch(shown):
             place = f"commit={commit} file-index={paths.index(path)}"
         hits += [Hit(name, f"{place} name") for name in in_name]
+        if not new:
+            continue
         added = added_lines(repo, per_parent[0][path][0], new)
         # A line counts for a merge only as often as it is new against every parent.
         for changes in per_parent[1:]:
