@@ -11,17 +11,33 @@ const meta = {
 } satisfies Meta;
 export default meta;
 
-const specimens = [
+const snapshotSpecimens = [
   ['Dialog', composeStory(DialogStories.Snapshot, DialogStories.default, undefined, 'Snapshot')],
   [
     'Dialog: Themes',
     composeStory(DialogStories.Themes, DialogStories.default, undefined, 'Themes'),
   ],
+] satisfies FamilySpecimen[];
+
+export const Snapshot: StoryObj<typeof meta> = {
+  parameters: { chromatic: { disableSnapshot: false } },
+  render: () => <FamilyMatrix specimens={snapshotSpecimens} />,
+};
+
+const snapshotDrawerSpecimens = [
   ['Drawer', composeStory(DrawerStories.Snapshot, DrawerStories.default, undefined, 'Snapshot')],
   [
     'Drawer: Themes',
     composeStory(DrawerStories.Themes, DrawerStories.default, undefined, 'Themes'),
   ],
+] satisfies FamilySpecimen[];
+
+export const SnapshotDrawer: StoryObj<typeof meta> = {
+  parameters: { chromatic: { disableSnapshot: false } },
+  render: () => <FamilyMatrix specimens={snapshotDrawerSpecimens} />,
+};
+
+const snapshotCommandPaletteSpecimens = [
   [
     'Command Palette',
     composeStory(
@@ -37,7 +53,7 @@ const specimens = [
   ],
 ] satisfies FamilySpecimen[];
 
-export const Snapshot: StoryObj<typeof meta> = {
+export const SnapshotCommandPalette: StoryObj<typeof meta> = {
   parameters: { chromatic: { disableSnapshot: false } },
-  render: () => <FamilyMatrix specimens={specimens} />,
+  render: () => <FamilyMatrix specimens={snapshotCommandPaletteSpecimens} />,
 };

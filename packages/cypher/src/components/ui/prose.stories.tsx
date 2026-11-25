@@ -156,11 +156,11 @@ export const Snapshot: Story = {
  */
 export const Themes: Story = {
   parameters: { layout: 'fullscreen', chromatic: { disableSnapshot: true } },
-  render: () => (
+  render: (_args, { parameters }) => (
     <>
       <h1 className="sr-only">Prose rendered across all ten themes</h1>
       <div className="grid grid-cols-1 md:grid-cols-2">
-        {themeIds.map((id) => (
+        {themeIds.slice(parameters.themeStart, parameters.themeEnd).map((id) => (
           <section
             key={id}
             data-theme={id}

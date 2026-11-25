@@ -14,12 +14,28 @@ const meta = {
 } satisfies Meta;
 export default meta;
 
-const specimens = [
+const snapshotSpecimens = [
   [
     'Button: Themes',
     composeStory(ButtonStories.Themes, ButtonStories.default, undefined, 'Themes'),
   ],
   ['Button', composeStory(ButtonStories.Snapshot, ButtonStories.default, undefined, 'Snapshot')],
+  [
+    'Toggle Group',
+    composeStory(ToggleGroupStories.Snapshot, ToggleGroupStories.default, undefined, 'Snapshot'),
+  ],
+  [
+    'Toggle Group: Themes',
+    composeStory(ToggleGroupStories.Themes, ToggleGroupStories.default, undefined, 'Themes'),
+  ],
+] satisfies FamilySpecimen[];
+
+export const Snapshot: StoryObj<typeof meta> = {
+  parameters: { chromatic: { disableSnapshot: false } },
+  render: () => <FamilyMatrix specimens={snapshotSpecimens} />,
+};
+
+const snapshotSelectionSpecimens = [
   [
     'Checkbox',
     composeStory(CheckboxStories.Snapshot, CheckboxStories.default, undefined, 'Snapshot'),
@@ -30,21 +46,13 @@ const specimens = [
   ],
   ['Switch', composeStory(SwitchStories.Snapshot, SwitchStories.default, undefined, 'Snapshot')],
   [
-    'Toggle Group',
-    composeStory(ToggleGroupStories.Snapshot, ToggleGroupStories.default, undefined, 'Snapshot'),
-  ],
-  [
-    'Toggle Group: Themes',
-    composeStory(ToggleGroupStories.Themes, ToggleGroupStories.default, undefined, 'Themes'),
-  ],
-  [
     'Slider: Themes',
     composeStory(SliderStories.Themes, SliderStories.default, undefined, 'Themes'),
   ],
   ['Slider', composeStory(SliderStories.Snapshot, SliderStories.default, undefined, 'Snapshot')],
 ] satisfies FamilySpecimen[];
 
-export const Snapshot: StoryObj<typeof meta> = {
+export const SnapshotSelection: StoryObj<typeof meta> = {
   parameters: { chromatic: { disableSnapshot: false } },
-  render: () => <FamilyMatrix specimens={specimens} />,
+  render: () => <FamilyMatrix specimens={snapshotSelectionSpecimens} />,
 };

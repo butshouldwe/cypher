@@ -12,7 +12,7 @@ const meta = {
 } satisfies Meta;
 export default meta;
 
-const specimens = [
+const snapshotSpecimens = [
   [
     'Autocomplete',
     composeStory(AutocompleteStories.Snapshot, AutocompleteStories.default, undefined, 'Snapshot'),
@@ -25,6 +25,14 @@ const specimens = [
     'Combobox: Themes',
     composeStory(ComboboxStories.Themes, ComboboxStories.default, undefined, 'Themes'),
   ],
+] satisfies FamilySpecimen[];
+
+export const Snapshot: StoryObj<typeof meta> = {
+  parameters: { chromatic: { disableSnapshot: false } },
+  render: () => <FamilyMatrix specimens={snapshotSpecimens} />,
+};
+
+const snapshotSelectAndCalendarSpecimens = [
   ['Select', composeStory(SelectStories.Snapshot, SelectStories.default, undefined, 'Snapshot')],
   [
     'Select: Themes',
@@ -34,13 +42,49 @@ const specimens = [
     'Calendar',
     composeStory(CalendarStories.Snapshot, CalendarStories.default, undefined, 'Snapshot'),
   ],
+] satisfies FamilySpecimen[];
+
+export const SnapshotSelectAndCalendar: StoryObj<typeof meta> = {
+  parameters: { chromatic: { disableSnapshot: false } },
+  render: () => <FamilyMatrix specimens={snapshotSelectAndCalendarSpecimens} />,
+};
+
+const snapshotCalendarThemesFirstSpecimens = [
   [
     'Calendar: Themes',
-    composeStory(CalendarStories.Themes, CalendarStories.default, undefined, 'Themes'),
+    composeStory(
+      {
+        ...CalendarStories.Themes,
+        parameters: { ...CalendarStories.Themes.parameters, themeStart: 0, themeEnd: 12 },
+      },
+      CalendarStories.default,
+      undefined,
+      'Themes',
+    ),
   ],
 ] satisfies FamilySpecimen[];
 
-export const Snapshot: StoryObj<typeof meta> = {
+export const SnapshotCalendarThemesFirst: StoryObj<typeof meta> = {
   parameters: { chromatic: { disableSnapshot: false } },
-  render: () => <FamilyMatrix specimens={specimens} />,
+  render: () => <FamilyMatrix specimens={snapshotCalendarThemesFirstSpecimens} />,
+};
+
+const snapshotCalendarThemesSecondSpecimens = [
+  [
+    'Calendar: Themes',
+    composeStory(
+      {
+        ...CalendarStories.Themes,
+        parameters: { ...CalendarStories.Themes.parameters, themeStart: 12 },
+      },
+      CalendarStories.default,
+      undefined,
+      'Themes',
+    ),
+  ],
+] satisfies FamilySpecimen[];
+
+export const SnapshotCalendarThemesSecond: StoryObj<typeof meta> = {
+  parameters: { chromatic: { disableSnapshot: false } },
+  render: () => <FamilyMatrix specimens={snapshotCalendarThemesSecondSpecimens} />,
 };

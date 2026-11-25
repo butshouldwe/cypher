@@ -13,7 +13,7 @@ const meta = {
 } satisfies Meta;
 export default meta;
 
-const specimens = [
+const snapshotSpecimens = [
   [
     'Blockquote: Themes',
     composeStory(BlockquoteStories.Themes, BlockquoteStories.default, undefined, 'Themes'),
@@ -22,8 +22,6 @@ const specimens = [
     'Blockquote',
     composeStory(BlockquoteStories.Snapshot, BlockquoteStories.default, undefined, 'Snapshot'),
   ],
-  ['Prose', composeStory(ProseStories.Snapshot, ProseStories.default, undefined, 'Snapshot')],
-  ['Prose: Themes', composeStory(ProseStories.Themes, ProseStories.default, undefined, 'Themes')],
   ['Text', composeStory(TextStories.Snapshot, TextStories.default, undefined, 'Snapshot')],
   ['Kbd', composeStory(KbdStories.Snapshot, KbdStories.default, undefined, 'Snapshot')],
   ['Link', composeStory(LinkStories.Snapshot, LinkStories.default, undefined, 'Snapshot')],
@@ -31,5 +29,51 @@ const specimens = [
 
 export const Snapshot: StoryObj<typeof meta> = {
   parameters: { chromatic: { disableSnapshot: false } },
-  render: () => <FamilyMatrix specimens={specimens} />,
+  render: () => <FamilyMatrix specimens={snapshotSpecimens} />,
+};
+
+const snapshotProseSpecimens = [
+  ['Prose', composeStory(ProseStories.Snapshot, ProseStories.default, undefined, 'Snapshot')],
+] satisfies FamilySpecimen[];
+
+export const SnapshotProse: StoryObj<typeof meta> = {
+  parameters: { chromatic: { disableSnapshot: false } },
+  render: () => <FamilyMatrix specimens={snapshotProseSpecimens} />,
+};
+
+const snapshotProseThemesFirstSpecimens = [
+  [
+    'Prose: Themes',
+    composeStory(
+      {
+        ...ProseStories.Themes,
+        parameters: { ...ProseStories.Themes.parameters, themeStart: 0, themeEnd: 12 },
+      },
+      ProseStories.default,
+      undefined,
+      'Themes',
+    ),
+  ],
+] satisfies FamilySpecimen[];
+
+export const SnapshotProseThemesFirst: StoryObj<typeof meta> = {
+  parameters: { chromatic: { disableSnapshot: false } },
+  render: () => <FamilyMatrix specimens={snapshotProseThemesFirstSpecimens} />,
+};
+
+const snapshotProseThemesSecondSpecimens = [
+  [
+    'Prose: Themes',
+    composeStory(
+      { ...ProseStories.Themes, parameters: { ...ProseStories.Themes.parameters, themeStart: 12 } },
+      ProseStories.default,
+      undefined,
+      'Themes',
+    ),
+  ],
+] satisfies FamilySpecimen[];
+
+export const SnapshotProseThemesSecond: StoryObj<typeof meta> = {
+  parameters: { chromatic: { disableSnapshot: false } },
+  render: () => <FamilyMatrix specimens={snapshotProseThemesSecondSpecimens} />,
 };

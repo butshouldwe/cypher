@@ -13,13 +13,7 @@ const meta = {
 } satisfies Meta;
 export default meta;
 
-const specimens = [
-  ['Table', composeStory(TableStories.Snapshot, TableStories.default, undefined, 'Snapshot')],
-  ['Table: Themes', composeStory(TableStories.Themes, TableStories.default, undefined, 'Themes')],
-  [
-    'Data Table',
-    composeStory(DataTableStories.Snapshot, DataTableStories.default, undefined, 'Snapshot'),
-  ],
+const snapshotSpecimens = [
   ['Card: Themes', composeStory(CardStories.Themes, CardStories.default, undefined, 'Themes')],
   ['Card', composeStory(CardStories.Snapshot, CardStories.default, undefined, 'Snapshot')],
   ['List', composeStory(ListStories.Snapshot, ListStories.default, undefined, 'Snapshot')],
@@ -31,5 +25,55 @@ const specimens = [
 
 export const Snapshot: StoryObj<typeof meta> = {
   parameters: { chromatic: { disableSnapshot: false } },
-  render: () => <FamilyMatrix specimens={specimens} />,
+  render: () => <FamilyMatrix specimens={snapshotSpecimens} />,
+};
+
+const snapshotTablesSpecimens = [
+  ['Table', composeStory(TableStories.Snapshot, TableStories.default, undefined, 'Snapshot')],
+  [
+    'Data Table',
+    composeStory(DataTableStories.Snapshot, DataTableStories.default, undefined, 'Snapshot'),
+  ],
+] satisfies FamilySpecimen[];
+
+export const SnapshotTables: StoryObj<typeof meta> = {
+  parameters: { chromatic: { disableSnapshot: false } },
+  render: () => <FamilyMatrix specimens={snapshotTablesSpecimens} />,
+};
+
+const snapshotTableThemesFirstSpecimens = [
+  [
+    'Table: Themes',
+    composeStory(
+      {
+        ...TableStories.Themes,
+        parameters: { ...TableStories.Themes.parameters, themeStart: 0, themeEnd: 12 },
+      },
+      TableStories.default,
+      undefined,
+      'Themes',
+    ),
+  ],
+] satisfies FamilySpecimen[];
+
+export const SnapshotTableThemesFirst: StoryObj<typeof meta> = {
+  parameters: { chromatic: { disableSnapshot: false } },
+  render: () => <FamilyMatrix specimens={snapshotTableThemesFirstSpecimens} />,
+};
+
+const snapshotTableThemesSecondSpecimens = [
+  [
+    'Table: Themes',
+    composeStory(
+      { ...TableStories.Themes, parameters: { ...TableStories.Themes.parameters, themeStart: 12 } },
+      TableStories.default,
+      undefined,
+      'Themes',
+    ),
+  ],
+] satisfies FamilySpecimen[];
+
+export const SnapshotTableThemesSecond: StoryObj<typeof meta> = {
+  parameters: { chromatic: { disableSnapshot: false } },
+  render: () => <FamilyMatrix specimens={snapshotTableThemesSecondSpecimens} />,
 };

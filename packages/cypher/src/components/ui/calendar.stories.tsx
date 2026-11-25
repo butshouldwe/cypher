@@ -186,9 +186,9 @@ export const Snapshot: Story = {
 /** Ten worlds, one month. The same grid re-pigmented and re-shaped by each. */
 export const Themes: Story = {
   parameters: { layout: 'fullscreen', chromatic: { disableSnapshot: true } },
-  render: () => (
+  render: (_args, { parameters }) => (
     <div className="grid grid-cols-1 sm:grid-cols-2">
-      {themeIds.map((id) => (
+      {themeIds.slice(parameters.themeStart, parameters.themeEnd).map((id) => (
         <section
           key={id}
           data-theme={id}

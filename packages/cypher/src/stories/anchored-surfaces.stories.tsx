@@ -12,7 +12,7 @@ const meta = {
 } satisfies Meta;
 export default meta;
 
-const specimens = [
+const snapshotSpecimens = [
   ['Popover', composeStory(PopoverStories.Snapshot, PopoverStories.default, undefined, 'Snapshot')],
   [
     'Popover: Themes',
@@ -26,6 +26,14 @@ const specimens = [
     'Dropdown Menu: Themes',
     composeStory(DropdownMenuStories.Themes, DropdownMenuStories.default, undefined, 'Themes'),
   ],
+] satisfies FamilySpecimen[];
+
+export const Snapshot: StoryObj<typeof meta> = {
+  parameters: { chromatic: { disableSnapshot: false } },
+  render: () => <FamilyMatrix specimens={snapshotSpecimens} />,
+};
+
+const snapshotTooltipsSpecimens = [
   ['Tooltip', composeStory(TooltipStories.Snapshot, TooltipStories.default, undefined, 'Snapshot')],
   [
     'Tooltip: Themes',
@@ -42,7 +50,7 @@ const specimens = [
   ],
 ] satisfies FamilySpecimen[];
 
-export const Snapshot: StoryObj<typeof meta> = {
+export const SnapshotTooltips: StoryObj<typeof meta> = {
   parameters: { chromatic: { disableSnapshot: false } },
-  render: () => <FamilyMatrix specimens={specimens} />,
+  render: () => <FamilyMatrix specimens={snapshotTooltipsSpecimens} />,
 };

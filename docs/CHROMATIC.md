@@ -32,7 +32,11 @@
 
 Before pushing, use the local Storybook MCP to preview each affected matrix. Open the
 returned previews at phone and desktop widths; check that every specimen is visible
-at the capture width and that existing theme rows still render. Count enabled stories
+at the capture width and that existing theme rows still render. At the default 1200px
+capture width, check the uncropped height against Chromatic's
+[25 million image-pixel limit](https://www.chromatic.com/docs/modes/viewports/#are-there-any-constraints-on-the-viewport-size-that-i-can-choose)
+at 2× device pixel ratio. If a family exceeds the limit, split it by specimen or by
+non-overlapping theme ranges rather than cropping any coverage. Count enabled stories
 from the built `apps/docs/storybook-static/index.json` and the stories' **effective**
 `chromatic` parameters (after meta/story overrides), not from story names or string
 occurrences. Exclude docs entries and stories with `disableSnapshot` or `disable` set

@@ -13,12 +13,9 @@ const meta = {
 } satisfies Meta;
 export default meta;
 
-const specimens = [
+const snapshotSpecimens = [
   ['Alert', composeStory(AlertStories.Snapshot, AlertStories.default, undefined, 'Snapshot')],
   ['Alert: Themes', composeStory(AlertStories.Themes, AlertStories.default, undefined, 'Themes')],
-  ['Toast', composeStory(ToastStories.Snapshot, ToastStories.default, undefined, 'Snapshot')],
-  ['Toast: Themes', composeStory(ToastStories.Themes, ToastStories.default, undefined, 'Themes')],
-  ['Callout', composeStory(CalloutStories.Snapshot, CalloutStories.default, undefined, 'Snapshot')],
   [
     'Empty State',
     composeStory(EmptyStateStories.Snapshot, EmptyStateStories.default, undefined, 'Snapshot'),
@@ -31,5 +28,24 @@ const specimens = [
 
 export const Snapshot: StoryObj<typeof meta> = {
   parameters: { chromatic: { disableSnapshot: false } },
-  render: () => <FamilyMatrix specimens={specimens} />,
+  render: () => <FamilyMatrix specimens={snapshotSpecimens} />,
+};
+
+const snapshotNoticesSpecimens = [
+  ['Toast', composeStory(ToastStories.Snapshot, ToastStories.default, undefined, 'Snapshot')],
+  ['Toast: Themes', composeStory(ToastStories.Themes, ToastStories.default, undefined, 'Themes')],
+] satisfies FamilySpecimen[];
+
+export const SnapshotNotices: StoryObj<typeof meta> = {
+  parameters: { chromatic: { disableSnapshot: false } },
+  render: () => <FamilyMatrix specimens={snapshotNoticesSpecimens} />,
+};
+
+const snapshotCalloutsSpecimens = [
+  ['Callout', composeStory(CalloutStories.Snapshot, CalloutStories.default, undefined, 'Snapshot')],
+] satisfies FamilySpecimen[];
+
+export const SnapshotCallouts: StoryObj<typeof meta> = {
+  parameters: { chromatic: { disableSnapshot: false } },
+  render: () => <FamilyMatrix specimens={snapshotCalloutsSpecimens} />,
 };
