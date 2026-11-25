@@ -1,5 +1,6 @@
 import { forwardRef, useEffect, useState, type ComponentPropsWithoutRef } from 'react';
 import { cn } from '@/lib/cn';
+import { READING_RAIL_MARGIN } from './observer-margins';
 
 export interface TocItem {
   /** Target element id (without #). */
@@ -43,7 +44,7 @@ export const TableOfContents = forwardRef<HTMLElement, TableOfContentsProps>(
           const current = [...items].reverse().find((item) => visible.has(item.id));
           if (current) setActive(current.id);
         },
-        { rootMargin: '-15% 0 -55% 0' },
+        { rootMargin: READING_RAIL_MARGIN },
       );
       for (const item of items) {
         const target = document.getElementById(item.id);

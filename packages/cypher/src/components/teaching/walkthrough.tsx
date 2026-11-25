@@ -8,6 +8,7 @@ import {
   type ReactNode,
 } from 'react';
 import { cn } from '@/lib/cn';
+import { WALKTHROUGH_MARGIN } from './observer-margins';
 
 export interface StepProps {
   title: string;
@@ -48,7 +49,7 @@ export const Walkthrough = forwardRef<HTMLDivElement, WalkthroughProps>(
               setActive(Number((entry.target as HTMLElement).dataset['step']));
           }
         },
-        { rootMargin: '-30% 0 -60% 0' },
+        { rootMargin: WALKTHROUGH_MARGIN },
       );
       document.querySelectorAll('[data-walkthrough-step]').forEach((el) => observer.observe(el));
       return () => observer.disconnect();

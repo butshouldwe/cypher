@@ -36,6 +36,8 @@ const intentionalInternalModules = [
   'components/stretch/carousel.tsx',
   'components/stretch/carousel.variants.ts',
   'components/stretch/masonry.tsx',
+  // Observer options are private to the teaching components.
+  'components/teaching/observer-margins.ts',
   // Internal composition and contract-test helpers.
   'lib/cn.ts',
   // Internal chart geometry frame; the chart components are the public API.
