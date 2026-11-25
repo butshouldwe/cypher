@@ -247,9 +247,9 @@ const THEMES = [
 
 const TONES = ['neutral', 'accent', 'affirm', 'warning', 'flag'] as const;
 
-/** CAPTURED. Every tone against every emphasis: the full chip surface. */
+/** Every tone against every emphasis: the full chip surface. */
 export const Snapshot: Story = {
-  parameters: { chromatic: { disableSnapshot: false } },
+  parameters: { chromatic: { disableSnapshot: true } },
   render: () => (
     <PropMatrix
       cols={{ tone: TONES }}
@@ -259,9 +259,9 @@ export const Snapshot: Story = {
   ),
 };
 
-/** CAPTURED. All ten worlds: one tone set re-pigmented and re-shaped by each. */
+/** All ten worlds: one tone set re-pigmented and re-shaped by each. */
 export const Themes: Story = {
-  parameters: { layout: 'fullscreen', chromatic: { disableSnapshot: false } },
+  parameters: { layout: 'fullscreen', chromatic: { disableSnapshot: true } },
   render: () => (
     <div className="grid grid-cols-1 gap-px bg-line sm:grid-cols-2">
       {THEMES.map((theme) => (

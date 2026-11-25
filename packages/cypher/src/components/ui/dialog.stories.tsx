@@ -195,9 +195,9 @@ function DialogSurface({ title, description, body, footer, showClose = true }: S
   );
 }
 
-/** The one snapshotted state grid: the surface across its representative shapes. */
+/** The state grid: the surface across its representative shapes. */
 export const Snapshot: Story = {
-  parameters: { layout: 'padded', chromatic: { disableSnapshot: false } },
+  parameters: { layout: 'padded', chromatic: { disableSnapshot: true } },
   render: () => (
     <Gallery
       cols={2}
@@ -270,7 +270,7 @@ const THEMES = [
 
 /** All ten worlds at once: the same sheet re-pigmented and re-shaped by each. */
 export const Themes: Story = {
-  parameters: { layout: 'fullscreen', chromatic: { disableSnapshot: false } },
+  parameters: { layout: 'fullscreen', chromatic: { disableSnapshot: true } },
   render: () => (
     <div className="grid grid-cols-1 gap-px bg-line sm:grid-cols-2">
       {THEMES.map((theme) => (

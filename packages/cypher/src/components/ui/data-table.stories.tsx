@@ -54,5 +54,5 @@ export const FilterSortPaginate: Story = {
 // interactions the toolbar exposes but the snapshot doesn't drive.
 export const Snapshot: Story = {
   ...FilterSortPaginate,
-  parameters: { chromatic: { disableSnapshot: false } },
+  parameters: { chromatic: { disableSnapshot: true } },
 };

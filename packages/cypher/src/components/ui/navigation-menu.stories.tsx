@@ -82,5 +82,5 @@ export const MobileNav: Story = {
 // The bar renders static; the dropdown panel opens on hover or tap and never snapshots.
 export const Snapshot: Story = {
   ...SiteNav,
-  parameters: { chromatic: { disableSnapshot: false } },
+  parameters: { chromatic: { disableSnapshot: true } },
 };

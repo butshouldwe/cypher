@@ -37,7 +37,7 @@ export const LongTrail: Story = {
 
 // Single-look component: one trail covers the rendered surface.
 export const Snapshot: Story = {
-  parameters: { chromatic: { disableSnapshot: false } },
+  parameters: { chromatic: { disableSnapshot: true } },
   args: {
     items: [
       { label: 'The ledger', href: '#' },

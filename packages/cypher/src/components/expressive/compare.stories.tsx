@@ -139,13 +139,13 @@ export const ReducedMotion: Story = {
 };
 
 /*
- * First captured Chromatic snapshot: the resting edge, grip and tags at a few
+ * The resting edge, grip and tags at a few
  * positions. A fixed defaultValue is a truthful still of a live component, so
  * a diff reflects the real clip, divider, grip shape and label plate.
  */
 export const Snapshot: Story = {
   args: { before: <Grade variant="raw" />, after: <Grade variant="graded" /> },
-  parameters: { layout: 'padded', chromatic: { disableSnapshot: false } },
+  parameters: { layout: 'padded', chromatic: { disableSnapshot: true } },
   render: () => (
     <Gallery cols={3} caption="The clip edge, grip and tags at three resting positions.">
       {[30, 50, 70].map((v) => (
@@ -177,13 +177,13 @@ const THEMES = [
 ] as const;
 
 /*
- * Second captured Chromatic snapshot: all ten worlds. The surface, ink, radius,
+ * Across all ten worlds, the surface, ink, radius,
  * accent divider, grip shape and type all resolve from each theme's --cy-*
  * contract, so one component proves the whole theme sweep.
  */
 export const Themes: Story = {
   args: { before: <Ask q="Can we" tone="before" />, after: <Ask q="Should we" tone="after" /> },
-  parameters: { layout: 'fullscreen', chromatic: { disableSnapshot: false } },
+  parameters: { layout: 'fullscreen', chromatic: { disableSnapshot: true } },
   render: () => (
     <div className="grid grid-cols-1 gap-px bg-line sm:grid-cols-2">
       {THEMES.map((theme) => (

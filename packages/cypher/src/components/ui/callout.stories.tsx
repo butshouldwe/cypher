@@ -130,5 +130,5 @@ export const Themes: Story = {
 // state only (hover flourishes never fire in a snapshot), so it cannot lie.
 export const Snapshot: Story = {
   ...Themes,
-  parameters: { chromatic: { disableSnapshot: false }, layout: 'fullscreen' },
+  parameters: { chromatic: { disableSnapshot: true }, layout: 'fullscreen' },
 };

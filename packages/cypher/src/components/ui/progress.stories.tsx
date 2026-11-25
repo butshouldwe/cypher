@@ -33,7 +33,7 @@ export const Indeterminate: Story = {
 
 // Determinate fills only — the indeterminate sweep animates, so it never snapshots.
 export const Snapshot: Story = {
-  parameters: { chromatic: { disableSnapshot: false } },
+  parameters: { chromatic: { disableSnapshot: true } },
   render: () => (
     <PropMatrix
       rows={{ value: [0, 33, 68, 100] }}

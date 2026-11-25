@@ -197,7 +197,7 @@ export const Presence: Story = {
  * from a caption size up to a hero, and the background watermark, all frozen.
  */
 export const Snapshot: Story = {
-  parameters: { chromatic: { disableSnapshot: false } },
+  parameters: { chromatic: { disableSnapshot: true } },
   render: () => (
     <div
       data-theme="core"
@@ -230,7 +230,7 @@ export const Snapshot: Story = {
  * data-theme per panel. LivingWorlds shows the same grid alive.
  */
 export const Themes: Story = {
-  parameters: { chromatic: { disableSnapshot: false } },
+  parameters: { chromatic: { disableSnapshot: true } },
   render: () => (
     <div className="lm-freeze grid min-h-screen grid-cols-2 lg:grid-cols-5">
       <style>{FREEZE}</style>

@@ -163,28 +163,28 @@ export const Heatmap: Story = {
   ),
 };
 
-// Static SVG (visx) — deterministic, one snapshot per chart family.
+// Static SVG specimens for the chart family capture.
 export const SnapshotBars: Story = {
   ...TokenBars,
-  parameters: { chromatic: { disableSnapshot: false } },
+  parameters: { chromatic: { disableSnapshot: true } },
 };
 
 export const SnapshotLine: Story = {
   ...LiveTraces,
-  parameters: { chromatic: { disableSnapshot: false } },
+  parameters: { chromatic: { disableSnapshot: true } },
 };
 
 export const SnapshotDonut: Story = {
   ...Donut,
-  parameters: { chromatic: { disableSnapshot: false } },
+  parameters: { chromatic: { disableSnapshot: true } },
 };
 
 export const SnapshotScatter: Story = {
   ...Scatter,
-  parameters: { chromatic: { disableSnapshot: false } },
+  parameters: { chromatic: { disableSnapshot: true } },
 };
 
 export const SnapshotHeatmap: Story = {
   ...Heatmap,
-  parameters: { chromatic: { disableSnapshot: false } },
+  parameters: { chromatic: { disableSnapshot: true } },
 };

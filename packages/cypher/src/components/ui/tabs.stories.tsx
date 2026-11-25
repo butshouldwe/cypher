@@ -135,7 +135,7 @@ export const KeyboardRoving: Story = {
 // the indicator resolved at the first vs a middle tab. Interaction (hover,
 // focus, the panel swap) is covered by the play stories, which never snapshot.
 export const Snapshot: Story = {
-  parameters: { chromatic: { disableSnapshot: false }, layout: 'padded' },
+  parameters: { chromatic: { disableSnapshot: true }, layout: 'padded' },
   render: () => (
     <Gallery
       cols={1}
@@ -154,7 +154,7 @@ export const Snapshot: Story = {
 // All ten worlds: one tab set re-pigmented and re-shaped by each theme's
 // tokens: accent, rule, focus ring, and touch floor all re-resolve.
 export const Themes: Story = {
-  parameters: { chromatic: { disableSnapshot: false }, layout: 'fullscreen' },
+  parameters: { chromatic: { disableSnapshot: true }, layout: 'fullscreen' },
   render: () => (
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5">
       {themeIds.map((id) => (

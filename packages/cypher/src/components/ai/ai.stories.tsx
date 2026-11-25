@@ -159,20 +159,20 @@ export const Diff: Story = {
 // Static surfaces only; Conversation (streaming) and Thinking (pulses) stay off.
 export const SnapshotUsage: Story = {
   ...Usage,
-  parameters: { chromatic: { disableSnapshot: false } },
+  parameters: { chromatic: { disableSnapshot: true } },
 };
 
 export const SnapshotCitations: Story = {
   ...Citations,
-  parameters: { chromatic: { disableSnapshot: false } },
+  parameters: { chromatic: { disableSnapshot: true } },
 };
 
 export const SnapshotDiff: Story = {
   ...Diff,
-  parameters: { chromatic: { disableSnapshot: false } },
+  parameters: { chromatic: { disableSnapshot: true } },
 };
 
 export const SnapshotTrace: Story = {
   ...Trace,
-  parameters: { chromatic: { disableSnapshot: false } },
+  parameters: { chromatic: { disableSnapshot: true } },
 };

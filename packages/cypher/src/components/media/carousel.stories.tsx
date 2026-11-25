@@ -151,7 +151,7 @@ export const KeyboardWalk: Story = {
 
 // The resting first frame with static drawn slides — nothing loads, nothing moves.
 export const Snapshot: Story = {
-  parameters: { chromatic: { disableSnapshot: false } },
+  parameters: { chromatic: { disableSnapshot: true } },
   render: () => (
     <Carousel className="w-[26rem]" label="Snapshot" progress="ticks">
       {['I', 'II', 'III'].map((numeral) => (

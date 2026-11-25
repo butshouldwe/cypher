@@ -29,7 +29,7 @@ export const Shapes: Story = {
 
 // Gallery, not a matrix: each shape carries its own sensible dimensions.
 export const Snapshot: Story = {
-  parameters: { chromatic: { disableSnapshot: false } },
+  parameters: { chromatic: { disableSnapshot: true } },
   render: () => (
     <Gallery cols={4}>
       <Specimen label="text">

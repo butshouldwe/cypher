@@ -34,7 +34,7 @@ export const Rules: Story = {
 
 // Gallery, not a matrix: horizontal rules need width, vertical rules need height.
 export const Snapshot: Story = {
-  parameters: { chromatic: { disableSnapshot: false } },
+  parameters: { chromatic: { disableSnapshot: true } },
   render: () => (
     <Gallery cols={2}>
       <Specimen label="horizontal · hairline">

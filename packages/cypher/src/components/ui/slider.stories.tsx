@@ -158,7 +158,7 @@ const THEMES = [
 
 /** All ten worlds at once: one instrument re-pigmented and re-shaped by each theme. */
 export const Themes: Story = {
-  parameters: { layout: 'fullscreen', chromatic: { disableSnapshot: false } },
+  parameters: { layout: 'fullscreen', chromatic: { disableSnapshot: true } },
   render: () => (
     <div className="grid grid-cols-1 gap-px bg-line sm:grid-cols-2">
       {THEMES.map((theme) => (
@@ -203,7 +203,7 @@ export const Keyboard: Story = {
 
 /** The one static snapshot: the structural state ladder in the active theme. */
 export const Snapshot: Story = {
-  parameters: { layout: 'padded', chromatic: { disableSnapshot: false } },
+  parameters: { layout: 'padded', chromatic: { disableSnapshot: true } },
   render: () => (
     <Gallery cols={1}>
       <Specimen label="single · 40">

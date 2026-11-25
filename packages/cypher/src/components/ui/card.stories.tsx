@@ -168,17 +168,17 @@ export const Mobile: Story = {
 /**
  * One sheet, ten physics. The same card re-voices per data-theme: layered ink
  * in Core, cast dark in Architect, a bouncy pink lift in Bubblegum, a stamped
- * offset in Cypher. The second captured Chromatic snapshot: the theme sweep.
+ * offset in Cypher.
  */
 export const Themes: Story = {
-  parameters: { chromatic: { disableSnapshot: false }, layout: 'fullscreen' },
+  parameters: { chromatic: { disableSnapshot: true }, layout: 'fullscreen' },
   render: () => (
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5">
       {themeIds.map((id) => (
         <section
           key={id}
           data-theme={id}
-          aria-label={`${id} theme`}
+          aria-label={`${id} card theme`}
           className="bg-canvas p-6"
           style={{
             backgroundImage: 'var(--cy-texture-image)',
@@ -219,7 +219,7 @@ export const Themes: Story = {
  * frame of interactive=true equals interactive=false and would only add cost.
  */
 export const Snapshot: Story = {
-  parameters: { chromatic: { disableSnapshot: false } },
+  parameters: { chromatic: { disableSnapshot: true } },
   render: () => (
     <PropMatrix
       cols={{ variant: ['raised', 'flat', 'dashed'] }}

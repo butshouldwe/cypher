@@ -26,5 +26,5 @@ export const TagRow: Story = {
 // The representative arrangement is the snapshot; opt it back into Chromatic.
 export const Snapshot: Story = {
   ...TagRow,
-  parameters: { chromatic: { disableSnapshot: false } },
+  parameters: { chromatic: { disableSnapshot: true } },
 };

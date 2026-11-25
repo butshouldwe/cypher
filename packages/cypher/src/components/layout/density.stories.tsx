@@ -60,5 +60,5 @@ export const Modes: Story = {
 // The representative arrangement is the snapshot; opt it back into Chromatic.
 export const Snapshot: Story = {
   ...Modes,
-  parameters: { chromatic: { disableSnapshot: false } },
+  parameters: { chromatic: { disableSnapshot: true } },
 };

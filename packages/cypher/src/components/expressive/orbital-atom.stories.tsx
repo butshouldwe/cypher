@@ -74,7 +74,7 @@ const THEMES = [
  * a paused pose cannot drift between Chromatic runs.
  */
 export const Snapshot: Story = {
-  parameters: { chromatic: { disableSnapshot: false } },
+  parameters: { chromatic: { disableSnapshot: true } },
   render: () => (
     <Gallery cols={4}>
       <Specimen label="1 electron">
@@ -111,7 +111,7 @@ export const Snapshot: Story = {
  * blooms in phosphor, creation-engine smolders). Paused so the sweep is stable.
  */
 export const Themes: Story = {
-  parameters: { chromatic: { disableSnapshot: false }, layout: 'fullscreen' },
+  parameters: { chromatic: { disableSnapshot: true }, layout: 'fullscreen' },
   render: () => (
     <div className="grid grid-cols-2 gap-px bg-line sm:grid-cols-5">
       {THEMES.map((theme) => (

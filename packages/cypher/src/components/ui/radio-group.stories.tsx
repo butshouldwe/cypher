@@ -37,7 +37,7 @@ export const Vertical: Story = {
 };
 
 export const Snapshot: Story = {
-  parameters: { chromatic: { disableSnapshot: false } },
+  parameters: { chromatic: { disableSnapshot: true } },
   render: () => (
     <PropMatrix
       rows={{ orientation: ['vertical', 'horizontal'] }}

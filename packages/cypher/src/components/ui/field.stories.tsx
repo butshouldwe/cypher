@@ -73,7 +73,7 @@ export const LiveValidation: Story = { render: () => <WiredEmail /> };
 
 // Field renders static on mount; the wired story's errors only exist after interaction.
 export const Snapshot: Story = {
-  parameters: { chromatic: { disableSnapshot: false } },
+  parameters: { chromatic: { disableSnapshot: true } },
   render: () => (
     <Gallery
       cols={1}

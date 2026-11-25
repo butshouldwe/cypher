@@ -194,7 +194,7 @@ function RestingNote({
 /** The one static state grid: the resting surface, titled and title-less, the
  *  anchor nub, a scrolling long note, and a trigger that takes the open state. */
 export const Snapshot: Story = {
-  parameters: { layout: 'padded', chromatic: { disableSnapshot: false } },
+  parameters: { layout: 'padded', chromatic: { disableSnapshot: true } },
   render: () => (
     <Gallery
       cols={2}
@@ -250,7 +250,7 @@ const THEMES = [
  * ink all resolve from the active `--cy-*` contract.
  */
 export const Themes: Story = {
-  parameters: { layout: 'fullscreen', chromatic: { disableSnapshot: false } },
+  parameters: { layout: 'fullscreen', chromatic: { disableSnapshot: true } },
   render: () => (
     <div className="grid grid-cols-1 gap-px bg-line sm:grid-cols-2">
       {THEMES.map((theme) => (

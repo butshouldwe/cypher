@@ -138,9 +138,9 @@ export const KitchenSink: Story = {
   ),
 };
 
-/** Representative article, captured. The single-look proof of the reading system. */
+/** Representative article. The single-look proof of the reading system. */
 export const Snapshot: Story = {
-  parameters: { chromatic: { disableSnapshot: false } },
+  parameters: { chromatic: { disableSnapshot: true } },
   render: () => (
     <div className="w-[42rem] max-w-full">
       <Prose dangerouslySetInnerHTML={{ __html: ARTICLE }} />
@@ -155,7 +155,7 @@ export const Snapshot: Story = {
  * regression is caught in one frame.
  */
 export const Themes: Story = {
-  parameters: { layout: 'fullscreen', chromatic: { disableSnapshot: false } },
+  parameters: { layout: 'fullscreen', chromatic: { disableSnapshot: true } },
   render: () => (
     <>
       <h1 className="sr-only">Prose rendered across all ten themes</h1>

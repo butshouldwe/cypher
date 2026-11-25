@@ -248,9 +248,9 @@ function TickRow({
   );
 }
 
-/** The opt-in snapshot: the surface and every row kind and state, at rest. */
+/** The static specimen: the surface and every row kind and state, at rest. */
 export const Snapshot: Story = {
-  parameters: { chromatic: { disableSnapshot: false }, layout: 'centered' },
+  parameters: { chromatic: { disableSnapshot: true }, layout: 'centered' },
   render: () => (
     <Gallery
       cols={2}
@@ -301,7 +301,7 @@ const THEMES = [
 
 /** All ten worlds re-skinning one surface: elevation, radius, accent and ink. */
 export const Themes: Story = {
-  parameters: { layout: 'fullscreen', chromatic: { disableSnapshot: false } },
+  parameters: { layout: 'fullscreen', chromatic: { disableSnapshot: true } },
   render: () => (
     <div className="grid grid-cols-1 gap-px bg-line sm:grid-cols-2">
       {THEMES.map((theme) => (

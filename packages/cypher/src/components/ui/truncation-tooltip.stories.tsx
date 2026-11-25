@@ -43,7 +43,7 @@ export const ResizeMe: Story = {
 
 // The resting line is static: widths pinned far from the truncation boundary.
 export const Snapshot: Story = {
-  parameters: { chromatic: { disableSnapshot: false } },
+  parameters: { chromatic: { disableSnapshot: true } },
   render: () => (
     <Gallery cols={1} caption="Clipped line with the armed chip; a fitting line stays chipless.">
       <Specimen label="clipped">

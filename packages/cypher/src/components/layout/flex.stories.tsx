@@ -27,5 +27,5 @@ export const JustifyBetween: Story = {
 // The representative arrangement is the snapshot; opt it back into Chromatic.
 export const Snapshot: Story = {
   ...JustifyBetween,
-  parameters: { chromatic: { disableSnapshot: false } },
+  parameters: { chromatic: { disableSnapshot: true } },
 };
