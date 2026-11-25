@@ -39,7 +39,71 @@
     "./styles.css": "./dist/styles.css",
     "./themes.css": "./src/tokens/themes.gen.css",
     "./favicons/*": "./themes/favicons/*",
-    "./fonts.css": "./src/fonts.css"
+    "./fonts.css": "./src/fonts.css",
+    "./ui": {
+      "types": "./dist/entries/ui.d.ts",
+      "import": "./dist/entries/ui.js"
+    },
+    "./ai": {
+      "types": "./dist/entries/ai.d.ts",
+      "import": "./dist/entries/ai.js"
+    },
+    "./brand": {
+      "types": "./dist/entries/brand.d.ts",
+      "import": "./dist/entries/brand.js"
+    },
+    "./charts": {
+      "types": "./dist/entries/charts.d.ts",
+      "import": "./dist/entries/charts.js"
+    },
+    "./diagrams": {
+      "types": "./dist/entries/diagrams.d.ts",
+      "import": "./dist/entries/diagrams.js"
+    },
+    "./experimental": {
+      "types": "./dist/entries/experimental.d.ts",
+      "import": "./dist/entries/experimental.js"
+    },
+    "./expressive": {
+      "types": "./dist/entries/expressive.d.ts",
+      "import": "./dist/entries/expressive.js"
+    },
+    "./idle": {
+      "types": "./dist/entries/idle.d.ts",
+      "import": "./dist/entries/idle.js"
+    },
+    "./layout": {
+      "types": "./dist/entries/layout.d.ts",
+      "import": "./dist/entries/layout.js"
+    },
+    "./media": {
+      "types": "./dist/entries/media.d.ts",
+      "import": "./dist/entries/media.js"
+    },
+    "./stretch": {
+      "types": "./dist/entries/stretch.d.ts",
+      "import": "./dist/entries/stretch.js"
+    },
+    "./teaching": {
+      "types": "./dist/entries/teaching.d.ts",
+      "import": "./dist/entries/teaching.js"
+    },
+    "./theme": {
+      "types": "./dist/entries/theme.d.ts",
+      "import": "./dist/entries/theme.js"
+    },
+    "./tokens": {
+      "types": "./dist/entries/tokens.d.ts",
+      "import": "./dist/entries/tokens.js"
+    },
+    "./text": {
+      "types": "./dist/entries/text.d.ts",
+      "import": "./dist/entries/text.js"
+    },
+    "./providers": {
+      "types": "./dist/entries/providers.d.ts",
+      "import": "./dist/entries/providers.js"
+    }
   },
   "publishConfig": {
     "access": "public"
@@ -47,6 +111,7 @@
   "scripts": {
     "build": "node scripts/emit-tokens.mjs && tsdown && cp src/styles.css dist/styles.css && mkdir -p dist/tokens && cp src/tokens/themes.gen.css src/tokens/tailwind-theme.gen.css dist/tokens/",
     "generate:tokens": "node scripts/emit-tokens.mjs",
+    "generate:entries": "node scripts/generate-entries.ts && oxfmt src/entries package.json",
     "dev": "tsdown --watch",
     "test": "vitest run",
     "test:watch": "vitest",
@@ -141,6 +206,150 @@
         "react",
         "react-dom"
       ]
+    },
+    {
+      "name": "ui entry",
+      "path": "dist/entries/ui.js",
+      "ignore": [
+        "react",
+        "react-dom"
+      ],
+      "limit": "216 KB"
+    },
+    {
+      "name": "ai entry",
+      "path": "dist/entries/ai.js",
+      "ignore": [
+        "react",
+        "react-dom"
+      ],
+      "limit": "21 KB"
+    },
+    {
+      "name": "brand entry",
+      "path": "dist/entries/brand.js",
+      "ignore": [
+        "react",
+        "react-dom"
+      ],
+      "limit": "15 KB"
+    },
+    {
+      "name": "charts entry",
+      "path": "dist/entries/charts.js",
+      "ignore": [
+        "react",
+        "react-dom"
+      ],
+      "limit": "46 KB"
+    },
+    {
+      "name": "diagrams entry",
+      "path": "dist/entries/diagrams.js",
+      "ignore": [
+        "react",
+        "react-dom"
+      ],
+      "limit": "51 KB"
+    },
+    {
+      "name": "experimental entry",
+      "path": "dist/entries/experimental.js",
+      "ignore": [
+        "react",
+        "react-dom"
+      ],
+      "limit": "19 KB"
+    },
+    {
+      "name": "expressive entry",
+      "path": "dist/entries/expressive.js",
+      "ignore": [
+        "react",
+        "react-dom"
+      ],
+      "limit": "49 KB"
+    },
+    {
+      "name": "idle entry",
+      "path": "dist/entries/idle.js",
+      "ignore": [
+        "react",
+        "react-dom"
+      ],
+      "limit": "27 KB"
+    },
+    {
+      "name": "layout entry",
+      "path": "dist/entries/layout.js",
+      "ignore": [
+        "react",
+        "react-dom"
+      ],
+      "limit": "17 KB"
+    },
+    {
+      "name": "media entry",
+      "path": "dist/entries/media.js",
+      "ignore": [
+        "react",
+        "react-dom"
+      ],
+      "limit": "66 KB"
+    },
+    {
+      "name": "stretch entry",
+      "path": "dist/entries/stretch.js",
+      "ignore": [
+        "react",
+        "react-dom"
+      ],
+      "limit": "73 KB"
+    },
+    {
+      "name": "teaching entry",
+      "path": "dist/entries/teaching.js",
+      "ignore": [
+        "react",
+        "react-dom"
+      ],
+      "limit": "14 KB"
+    },
+    {
+      "name": "theme entry",
+      "path": "dist/entries/theme.js",
+      "ignore": [
+        "react",
+        "react-dom"
+      ],
+      "limit": "24 KB"
+    },
+    {
+      "name": "tokens entry",
+      "path": "dist/entries/tokens.js",
+      "ignore": [
+        "react",
+        "react-dom"
+      ],
+      "limit": "24 KB"
+    },
+    {
+      "name": "text entry",
+      "path": "dist/entries/text.js",
+      "ignore": [
+        "react",
+        "react-dom"
+      ],
+      "limit": "14 KB"
+    },
+    {
+      "name": "providers entry",
+      "path": "dist/entries/providers.js",
+      "ignore": [
+        "react",
+        "react-dom"
+      ],
+      "limit": "1 KB"
     }
   ]
 }
