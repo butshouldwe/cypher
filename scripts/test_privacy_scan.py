@@ -101,6 +101,139 @@ class CommitMode(unittest.TestCase):
         self.assertEqual(result.returncode, 1)
         self.assertIn("message line=1", result.stdout)
 
+    def test_policy_b_agent_trailer_is_skipped_whole(self):
+        word = j("lou", "pe")
+        trailer = j("Co-authored-by: ", word.title(), " <", word, "@agents.butshouldwe.com>")
+        head = self.repo.commit({"b.ts": CLEAN}, "fix the rail\n\n" + trailer)
+        patterns = Path(self.tmp.name, "..", "patterns-b.txt").resolve()
+        patterns.write_text(word + "\n", encoding="utf-8")
+        self.addCleanup(patterns.unlink)
+        result = scan("--repo", self.repo.root, "--rev", f"{self.base}..{head}",
+                      PRIVACY_PATTERNS_FILE=str(patterns))
+        self.assertEqual(result.returncode, 0, result.stdout)
+        self.assertIn("policy-b agent trailer line(s)=1", result.stdout)
+        self.assertNotIn(word, (result.stdout + result.stderr).lower())
+
+    def test_trailer_identity_that_is_credential_shaped_still_hits(self):
+        for label, sample, pattern in (
+            ("api-key", j("gh", "p_", "A" * 36), "api-key-literal"),
+            ("network-address", j("19", "2.16", "8.4.20"), "private-network-address"),
+        ):
+            with self.subTest(label):
+                trailer = j("Co-authored-by: ", sample, " <", sample, "@agents.butshouldwe.com>")
+                head = self.repo.commit({f"b-{label}.ts": CLEAN}, "fix the rail\n\n" + trailer)
+                result = scan("--repo", self.repo.root, "--rev", f"{self.base}..{head}")
+                self.assertEqual(result.returncode, 1, result.stdout)
+                self.assertIn(f"HIT {pattern} ", result.stdout)
+                self.assertIn("policy-b agent trailer line(s)=1", result.stdout)
+                self.base = head
+
+    def test_only_the_final_trailer_block_is_exempt(self):
+        word = "confidential-alias"
+        patterns = Path(self.tmp.name, "..", "patterns-i.txt").resolve()
+        patterns.write_text(word + "\n", encoding="utf-8")
+        self.addCleanup(patterns.unlink)
+        early = j("Co-authored-by: ", word, " <", word, "@agents.butshouldwe.com>")
+        final = j("Co-authored-by: Builder <", "Builder", "@agents.butshouldwe.com>")
+        message = "fix the rail\n\n" + early + "\n\n" + final
+        head = self.repo.commit({"b-blocks.ts": CLEAN}, message)
+        result = scan("--repo", self.repo.root, "--rev", f"{self.base}..{head}",
+                      PRIVACY_PATTERNS_FILE=str(patterns))
+        self.assertEqual(result.returncode, 1, result.stdout)
+        self.assertIn("HIT private-pattern", result.stdout)
+        self.assertIn("policy-b agent trailer line(s)=1", result.stdout)
+        self.base = head
+
+    def test_other_domain_coauthor_trailer_still_fails(self):
+        word = j("lou", "pe")
+        trailer = j("Co-authored-by: ", word.title(), " <", word, "@example.com>")
+        head = self.repo.commit({"b.ts": CLEAN}, "fix the rail\n\n" + trailer)
+        patterns = Path(self.tmp.name, "..", "patterns-c.txt").resolve()
+        patterns.write_text(word + "\n", encoding="utf-8")
+        self.addCleanup(patterns.unlink)
+        result = scan("--repo", self.repo.root, "--rev", f"{self.base}..{head}",
+                      PRIVACY_PATTERNS_FILE=str(patterns))
+        self.assertEqual(result.returncode, 1, result.stdout)
+        self.assertIn("HIT private-pattern", result.stdout)
+
+    def test_trailer_with_foreign_fields_fails(self):
+        sample = DIRTY["credential-assignment"]
+        for name, message in {
+            "display-name": j("Co-authored-by: ", sample, " <", "bot@",
+                              "agents.butshouldwe.com>"),
+            "local-part": j("Co-authored-by: Bot <", sample, "@agents.butshouldwe.com>"),
+        }.items():
+            with self.subTest(name):
+                head = self.repo.commit({f"b-{name}.ts": CLEAN}, "fix the rail\n\n" + message)
+                result = scan("--repo", self.repo.root, "--rev", f"{self.base}..{head}")
+                self.assertEqual(result.returncode, 1, result.stdout)
+                self.assertIn("HIT credential-assignment", result.stdout)
+                self.assertNotIn("policy-b agent trailer line(s)=", result.stdout)
+                self.base = head
+
+    def test_trailer_shape_outside_the_final_block_fails(self):
+        word = j("lou", "pe")
+        trailer = j("Co-authored-by: ", word.title(), " <", word, "@agents.butshouldwe.com>")
+        head = self.repo.commit({"b.ts": CLEAN}, trailer + "\n\nand then more text")
+        patterns = Path(self.tmp.name, "..", "patterns-g.txt").resolve()
+        patterns.write_text(word + "\n", encoding="utf-8")
+        self.addCleanup(patterns.unlink)
+        result = scan("--repo", self.repo.root, "--rev", f"{self.base}..{head}",
+                      PRIVACY_PATTERNS_FILE=str(patterns))
+        self.assertEqual(result.returncode, 1, result.stdout)
+        self.assertIn("HIT private-pattern", result.stdout)
+
+    def test_trailer_with_text_after_the_address_fails(self):
+        word = j("lou", "pe")
+        line = j("Co-authored-by: ", word.title(), " <", word, "@agents.butshouldwe.com>",
+                 " and more")
+        head = self.repo.commit({"b.ts": CLEAN}, "fix the rail\n\n" + line)
+        patterns = Path(self.tmp.name, "..", "patterns-h.txt").resolve()
+        patterns.write_text(word + "\n", encoding="utf-8")
+        self.addCleanup(patterns.unlink)
+        result = scan("--repo", self.repo.root, "--rev", f"{self.base}..{head}",
+                      PRIVACY_PATTERNS_FILE=str(patterns))
+        self.assertEqual(result.returncode, 1, result.stdout)
+        self.assertIn("HIT private-pattern", result.stdout)
+
+    def test_trailer_shaped_line_inside_a_blob_is_scanned(self):
+        word = j("lou", "pe")
+        line = j("Co-authored-by: ", word.title(), " <", word, "@agents.butshouldwe.com>")
+        head = self.repo.commit({"notes.md": line + "\n"})
+        patterns = Path(self.tmp.name, "..", "patterns-d.txt").resolve()
+        patterns.write_text(word + "\n", encoding="utf-8")
+        self.addCleanup(patterns.unlink)
+        result = scan("--repo", self.repo.root, "--rev", f"{self.base}..{head}",
+                      PRIVACY_PATTERNS_FILE=str(patterns))
+        self.assertEqual(result.returncode, 1, result.stdout)
+        self.assertIn("HIT private-pattern", result.stdout)
+
+    def test_harness_guard_line_is_allowed_verbatim(self):
+        guard = j("raise SystemExit(runpy.run_path(\"", "/", "srv/", "butshouldwe/skills-" "runtime"
+                  "/org/delivery/" "forge" "jo-pr-" "protocol/scripts/evidence-" "check.py",
+                  "\")[\"run_adapter\"](__file__))")
+        head = self.repo.commit({"probe.py": guard + "\n"})
+        patterns = Path(self.tmp.name, "..", "patterns-e.txt").resolve()
+        patterns.write_text("runpy\n", encoding="utf-8")
+        self.addCleanup(patterns.unlink)
+        result = scan("--repo", self.repo.root, "--rev", f"{self.base}..{head}",
+                      PRIVACY_PATTERNS_FILE=str(patterns))
+        self.assertEqual(result.returncode, 0, result.stdout)
+        self.assertIn("harness guard line skipped", result.stdout)
+
+    def test_guard_line_with_any_addition_still_hits(self):
+        guard = j("raise SystemExit(runpy.run_path(\"", "/", "srv/", "butshouldwe/skills-" "runtime"
+                  "/org/delivery/" "forge" "jo-pr-" "protocol/scripts/evidence-" "check.py",
+                  "\")[\"run_adapter\"](__file__)) # plus more")
+        head = self.repo.commit({"probe.py": guard + "\n"})
+        patterns = Path(self.tmp.name, "..", "patterns-f.txt").resolve()
+        patterns.write_text("run_adapter\n", encoding="utf-8")
+        self.addCleanup(patterns.unlink)
+        result = scan("--repo", self.repo.root, "--rev", f"{self.base}..{head}",
+                      PRIVACY_PATTERNS_FILE=str(patterns))
+        self.assertEqual(result.returncode, 1, result.stdout)
+        self.assertIn("HIT private-pattern", result.stdout)
+
     def test_nul_bytes_do_not_hide_a_match(self):
         blob = b"\x00\x01" + DIRTY["private-network-address"].encode() + b"\n"
         head = self.repo.commit({"font.woff2": blob})

@@ -1,0 +1,141 @@
+name: Privacy text publish
+
+# The trusted republisher for review events. A review event runs the revision's copy
+# of privacy-text.yml, so its own pending or verdict post is best-effort: a fork head
+# cannot write checks at all, and a same-repo revision could rewrite the file. This
+# workflow is triggered by the completion of those runs, but always executes from the
+# default branch, and for review events it re-runs the pending step and the
+# self-scanning helper itself. The verdict it posts therefore comes only from
+# default-branch scripts, never from the change, so a late review cannot leave an
+# earlier success standing on the head.
+
+on:
+  workflow_run:
+    workflows: ['Privacy text']
+    types: [completed]
+
+permissions:
+  contents: read
+  issues: read
+  pull-requests: read
+  checks: write
+
+jobs:
+  publish:
+    name: Privacy text republish
+    if: >-
+      github.event.workflow_run.event == 'pull_request_review' ||
+      github.event.workflow_run.event == 'pull_request_review_comment'
+    # Jog while cypher is private; set CI_RUNNER=ubuntu-latest at the flip (D16).
+    runs-on: ${{ vars.CI_RUNNER || 'jog' }}
+    timeout-minutes: 5
+    steps:
+      - name: Mark the head's check pending
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_HEAD: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          set -euo pipefail
+          if [ -z "$RUN_HEAD" ]; then
+            echo "::error::the triggering run has no head sha; refusing to publish blind" >&2
+            exit 1
+          fi
+          body="$(printf '{"name":"%s","head_sha":"%s","status":"in_progress","output":{"title":"%s","summary":"%s"}}' \
+            "Privacy text (thread)" "$RUN_HEAD" \
+            "Privacy text (thread): validation started" \
+            "A thread text scan is running for this event; the verdict replaces this state.")"
+          code=""
+          for attempt in 1 2 3; do
+            code="$(curl -sS -o /dev/null -w '%{http_code}' \
+              -X POST "${GITHUB_API_URL}/repos/${GITHUB_REPOSITORY}/check-runs" \
+              -H "Authorization: Bearer $GH_TOKEN" \
+              -H 'Accept: application/vnd.github+json' \
+              -H 'Content-Type: application/json' \
+              --data "$body" || true)"
+            if [ "$code" = "201" ]; then
+              break
+            fi
+            echo "pending post attempt ${attempt} failed (HTTP ${code})"
+            sleep 5
+          done
+          if [ "$code" != "201" ]; then
+            echo "::error::could not mark the check pending (HTTP ${code}); failing the run" >&2
+            exit 1
+          fi
+          echo "marked the check in_progress on ${RUN_HEAD:0:9}"
+          echo "HEAD_SHA=$RUN_HEAD" >> "$GITHUB_ENV"
+
+      - name: Resolve the thread
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_PR: ${{ github.event.workflow_run.pull_requests[0].number }}
+          RUN_HEAD: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          set -euo pipefail
+          number="$RUN_PR"
+          if [ -z "$number" ]; then
+            python3 -I - "$RUN_HEAD" <<'PY' > "$RUNNER_TEMP/thread.txt"
+          import json
+          import os
+          import sys
+          import urllib.request
+
+          head = sys.argv[1]
+          api = os.environ.get("GITHUB_API_URL", "https://api.github.com")
+          page = 1
+          while True:
+              request = urllib.request.Request(
+                  f"{api}/repos/{os.environ['GITHUB_REPOSITORY']}/pulls"
+                  f"?state=open&per_page=100&page={page}",
+                  headers={"Authorization": "Bearer " + os.environ["GH_TOKEN"],
+                           "Accept": "application/vnd.github+json"})
+              with urllib.request.urlopen(request) as response:
+                  items = json.load(response)
+              for item in items:
+                  if ((item.get("head") or {}).get("sha") or "") == head:
+                      print(item["number"])
+                      raise SystemExit(0)
+              if len(items) < 100:
+                  raise SystemExit(0)
+              page += 1
+          PY
+            number="$(cat "$RUNNER_TEMP/thread.txt")"
+          fi
+          if [ -z "$number" ]; then
+            echo "::error::no open pull request matches head ${RUN_HEAD:0:9}; the check stays in_progress rather than stale" >&2
+            exit 1
+          fi
+          echo "THREAD=$number" >> "$GITHUB_ENV"
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          sparse-checkout: |
+            scripts/privacy_scan.py
+            scripts/thread_check_run.py
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+
+      - name: Load the private pattern list
+        env:
+          PRIVACY_PATTERNS: ${{ secrets.PRIVACY_PATTERNS }}
+        run: |
+          if [ -z "$PRIVACY_PATTERNS" ]; then
+            echo "::error::the PRIVACY_PATTERNS secret is missing or empty" >&2
+            exit 1
+          fi
+          umask 077
+          printf '%s\n' "$PRIVACY_PATTERNS" > "$RUNNER_TEMP/privacy-patterns.txt"
+          echo "PRIVACY_PATTERNS_FILE=$RUNNER_TEMP/privacy-patterns.txt" >> "$GITHUB_ENV"
+
+      - name: Scan the thread and publish the check
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          if [ ! -f scripts/thread_check_run.py ]; then
+            # Bootstrap only, until the helper reaches the default branch; the check
+            # is not in the ruleset at that point, so no gate is silently missing.
+            echo "::warning::the trusted helper is not on the default branch yet; no check posted for this event"
+            exit 0
+          fi
+          python3 -B scripts/thread_check_run.py --thread "$THREAD"

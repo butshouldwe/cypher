@@ -4,9 +4,13 @@ name: Privacy
 # Scans only what is new: the commits a pull request or push adds, plus the pull request's
 # text. History before this workflow is the accepted starting point. Issue, comment and
 # review events are in privacy-text.yml, so they never publish a run of the required check.
+# This whole file runs from the default branch (pull_request_target), never from the change,
+# so the required Privacy scan cannot be replaced by the revision's copy of this workflow.
+# Events with no usable refs (a closing pull request, a deleted branch) scan nothing and
+# exit clean, instead of failing on an empty revision range.
 
 on:
-  pull_request:
+  pull_request_target:
     types: [opened, edited, synchronize, reopened, ready_for_review]
   push:
     branches: [main]
@@ -30,6 +34,9 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ github.event_name == 'pull_request_target' && format('refs/pull/{0}/head', github.event.pull_request.number) || '' }}
+          # The change's tree is scanned, never executed, which this opt-in records.
+          allow-unsafe-pr-checkout: true
           fetch-depth: 0
           persist-credentials: false
 
@@ -44,7 +51,7 @@ jobs:
       - name: Load the trusted scanner and the private pattern list
         env:
           PRIVACY_PATTERNS: ${{ secrets.PRIVACY_PATTERNS }}
-          FORK: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository }}
+          FORK: ${{ github.event_name == 'pull_request_target' && github.event.pull_request.head.repo.full_name != github.repository }}
         run: |
           if [ ! -f .privacy-trusted/scripts/privacy_scan.py ]; then
             # Bootstrap only, while main has no scanner: run this change's copy, and never
@@ -73,23 +80,42 @@ jobs:
           BEFORE: ${{ github.event.before }}
           AFTER: ${{ github.event.after }}
         run: |
-          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
+          if [ "$GITHUB_EVENT_NAME" = pull_request_target ]; then
+            if [ -z "$BASE_REF" ] || [ -z "$HEAD_SHA" ]; then
+              echo "::error::active pull request event without a base or head ref; refusing to call it clean" >&2
+              exit 1
+            fi
             range="origin/$BASE_REF..$HEAD_SHA"
-          elif [ "$BEFORE" = 0000000000000000000000000000000000000000 ]; then
-            range="$AFTER"
           else
-            range="$BEFORE..$AFTER"
+            if [ -z "$BEFORE" ] || [ -z "$AFTER" ]; then
+              echo "::error::push event without before or after refs; refusing to call it clean" >&2
+              exit 1
+            fi
+            if [ "$BEFORE" = 0000000000000000000000000000000000000000 ]; then
+              if [ "$AFTER" = 0000000000000000000000000000000000000000 ]; then
+                echo "ref created and deleted in one event; nothing to scan"
+                exit 0
+              fi
+              range="$AFTER"
+            elif [ "$AFTER" = 0000000000000000000000000000000000000000 ]; then
+              echo "ref deleted; nothing new to scan"
+              exit 0
+            else
+              range="$BEFORE..$AFTER"
+            fi
           fi
           python3 -B "$SCANNER" --rev "$range"
 
       - name: Scan pull request text
-        if: github.event_name == 'pull_request'
+        if: github.event_name == 'pull_request_target'
         env:
           GITHUB_TOKEN: ${{ github.token }}
           THREAD: ${{ github.event.pull_request.number }}
         run: python3 -B "$SCANNER" --thread "$THREAD"
 
-  # The change's own copy of the scanner, tested with no secrets in reach.
+  # The change's own copy of the scanner tests, run with no secrets in reach. The
+  # change's tree is scanned and tested, never given secrets; the checkout opt-in
+  # records that boundary.
   tests:
     name: Privacy scanner tests
     runs-on: ${{ vars.CI_RUNNER || 'jog' }}
@@ -97,5 +123,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ github.event_name == 'pull_request_target' && format('refs/pull/{0}/head', github.event.pull_request.number) || '' }}
+          allow-unsafe-pr-checkout: true
           persist-credentials: false
       - run: python3 -B -m unittest scripts/test_privacy_scan.py
