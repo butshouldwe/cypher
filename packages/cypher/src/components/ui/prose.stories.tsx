@@ -160,7 +160,7 @@ export const Themes: Story = {
     <>
       <h1 className="sr-only">Prose rendered across all ten themes</h1>
       <div className="grid grid-cols-1 md:grid-cols-2">
-        {themeIds.slice(parameters.themeStart, parameters.themeEnd).map((id) => (
+        {themeIds.slice(parameters['themeStart'], parameters['themeEnd']).map((id) => (
           <section
             key={id}
             data-theme={id}

@@ -257,7 +257,7 @@ export const Themes: Story = {
   parameters: { chromatic: { disableSnapshot: true }, layout: 'fullscreen' },
   render: (_args, { parameters }) => (
     <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3">
-      {themeIds.slice(parameters.themeStart, parameters.themeEnd).map((id) => (
+      {themeIds.slice(parameters['themeStart'], parameters['themeEnd']).map((id) => (
         <section
           key={id}
           data-theme={id}
