@@ -1,6 +1,7 @@
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { dirname, extname, join, relative, resolve, sep } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { families, familyRoots, isFamilyModule, namedExports } from '../scripts/families';
 import * as chat from './components/ai/chat';
 import * as experimental from './components/experimental';
 import * as diagrams from './diagrams';
@@ -57,9 +58,9 @@ const resolveLocalExport = (from: string, specifier: string) => {
   return candidates.find(existsSync);
 };
 
-const reachableModules = () => {
+const reachableModules = (roots = [barrelPath]) => {
   const reachable = new Set<string>();
-  const pending = [barrelPath];
+  const pending = [...roots];
 
   while (pending.length > 0) {
     const current = pending.pop();
@@ -90,7 +91,9 @@ const fromSourceRoot = (path: string) => relative(sourceRoot, path).split(sep).j
 
 describe('public barrel contract', () => {
   it('uses explicit named exports only', () => {
-    expect(barrel).not.toMatch(/\bexport\s+\*\s+from\b/);
+    for (const module of sourceModules()) {
+      expect(readFileSync(module, 'utf8')).not.toMatch(/^\s*export\s+(?:type\s+)?\*/m);
+    }
   });
 
   it.each([
@@ -107,10 +110,74 @@ describe('public barrel contract', () => {
   it('makes every source module public or records it as intentionally internal', () => {
     const reachable = reachableModules();
     const unreachable = sourceModules()
+      .filter((module) => !fromSourceRoot(module).startsWith('entries/'))
       .filter((module) => !reachable.has(module))
       .map(fromSourceRoot)
       .sort();
 
     expect(unreachable).toEqual(intentionalInternalModules);
+  });
+});
+
+const exportSignatures = (source: string, fromEntry = false) =>
+  namedExports(source)
+    .flatMap(({ clause, specifier }) => {
+      const typeOnly = clause.startsWith('type ');
+      return clause
+        .slice(clause.indexOf('{') + 1, -1)
+        .split(',')
+        .map((name) => ({
+          name: `${typeOnly ? 'type ' : ''}${name.trim()}`,
+          specifier: fromEntry ? specifier.replace(/^\.\.\//, './') : specifier,
+        }));
+    })
+    .filter(({ name }) => name !== '')
+    .map(({ name, specifier }) => `${specifier}: ${name}`)
+    .sort();
+
+describe('family entry contract', () => {
+  it('ships exactly the sixteen family modules', () => {
+    const directory = join(sourceRoot, 'entries');
+    expect(existsSync(directory), 'missing src/entries').toBe(true);
+    expect(readdirSync(directory).sort()).toEqual(families.map((family) => `${family}.ts`).sort());
+  });
+
+  it.each(families)('%s agrees with the barrel in both directions', async (family) => {
+    const path = join(sourceRoot, 'entries', `${family}.ts`);
+    expect(existsSync(path), `missing entries/${family}.ts`).toBe(true);
+    const expected = namedExports(barrel)
+      .filter(({ specifier }) => isFamilyModule(family, specifier))
+      .map(({ clause, specifier }) => `export ${clause} from '${specifier}';`)
+      .join('\n');
+    expect(exportSignatures(readFileSync(path, 'utf8'), true)).toEqual(exportSignatures(expected));
+    const runtime = await import(`./entries/${family}.ts`);
+    for (const [name, value] of Object.entries(runtime)) {
+      expect(publicApiByName, `missing ${name}`).toHaveProperty(name);
+      expect(value, `${family}/${name} must keep its module identity`).toBe(publicApiByName[name]);
+    }
+  });
+
+  it.each(families)('%s makes every family module public or exactly allowlisted', (family) => {
+    const path = join(sourceRoot, 'entries', `${family}.ts`);
+    expect(existsSync(path), `missing entries/${family}.ts`).toBe(true);
+    const reachable = reachableModules([path]);
+    const root = familyRoots[family];
+    const internal = sourceModules(join(sourceRoot, root))
+      .filter((module) => !reachable.has(module))
+      .map(fromSourceRoot)
+      .sort();
+    expect(internal).toEqual(
+      intentionalInternalModules.filter((module) => module.startsWith(`${root}/`)),
+    );
+  });
+
+  it('maps every family subpath to its built entry', () => {
+    const pkg = JSON.parse(readFileSync(resolve('package.json'), 'utf8'));
+    for (const family of families) {
+      expect(pkg.exports[`./${family}`]).toEqual({
+        types: `./dist/entries/${family}.d.ts`,
+        import: `./dist/entries/${family}.js`,
+      });
+    }
   });
 });

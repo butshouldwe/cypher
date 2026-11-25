@@ -6,7 +6,14 @@
  * earlier batches and are the canonical implementations — re-exported
  * here so the diagrams namespace is complete.
  */
-export * from './model';
+export {
+  type NodeStatus,
+  type DiagramNodeModel,
+  type DiagramEdgeModel,
+  type DiagramGroupModel,
+  type DiagramModel,
+  type LegendEntry,
+} from './model';
 export { grammarFor, liveThemeOf, type DiagramGrammar } from './grammar';
 export { nodePath } from './shapes';
 export {
