@@ -1,0 +1,95 @@
+# Cypher: instructions for coding agents
+
+Cypher is the `@butshouldwe/cypher` React design system. It holds tokens,
+themes, components, charts, diagrams and motion. This file tells a coding agent
+how to work in this repository. People read `CONTRIBUTING.md` first. Agents
+follow both files.
+
+## Workspace
+
+- `packages/cypher`: the published design system. `src/index.ts` is the
+  public surface. A component that is not exported from it is not public.
+- `packages/argus`, `packages/argus-base`: data-viz packages that Cypher
+  builds on.
+- `apps/docs`: the Storybook for every component. It is not published.
+- `apps/*`: demos that prove the library on real surfaces. They are not
+  published.
+- `DESIGN.md`: the design language. Read it before you change how anything
+  looks.
+
+## Commands
+
+Run these from the repository root. CI runs the same ones, and every one must
+pass before you push.
+
+```bash
+pnpm install --frozen-lockfile
+pnpm lint
+pnpm format:check
+pnpm typecheck
+pnpm test
+pnpm -C packages/cypher size
+pnpm publish:check
+```
+
+Token and theme output is generated. Edit the source, then run
+`pnpm -C packages/cypher generate:tokens` and commit the result. Never edit a
+`*.gen.*` file by hand.
+
+## Stack
+
+- React 19, Vite, Vitest, Storybook with `@storybook/addon-mcp` and
+  `addon-vitest`.
+- Tailwind CSS v4 and `tailwind-variants`. Base UI for behavior.
+- `prop-for-that` for runtime CSS state. `@chenglou/pretext` for text
+  measurement.
+- CSS-first motion. Use `motion` only for orchestration that CSS cannot do.
+- `visx` for chart primitives.
+- WCAG 2.2 AA is the floor. The test suite includes an axe audit of the whole
+  package.
+
+Each UI component is a set of files side by side: `name.tsx`,
+`name.variants.ts` when it has variants, `name.stories.tsx` and
+`name.test.tsx`. Follow that pattern for new components.
+
+## See the change before you push
+
+Never claim a visual result you have not seen. Check every change to rendered
+output in a local Storybook before you push.
+
+1. Start Storybook: `pnpm -C apps/docs dev`. It serves on port 6006.
+2. Connect to its MCP server at `http://localhost:6006/mcp`. This repo's
+   `.mcp.json` names it `cypher-storybook`.
+3. Before you use a component property, look it up with
+   `list-all-documentation` and `get-documentation`. Use only documented
+   properties. Never guess one.
+4. Before you write or change a story, read `get-storybook-story-instructions`.
+5. Run `run-story-tests` and look at the stories you changed.
+
+Chromatic runs the visual tests in CI. Only a maintainer accepts, denies or
+quarantines a visual change in Chromatic. An agent lists the visual changes in
+the pull request and never accepts them.
+
+## Conduct
+
+1. **Think before coding.** State your assumptions. When a request has two
+   readings, name them and ask. Do not pick one silently.
+2. **Keep it simple.** Write the least code that solves the problem. Add no
+   features, options or abstractions that nobody asked for.
+3. **Change only what you must.** Do not reformat or refactor nearby code.
+   Match the existing style. Mention unrelated problems; do not fix them in the
+   same change.
+4. **Define done, then prove it.** Turn the request into a check that can
+   fail, such as a test or a story, and make it pass. Put the commands you ran
+   and what they printed in the pull request.
+
+## Pull requests
+
+- One concern per pull request. Branch from `main`.
+- Use conventional commit prefixes: `feat:`, `fix:`, `docs:`, `ci:`,
+  `chore:`, `refactor:`.
+- The PR body says what changed, why, how you verified it, and which visual
+  changes Chromatic will show.
+- A Privacy scan checks every commit and all pull request text. Do not write
+  credentials, local machine paths or private hostnames anywhere in the repo,
+  a commit message or a PR.

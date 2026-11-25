@@ -1,12 +1,9 @@
-# Private forge workflows and machine/agent configuration. Contributor gates live in CONTRIBUTING.md.
+# Private forge workflows and machine configuration. AGENTS.md, CLAUDE.md and .mcp.json are public.
 .forgejo
 .agents
 .claude
 .codex
 .lyra
-.mcp.json
-AGENTS.md
-CLAUDE.md
 skills-lock.json
 # Private agent design gate depends on the excluded workflow payloads.
 .github/workflows/design-quality.yml
