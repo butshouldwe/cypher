@@ -9,8 +9,10 @@ follow both files.
 
 - `packages/cypher`: the published design system. `src/index.ts` is the
   public surface. A component that is not exported from it is not public.
-- `packages/argus`, `packages/argus-base`: data-viz packages that Cypher
-  builds on.
+- `packages/argus`: an accessible, headless lightbox primitive. Cypher
+  depends on it.
+- `packages/argus-base`: a zero-dependency lightbox primitive that follows
+  Base UI conventions.
 - `apps/docs`: the Storybook for every component. It is not published.
 - `apps/*`: demos that prove the library on real surfaces. They are not
   published.
@@ -64,7 +66,10 @@ output in a local Storybook before you push.
    `list-all-documentation` and `get-documentation`. Use only documented
    properties. Never guess one.
 4. Before you write or change a story, read `get-storybook-story-instructions`.
-5. Run `run-story-tests` and look at the stories you changed.
+5. Open the stories you changed with `preview-stories` and look at them.
+6. Run `pnpm test` for behavior and the axe audit. The MCP `run-story-tests`
+   tool does not work here yet, because `apps/docs` has no Storybook Vitest
+   project.
 
 Chromatic runs the visual tests in CI. Only a maintainer accepts, denies or
 quarantines a visual change in Chromatic. An agent lists the visual changes in
