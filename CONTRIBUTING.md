@@ -30,16 +30,16 @@ Commit messages: conventional prefixes (`feat:`, `fix:`, `docs:`, `ci:`,
 
 - `packages/cypher` — the design system (`@butshouldwe/cypher`): tokens,
   themes, components, diagrams, motion.
-- `packages/argus`, `packages/argus-base` — data-viz and primitives packages
-  Cypher builds on.
+- `packages/argus`, `packages/argus-base` — lightbox primitives. Cypher
+  depends on `argus`.
 - `apps/*` — demos and Storybook docs. Not published; they prove the library
-  in real surfaces. The canonical forge also retains the internal landing app,
-  which is omitted from the public export.
+  in real surfaces.
 
 ## Adding a component
 
-- Place it under `packages/cypher/src/components/<name>/` with a colocated
-  test; export it from the package barrel.
+- Add `name.tsx` with a colocated `name.test.tsx` and `name.stories.tsx`
+  (plus `name.variants.ts` when it has variants) under
+  `packages/cypher/src/components/ui/`; export it from the package barrel.
 - Stories live with the component; the Chromatic gate publishes them.
 - Accessibility is a gate: the vitest suite includes a package-wide axe
   audit — ship accessible semantics, keyboard paths, and focus behavior.
