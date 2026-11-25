@@ -19,6 +19,12 @@ follow both files.
 - `DESIGN.md`: the design language. Read it before you change how anything
   looks.
 
+**Public component inventory:** 59 `components/ui` modules;
+barrel families: `ai`, `brand`, `charts`, `diagrams`, `experimental`,
+`expressive`, `idle`, `layout`, `media`, `stretch`, `teaching`, `ui`.
+A test checks this line against `src/index.ts`. Update it when the barrel
+changes.
+
 ## Commands
 
 Run these from the repository root. CI runs the same ones, and every one must
