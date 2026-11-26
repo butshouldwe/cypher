@@ -1,0 +1,3 @@
+$ grep -c checks:.read .github/workflows/checks-probe.yml
+1
+# exit: 0
