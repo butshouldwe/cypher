@@ -120,5 +120,5 @@ export const FullThread: Story = {
 // Only the resting composer is static; Reasoned (running tool) and FullThread (streaming) stay off.
 export const Snapshot: Story = {
   ...Composer,
-  parameters: { chromatic: { disableSnapshot: false } },
+  parameters: { chromatic: { disableSnapshot: true } },
 };

@@ -53,7 +53,7 @@ export const TheTen: Story = {
 /** Curated snapshot: the ten marks, one row of identity. */
 export const Snapshot: Story = {
   args: { variant: brandMarks[0]!.id },
-  parameters: { chromatic: { disableSnapshot: false } },
+  parameters: { chromatic: { disableSnapshot: true } },
   render: () => (
     <div className="bg-canvas flex flex-wrap items-center gap-8 p-10">
       {brandMarks.map((mark) => (
@@ -66,7 +66,7 @@ export const Snapshot: Story = {
 /** Every world dresses the same silhouettes — the themeability proof. */
 export const Themes: Story = {
   args: { variant: brandMarks[0]!.id },
-  parameters: { chromatic: { disableSnapshot: false } },
+  parameters: { chromatic: { disableSnapshot: true } },
   render: () => (
     <div className="grid grid-cols-1 gap-2 p-4 md:grid-cols-2">
       {themeIds.map((theme) => (

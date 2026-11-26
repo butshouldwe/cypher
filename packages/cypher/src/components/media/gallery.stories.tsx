@@ -49,7 +49,7 @@ export const BareWall: Story = {
 // The uniform grid with instant SVG plates — the media suite's one composite snapshot.
 export const Snapshot: Story = {
   args: { items },
-  parameters: { chromatic: { disableSnapshot: false } },
+  parameters: { chromatic: { disableSnapshot: true } },
   render: () => (
     <div className="w-[40rem]">
       <Gallery

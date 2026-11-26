@@ -142,7 +142,7 @@ export const Keyboard: Story = {
  * makes it time-dependent, and nothing here animates.
  */
 export const Snapshot: Story = {
-  parameters: { layout: 'padded', chromatic: { disableSnapshot: false } },
+  parameters: { layout: 'padded', chromatic: { disableSnapshot: true } },
   render: () => {
     const initialMonth = new Date(2020, 0, 1);
     const min = new Date(2020, 0, 10);
@@ -185,10 +185,10 @@ export const Snapshot: Story = {
 
 /** Ten worlds, one month. The same grid re-pigmented and re-shaped by each. */
 export const Themes: Story = {
-  parameters: { layout: 'fullscreen', chromatic: { disableSnapshot: false } },
-  render: () => (
+  parameters: { layout: 'fullscreen', chromatic: { disableSnapshot: true } },
+  render: (_args, { parameters }) => (
     <div className="grid grid-cols-1 sm:grid-cols-2">
-      {themeIds.map((id) => (
+      {themeIds.slice(parameters['themeStart'], parameters['themeEnd']).map((id) => (
         <section
           key={id}
           data-theme={id}

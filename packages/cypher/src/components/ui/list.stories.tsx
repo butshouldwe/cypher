@@ -24,7 +24,7 @@ export const Markers: Story = {
 };
 
 export const Snapshot: Story = {
-  parameters: { chromatic: { disableSnapshot: false } },
+  parameters: { chromatic: { disableSnapshot: true } },
   render: () => (
     <PropMatrix
       cols={{ marker: ['dash', 'number', 'check', 'flag'] }}

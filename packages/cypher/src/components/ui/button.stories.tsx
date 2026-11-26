@@ -150,10 +150,9 @@ const THEMES = [
 
 /**
  * All ten worlds at once: one control set re-pigmented and re-shaped by each.
- * The second captured Chromatic snapshot: the theme sweep.
  */
 export const Themes: Story = {
-  parameters: { chromatic: { disableSnapshot: false }, layout: 'fullscreen' },
+  parameters: { chromatic: { disableSnapshot: true }, layout: 'fullscreen' },
   render: () => (
     <div className="grid grid-cols-1 gap-px bg-line sm:grid-cols-2">
       {THEMES.map((theme) => (
@@ -194,11 +193,11 @@ export const ClickFires: Story = {
 };
 
 /**
- * The first captured Chromatic snapshot: states/variants — every intent
+ * The state and variant matrix: every intent
  * across every size. (The theme sweep is the second, in Themes above.)
  */
 export const Snapshot: Story = {
-  parameters: { chromatic: { disableSnapshot: false } },
+  parameters: { chromatic: { disableSnapshot: true } },
   render: () => (
     <PropMatrix
       cols={{ intent: ['primary', 'secondary', 'ghost', 'flag'] }}

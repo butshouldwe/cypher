@@ -97,7 +97,7 @@ export const Narrow: Story = {
 // the theme accent. Resting state only (the hover flourish never fires in a
 // snapshot), so it cannot lie.
 export const Themes: Story = {
-  parameters: { chromatic: { disableSnapshot: false }, layout: 'fullscreen' },
+  parameters: { chromatic: { disableSnapshot: true }, layout: 'fullscreen' },
   render: () => (
     <div className="grid grid-cols-1 gap-4 p-4 sm:grid-cols-2">
       {themeIds.map((id) => (
@@ -119,7 +119,7 @@ export const Themes: Story = {
 // itself changes. (Themes covers the ten-theme axis; there is no global theme
 // matrix, so each frame renders in a single theme.)
 export const Snapshot: Story = {
-  parameters: { chromatic: { disableSnapshot: false } },
+  parameters: { chromatic: { disableSnapshot: true } },
   render: () => (
     <Gallery cols={2}>
       <Specimen label="ledger (default)">

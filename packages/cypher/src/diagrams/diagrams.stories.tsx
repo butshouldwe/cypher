@@ -376,23 +376,23 @@ export const WithMinimap: Story = {
   ),
 };
 
-// Static SVG diagrams — one snapshot per family (skip live-state variants).
+// Static SVG specimens for the diagram family capture; excludes live states.
 export const SnapshotFlowchart: Story = {
   ...FromDrawio,
-  parameters: { chromatic: { disableSnapshot: false } },
+  parameters: { chromatic: { disableSnapshot: true } },
 };
 
 export const SnapshotSequence: Story = {
   ...Sequence,
-  parameters: { chromatic: { disableSnapshot: false } },
+  parameters: { chromatic: { disableSnapshot: true } },
 };
 
 export const SnapshotArchitecture: Story = {
   ...Architecture,
-  parameters: { chromatic: { disableSnapshot: false } },
+  parameters: { chromatic: { disableSnapshot: true } },
 };
 
 export const SnapshotEntities: Story = {
   ...Entities,
-  parameters: { chromatic: { disableSnapshot: false } },
+  parameters: { chromatic: { disableSnapshot: true } },
 };

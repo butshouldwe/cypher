@@ -72,5 +72,5 @@ export const LongLabels: Story = {
 // Closed resting input; the suggestion popup is a portal driven by typing.
 export const Snapshot: Story = {
   ...Default,
-  parameters: { chromatic: { disableSnapshot: false } },
+  parameters: { chromatic: { disableSnapshot: true } },
 };

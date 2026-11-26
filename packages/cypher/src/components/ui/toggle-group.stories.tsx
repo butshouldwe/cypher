@@ -123,7 +123,7 @@ export const ManyItems: Story = {
  * states, covered by the Multiple play story, which never snapshots.
  */
 export const Snapshot: Story = {
-  parameters: { layout: 'padded', chromatic: { disableSnapshot: false } },
+  parameters: { layout: 'padded', chromatic: { disableSnapshot: true } },
   render: () => (
     <Gallery cols={1} caption="Static states: rest · selected · disabled · multiple.">
       <Specimen label="single select · rest, selected, disabled">
@@ -185,7 +185,7 @@ const THEMES = [
  * Architect, and the accent pane singing in every one.
  */
 export const Themes: Story = {
-  parameters: { layout: 'fullscreen', chromatic: { disableSnapshot: false } },
+  parameters: { layout: 'fullscreen', chromatic: { disableSnapshot: true } },
   render: () => (
     <div className="grid grid-cols-1 gap-px bg-line sm:grid-cols-2">
       {THEMES.map((theme) => (

@@ -43,5 +43,5 @@ export const Multiple: Story = {
 // expand/collapse tween only plays on interaction.
 export const Snapshot: Story = {
   ...Single,
-  parameters: { chromatic: { disableSnapshot: false } },
+  parameters: { chromatic: { disableSnapshot: true } },
 };

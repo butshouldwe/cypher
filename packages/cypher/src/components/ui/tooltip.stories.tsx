@@ -138,12 +138,12 @@ function TipSurface({
 }
 
 /**
- * The first captured Chromatic snapshot: the resting tip across its states, a
+ * The resting tip across its states, a
  * terse hint, a rich title + body, a long hint at the wrap measure, and the
  * pointer on all four sides.
  */
 export const Snapshot: Story = {
-  parameters: { layout: 'padded', chromatic: { disableSnapshot: false } },
+  parameters: { layout: 'padded', chromatic: { disableSnapshot: true } },
   render: () => (
     <div className="flex flex-col gap-10 p-6">
       <Gallery
@@ -196,11 +196,10 @@ const THEMES = [
 
 /**
  * All ten worlds at once: the ink plate, elevation, radius, pointer and type
- * all resolve from each theme's `--cy-*` contract. The second captured
- * Chromatic snapshot: the theme sweep.
+ * all resolve from each theme's `--cy-*` contract.
  */
 export const Themes: Story = {
-  parameters: { layout: 'fullscreen', chromatic: { disableSnapshot: false } },
+  parameters: { layout: 'fullscreen', chromatic: { disableSnapshot: true } },
   render: () => (
     <div className="grid grid-cols-1 gap-px bg-line sm:grid-cols-2">
       {THEMES.map((theme) => (

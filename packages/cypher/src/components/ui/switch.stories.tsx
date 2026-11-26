@@ -89,7 +89,7 @@ export const TogglesOnClick: Story = {
 };
 
 export const Snapshot: Story = {
-  parameters: { chromatic: { disableSnapshot: false } },
+  parameters: { chromatic: { disableSnapshot: true } },
   render: () => (
     <Gallery cols={3}>
       <Specimen label="off">

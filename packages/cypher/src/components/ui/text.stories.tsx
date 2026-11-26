@@ -56,7 +56,7 @@ export const Roles: Story = {
 // variant is the load-bearing axis (the type scale); tone is a colour swap left
 // to the Roles story. Wrapped in an @container so display's cqi clamp resolves.
 export const Snapshot: Story = {
-  parameters: { chromatic: { disableSnapshot: false } },
+  parameters: { chromatic: { disableSnapshot: true } },
   render: () => (
     <PropMatrix
       rows={{ variant: ['display', 'headline', 'title', 'body', 'label', 'annotation', 'meta'] }}

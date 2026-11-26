@@ -29,7 +29,7 @@ export const FewPages: Story = {
 
 // Static render at a fixed page — the control's layout, not its interaction.
 export const Snapshot: Story = {
-  parameters: { chromatic: { disableSnapshot: false } },
+  parameters: { chromatic: { disableSnapshot: true } },
   render: () => (
     <Gallery cols={1}>
       <Specimen label="24 pages · page 7">

@@ -66,7 +66,7 @@ export const NotOnlyImages: Story = {
 
 // Static drawn frames at fixed aspects — deterministic layout, nothing loads.
 export const Snapshot: Story = {
-  parameters: { chromatic: { disableSnapshot: false } },
+  parameters: { chromatic: { disableSnapshot: true } },
   render: () => (
     <div className="w-[44rem]">
       <Masonry columnWidth="12rem">

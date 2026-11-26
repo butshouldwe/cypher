@@ -70,7 +70,7 @@ export const States: Story = {
 };
 
 export const Snapshot: Story = {
-  parameters: { chromatic: { disableSnapshot: false } },
+  parameters: { chromatic: { disableSnapshot: true } },
   render: () => (
     <Gallery cols={2}>
       <Specimen label="default">

@@ -15,7 +15,7 @@ export const Single: Story = { args: { children: 'Esc' } };
 export const Combo: Story = { args: { combo: ['⌘', 'K'] } };
 
 export const Snapshot: Story = {
-  parameters: { chromatic: { disableSnapshot: false } },
+  parameters: { chromatic: { disableSnapshot: true } },
   render: () => (
     <Gallery cols={3}>
       <Specimen label="single key">

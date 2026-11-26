@@ -104,7 +104,7 @@ export const DrawnNotFetched: Story = {
 
 // The representative static arrangement (drawn children — nothing loads, nothing animates).
 export const Snapshot: Story = {
-  parameters: { chromatic: { disableSnapshot: false } },
+  parameters: { chromatic: { disableSnapshot: true } },
   render: () => (
     <Gallery cols={2} caption="MediaFrame: apparatus and aspects">
       <Specimen label="full apparatus">

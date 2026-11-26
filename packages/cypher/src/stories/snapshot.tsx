@@ -3,13 +3,13 @@ import { Fragment, type ReactNode } from 'react';
 /*
  * Dev-only Chromatic snapshot scaffolding. Deliberately NOT re-exported from
  * src/index.ts, so it never reaches the published bundle — it exists only for
- * `*.stories.tsx` to arrange the one opted-in `Snapshot` story per component.
+ * `*.stories.tsx` to arrange the visual specimens in a capture.
  *
  * Token-styled and theme-neutral on purpose: structure is drawn in --cy-line /
  * ink-muted / paper only, with no accent and zero animation, so a Chromatic
  * diff reflects the SPECIMEN under test, never the frame around it.
  *
- * See .claude/skills/storybook-snapshots/SKILL.md for the convention.
+ * See docs/CHROMATIC.md for the capture policy.
  */
 
 /** One axis of a matrix: a single prop name mapped to the values to sweep. */
@@ -29,6 +29,8 @@ export interface PropMatrixProps<C extends Axis, R extends Axis> {
   render: (props: MatrixProps<C, R>) => ReactNode;
   /** Optional line under the grid naming what it proves. */
   caption?: string;
+  /** For a row-only matrix, give each specimen its full width on phones. */
+  stackRowsOnMobile?: boolean;
 }
 
 const headerClass =
@@ -56,6 +58,7 @@ export function PropMatrix<const C extends Axis = Axis, const R extends Axis = A
   rows,
   render,
   caption,
+  stackRowsOnMobile = false,
 }: PropMatrixProps<C, R>) {
   const colEntry = cols ? Object.entries(cols)[0] : undefined;
   const rowEntry = rows ? Object.entries(rows)[0] : undefined;
@@ -73,12 +76,16 @@ export function PropMatrix<const C extends Axis = Axis, const R extends Axis = A
   };
 
   const template = `${hasRowHeader ? 'auto ' : ''}repeat(${colValues.length}, minmax(0, max-content))`;
+  const responsive = stackRowsOnMobile && hasRowHeader && !colName;
+  const columns = responsive
+    ? 'grid-cols-[minmax(7rem,max-content)_minmax(0,1fr)] max-sm:grid-cols-1'
+    : '';
 
   return (
     <figure className="inline-block">
       <div
-        className="grid gap-px overflow-hidden rounded-plate border border-line bg-line"
-        style={{ gridTemplateColumns: template }}
+        className={`grid gap-px overflow-hidden rounded-plate border border-line bg-line ${columns}`}
+        style={responsive ? undefined : { gridTemplateColumns: template }}
       >
         {colName !== undefined && (
           <Fragment>

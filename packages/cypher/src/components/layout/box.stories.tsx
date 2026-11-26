@@ -32,5 +32,5 @@ export const Surfaces: Story = {
 // The representative arrangement is the snapshot; opt it back into Chromatic.
 export const Snapshot: Story = {
   ...Surfaces,
-  parameters: { chromatic: { disableSnapshot: false } },
+  parameters: { chromatic: { disableSnapshot: true } },
 };

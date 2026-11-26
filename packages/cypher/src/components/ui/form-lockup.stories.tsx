@@ -243,7 +243,7 @@ export const FullBookingForm: Story = { render: () => <BookingForm /> };
 // The whole form renders static on mount (fields closed, no errors yet).
 export const Snapshot: Story = {
   ...FullBookingForm,
-  parameters: { chromatic: { disableSnapshot: false } },
+  parameters: { chromatic: { disableSnapshot: true } },
 };
 
 export const ValidatesOnSubmit: Story = {

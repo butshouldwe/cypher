@@ -227,7 +227,7 @@ export const Empty: Story = {
  * hover, sticky and scroll are interaction- or scroll-gated and stay out.
  */
 export const Snapshot: Story = {
-  parameters: { chromatic: { disableSnapshot: false } },
+  parameters: { chromatic: { disableSnapshot: true } },
   render: () => (
     <PropMatrix
       cols={{ dividers: [false, true] }}
@@ -251,18 +251,17 @@ export const Snapshot: Story = {
 
 /**
  * One ledger, ten physics. The same table re-voices per data-theme: warm paper
- * rules in Core, cast dark in Architect, a bright accent in Cypher. The second
- * captured Chromatic snapshot: the theme sweep, full-bleed.
+ * rules in Core, cast dark in Architect, a bright accent in Cypher.
  */
 export const Themes: Story = {
-  parameters: { chromatic: { disableSnapshot: false }, layout: 'fullscreen' },
-  render: () => (
+  parameters: { chromatic: { disableSnapshot: true }, layout: 'fullscreen' },
+  render: (_args, { parameters }) => (
     <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3">
-      {themeIds.map((id) => (
+      {themeIds.slice(parameters['themeStart'], parameters['themeEnd']).map((id) => (
         <section
           key={id}
           data-theme={id}
-          aria-label={`${id} theme`}
+          aria-label={`${id} table theme`}
           className="bg-canvas p-6"
           style={{
             backgroundImage: 'var(--cy-texture-image)',

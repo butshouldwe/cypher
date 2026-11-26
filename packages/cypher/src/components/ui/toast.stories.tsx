@@ -219,9 +219,9 @@ function Slip({
   );
 }
 
-/** CAPTURED. The slip surface in every severity, static for a stable diff. */
+/** The slip surface in every severity, static for a stable diff. */
 export const Snapshot: Story = {
-  parameters: { chromatic: { disableSnapshot: false } },
+  parameters: { chromatic: { disableSnapshot: true } },
   render: () => (
     <div className="flex w-[22rem] flex-col gap-2.5">
       <Slip tone="info" title="Filed." description="Entry 002 updated in the ledger." />
@@ -241,9 +241,9 @@ export const Snapshot: Story = {
   ),
 };
 
-/** CAPTURED. All ten worlds: one slip pair re-pigmented and re-shaped by each. */
+/** All ten worlds: one slip pair re-pigmented and re-shaped by each. */
 export const Themes: Story = {
-  parameters: { layout: 'fullscreen', chromatic: { disableSnapshot: false } },
+  parameters: { layout: 'fullscreen', chromatic: { disableSnapshot: true } },
   render: () => (
     <div className="grid grid-cols-1 gap-px bg-line sm:grid-cols-2">
       {THEMES.map((theme) => (

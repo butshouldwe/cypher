@@ -14,6 +14,37 @@
 
 ---
 
+## Snapshot policy
+
+- **Default to one captured kitchen-sink story per family.** Add static specimens to
+  the family's `Snapshot` under `Visual Regression`, using `PropMatrix` to keep the
+  variants labelled. Keep component stories available for documentation and interaction
+  tests; set `chromatic.disableSnapshot: true` on any individual capture the matrix replaces.
+- **Keep theme coverage in the same capture.** Include the component's theme sweep as
+  a row alongside its variant/state row. A toolbar theme is not a substitute for rendering
+  the existing theme panels. Use the original Storybook args and decorators rather than
+  duplicating fixtures. Don't opt the individual `Themes` story in again.
+- **Keep a standalone capture only when the family matrix cannot show the state faithfully.**
+  Examples: viewport-dependent shells or lightboxes, large maps and workflows, and a
+  dedicated contrast regression such as the warning badge on all three standard surfaces.
+  An animated or portaled demo can stay an interaction story; capture a static surface
+  in the family matrix where possible.
+
+Before pushing, use the local Storybook MCP to preview each affected matrix. Open the
+returned previews at phone and desktop widths; check that every specimen is visible
+at the capture width and that existing theme rows still render. At the default 1200px
+capture width, check the uncropped height against Chromatic's
+[25 million image-pixel limit](https://www.chromatic.com/docs/modes/viewports/#are-there-any-constraints-on-the-viewport-size-that-i-can-choose)
+at 2× device pixel ratio. If a family exceeds the limit, split it by specimen or by
+non-overlapping theme ranges rather than cropping any coverage. Count enabled stories
+from the built `apps/docs/storybook-static/index.json` and the stories' **effective**
+`chromatic` parameters (after meta/story overrides), not from story names or string
+occurrences. Exclude docs entries and stories with `disableSnapshot` or `disable` set
+to `true`. This is the full-build story count before browser, viewport or mode
+multipliers; it does not require publishing a build to Chromatic.
+
+---
+
 ## The setup that works (pnpm monorepo)
 
 Storybook lives in `apps/docs`. The gotcha: `chromaui/action` auto-detects the package manager, and **gets it wrong in a pnpm workspace** (no lockfile in the subdir). The fix is to **build Storybook yourself and hand Chromatic the built dir** — the action then never installs or builds, so it can't guess wrong.

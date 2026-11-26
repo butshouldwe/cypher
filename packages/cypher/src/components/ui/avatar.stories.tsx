@@ -30,7 +30,7 @@ export const WithImage: Story = {
 };
 
 export const Snapshot: Story = {
-  parameters: { chromatic: { disableSnapshot: false } },
+  parameters: { chromatic: { disableSnapshot: true } },
   render: () => (
     <PropMatrix
       cols={{ size: ['sm', 'md', 'lg'] }}

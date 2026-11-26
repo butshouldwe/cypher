@@ -96,13 +96,13 @@ export const StaticFallback: Story = {
 };
 
 /**
- * The one snapshotted state: the card at rest. A pointer tilt is live and
+ * The captured specimen shows the card at rest. A pointer tilt is live and
  * interaction-gated, so the resting frame is what can regress meaningfully:
  * it guards the surface treatment (border, radius, grounded shadow, type) that
  * every theme repaints. Chromatic never hovers, so this is exactly what ships.
  */
 export const Snapshot: Story = {
-  parameters: { layout: 'padded', chromatic: { disableSnapshot: false } },
+  parameters: { layout: 'padded', chromatic: { disableSnapshot: true } },
   render: () => (
     <Gallery
       cols={2}
@@ -137,7 +137,7 @@ const THEMES = [
 
 /** All ten worlds at once: the same resting card re-pigmented and re-shaped by each. */
 export const Themes: Story = {
-  parameters: { layout: 'fullscreen', chromatic: { disableSnapshot: false } },
+  parameters: { layout: 'fullscreen', chromatic: { disableSnapshot: true } },
   render: () => (
     <div className="grid grid-cols-1 gap-px bg-line sm:grid-cols-2">
       {THEMES.map((theme) => (

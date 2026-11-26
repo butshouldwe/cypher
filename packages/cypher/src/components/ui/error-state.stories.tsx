@@ -34,5 +34,5 @@ export const Default: Story = {
 // Static composite: the representative story is the whole snapshot surface.
 export const Snapshot: Story = {
   ...Default,
-  parameters: { chromatic: { disableSnapshot: false } },
+  parameters: { chromatic: { disableSnapshot: true } },
 };
