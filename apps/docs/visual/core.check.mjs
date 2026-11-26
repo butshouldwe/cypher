@@ -1,6 +1,61 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { baseCacheKey, canAffectPreview, selectCaptures } from './core.mjs';
+import * as core from './core.mjs';
+import * as runner from './run.mjs';
+
+const { baseCacheKey, canAffectPreview, selectCaptures } = core;
+
+test('a harness-only diff does not open the preview', () => {
+  const paths = [
+    'apps/docs/visual/cli.mjs',
+    'apps/docs/visual/package.json',
+    'apps/docs/visual/pnpm-lock.yaml',
+    'docs/VISUAL-CHECK.md',
+    'receipts/evidence/local-visual-check/cold.txt',
+    'package.json',
+  ];
+  const base = { scripts: { build: 'turbo build' }, devDependencies: { turbo: '1.0.0' } };
+  const head = { ...base, scripts: { ...base.scripts, 'visual:check': 'node cli.mjs' } };
+  assert.deepEqual(core.previewPaths(paths, base, head), []);
+  assert.deepEqual(core.previewPaths([...paths, 'pnpm-lock.yaml'], base, head), ['pnpm-lock.yaml']);
+  assert.deepEqual(core.previewPaths(paths, base, { ...head, scripts: {} }), ['package.json']);
+  assert.deepEqual(core.previewPaths(paths, base, { ...head, devDependencies: {} }), [
+    'package.json',
+  ]);
+});
+
+test('the screenshot readiness signal survives completion between polling ticks', () => {
+  const statuses = new Map([['family--snapshot', 'success']]);
+  const capture = { statuses, id: 'family--snapshot', expected: 'core', actual: 'core' };
+  assert.equal(runner.renderReady(capture), true);
+  assert.equal(runner.renderReady({ ...capture, actual: 'cypher' }), false);
+  assert.equal(runner.renderReady({ ...capture, id: 'other--story' }), false);
+  statuses.set('family--snapshot', 'error');
+  assert.throws(() => runner.renderReady(capture), /failed/);
+});
+
+test('a render wait timeout retains the capture identity and stage', async () => {
+  const timeout = Object.assign(new Error('Timeout 25000ms exceeded'), { name: 'TimeoutError' });
+  const page = {
+    goto: async () => {},
+    waitForFunction: async () => {
+      throw timeout;
+    },
+  };
+  await assert.rejects(
+    async () => runner.capture(page, 'base', 'family--snapshot', 'core', {}, 'unused.png'),
+    {
+      details: {
+        kind: 'timeout',
+        stage: 'render',
+        side: 'base',
+        id: 'family--snapshot',
+        theme: 'core',
+        message: timeout.message,
+      },
+    },
+  );
+});
 
 test('test, declaration and docs changes do not start Storybook', () => {
   for (const file of [

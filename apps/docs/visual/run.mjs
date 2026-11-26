@@ -145,10 +145,7 @@ async function inventory(page) {
   }
 }
 
-function affectedStories(cwd, base) {
-  const paths = run(root, 'git', 'diff', '--name-only', '--no-renames', '-z', base, 'HEAD')
-    .split('\0')
-    .filter(canAffectPreview);
+function affectedStories(cwd, base, paths) {
   // Shared inputs and removals cannot be safely pruned from just the head graph.
   const removed = run(
     root,
@@ -194,31 +191,64 @@ function affectedStories(cwd, base) {
   return result.stories.length ? result.stories.map(({ storyId }) => storyId) : null;
 }
 
-async function capture(page, id, theme, options, path) {
-  const query = new URLSearchParams({ id, viewMode: 'story', globals: `theme:${theme}` });
-  await page.goto(`${origin}/iframe.html?${query}`);
-  await page.waitForFunction(
-    ({ id, expected }) => {
-      if (document.body.classList.contains('sb-show-errordisplay'))
-        throw new Error(
-          document.querySelector('#error-message')?.textContent || 'Story render failed',
-        );
-      const render = window.__STORYBOOK_PREVIEW__?.currentRender;
-      if (render?.phase === 'errored') throw new Error('Story play failed');
-      return (
-        render?.id === id &&
-        render.phase === 'completing' &&
-        document.documentElement.dataset.theme === expected
-      );
+function watchStoryCompletion() {
+  // Listen when Storybook creates its channel, before a fast story can finish.
+  const statuses = new Map();
+  window.cypherVisualStoryStatuses = statuses;
+  let channel;
+  Object.defineProperty(window, '__STORYBOOK_ADDONS_CHANNEL__', {
+    configurable: true,
+    get: () => channel,
+    set(next) {
+      if (next === channel) return;
+      channel?.off('storyFinished', record);
+      channel = next;
+      channel?.on('storyFinished', record);
     },
-    { id, expected: options.theme ?? theme },
-  );
-  await page.evaluate(async () => {
-    await document.fonts.ready;
-    await Promise.all([...document.images].map((image) => image.decode().catch(() => {})));
   });
-  if (options.delay) await delay(options.delay);
-  await page.screenshot({ path, type: 'png', fullPage: true, animations: 'disabled' });
+  function record({ storyId, status }) {
+    statuses.set(storyId, status);
+  }
+  // Vite's dev preview leaves bracket-form NODE_ENV reads untouched.
+  window.process ??= { env: { NODE_ENV: 'development' } };
+}
+
+export function renderReady({ id, expected, statuses = window.cypherVisualStoryStatuses, actual }) {
+  const doc = globalThis.document;
+  if (doc?.body?.classList.contains('sb-show-errordisplay'))
+    throw new Error(doc.querySelector('#error-message')?.textContent || 'Story render failed');
+  const status = statuses?.get(id);
+  if (status === 'error') throw new Error('Story render or play failed');
+  return status === 'success' && (actual ?? doc?.documentElement.dataset.theme) === expected;
+}
+
+class CaptureError extends Error {
+  constructor(cause, side, id, theme, stage) {
+    const kind = cause.name === 'TimeoutError' ? 'timeout' : 'capture';
+    super(`${side} ${id} / ${theme} (${stage}): ${cause.message}`, { cause });
+    this.details = { kind, stage, side, id, theme, message: cause.message };
+  }
+}
+
+export async function capture(page, side, id, theme, options, path) {
+  const query = new URLSearchParams({ id, viewMode: 'story', globals: `theme:${theme}` });
+  let stage = 'navigation';
+  try {
+    await page.goto(`${origin}/iframe.html?${query}`);
+    stage = 'render';
+    await page.waitForFunction(renderReady, { id, expected: options.theme ?? theme });
+    stage = 'assets';
+    await page.waitForFunction(async () => {
+      await document.fonts.ready;
+      await Promise.all([...document.images].map((image) => image.decode().catch(() => {})));
+      return true;
+    });
+    stage = 'screenshot';
+    if (options.delay) await delay(options.delay);
+    await page.screenshot({ path, type: 'png', fullPage: true, animations: 'disabled' });
+  } catch (error) {
+    throw new CaptureError(error, side, id, theme, stage);
+  }
 }
 
 async function fontHash() {
@@ -265,7 +295,8 @@ async function diffImages(base, head, path) {
 export async function compareRevisions({ context }) {
   const base = process.env.CYPHER_VISUAL_BASE;
   const head = process.env.CYPHER_VISUAL_HEAD;
-  if (!base || !head) throw new Error('Use pnpm visual:check --base <sha>.');
+  const changed = JSON.parse(process.env.CYPHER_VISUAL_PATHS || '[]');
+  if (!base || !head || !changed.length) throw new Error('Use pnpm visual:check --base <sha>.');
   await assertPortFree();
   const cache = resolve(
     process.env.XDG_CACHE_HOME || join(homedir(), '.cache'),
@@ -290,11 +321,7 @@ export async function compareRevisions({ context }) {
     locale: 'en-US',
     timezoneId: 'UTC',
   });
-  // Vite's dev preview leaves bracket-form NODE_ENV reads untouched. Match
-  // the development environment without changing either revision's source.
-  await session.addInitScript(() => {
-    window.process ??= { env: { NODE_ENV: 'development' } };
-  });
+  await session.addInitScript(watchStoryCompletion);
   const page = await session.newPage();
   page.setDefaultTimeout(25_000);
   let baseTree;
@@ -305,10 +332,24 @@ export async function compareRevisions({ context }) {
   let themes;
   let misses = 0;
   const rows = [];
+  const reportData = () => ({
+    base,
+    head,
+    chromium,
+    fonts,
+    key,
+    changed,
+    eligible: headInventory ? Object.keys(headInventory.captures).length : null,
+    selected: selected ?? null,
+    themes: themes ?? null,
+    misses,
+    threshold: 0,
+    rows,
+  });
   try {
     buildDependencies(root);
     await withStorybook(root, join(output, 'storybook-head.log'), async (cwd) => {
-      affected = affectedStories(cwd, base);
+      affected = affectedStories(cwd, base, changed);
       headInventory = await inventory(page);
       baseInventory = existsSync(capturesPath)
         ? JSON.parse(await readFile(capturesPath, 'utf8'))
@@ -320,6 +361,7 @@ export async function compareRevisions({ context }) {
           if (headInventory.captures[id])
             await capture(
               page,
+              'head',
               id,
               theme,
               headInventory.captures[id],
@@ -356,8 +398,12 @@ export async function compareRevisions({ context }) {
             const path = imagePath(baseline, id, theme);
             if (existsSync(path)) continue;
             const pending = `${path}.${process.pid}.tmp`;
-            await capture(page, id, theme, baseInventory.captures[id], pending);
-            await rename(pending, path);
+            try {
+              await capture(page, 'base', id, theme, baseInventory.captures[id], pending);
+              await rename(pending, path);
+            } finally {
+              await rm(pending, { force: true });
+            }
             misses += 1;
           }
         }
@@ -396,26 +442,20 @@ export async function compareRevisions({ context }) {
           `${id} / ${theme}: ${pixels === null ? (base ? 'removed' : 'added') : `${pixels} diff pixels`}`,
       );
     const eligible = Object.keys(headInventory.captures).length;
-    await writeJson(report, {
-      base,
-      head,
-      chromium,
-      fonts,
-      key,
-      eligible,
-      selected,
-      themes,
-      misses,
-      threshold: 0,
-      rows,
-    });
+    await writeJson(report, { ...reportData(), status: failures.length ? 'diff' : 'pass' });
     console.log(
       `Visual scope: ${eligible} eligible stories; ${selected.length} affected; ${rows.length} compared; ${misses} base renders.`,
     );
     for (const failure of failures) console.error(failure);
     return { failures, report };
   } catch (error) {
-    await writeJson(report, { base, head, chromium, fonts, key, error: error.message });
+    await writeJson(report, {
+      ...reportData(),
+      status: 'error',
+      error:
+        error instanceof CaptureError ? error.details : { kind: 'run', message: error.message },
+    });
+    console.error(`Visual check error: ${error.message}`);
     throw error;
   } finally {
     await session.close();

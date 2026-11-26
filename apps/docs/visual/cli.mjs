@@ -1,9 +1,9 @@
 import { execFileSync, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { canAffectPreview } from './core.mjs';
+import { previewPaths } from './core.mjs';
 
 const root = fileURLToPath(new URL('../../../', import.meta.url));
-const docs = fileURLToPath(new URL('../', import.meta.url));
+const harness = fileURLToPath(new URL('./', import.meta.url));
 const git = (...args) => execFileSync('git', args, { cwd: root, encoding: 'utf8' }).trimEnd();
 
 try {
@@ -16,18 +16,24 @@ try {
     throw new Error('Commit changes before running the visual check.');
   git('merge-base', '--is-ancestor', base, head);
   const paths = git('diff', '--name-only', '--no-renames', '-z', base, head).split('\0');
-  if (!paths.some(canAffectPreview)) {
+  const changed = previewPaths(
+    paths,
+    JSON.parse(git('show', `${base}:package.json`)),
+    JSON.parse(git('show', `${head}:package.json`)),
+  );
+  if (!changed.length) {
     console.log('Visual check passed: empty scope (0 captures; no render inputs changed).');
   } else {
-    const run = spawnSync(
-      'pnpm',
-      ['exec', 'vitest', 'run', '--config', 'visual/vitest.config.mjs'],
-      {
-        cwd: docs,
-        env: { ...process.env, CYPHER_VISUAL_BASE: base, CYPHER_VISUAL_HEAD: head },
-        stdio: 'inherit',
+    const run = spawnSync('pnpm', ['--ignore-workspace', 'exec', 'vitest', 'run'], {
+      cwd: harness,
+      env: {
+        ...process.env,
+        CYPHER_VISUAL_BASE: base,
+        CYPHER_VISUAL_HEAD: head,
+        CYPHER_VISUAL_PATHS: JSON.stringify(changed),
       },
-    );
+      stdio: 'inherit',
+    });
     if (run.error) throw run.error;
     process.exitCode = run.status ?? 2;
   }

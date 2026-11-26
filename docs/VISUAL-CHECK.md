@@ -5,7 +5,8 @@ It is a local pre-push decision, not a CI job or a contributor Git hook.
 
 ```sh
 pnpm install --frozen-lockfile
-pnpm -C apps/docs exec playwright install chromium
+pnpm --dir apps/docs/visual --ignore-workspace install --frozen-lockfile
+pnpm --dir apps/docs/visual --ignore-workspace exec playwright install chromium
 pnpm visual:check --base <sha>
 ```
 
@@ -20,7 +21,10 @@ is unchanged.
 attached to the running instance. The graph follows component imports into
 family captures; matching changed filenames alone would miss those captures.
 Shared inputs, removals and incomplete graph results fall back to the full
-set. Test, declaration and prose-only changes pass with empty scope. The check
+set. Test, declaration, prose and visual-harness-only changes pass with empty
+scope. The harness has its own lockfile so changes to its tools cannot change
+Storybook's dependency graph. A workspace lockfile change still selects all
+eligible captures. The check
 resolves effective `chromatic.disable` and `chromatic.disableSnapshot` on both
 revisions, rather than maintaining a second list. The initial inventory is
 **57 eligible stories** at **1200 CSS px** across **10 toolbar themes**.
@@ -32,7 +36,9 @@ requests reduced motion, and disables CSS and Web Animations API animations
 at capture. The threshold is **zero changed pixels**; a dimension change or
 added/removed capture also blocks. The JSON report names the story, theme,
 changed pixels and available base/head/diff PNGs. A render error, missing
-report or incomplete run is not a pass.
+report or incomplete run is not a pass. A capture timeout reports `status:
+"error"` with its revision side, story, theme and stage. A completed comparison
+that changed pixels instead reports `status: "diff"`.
 
 **Cache and review.** Reports and images live under
 `${XDG_CACHE_HOME:-$HOME/.cache}/cypher-visual-check`, not in Git. Base renders

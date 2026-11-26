@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto';
+import { isDeepStrictEqual } from 'node:util';
 
 export function canAffectPreview(file) {
   if (/\.(?:test|spec|types|d)\.[cm]?tsx?$/.test(file) || /\.mdx?$/.test(file)) return false;
@@ -7,10 +8,26 @@ export function canAffectPreview(file) {
   );
 }
 
+function withoutVisualScript(manifest) {
+  const { scripts = {}, ...rest } = manifest;
+  const remaining = { ...scripts };
+  delete remaining['visual:check'];
+  return { ...rest, scripts: remaining };
+}
+
+export function previewPaths(paths, baseManifest, headManifest) {
+  return paths.filter(
+    (file) =>
+      canAffectPreview(file) &&
+      (file !== 'package.json' ||
+        !isDeepStrictEqual(withoutVisualScript(baseManifest), withoutVisualScript(headManifest))),
+  );
+}
+
 export function baseCacheKey(base, chromium, fonts) {
   // Bump the capture revision whenever screenshot settings or stabilization change.
   return createHash('sha256')
-    .update(JSON.stringify([1, base, chromium, fonts]))
+    .update(JSON.stringify([2, base, chromium, fonts]))
     .digest('hex');
 }
 

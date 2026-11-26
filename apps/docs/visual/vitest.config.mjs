@@ -4,7 +4,7 @@ import { compareRevisions } from './run.mjs';
 
 export default defineConfig({
   test: {
-    include: ['visual/compare.browser.mjs'],
+    include: ['compare.browser.mjs'],
     testTimeout: 15 * 60_000,
     browser: {
       enabled: true,
