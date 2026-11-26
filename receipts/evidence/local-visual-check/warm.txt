@@ -1,0 +1,5 @@
+$ set -uo pipefail; base=$(git rev-parse HEAD^); output=$(mktemp); trap 'rm -f "$output"' EXIT; start=$SECONDS; pnpm visual:check --base "$base" >"$output" 2>&1; code=$?; printf "Visual command exit: %s; wall seconds: %s\n" "$code" "$((SECONDS-start))"; rg "^Visual scope:|^visual-regression-status-indicators--snapshot / core:" "$output"; test "$code" -eq 1 && test "$((SECONDS-start))" -le 300 && rg -q "100 compared; 0 base renders" "$output" && rg -q "^visual-regression-status-indicators--snapshot / core: [1-9][0-9]* diff pixels" "$output"
+Visual command exit: 1; wall seconds: 110
+Visual scope: 57 eligible stories; 10 affected; 100 compared; 0 base renders.
+visual-regression-status-indicators--snapshot / core: 35289 diff pixels
+# exit: 0

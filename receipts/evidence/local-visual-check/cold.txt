@@ -1,0 +1,4 @@
+$ node --input-type=module -e 'import {readFileSync,existsSync} from "node:fs"; import {strict as a} from "node:assert"; const r=JSON.parse(readFileSync(process.env.REPORT)); const hit=r.rows.find(x=>x.id==="visual-regression-status-indicators--snapshot"&&x.theme==="core"); a.equal(r.eligible,57); a.equal(r.themes.length,10); a.equal(r.misses,r.rows.length); a.ok(r.misses>0); a.equal(r.threshold,0); a.ok(hit.pixels>0 && [hit.base,hit.head,hit.diff].every(existsSync)); console.log(`Chromium ${r.chromium}; ${r.eligible} eligible; ${r.selected.length} affected; ${r.rows.length} compared; ${r.misses} base renders`); console.log(`${hit.id} / ${hit.theme}: ${hit.pixels} diff pixels; all three PNGs present`);'
+Chromium 151.0.7922.34; 57 eligible; 10 affected; 100 compared; 100 base renders
+visual-regression-status-indicators--snapshot / core: 35289 diff pixels; all three PNGs present
+# exit: 0

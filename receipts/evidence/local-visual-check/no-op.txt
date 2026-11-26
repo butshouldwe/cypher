@@ -1,0 +1,3 @@
+$ out=$(pnpm visual:check --base "$(git rev-parse HEAD^)" 2>&1) && printf "%s\n" "$out" | rg "^Visual check passed: empty scope"
+Visual check passed: empty scope (0 captures; no render inputs changed).
+# exit: 0

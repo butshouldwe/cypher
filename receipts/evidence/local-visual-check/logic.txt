@@ -1,0 +1,13 @@
+$ node --test apps/docs/visual/core.check.mjs
+✔ test, declaration and docs changes do not start Storybook (0.881601ms)
+✔ cache identity changes with the base, Chromium build or installed fonts (0.698005ms)
+✔ matches capture eligibility on both sides and detects removed captures (0.728614ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 52.92924
+# exit: 0
