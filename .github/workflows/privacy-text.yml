@@ -1,17 +1,7 @@
 name: Privacy text
 
-# D4 for text: new or edited issues, comments and reviews, plus every pull request
-# head event, so the required `Privacy text (thread)` check always exists on the head.
-# A separate workflow, so these events never publish a run of the required Privacy
-# scan check. Every step runs only scripts from the default branch, never pull request
-# code, and no step feeds an untrusted exit code to the publisher: the helper scans
-# the thread text itself. The first step marks the head's check `in_progress` before
-# any scan runs, so an earlier success never stands while validation works.
-# pull_request_target and issue_comment always run this file from the default branch.
-# Review events execute the revision's copy and cannot publish for fork heads at all;
-# the workflow_run publisher in privacy-text-publish.yml reposts their verdict from
-# the default branch once this workflow completes, so a late review cannot leave an
-# earlier success standing.
+# Trusted events scan text and post the required status on the current PR head.
+# Review events only signal the separate default-branch publisher.
 
 on:
   issues:
@@ -25,80 +15,33 @@ on:
   pull_request_target:
     types: [opened, edited, synchronize, reopened, ready_for_review]
 
-permissions:
-  contents: read
-  issues: read
-  pull-requests: read
-  checks: write
+permissions: {}
 
 concurrency:
-  group: privacy-text-${{ github.event.pull_request.number || github.event.issue.number }}
+  group: privacy-text-${{ startsWith(github.event_name, 'pull_request_review') && 'review' || 'thread' }}-${{ github.event.pull_request.number || github.event.issue.number }}
   cancel-in-progress: true
 
 jobs:
+  review-signal:
+    name: Signal text rescan
+    if: github.event_name == 'pull_request_review' || github.event_name == 'pull_request_review_comment'
+    runs-on: ${{ vars.CI_RUNNER || 'jog' }}
+    timeout-minutes: 5
+    steps:
+      - run: echo 'The default-branch publisher scans this review event.'
+
   text:
     name: Privacy text scan
+    if: github.event_name == 'issues' || github.event_name == 'issue_comment' || github.event_name == 'pull_request_target'
+    permissions:
+      contents: read
+      issues: read
+      pull-requests: read
+      statuses: write
     # Jog while cypher is private; set CI_RUNNER=ubuntu-latest at the flip (D16).
     runs-on: ${{ vars.CI_RUNNER || 'jog' }}
     timeout-minutes: 5
     steps:
-      - name: Mark the head's check pending
-        env:
-          GH_TOKEN: ${{ github.token }}
-          EVENT_PR: ${{ github.event.pull_request.number }}
-          EVENT_ISSUE: ${{ github.event.issue.number }}
-          EVENT_HEAD: ${{ github.event.pull_request.head.sha }}
-        run: |
-          set -euo pipefail
-          number="${EVENT_PR:-${EVENT_ISSUE:-}}"
-          if [ -z "$number" ]; then
-            echo "no pull request in this event; nothing to mark"
-            exit 0
-          fi
-          head="$EVENT_HEAD"
-          if [ -z "$head" ]; then
-            code_pull="$(curl -sS -o "$RUNNER_TEMP/pull.json" -w '%{http_code}' \
-              -H "Authorization: Bearer ${GH_TOKEN}" \
-              -H 'Accept: application/vnd.github+json' \
-              "${GITHUB_API_URL}/repos/${GITHUB_REPOSITORY}/pulls/${number}" || true)"
-            if [ "$code_pull" = "404" ]; then
-              echo "thread ${number} is not a pull request; nothing to mark"
-              exit 0
-            fi
-            if [ "$code_pull" != "200" ]; then
-              echo "::error::could not read the pull request (HTTP ${code_pull})" >&2
-              exit 1
-            fi
-            head="$(cd "$RUNNER_TEMP" && python3 -I -c "import json; print(((json.load(open('pull.json')).get('head') or {}).get('sha') or ''))")"
-          fi
-          if [ -z "$head" ]; then
-            echo "::error::could not determine the pull request head; refusing to leave an earlier check standing" >&2
-            exit 1
-          fi
-          body="$(printf '{"name":"%s","head_sha":"%s","status":"in_progress","output":{"title":"%s","summary":"%s"}}' \
-            "Privacy text (thread)" "$head" \
-            "Privacy text (thread): validation started" \
-            "A thread text scan is running for this event; the verdict replaces this state.")"
-          code=""
-          for attempt in 1 2 3; do
-            code="$(curl -sS -o /dev/null -w '%{http_code}' \
-              -X POST "${GITHUB_API_URL}/repos/${GITHUB_REPOSITORY}/check-runs" \
-              -H "Authorization: Bearer ${GH_TOKEN}" \
-              -H 'Accept: application/vnd.github+json' \
-              -H 'Content-Type: application/json' \
-              --data "$body" || true)"
-            if [ "$code" = "201" ]; then
-              break
-            fi
-            echo "pending post attempt ${attempt} failed (HTTP ${code})"
-            sleep 5
-          done
-          if [ "$code" != "201" ]; then
-            echo "::error::could not mark the check pending (HTTP ${code}); failing the run" >&2
-            exit 1
-          fi
-          echo "marked the check in_progress on ${head:0:9}"
-
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.event.repository.default_branch }}
@@ -108,27 +51,17 @@ jobs:
           sparse-checkout-cone-mode: false
           persist-credentials: false
 
-      - name: Load the private pattern list
-        env:
-          PRIVACY_PATTERNS: ${{ secrets.PRIVACY_PATTERNS }}
-        run: |
-          if [ -z "$PRIVACY_PATTERNS" ]; then
-            echo "::error::the PRIVACY_PATTERNS secret is missing or empty" >&2
-            exit 1
-          fi
-          umask 077
-          printf '%s\n' "$PRIVACY_PATTERNS" > "$RUNNER_TEMP/privacy-patterns.txt"
-          echo "PRIVACY_PATTERNS_FILE=$RUNNER_TEMP/privacy-patterns.txt" >> "$GITHUB_ENV"
-
-      - name: Scan the thread and publish the check
+      - name: Scan the thread and publish the status
         env:
           GITHUB_TOKEN: ${{ github.token }}
           THREAD: ${{ github.event.pull_request.number || github.event.issue.number }}
+          PRIVACY_PATTERNS: ${{ secrets.PRIVACY_PATTERNS }}
         run: |
-          if [ ! -f scripts/thread_check_run.py ]; then
-            # Bootstrap only, until the helper reaches the default branch; the check
-            # is not in the ruleset at that point, so no gate is silently missing.
-            echo "::warning::the trusted helper is not on the default branch yet; no check posted for this event"
-            exit 0
-          fi
+          set -euo pipefail
+          umask 077
+          PRIVACY_PATTERNS_FILE="$(mktemp "$RUNNER_TEMP/privacy-patterns.XXXXXX")"
+          export PRIVACY_PATTERNS_FILE
+          trap 'rm -f -- "$PRIVACY_PATTERNS_FILE"' EXIT
+          printf '%s\n' "$PRIVACY_PATTERNS" > "$PRIVACY_PATTERNS_FILE"
+          unset PRIVACY_PATTERNS
           python3 -B scripts/thread_check_run.py --thread "$THREAD"

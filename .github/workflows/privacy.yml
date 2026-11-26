@@ -127,3 +127,4 @@ jobs:
           allow-unsafe-pr-checkout: true
           persist-credentials: false
       - run: python3 -B -m unittest scripts/test_privacy_scan.py
+      - run: python3 -B -m unittest scripts/test_privacy_gates.py scripts/test_thread_status.py

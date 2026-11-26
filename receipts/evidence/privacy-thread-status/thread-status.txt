@@ -1,0 +1,7 @@
+$ python3 -B -m unittest scripts/test_thread_status.py
+......
+----------------------------------------------------------------------
+Ran 6 tests in 0.007s
+
+OK
+# exit: 0
