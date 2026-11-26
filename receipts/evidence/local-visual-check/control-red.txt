@@ -1,0 +1,10 @@
+$ out=$(mktemp); trap 'rm -f "$out"' EXIT; node --test core.check.mjs >"$out" 2>&1; rc=$?; test "$rc" -eq 1 && rg "^✖ (a harness-only diff|the screenshot readiness signal|a render wait timeout).*\(.*ms\)$" "$out" && rg "^ℹ (pass|fail) 3$" "$out"
+✖ a harness-only diff does not open the preview (2.927283ms)
+✖ the screenshot readiness signal survives completion between polling ticks (0.381188ms)
+✖ a render wait timeout retains the capture identity and stage (1.027475ms)
+✖ a harness-only diff does not open the preview (2.927283ms)
+✖ the screenshot readiness signal survives completion between polling ticks (0.381188ms)
+✖ a render wait timeout retains the capture identity and stage (1.027475ms)
+ℹ pass 3
+ℹ fail 3
+# exit: 0

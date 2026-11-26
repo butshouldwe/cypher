@@ -1,0 +1,16 @@
+$ node --test apps/docs/visual/core.check.mjs
+✔ a harness-only diff does not open the preview (1.473766ms)
+✔ the screenshot readiness signal survives completion between polling ticks (0.577779ms)
+✔ a render wait timeout retains the capture identity and stage (0.495462ms)
+✔ test, declaration and docs changes do not start Storybook (0.130425ms)
+✔ cache identity changes with the base, Chromium build or installed fonts (0.79147ms)
+✔ matches capture eligibility on both sides and detects removed captures (0.205567ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 74.302512
+# exit: 0
