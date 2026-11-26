@@ -1,0 +1,26 @@
+name: Checks probe (temporary, do not merge)
+on:
+  pull_request:
+    types: [opened, synchronize]
+permissions:
+  checks: read
+  actions: read
+  pull-requests: read
+  contents: read
+jobs:
+  probe:
+    runs-on: ${{ vars.CI_RUNNER || 'jog' }}
+    steps:
+      - name: Read Checks metadata for the 540d2d2 head (no secrets)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: 540d2d2d3f858cc5e76d77b494ffc85dad47317c
+        run: |
+          set -u
+          api() { curl -sS -H "Authorization: Bearer $GH_TOKEN" -H 'Accept: application/vnd.github+json' "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/$1"; }
+          echo "== check-runs"
+          api "commits/$SHA/check-runs?per_page=100&filter=all" | jq -c '.check_runs[] | {id,name,status,conclusion,app:.app.slug,app_id:.app.id,suite:.check_suite.id,started_at,completed_at,prs:[.pull_requests[].number]}'
+          echo "== check-suites"
+          api "commits/$SHA/check-suites?per_page=100" | jq -c '.check_suites[] | {id,app:.app.slug,app_id:.app.id,head_branch,head_sha,status,conclusion,created_at,latest_check_runs_count,prs:[.pull_requests[].number]}'
+          echo "== legacy statuses"
+          api "commits/$SHA/status" | jq -c '{state,contexts:[.statuses[].context]}'
