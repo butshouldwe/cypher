@@ -10,6 +10,7 @@
     "format": "oxfmt",
     "format:check": "oxfmt --check",
     "publish:check": "turbo publish:check",
+    "visual:check": "node apps/docs/visual/cli.mjs",
     "deadcode": "fallow",
     "knip": "knip"
   },

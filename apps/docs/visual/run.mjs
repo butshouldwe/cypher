@@ -1,0 +1,424 @@
+import { execFileSync, spawn } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import { once } from 'node:events';
+import { existsSync } from 'node:fs';
+import { mkdir, mkdtemp, readFile, realpath, rename, rm, writeFile } from 'node:fs/promises';
+import { createServer } from 'node:net';
+import { homedir } from 'node:os';
+import { join, relative, resolve } from 'node:path';
+import { setTimeout as delay } from 'node:timers/promises';
+import { fileURLToPath } from 'node:url';
+import { PNG } from 'pngjs';
+import { baseCacheKey, canAffectPreview, selectCaptures } from './core.mjs';
+
+const root = fileURLToPath(new URL('../../../', import.meta.url));
+const origin = 'http://127.0.0.1:6106';
+const run = (cwd, cmd, ...args) => execFileSync(cmd, args, { cwd, encoding: 'utf8' });
+const writeJson = (path, data) => writeFile(path, `${JSON.stringify(data, null, 2)}\n`);
+const storybook = 'node_modules/.bin/storybook';
+
+async function assertPortFree() {
+  const listener = createServer().listen(6106, '127.0.0.1');
+  try {
+    await once(listener, 'listening');
+  } catch (error) {
+    throw new Error('Storybook port 6106 is unavailable; no existing server was used.', {
+      cause: error,
+    });
+  }
+  await new Promise((done) => listener.close(done));
+}
+
+async function withStorybook(tree, log, visit) {
+  await assertPortFree();
+  const cwd = join(tree, 'apps/docs');
+  const child = spawn(
+    storybook,
+    [
+      'dev',
+      '--host',
+      '127.0.0.1',
+      '--port',
+      '6106',
+      '--exact-port',
+      '--ci',
+      '--disable-telemetry',
+      '--no-version-updates',
+    ],
+    {
+      cwd,
+      stdio: ['ignore', 'pipe', 'pipe'],
+      detached: true,
+    },
+  );
+  let output = '';
+  let spawnError;
+  for (const pipe of [child.stdout, child.stderr])
+    pipe.on('data', (chunk) => {
+      output += chunk;
+    });
+  child.on('error', (error) => {
+    spawnError = error;
+  });
+  const closed = once(child, 'close').catch(() => {});
+  try {
+    const until = Date.now() + 60_000;
+    // Never make an HTTP request until this exact-port child has reported readiness.
+    while (!output.includes('127.0.0.1:6106')) {
+      if (spawnError) throw spawnError;
+      if (child.exitCode !== null || Date.now() > until)
+        throw new Error('Exact-port Storybook did not start.');
+      await delay(100);
+    }
+    if (child.exitCode !== null || child.signalCode)
+      throw new Error('Exact-port Storybook exited.');
+    return await visit(cwd);
+  } finally {
+    if (child.pid && child.exitCode === null && child.signalCode === null) {
+      try {
+        process.kill(-child.pid, 'SIGTERM');
+      } catch (error) {
+        if (error.code !== 'ESRCH') throw error;
+      }
+    }
+    await closed;
+    await writeFile(log, output);
+  }
+}
+
+function buildDependencies(tree) {
+  run(
+    tree,
+    'pnpm',
+    '--filter',
+    '@butshouldwe/argus',
+    '--filter',
+    '@butshouldwe/argus-base',
+    'build',
+  );
+}
+
+async function inventory(page) {
+  // Storybook's index omits inherited parameters; ask its prepared story store.
+  // Vite may reload once when first discovering dependencies in a fresh tree.
+  for (let attempt = 0; ; attempt += 1) {
+    try {
+      await page.goto(`${origin}/iframe.html`);
+      await page.waitForFunction(() => Boolean(window.__STORYBOOK_PREVIEW__?.storyStoreValue));
+      return await page.evaluate(async () => {
+        const response = await fetch('/index.json');
+        if (!response.ok) throw new Error(`Story index HTTP ${response.status}`);
+        const entries = Object.values((await response.json()).entries).filter(
+          ({ type }) => type === 'story',
+        );
+        const store = window.__STORYBOOK_PREVIEW__.storyStoreValue;
+        const themes = store.projectAnnotations.globalTypes.theme.toolbar.items;
+        const captures = {};
+        for (let offset = 0; offset < entries.length; offset += 32) {
+          await Promise.all(
+            entries.slice(offset, offset + 32).map(async ({ id }) => {
+              const { parameters, storyGlobals } = await store.loadStory({ storyId: id });
+              if (
+                parameters.chromatic?.disable !== true &&
+                parameters.chromatic?.disableSnapshot !== true
+              ) {
+                captures[id] = {
+                  delay: parameters.chromatic?.delay ?? 0,
+                  theme: storyGlobals?.theme,
+                };
+              }
+            }),
+          );
+        }
+        if (!Object.keys(captures).length || !themes.length)
+          throw new Error('Empty Storybook capture inventory');
+        return {
+          themes: themes.map((item) => (typeof item === 'string' ? item : item.value)),
+          captures,
+        };
+      });
+    } catch (error) {
+      if (attempt === 2 || !/context was destroyed|dynamically imported module/.test(error.message))
+        throw error;
+      await delay(500);
+    }
+  }
+}
+
+function affectedStories(cwd, base) {
+  const paths = run(root, 'git', 'diff', '--name-only', '--no-renames', '-z', base, 'HEAD')
+    .split('\0')
+    .filter(canAffectPreview);
+  // Shared inputs and removals cannot be safely pruned from just the head graph.
+  const removed = run(
+    root,
+    'git',
+    'diff',
+    '--name-only',
+    '--no-renames',
+    '--diff-filter=D',
+    '-z',
+    base,
+    'HEAD',
+  );
+  if (
+    paths.some((file) => !/^packages\/cypher\/src\/.*\.[cm]?tsx?$/.test(file)) ||
+    removed.split('\0').some(canAffectPreview)
+  )
+    return null;
+  const result = JSON.parse(
+    run(
+      cwd,
+      storybook,
+      'tools',
+      '--attach',
+      '-p',
+      '6106',
+      '--json',
+      'stories',
+      'changed',
+      '--since',
+      base,
+    ),
+  );
+  if (
+    ['unreachableFiles', 'unindexedStoryFiles', 'changedConfigFiles', 'pendingFiles'].some(
+      (key) => result[key].length,
+    ) ||
+    result.unreachableFilesTruncated
+  )
+    return null;
+  if (!result.stories.every(({ storyId }) => typeof storyId === 'string' && storyId.length)) {
+    throw new Error('Storybook returned malformed affected-story metadata.');
+  }
+  return result.stories.length ? result.stories.map(({ storyId }) => storyId) : null;
+}
+
+async function capture(page, id, theme, options, path) {
+  const query = new URLSearchParams({ id, viewMode: 'story', globals: `theme:${theme}` });
+  await page.goto(`${origin}/iframe.html?${query}`);
+  await page.waitForFunction(
+    ({ id, expected }) => {
+      if (document.body.classList.contains('sb-show-errordisplay'))
+        throw new Error(
+          document.querySelector('#error-message')?.textContent || 'Story render failed',
+        );
+      const render = window.__STORYBOOK_PREVIEW__?.currentRender;
+      if (render?.phase === 'errored') throw new Error('Story play failed');
+      return (
+        render?.id === id &&
+        render.phase === 'completing' &&
+        document.documentElement.dataset.theme === expected
+      );
+    },
+    { id, expected: options.theme ?? theme },
+  );
+  await page.evaluate(async () => {
+    await document.fonts.ready;
+    await Promise.all([...document.images].map((image) => image.decode().catch(() => {})));
+  });
+  if (options.delay) await delay(options.delay);
+  await page.screenshot({ path, type: 'png', fullPage: true, animations: 'disabled' });
+}
+
+async function fontHash() {
+  const hash = createHash('sha256');
+  const fonts = [...new Set(run(root, 'fc-list', '--format=%{file}\n').trim().split('\n'))].sort();
+  for (const font of fonts)
+    hash.update(
+      createHash('sha256')
+        .update(await readFile(font))
+        .digest(),
+    );
+  return hash.digest('hex');
+}
+
+function imagePath(folder, id, theme) {
+  return join(folder, `${encodeURIComponent(id)}.${encodeURIComponent(theme)}.png`);
+}
+
+async function diffImages(base, head, path) {
+  const a = PNG.sync.read(await readFile(base));
+  const b = PNG.sync.read(await readFile(head));
+  const diff = new PNG({ width: Math.max(a.width, b.width), height: Math.max(a.height, b.height) });
+  let pixels = 0;
+  for (let y = 0; y < diff.height; y += 1) {
+    for (let x = 0; x < diff.width; x += 1) {
+      const inA = x < a.width && y < a.height;
+      const inB = x < b.width && y < b.height;
+      if (!inA && !inB) continue;
+      const equal =
+        inA &&
+        inB &&
+        a.data.readUInt32BE((y * a.width + x) * 4) === b.data.readUInt32BE((y * b.width + x) * 4);
+      const i = (y * diff.width + x) * 4;
+      if (!equal) {
+        pixels += 1;
+        diff.data.writeUInt32BE(0xff007fff, i);
+      } else diff.data.writeUInt32BE(0xe6e6e6ff, i);
+    }
+  }
+  if (pixels) await writeFile(path, PNG.sync.write(diff));
+  return pixels;
+}
+
+export async function compareRevisions({ context }) {
+  const base = process.env.CYPHER_VISUAL_BASE;
+  const head = process.env.CYPHER_VISUAL_HEAD;
+  if (!base || !head) throw new Error('Use pnpm visual:check --base <sha>.');
+  await assertPortFree();
+  const cache = resolve(
+    process.env.XDG_CACHE_HOME || join(homedir(), '.cache'),
+    'cypher-visual-check',
+  );
+  await mkdir(cache, { recursive: true });
+  const outside = relative(await realpath(root), await realpath(cache));
+  if (!outside.startsWith('../')) throw new Error('Visual cache must be outside the checkout.');
+  const output = await mkdtemp(join(cache, 'run-'));
+  const report = join(output, 'report.json');
+  console.log(`Visual check report: ${report}`);
+  const browser = context.browser();
+  const chromium = browser.version();
+  const fonts = await fontHash();
+  const key = baseCacheKey(base, chromium, fonts);
+  const baseline = join(cache, key);
+  await mkdir(baseline, { recursive: true });
+  const capturesPath = join(baseline, 'inventory.json');
+  const session = await browser.newContext({
+    viewport: { width: 1200, height: 900 },
+    reducedMotion: 'reduce',
+    locale: 'en-US',
+    timezoneId: 'UTC',
+  });
+  // Vite's dev preview leaves bracket-form NODE_ENV reads untouched. Match
+  // the development environment without changing either revision's source.
+  await session.addInitScript(() => {
+    window.process ??= { env: { NODE_ENV: 'development' } };
+  });
+  const page = await session.newPage();
+  page.setDefaultTimeout(25_000);
+  let baseTree;
+  let headInventory;
+  let baseInventory;
+  let affected;
+  let selected;
+  let themes;
+  let misses = 0;
+  const rows = [];
+  try {
+    buildDependencies(root);
+    await withStorybook(root, join(output, 'storybook-head.log'), async (cwd) => {
+      affected = affectedStories(cwd, base);
+      headInventory = await inventory(page);
+      baseInventory = existsSync(capturesPath)
+        ? JSON.parse(await readFile(capturesPath, 'utf8'))
+        : null;
+      selected = selectCaptures(baseInventory?.captures ?? {}, headInventory.captures, affected);
+      themes = [...new Set([...headInventory.themes, ...(baseInventory?.themes ?? [])])];
+      for (const id of selected) {
+        for (const theme of headInventory.themes) {
+          if (headInventory.captures[id])
+            await capture(
+              page,
+              id,
+              theme,
+              headInventory.captures[id],
+              imagePath(output, id, theme),
+            );
+        }
+      }
+    });
+    const needsBase = () =>
+      !baseInventory ||
+      selected.some(
+        (id) =>
+          baseInventory.captures[id] &&
+          baseInventory.themes.some((theme) => !existsSync(imagePath(baseline, id, theme))),
+      );
+    if (needsBase()) {
+      baseTree = await mkdtemp(join(output, 'base-'));
+      const archive = join(output, 'base.tar');
+      try {
+        run(root, 'git', 'archive', '--output', archive, base);
+        run(baseTree, 'tar', '-xf', archive);
+      } finally {
+        await rm(archive, { force: true });
+      }
+      run(baseTree, 'pnpm', 'install', '--frozen-lockfile');
+      buildDependencies(baseTree);
+      await withStorybook(baseTree, join(output, 'storybook-base.log'), async () => {
+        baseInventory ??= await inventory(page);
+        selected = selectCaptures(baseInventory.captures, headInventory.captures, affected);
+        themes = [...new Set([...headInventory.themes, ...baseInventory.themes])];
+        for (const id of selected) {
+          if (!baseInventory.captures[id]) continue;
+          for (const theme of baseInventory.themes) {
+            const path = imagePath(baseline, id, theme);
+            if (existsSync(path)) continue;
+            const pending = `${path}.${process.pid}.tmp`;
+            await capture(page, id, theme, baseInventory.captures[id], pending);
+            await rename(pending, path);
+            misses += 1;
+          }
+        }
+        const pending = `${capturesPath}.${process.pid}.tmp`;
+        await writeJson(pending, baseInventory);
+        await rename(pending, capturesPath);
+      });
+    }
+    for (const id of selected) {
+      for (const theme of themes) {
+        const basePath =
+          baseInventory.captures[id] && baseInventory.themes.includes(theme)
+            ? imagePath(baseline, id, theme)
+            : null;
+        const headPath =
+          headInventory.captures[id] && headInventory.themes.includes(theme)
+            ? imagePath(output, id, theme)
+            : null;
+        if (!basePath && !headPath) continue;
+        const diff = imagePath(output, `${id}.diff`, theme);
+        const pixels = basePath && headPath ? await diffImages(basePath, headPath, diff) : null;
+        rows.push({
+          id,
+          theme,
+          pixels,
+          base: basePath,
+          head: headPath,
+          diff: pixels ? diff : null,
+        });
+      }
+    }
+    const failures = rows
+      .filter(({ pixels }) => pixels !== 0)
+      .map(
+        ({ id, theme, pixels, base }) =>
+          `${id} / ${theme}: ${pixels === null ? (base ? 'removed' : 'added') : `${pixels} diff pixels`}`,
+      );
+    const eligible = Object.keys(headInventory.captures).length;
+    await writeJson(report, {
+      base,
+      head,
+      chromium,
+      fonts,
+      key,
+      eligible,
+      selected,
+      themes,
+      misses,
+      threshold: 0,
+      rows,
+    });
+    console.log(
+      `Visual scope: ${eligible} eligible stories; ${selected.length} affected; ${rows.length} compared; ${misses} base renders.`,
+    );
+    for (const failure of failures) console.error(failure);
+    return { failures, report };
+  } catch (error) {
+    await writeJson(report, { base, head, chromium, fonts, key, error: error.message });
+    throw error;
+  } finally {
+    await session.close();
+    if (baseTree) await rm(baseTree, { recursive: true, force: true });
+  }
+}
