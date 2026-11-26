@@ -82,8 +82,9 @@ size change, or added/removed capture blocks the command.
   The check now records `storyFinished` before navigation can miss it and
   keeps the 25-second Playwright wait. `timeout-fixed.txt` drops the success
   event in a disposable canary and measures a real timeout for
-  `foundations-theme-frontier-hexreign-blood-cathedral--snapshot` / Core. The JSON retained
-  scope and returned `status: "error"`, not `"diff"`; the command exited 1.
+  `foundations-theme-frontier-hexreign-blood-cathedral--snapshot` / Core.
+  The JSON retained scope and returned `status: "error"`, not `"diff"`;
+  the command exited 1.
 - `verified-cold.txt` and `verified-warm.txt`: the one-CSS-pixel Badge control
   compared 100 captures (10 affected stories × 10 themes of 57 eligible stories)
   at 1200 px. Both exit 1 with `status: "diff"` and name the Status Indicators
@@ -114,16 +115,17 @@ size change, or added/removed capture blocks the command.
   source. Investigate rather than increasing the threshold. Timing was measured
   for the one-component canary, not the full inventory fallback.
 - Maintainer: Storybook’s prepared-story store is version-sensitive. A missing
-  store, completion event or malformed tool response fails the check; confirm the 57-story
-  inventory when upgrading Storybook. The browser still supplies the development
-  value for bracket-form `NODE_ENV` reads that are not replaced by Vite dev.
+  store, missing completion event or malformed tool response fails the check.
+  Confirm the 57-story inventory when upgrading Storybook. The browser still
+  supplies the development value for bracket-form `NODE_ENV` reads that are
+  not replaced by Vite dev.
 
 ## Confidence
 
 The canary established discovery through a component’s family stories, one-pixel
-sensitivity, and reuse of the base images. The exact harness diff, no-op and revert established that an unchanged
-visual input tree does not consume browser work. Chromatic retains
-review and acceptance authority.
+sensitivity, and reuse of the base images. The exact harness diff, no-op and
+revert established that an unchanged visual input tree does not consume
+browser work. Chromatic retains review and acceptance authority.
 
 ## Reviewer Guidance
 
