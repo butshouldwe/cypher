@@ -1,6 +1,6 @@
 ---
 slice: narrow-reading-entry
-pr: 0
+pr: 17
 repository: butshouldwe/cypher
 created: 2026-11-26
 files:
@@ -14,10 +14,15 @@ files:
   - packages/cypher/tsdown.config.ts
   - receipts/2026-11-26--narrow-reading-entry.md
   - receipts/evidence/narrow-reading-entry/consumer.jsonl
+  - receipts/evidence/narrow-reading-entry/size-budget.txt
   - receipts/evidence/narrow-reading-entry/size.txt
 supersedes: []
 depends_on: []
 gate_config: []
+probes:
+  - name: reading-size-budget
+    run: pnpm -C packages/cypher size
+    transcript: receipts/evidence/narrow-reading-entry/size-budget.txt
 ---
 
 ## Interpretation
@@ -66,6 +71,7 @@ The contract and budget probes need the workspace build prerequisites
   the same 438,431-byte chunk as the baseline; `/reading` fetched **447 bytes
   raw / 310 bytes gzip**, and no `ui.*.js` was requested. The other observed
   script requests are inventoried in [consumer.jsonl](evidence/narrow-reading-entry/consumer.jsonl).
+
 - The four screenshot pairs (Core and Bubblegum at 1440px and 390px, reduced
   motion) were pixel-identical. The progress element was visible after scroll
   and decorative in both builds; the desktop TOC was visible and its first
@@ -83,6 +89,8 @@ The contract and budget probes need the workspace build prerequisites
   `export * from "./ui.js"` to just the built `reading.js` inflated it to
   195.96 kB and made `pnpm -C packages/cypher size` exit 1. The built file
   was restored byte-for-byte and all 20 budgets passed (exit 0).
+- `receipts/evidence/narrow-reading-entry/size-budget.txt` records a fresh
+  run of the restored budget check for intake.
 
 ## Accepted risks
 
@@ -95,8 +103,11 @@ The contract and budget probes need the workspace build prerequisites
   this production build. An isolated consumer can pay helper bytes that this
   page already pays; the package budget includes those helper bytes.
 - The blog still imports `/ui` until a separately approved consumer update.
-  One inventory assertion now expects the additional file; the original
-  sixteen entries and the family omission/outside-membership checks remain.
+- `packages/cypher/src/index.test.ts`: the exact directory inventory assertion
+  replaces the sixteen-family expectation with those same files plus
+  `reading.ts`. It still rejects missing family files and undeclared files.
+  The per-family barrel checks are unchanged; separate reading checks cover
+  its exports, runtime identity with `/ui`, and package export-map targets.
 
 ## Confidence
 
