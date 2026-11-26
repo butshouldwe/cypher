@@ -1,8 +1,8 @@
 import { defineConfig } from 'tsdown';
-import { families } from './scripts/families.ts';
+import { entries } from './scripts/families.ts';
 
 export default defineConfig({
-  entry: ['./src/index.ts', ...families.map((family) => `./src/entries/${family}.ts`)],
+  entry: ['./src/index.ts', ...entries.map((entry) => `./src/entries/${entry}.ts`)],
   format: ['esm'],
   tsconfig: './tsconfig.lib.json',
   dts: true,

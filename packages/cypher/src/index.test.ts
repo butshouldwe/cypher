@@ -138,10 +138,12 @@ const exportSignatures = (source: string, fromEntry = false) =>
     .sort();
 
 describe('family entry contract', () => {
-  it('ships exactly the sixteen family modules', () => {
+  it('ships exactly the supported entry modules', () => {
     const directory = join(sourceRoot, 'entries');
     expect(existsSync(directory), 'missing src/entries').toBe(true);
-    expect(readdirSync(directory).sort()).toEqual(families.map((family) => `${family}.ts`).sort());
+    expect(readdirSync(directory).sort()).toEqual(
+      [...families.map((family) => `${family}.ts`), 'reading.ts'].sort(),
+    );
   });
 
   it.each(families)('%s agrees with the barrel in both directions', async (family) => {
@@ -181,5 +183,29 @@ describe('family entry contract', () => {
         import: `./dist/entries/${family}.js`,
       });
     }
+  });
+});
+
+describe('reading entry contract', () => {
+  it('exports only ScrollProgress and its props, with the same runtime identity as /ui', async () => {
+    const source = readFileSync(join(sourceRoot, 'entries/reading.ts'), 'utf8');
+    expect(exportSignatures(source, true)).toEqual(
+      exportSignatures(
+        `export { ScrollProgress, type ScrollProgressProps } from './components/ui/scroll-progress';`,
+      ),
+    );
+    const readingPath = './entries/reading.ts';
+    const reading = await import(readingPath);
+    const ui = await import('./entries/ui');
+    expect(Object.keys(reading)).toEqual(['ScrollProgress']);
+    expect(reading.ScrollProgress).toBe(ui.ScrollProgress);
+  });
+
+  it('maps /reading to its own built JavaScript and declarations', () => {
+    const pkg = JSON.parse(readFileSync(resolve('package.json'), 'utf8'));
+    expect(pkg.exports['./reading']).toEqual({
+      types: './dist/entries/reading.d.ts',
+      import: './dist/entries/reading.js',
+    });
   });
 });
