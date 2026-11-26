@@ -35,7 +35,7 @@ jobs:
       # `...` builds workspace dependencies first (cypher -> argus) — the docs
       # Storybook can't resolve @butshouldwe/argus without its dist in CI.
       - run: pnpm --filter '@cypher/docs...' build
-      - uses: chromaui/action@b46fae7df99a74cc2201b00cb59ec498c3346530 # v18.15.0
+      - uses: chromaui/action@0a7067e5ffc663a631b14db505d8a94b26e1bf2f # v18.15.3
         id: chromatic
         with:
           projectToken: ${{ secrets.CHROMATIC_PROJECT_TOKEN }}

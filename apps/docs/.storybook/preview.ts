@@ -10,7 +10,7 @@ import '../../../packages/cypher/src/fonts.css';
 
 const preview: Preview = {
   parameters: {
-    backgrounds: { disable: true },
+    backgrounds: { disabled: true },
     controls: { matchers: { color: /(background|color)$/i } },
     options: {
       storySort: {
