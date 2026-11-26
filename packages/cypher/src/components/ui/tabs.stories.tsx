@@ -151,18 +151,18 @@ export const Snapshot: Story = {
   ),
 };
 
-// All ten worlds: one tab set re-pigmented and re-shaped by each theme's
-// tokens: accent, rule, focus ring, and touch floor all re-resolve.
+// Size columns to the specimen width (including inside the family matrix)
+// so the capture shows the whole tab strip without scrolling.
 export const Themes: Story = {
   parameters: { chromatic: { disableSnapshot: true }, layout: 'fullscreen' },
   render: () => (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5">
+    <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,19rem),1fr))]">
       {themeIds.map((id) => (
         <section
           key={id}
           data-theme={id}
           aria-label={`${id} theme`}
-          className="bg-canvas p-6"
+          className="bg-canvas px-4 py-6"
           style={{
             backgroundImage: 'var(--cy-texture-image)',
             backgroundSize: 'var(--cy-texture-size)',
