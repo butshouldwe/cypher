@@ -6,6 +6,7 @@ import io
 import json
 import os
 from pathlib import Path
+import subprocess
 import tempfile
 import textwrap
 import unittest
@@ -141,6 +142,38 @@ class ThreadStatus(unittest.TestCase):
         self.assert_states("pending", "success", "pending")
         self.assertEqual(("POST", f"/statuses/{SHA}"), self.events[-4])
 
+    def test_trusted_source_fetch_failure_leaves_old_success_pending(self):
+        self.assertEqual(0, self.run_gate())
+        self.assertEqual(2, self.run_gate(fetch_source=True))
+        self.assert_states("pending", "success", "pending")
+        self.assertIn("does not appear to be a git repository", self.fetch_result.stderr)
+
+    def test_fetch_extracts_both_scripts_from_the_default_branch(self):
+        repo = self.patterns.parent / (REPO + ".git")
+        repo.mkdir(parents=True)
+
+        def git(*args):
+            subprocess.run(["git", "-c", "user.name=Test", "-c", "user.email=test@example.invalid", *args],
+                           cwd=repo, check=True, capture_output=True, timeout=10)
+
+        git("init", "--template=", "--initial-branch=main")
+        (repo / "scripts").mkdir()
+        filenames = ("privacy_scan.py", "thread_check_run.py")
+        for name in filenames:
+            (repo / "scripts" / name).write_text(f"# trusted {name}\n")
+        git("add", "scripts")
+        git("commit", "-m", "Default branch")
+        git("switch", "-c", "other")
+        git("rm", *(f"scripts/{name}" for name in filenames))
+        git("commit", "-m", "Other branch")
+
+        self.assertEqual(0, self.run_gate(fetch_source=True))
+        self.assert_states("pending", "success")
+        env = self.patterns.with_name("github-env").read_text().splitlines()
+        target = Path(dict(line.split("=", 1) for line in env)["TRUSTED_SCRIPTS"])
+        for name in filenames:
+            self.assertEqual(f"# trusted {name}\n", (target / name).read_text())
+
     def test_comment_without_event_sha_resolves_head_before_invalidation(self):
         self.assertEqual(0, self.run_gate(event_head=""))
         self.assert_states("pending", "success")
@@ -190,14 +223,28 @@ class ThreadStatus(unittest.TestCase):
                 else:
                     self.assert_states("pending", "pending", "failure", "success")
 
-    def run_workflow_steps(self, event_head=SHA, thread="7", is_pr="true", run_head=""):
+    def run_workflow_steps(self, event_head=SHA, thread="7", is_pr="true", run_head="", fetch_source=False):
         workflow = (WORKFLOWS / "privacy-text-publish.yml").read_text()
         _, marker, script = workflow.partition("python3 -I - <<'PY'\n")
-        self.assertTrue(marker, "the publisher must invalidate before checkout")
+        self.assertTrue(marker, "the publisher must invalidate before fetching source")
         source = textwrap.dedent(script.partition("\n          PY")[0])
         output = self.patterns.with_name("github-env")
         os.environ.update(GITHUB_ENV=str(output), THREAD=thread, EVENT_HEAD=event_head,
                           IS_PR=is_pr, RUN_HEAD=run_head)
         exec(compile(source, "workflow-invalidation", "exec"), {})
+        if fetch_source:
+            _, name, step = workflow.partition("      - name: Fetch trusted scanner files\n")
+            self.assertTrue(name, "the publisher needs a shell fetch after invalidation")
+            self.assertLess(workflow.index(marker), workflow.index(name))
+            source = step.partition("        run: |\n")[2].split("\n      - name:", 1)[0]
+            self.assertTrue(source)
+            self.fetch_result = subprocess.run(
+                ["/bin/bash", "-c", textwrap.dedent(source)], capture_output=True, text=True,
+                env={**os.environ, "PATH": os.defpath, "RUNNER_TEMP": str(output.parent), "LC_ALL": "C",
+                     "GITHUB_SERVER_URL": output.parent.as_uri(), "DEFAULT_BRANCH": "main"},
+                cwd=output.parent, timeout=10,
+            )
+            if self.fetch_result.returncode:
+                return 2
         variables = dict(line.split("=", 1) for line in output.read_text().splitlines())
         return gate.main(["--thread", variables["THREAD"], "--pending-head", variables["PENDING_HEAD"]])

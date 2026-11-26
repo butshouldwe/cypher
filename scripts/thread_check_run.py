@@ -3,7 +3,7 @@
 The helper is self-contained: it scans the thread text with the trusted scanner
 beside it, scans every open pull request that shares the head, and posts a verdict
 only when a re-read of the aggregate membership, every head and every text comes
-back unchanged. The trusted workflow invalidates the status before checkout and
+back unchanged. The trusted workflow invalidates the status before fetching and
 passes that exact head here. An issue has no head and does not get a status.
 
 Usage:

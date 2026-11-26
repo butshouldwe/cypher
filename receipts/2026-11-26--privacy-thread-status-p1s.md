@@ -1,6 +1,6 @@
 ---
 slice: privacy-thread-status-p1s
-pr: 0
+pr: 16
 repository: butshouldwe/cypher
 created: 2026-11-26
 files:
@@ -46,7 +46,10 @@ relied on workflow code from the PR merge ref. That third finding stays open.
   different PR. Each job reads current text rather than trusting its event
   as a snapshot or depending on dispatch order.
 - **P1-2, stale success on setup failure:** Post pending from inline trusted
-  workflow code before checkout, pattern-file creation, and helper import.
+  workflow code before fetching source, creating the pattern file, or importing
+  the helper. Fetch the default branch in a shell step and extract only the two
+  scanner scripts from the same fetched commit. Do not resolve an action or
+  check out a working tree in the publisher job.
   Use the event head directly for `pull_request_target`. Conversation comments
   and review signals without a trusted event head must resolve it first.
   The helper cannot publish a verdict on a different head from the one set
@@ -58,24 +61,29 @@ relied on workflow code from the PR merge ref. That third finding stays open.
 ## Invariants
 
 - Both direct and review-triggered scans use one writer. A review signal
-  cannot write a status or consume the pattern list. Pending precedes checkout.
+  cannot write a status or consume the pattern list. The publisher has no
+  action references and posts pending before fetching source.
   probe: `python3 -B -m unittest scripts/test_privacy_gates.py`
-- A known head stays pending when the first scan read fails. A moved head
-  gets no verdict. A same-head edit that the publisher sees can change the
-  verdict without exposing matched text.
+- A known head stays pending when fetching source or the first scan read fails.
+  A moved head gets no verdict. A same-head edit that the publisher sees can
+  change the verdict without exposing matched text.
   probe: `python3 -B -m unittest scripts/test_thread_status.py`
 
 ## Verification
 
-- `thread-status.txt` exercises the inline pending step and scanner helper
-  against a mocked HTTP boundary. The interleaving test pauses the old scan
+- The thread-status probe exercises the inline pending step and scanner helper
+  against a mocked HTTP boundary. It runs the real fetch shell against a local
+  Git fixture. A missing remote leaves the earlier success replaced by pending.
+  A successful fetch loads both scripts from the default branch, not remote
+  HEAD. The interleaving test pauses the old scan
   at its success write. In the scheduler model, split writers finish with
   `pending, pending, failure, success`; the shared writer finishes with
   `pending, success, pending, failure`. This is not a live Actions queue test.
-- `gates-shape.txt` checks that both triggers enter one queued job and that its
-  pending step precedes checkout. In a disposable copy, switching to
-  `queue: single` failed the queue test. Changing the pending state to success
-  failed the first-read failure test. Both passed with the original workflow.
+- The gates-shape probe checks that both triggers enter one queued job and that
+  pending precedes the source fetch. The prior checkout reference could fail
+  at job initialization, before any shell ran. The new shape test fails when
+  the old checkout reference is restored with an all-zero pin. The same test
+  passes on the shell-only publisher.
 - `scanner-tests.txt` covers the unchanged scanner. The three transcripts
   are under `receipts/evidence/privacy-thread-status-p1s/`.
 
@@ -87,15 +95,18 @@ relied on workflow code from the PR merge ref. That third finding stays open.
   run. A missing, delayed, or unresolvable signal can leave an older success.
   Keep the requirement off until maintainers choose and prove trusted delivery.
 - The active scan can still publish before a later edit's job starts. Actions
-  can reject work when the queue fills. If head resolution or pending posting
-  fails, the job cannot replace the previous status. None of these outcomes
+  can reject work when the queue fills. Removing action resolution eliminates
+  that initialization dependency, not all failures before the first step. If
+  the runner never starts, head resolution fails, or GitHub rejects the pending
+  request, the job cannot replace the previous status. None of these outcomes
   counts as a new clean scan.
 
 ## Confidence
 
-Local tests establish the workflow shape, status request order and snapshot
-binding. They do not establish live queue behavior, review delivery, or rule
-enforcement. GitHub Actions integration `15368` identifies the app, not this
+Local tests establish the workflow shape, post-pending fetch behavior, status
+request order, and snapshot binding. They do not verify the authenticated fetch
+on a hosted runner, live queue behavior, review delivery, or rule enforcement.
+GitHub Actions integration `15368` identifies the app, not this
 workflow. The ruleset must not treat the app pin as workflow attestation.
 
 ## Reviewer Guidance

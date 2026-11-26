@@ -26,14 +26,14 @@ GUARDS = ("ref created and deleted", "ref deleted", "without before or after ref
 WF_COMMIT_MARKERS = ("pull_request_target:", "refs/pull/", "allow-unsafe-pr-checkout")
 # The review signal has no checkout, credentials or pattern list. Only trusted
 # events can invoke the direct status publisher.
-DEFAULT_BRANCH = "ref: ${{ github.event.repository.default_branch }}"
+DEFAULT_BRANCH = "DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}"
 WF_TEXT_MARKERS = ("permissions: {}", "pull_request_review:", "pull_request_review_comment:")
 HELPER_MARKERS = ("thread_texts", "load_private_patterns", "scan.text_hits",
                   "pulls?state=open", "fingerprints", "head_pulls", "guarded_post",
                   "still_holds", "summarize(", "fingerprints(pieces[number])",
                   '"--pending-head"', "/statuses/{head}",
                   'return "failure", HIT_SUMMARY, 1')
-# The trusted republisher for review events: paged thread lookup and a checkout
+# The trusted republisher for review events: paged thread lookup and a fetch
 # from the default branch, driven by the completion of review-triggered runs.
 WF_PUBLISH_MARKERS = ("workflow_run:", "workflows: ['Privacy text']", "pull_request_target:",
                       "issue_comment:", "issues:", "PRIVACY_PATTERNS",
@@ -95,10 +95,12 @@ class GateShape(unittest.TestCase):
         self.assertIn("  issue_comment:\n", workflow)
         self.assertIn("  workflow_run:\n", workflow)
 
-    def test_pending_step_precedes_checkout_and_pattern_setup(self):
+    def test_publisher_has_no_init_time_action_dependencies(self):
         workflow = load(WF_PUBLISH)
-        self.assertLess(workflow.index('"state": "pending"'), workflow.index("actions/checkout@"))
-        self.assertLess(workflow.index("actions/checkout@"), workflow.index("mktemp"))
+        self.assertNotRegex(workflow, r"(?m)^\s*(?:-\s+)?uses\s*:",
+                            "an action can fail to resolve before the pending step runs")
+        self.assertLess(workflow.index('"state": "pending"'), workflow.index("fetch --quiet"))
+        self.assertLess(workflow.index("fetch --quiet"), workflow.index("PRIVACY_PATTERNS_FILE="))
 
     def test_the_committed_bit_keeps_every_promised_property(self):
         found = findings_for(load(HELPER), load(WF_TEXT), load(WF_COMMIT),
@@ -128,7 +130,7 @@ class GateShape(unittest.TestCase):
             ("review-can-publish", helper,
              wf_text.replace("permissions: {}", "permissions:\n  statuses: write"), wf_commit, scanner, wf_publish),
             ("review-publisher-loads-untrusted-code", helper, wf_text, wf_commit, scanner,
-             wf_publish.replace(DEFAULT_BRANCH, "ref: ${{ github.event.workflow_run.head_sha }}")),
+             wf_publish.replace(DEFAULT_BRANCH, "DEFAULT_BRANCH: ${{ github.event.workflow_run.head_sha }}")),
             ("commit-scan-untrusted", helper, wf_text,
              wf_commit.replace("pull_request_target:", "pull_request:"), scanner, wf_publish),
             ("head-ref-not-pinned", helper, wf_text,

@@ -103,14 +103,25 @@ jobs:
               output.write(f"THREAD={number}\nPENDING_HEAD={head}\n")
           PY
 
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: ${{ github.event.repository.default_branch }}
-          sparse-checkout: |
-            scripts/privacy_scan.py
-            scripts/thread_check_run.py
-          sparse-checkout-cone-mode: false
-          persist-credentials: false
+      # An action reference resolves during job setup, before pending can post.
+      - name: Fetch trusted scanner files
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          GIT_TERMINAL_PROMPT: '0'
+        run: |
+          set -euo pipefail
+          umask 077
+          source_dir="$(mktemp -d "$RUNNER_TEMP/privacy-source.XXXXXX")"
+          git init --bare --quiet --template= "$source_dir/repo"
+          export GIT_DIR="$source_dir/repo"
+          auth="$(printf 'x-access-token:%s' "$GITHUB_TOKEN" | base64 -w 0)"
+          FETCH_AUTH="Authorization: Basic $auth" git --config-env=http.extraHeader=FETCH_AUTH \
+            -c http.followRedirects=false fetch --quiet --no-tags --depth=1 -- \
+            "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git" "refs/heads/$DEFAULT_BRANCH"
+          git cat-file blob FETCH_HEAD:scripts/privacy_scan.py > "$source_dir/privacy_scan.py"
+          git cat-file blob FETCH_HEAD:scripts/thread_check_run.py > "$source_dir/thread_check_run.py"
+          printf 'TRUSTED_SCRIPTS=%s\n' "$source_dir" >> "$GITHUB_ENV"
 
       - name: Scan the thread and publish the status
         env:
@@ -124,4 +135,4 @@ jobs:
           trap 'rm -f -- "$PRIVACY_PATTERNS_FILE"' EXIT
           printf '%s\n' "$PRIVACY_PATTERNS" > "$PRIVACY_PATTERNS_FILE"
           unset PRIVACY_PATTERNS
-          python3 -B scripts/thread_check_run.py --thread "$THREAD" --pending-head "$PENDING_HEAD"
+          python3 -B "$TRUSTED_SCRIPTS/thread_check_run.py" --thread "$THREAD" --pending-head "$PENDING_HEAD"
