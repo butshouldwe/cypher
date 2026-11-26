@@ -153,7 +153,7 @@ class ThreadStatus(unittest.TestCase):
         repo.mkdir(parents=True)
 
         def git(*args):
-            subprocess.run(["git", "-c", "user.name=Test", "-c", "user.email=test@example.invalid", *args],
+            subprocess.run(["git", "-c", "user.name=Test", "-c", "user.email=test@example.com", *args],
                            cwd=repo, check=True, capture_output=True, timeout=10)
 
         git("init", "--template=", "--initial-branch=main")
