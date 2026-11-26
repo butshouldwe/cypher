@@ -1,12 +1,11 @@
-"""Post the `Privacy text (thread)` check on a pull request's head.
+"""Post the `Privacy text (thread)` commit status on a pull request's head.
 
 The helper is self-contained: it scans the thread text with the trusted scanner
 beside it, scans every open pull request that shares the head, and posts a verdict
 only when a re-read of the aggregate membership, every head and every text comes
-back unchanged. The workflow marks the head's check `in_progress` before this helper
-runs, so no earlier success stands while validation works. A thread that is not a
-pull request is scanned and reported with no check, because a check-run needs a
-commit.
+back unchanged. The helper posts a pending status before scanning, so an earlier
+success does not stand during validation. An issue is scanned without posting a
+status because it has no head commit.
 
 Usage:
   python3 -B scripts/thread_check_run.py --thread NUMBER
@@ -30,13 +29,11 @@ import urllib.request
 API = "https://api.github.com"
 CHECK_NAME = "Privacy text (thread)"
 
-CLEAN_SUMMARY = "All pull request title, body, comment, review and review-comment text is clean."
-SHARED_CLEAN = " {count} pull requests share this head and all are clean."
-HIT_SUMMARY = ("A scan hit is present in the pull request thread; see the workflow log. "
-               "Edit or remove the text, then the check updates on the next event.")
-CANNOT_VERIFY = "The scan could not run; see the workflow log. This check fails closed."
-MOVED = ("The head or the thread text changed while scanning; the check stays "
-         "in_progress for the next event to settle.")
+PENDING = "Scanning pull request text."
+CLEAN_SUMMARY = "Pull request text is clean."
+HIT_SUMMARY = "Scan hit in pull request text. See the workflow log."
+CANNOT_VERIFY = "Could not verify pull request text. See the workflow log."
+MOVED = "The head or thread text changed while scanning; no verdict posted."
 
 READ_RETRIES, POST_RETRIES, RETRY_DELAY = 3, 3, 5
 
@@ -80,50 +77,30 @@ def get(url: str, token: str) -> dict:
     raise last if last is not None else RuntimeError("read failed")
 
 
-def post(repo: str, token: str, head: str, conclusion: str, summary: str) -> bool:
-    """POST the completed check-run, with retries. False when it never landed."""
-    payload = json.dumps({
-        "name": CHECK_NAME,
-        "head_sha": head,
-        "status": "completed",
-        "conclusion": conclusion,
-        "output": {"title": f"{CHECK_NAME}: {conclusion}", "summary": summary},
-    }).encode()
+def guarded_post(repo: str, token: str, head: str, state: str, summary: str,
+                 guard=None) -> str:
+    """Post a commit status; when given a guard, recheck it before each attempt."""
+    fields = {
+        "context": CHECK_NAME,
+        "state": state,
+        "description": summary,
+    }
+    run_id = os.environ.get("GITHUB_RUN_ID", "")
+    if run_id.isascii() and run_id.isdecimal():
+        fields["target_url"] = f"https://github.com/{repo}/actions/runs/{run_id}"
+    payload = json.dumps(fields).encode()
     for _ in range(POST_RETRIES):
+        if guard is not None:
+            current = guard()
+            if current is False:
+                return "moved"
+            if current is None:
+                return "failed"
         try:
-            api(f"{API}/repos/{repo}/check-runs", token, data=payload)
-            return True
-        except (urllib.error.HTTPError, urllib.error.URLError, OSError, ValueError) as exc:
-            print(f"note: posting the check failed ({type(exc).__name__}); retrying", file=sys.stderr)
-            time.sleep(RETRY_DELAY)
-    return False
-
-
-def guarded_post(repo: str, token: str, head: str, conclusion: str, summary: str,
-                 guard) -> str:
-    """POST the verdict, re-validating the scanned state before every attempt, so a
-    retry can never publish a verdict that a newer event has already overtaken. The
-    guard returns True to allow the post, False when the state moved (a newer event
-    owns the verdict), and None when the state cannot be read. Returns posted, moved
-    or failed."""
-    payload = json.dumps({
-        "name": CHECK_NAME,
-        "head_sha": head,
-        "status": "completed",
-        "conclusion": conclusion,
-        "output": {"title": f"{CHECK_NAME}: {conclusion}", "summary": summary},
-    }).encode()
-    for _ in range(POST_RETRIES):
-        state = guard()
-        if state is False:
-            return "moved"
-        if state is None:
-            return "failed"
-        try:
-            api(f"{API}/repos/{repo}/check-runs", token, data=payload)
+            api(f"{API}/repos/{repo}/statuses/{head}", token, data=payload)
             return "posted"
         except (urllib.error.HTTPError, urllib.error.URLError, OSError, ValueError) as exc:
-            print(f"note: posting the check failed ({type(exc).__name__}); retrying", file=sys.stderr)
+            print(f"note: posting the status failed ({type(exc).__name__}); retrying", file=sys.stderr)
             time.sleep(RETRY_DELAY)
     return "failed"
 
@@ -134,14 +111,14 @@ def summarize(hits: list, number_count: int) -> tuple[str, str, int]:
         return "failure", HIT_SUMMARY, 1
     summary = CLEAN_SUMMARY
     if number_count > 1:
-        summary += SHARED_CLEAN.format(count=number_count)
+        summary = f"Text is clean on all {number_count} pull requests sharing this head."
     return "success", summary, 0
 
 
 def fail_unrunnable(repo: str, token: str, head: str, reason: str) -> int:
     print(f"error: {reason}", file=sys.stderr)
-    if post(repo, token, head, "failure", CANNOT_VERIFY):
-        print(f"posted {CHECK_NAME} conclusion=failure (could not verify) head={head[:9]}")
+    if guarded_post(repo, token, head, "error", CANNOT_VERIFY) == "posted":
+        print(f"posted {CHECK_NAME} state=error head={head[:9]}")
     return 2
 
 
@@ -189,43 +166,43 @@ def main(argv: list[str] | None = None) -> int:
         return 2
 
     try:
-        private = scan.load_private_patterns(dict(os.environ))
-    except scan.PatternListError as exc:
-        print(f"error: {exc}", file=sys.stderr)
-        return 2
-    if not private:
-        print("error: no private pattern list; the check fails closed without it",
-              file=sys.stderr)
-        try:
-            pull = get(f"{API}/repos/{repo}/pulls/{args.thread}", token)
-        except urllib.error.HTTPError:
-            return 2
-        except (urllib.error.URLError, OSError, ValueError):
-            return 2
-        head = ((pull.get("head") or {}).get("sha") or "")
-        if head:
-            return fail_unrunnable(repo, token, head, "the private pattern list is missing")
-        return 2
-
-    try:
         pull = get(f"{API}/repos/{repo}/pulls/{args.thread}", token)
     except urllib.error.HTTPError as exc:
         if exc.code == 404:
-            try:
-                return scan_issue(repo, token, args.thread, private)
-            except (urllib.error.URLError, urllib.error.HTTPError, OSError, ValueError) as err:
-                print(f"error: GitHub API read failed ({type(err).__name__})", file=sys.stderr)
-                return 2
-        print(f"error: GitHub API read failed ({exc.code})", file=sys.stderr)
-        return 2
+            pull = None
+        else:
+            print(f"error: GitHub API read failed ({exc.code})", file=sys.stderr)
+            return 2
     except (urllib.error.URLError, OSError, ValueError) as exc:
         print(f"error: GitHub API read failed ({type(exc).__name__})", file=sys.stderr)
         return 2
 
-    head = ((pull.get("head") or {}).get("sha") or "")
-    if not head:
-        print("error: the pull request has no head commit", file=sys.stderr)
+    head = ""
+    if pull is not None:
+        head = ((pull.get("head") or {}).get("sha") or "")
+        if not head:
+            print("error: the pull request has no head commit", file=sys.stderr)
+            return 2
+        if guarded_post(repo, token, head, "pending", PENDING) != "posted":
+            print("error: could not mark the thread status pending", file=sys.stderr)
+            return 2
+
+    try:
+        private = scan.load_private_patterns(dict(os.environ))
+        if not private:
+            raise scan.PatternListError("the private pattern list is missing or empty")
+    except scan.PatternListError as exc:
+        if head:
+            return fail_unrunnable(repo, token, head, str(exc))
+        print(f"error: {exc}", file=sys.stderr)
         return 2
+
+    if pull is None:
+        try:
+            return scan_issue(repo, token, args.thread, private)
+        except (urllib.error.URLError, OSError, ValueError) as exc:
+            print(f"error: GitHub API read failed ({type(exc).__name__})", file=sys.stderr)
+            return 2
 
     try:
         numbers = sorted({args.thread} | set(head_pulls(repo, token, head)))
@@ -248,7 +225,7 @@ def main(argv: list[str] | None = None) -> int:
 
     # The verdict binds to the state that was scanned: re-enumerate the aggregate, then
     # re-read each head and each text. This guard runs before the first post and before
-    # every retry, so no attempt can publish a verdict a newer event has overtaken.
+    # every retry, so a verdict is not posted when the re-read detects a change.
     def still_holds():
         """True while the scanned state is current; False when it moved; None when it
         cannot be read."""
@@ -270,12 +247,12 @@ def main(argv: list[str] | None = None) -> int:
     outcome = guarded_post(repo, token, head, conclusion, summary, still_holds)
     if outcome == "moved":
         print(MOVED)
-        return 0
+        return 2
     if outcome == "failed":
         print("error: the check could not be verified and posted; this run fails closed",
               file=sys.stderr)
         return 2
-    print(f"posted {CHECK_NAME} conclusion={conclusion} head={head[:9]} "
+    print(f"posted {CHECK_NAME} state={conclusion} head={head[:9]} "
           f"pull_requests={' '.join(str(number) for number in numbers)}")
     return rc
 
