@@ -1,5 +1,7 @@
+import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { dirname, extname, join, relative, resolve, sep } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { families, familyRoots, isFamilyModule, namedExports } from '../scripts/families';
 import * as chat from './components/ai/chat';
@@ -183,6 +185,44 @@ describe('family entry contract', () => {
         import: `./dist/entries/${family}.js`,
       });
     }
+  });
+});
+
+// Use Node's package resolver, not Vite's source aliases or the shape of the map.
+const resolvePackageExport = (subpath: string) =>
+  execFileSync(
+    process.execPath,
+    [
+      '--input-type=module',
+      '--eval',
+      `try {
+        console.log(import.meta.resolve(process.argv[1]));
+      } catch (error) {
+        if (error.code !== 'ERR_PACKAGE_PATH_NOT_EXPORTED') throw error;
+        console.log(error.code);
+      }`,
+      `@butshouldwe/cypher${subpath}`,
+    ],
+    { encoding: 'utf8', timeout: 2_000 },
+  ).trim();
+
+describe('package subpath resolution (R2)', () => {
+  it.each(['/entries/reading', '/entries/text', '/entries/providers'])(
+    'rejects the private artifact alias %s',
+    (subpath) => {
+      expect(resolvePackageExport(subpath)).toBe('ERR_PACKAGE_PATH_NOT_EXPORTED');
+    },
+  );
+
+  it.each([
+    ['', 'index.js'],
+    ['/reading', 'entries/reading.js'],
+    ['/ui', 'entries/ui.js'],
+    ['/text', 'entries/text.js'],
+    ['/providers', 'entries/providers.js'],
+    ['/components/ui/scroll-progress', 'components/ui/scroll-progress.js'],
+  ])('retains the supported or legacy resolution for %s', (subpath, target) => {
+    expect(resolvePackageExport(subpath)).toBe(pathToFileURL(resolve('dist', target)).href);
   });
 });
 

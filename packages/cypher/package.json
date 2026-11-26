@@ -36,6 +36,7 @@
       "types": "./dist/*.d.ts",
       "import": "./dist/*.js"
     },
+    "./entries/*": null,
     "./styles.css": "./dist/styles.css",
     "./themes.css": "./src/tokens/themes.gen.css",
     "./favicons/*": "./themes/favicons/*",
