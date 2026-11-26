@@ -23,7 +23,7 @@ export const Trail: Story = {
 // A deep trail. On a narrow (375px) viewport the row wraps rather than
 // overflowing the page, so every ancestor and the current page stay visible.
 export const LongTrail: Story = {
-  parameters: { viewport: { defaultViewport: 'mobile1' } },
+  globals: { viewport: { value: 'mobile1', isRotated: false } },
   args: {
     items: [
       { label: 'The ledger', href: '#' },

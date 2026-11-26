@@ -11,41 +11,8 @@ import '../../../packages/cypher/src/fonts.css';
 const preview: Preview = {
   parameters: {
     backgrounds: { disabled: true },
+    docs: { codePanel: false },
     controls: { matchers: { color: /(background|color)$/i } },
-    options: {
-      storySort: {
-        order: [
-          'Overview',
-          ['Welcome', 'Principles', 'Getting Started', 'AI Workflow'],
-          'Foundations',
-          [
-            'Design Tokens',
-            'Themes',
-            'Theme Switcher',
-            'Theme Frontier',
-            'Theme Proof',
-            'Idle Theatre',
-          ],
-          'Brand',
-          'Primitives',
-          'Layout',
-          'Navigation',
-          'Overlays',
-          'Feedback',
-          'Content',
-          'Media',
-          'Complex',
-          'Charts',
-          'AI',
-          'Diagrams',
-          'Expressive',
-          ['Ambient', 'Interaction', 'Motion', 'Gauges', 'Showcase'],
-          'Stretch',
-          'Prototypes',
-          'Experimental',
-        ],
-      },
-    },
     // test:'error' fails the story-test run on any violation. target-size
     // (SC 2.5.8 AA, 24x24) is off by default in axe and needs real layout,
     // so it lives HERE in the browser lane — jsdom cannot measure it.

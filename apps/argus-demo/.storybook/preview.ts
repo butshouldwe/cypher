@@ -4,6 +4,7 @@ import '../src/demo.css';
 const preview: Preview = {
   parameters: {
     backgrounds: { disabled: true },
+    docs: { codePanel: false },
     layout: 'fullscreen',
     a11y: { test: 'error' },
   },
