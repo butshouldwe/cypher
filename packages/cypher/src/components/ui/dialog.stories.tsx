@@ -88,8 +88,8 @@ export const DestructiveConfirm: Story = {
 // Narrow viewport: from `sm` down the dialog rises as a full-width bottom sheet
 // with the safe-area held clear. Resize the canvas below 640px to feel it.
 export const Mobile: Story = {
+  globals: { viewport: { value: 'mobile1', isRotated: false } },
   parameters: {
-    viewport: { defaultViewport: 'mobile1' },
     chromatic: { disableSnapshot: true },
   },
   args: {

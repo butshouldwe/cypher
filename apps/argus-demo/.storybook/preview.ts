@@ -3,7 +3,8 @@ import '../src/demo.css';
 
 const preview: Preview = {
   parameters: {
-    backgrounds: { disable: true },
+    backgrounds: { disabled: true },
+    docs: { codePanel: false },
     layout: 'fullscreen',
     a11y: { test: 'error' },
   },

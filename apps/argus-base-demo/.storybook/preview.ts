@@ -3,7 +3,7 @@ import '../src/demo.css';
 
 const preview: Preview = {
   parameters: {
-    backgrounds: { disable: true },
+    backgrounds: { disabled: true },
     a11y: { test: 'error' },
   },
   globalTypes: {

@@ -32,6 +32,8 @@ const config: StorybookConfig = {
     name: '@storybook/react-vite',
     options: {},
   },
+  // TypeScript 7.0 has no compiler API; keep it for tsc and use 6 for Storybook metadata.
+  typescript: { docgenSpecifier: 'typescript-docgen' },
   async viteFinal(baseConfig) {
     return {
       ...baseConfig,
@@ -45,6 +47,40 @@ const config: StorybookConfig = {
       },
     };
   },
+  storySorts: [
+    {
+      order: [
+        'Overview',
+        ['Welcome', 'Principles', 'Getting Started', 'AI Workflow'],
+        'Foundations',
+        [
+          'Design Tokens',
+          'Themes',
+          'Theme Switcher',
+          'Theme Frontier',
+          'Theme Proof',
+          'Idle Theatre',
+        ],
+        'Brand',
+        'Primitives',
+        'Layout',
+        'Navigation',
+        'Overlays',
+        'Feedback',
+        'Content',
+        'Media',
+        'Complex',
+        'Charts',
+        'AI',
+        'Diagrams',
+        'Expressive',
+        ['Ambient', 'Interaction', 'Motion', 'Gauges', 'Showcase'],
+        'Stretch',
+        'Prototypes',
+        'Experimental',
+      ],
+    },
+  ],
 };
 
 export default config;

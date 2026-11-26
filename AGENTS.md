@@ -68,14 +68,14 @@ output in a local Storybook before you push.
 1. Start Storybook: `pnpm -C apps/docs dev`. It serves on port 6006.
 2. Connect to its MCP server at `http://localhost:6006/mcp`. This repo's
    `.mcp.json` names it `cypher-storybook`.
-3. Before you use a component property, look it up with
-   `list-all-documentation` and `get-documentation`. Use only documented
-   properties. Never guess one.
-4. Before you write or change a story, read `get-storybook-story-instructions`.
-5. Open the stories you changed with `preview-stories` and look at them.
-6. Run `pnpm test` for behavior and the axe audit. The MCP `run-story-tests`
-   tool does not work here yet, because `apps/docs` has no Storybook Vitest
-   project.
+3. Before you use a component property, look it up with `docs-list` and
+   `docs-show`. Use only documented properties. Never guess one.
+4. Before you write or change a story, run
+   `pnpm -C apps/docs exec storybook skills write-stories --mcp`.
+5. Open the stories you changed with `stories-preview` and look at them.
+   Without an MCP client, see `pnpm -C apps/docs exec storybook tools --help`.
+6. Run `pnpm test` for behavior and the axe audit. The MCP `test-run` tool
+   still requires a Storybook Vitest project, which `apps/docs` does not have.
 
 Chromatic runs the visual tests in CI. Only a maintainer accepts, denies or
 quarantines a visual change in Chromatic. An agent lists the visual changes in
