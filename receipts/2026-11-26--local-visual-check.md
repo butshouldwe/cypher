@@ -4,6 +4,7 @@ pr: 0
 repository: butshouldwe/cypher
 created: 2026-11-26
 files:
+  - AGENTS.md
   - apps/docs/package.json
   - apps/docs/visual/cli.mjs
   - apps/docs/visual/compare.browser.mjs
