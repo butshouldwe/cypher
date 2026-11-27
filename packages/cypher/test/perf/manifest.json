@@ -24,7 +24,7 @@
     {
       "component": "CommandPalette",
       "entry": "ui",
-      "renderCeiling": 9,
+      "renderCeiling": 11,
       "sizeLimitBytes": 64314,
       "usage": {
         "consumers": 2,

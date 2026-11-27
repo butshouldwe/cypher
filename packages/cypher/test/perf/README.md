@@ -34,9 +34,12 @@ manifest; do not commit checkout names, source paths or revisions.
 ## What blocks
 
 - `pnpm test` counts React Profiler commits, including mount, for each named
-  scenario in `src/perf/hot-components.test.tsx`. The ceiling is the observed
-  baseline with no extra commits allowed. Counts include work in the measured
-  subtree; they do not count React render attempts that never commit.
+  scenario in `src/perf/hot-components.test.tsx`. Mount and each interaction
+  settle separately: async `act` flushes Promise work, and fake timers drain
+  until none remain. A scenario that keeps scheduling timers fails rather
+  than reporting a partial count. The ceiling is the observed baseline with
+  no extra commits allowed. Counts include work in the measured subtree;
+  they do not count React render attempts that never commit.
 - `pnpm -C packages/cypher size` measures the compressed JavaScript needed for
   a single named import from its built family entry, externalizing React and
   React DOM as in the existing checks. Each ceiling is measured bytes plus
