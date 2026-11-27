@@ -4,9 +4,12 @@ import json
 import os
 from pathlib import Path
 import re
+import signal
+import socket
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
+import time
 
 
 def run(root, *args, **kwargs):
@@ -40,10 +43,80 @@ def compare(root, base):
     return result, report
 
 
+def output_mtimes(root):
+    outputs = [root / "packages" / package / "dist" for package in ("argus", "argus-base")]
+    for output in outputs:
+        if not output.is_dir() or not any(output.iterdir()):
+            raise SystemExit(f"Expected pre-existing build output for {output.parent.name}")
+    return {path.relative_to(root): path.stat().st_mtime_ns
+            for output in outputs for path in [output, *output.rglob("*")]}
+
+
+def listening():
+    with socket.socket() as sock:
+        sock.settimeout(0.1)
+        return sock.connect_ex(("127.0.0.1", 6106)) == 0
+
+
+def wait_for(predicate, timeout):
+    until = time.monotonic() + timeout
+    while time.monotonic() < until:
+        if predicate():
+            return True
+        time.sleep(0.05)
+    return False
+
+
+def child_groups(pid):
+    rows = subprocess.check_output(["ps", "-eo", "pid=,ppid=,pgid="], text=True)
+    owned = {pid}
+    groups = {pid}
+    children = [tuple(map(int, line.split())) for line in rows.splitlines()]
+    while True:
+        new = [(child, group) for child, parent, group in children
+               if parent in owned and child not in owned]
+        if not new:
+            return groups
+        owned.update(child for child, _ in new)
+        groups.update(group for _, group in new)
+
+
+def interrupt(root, base, signum, log):
+    if listening():
+        raise SystemExit("Port 6106 is already occupied; no process was signalled")
+    with log.open("w+") as output, subprocess.Popen(
+        ["node", "apps/docs/visual/cli.mjs", "--base", base], cwd=root,
+        start_new_session=True, stdout=output, stderr=output,
+    ) as check:
+        groups = {check.pid}
+        try:
+            if not wait_for(lambda: listening() or check.poll() is not None, 90) or not listening():
+                output.seek(0)
+                print(output.read())
+                raise SystemExit("Visual check did not open its Storybook port")
+            groups = child_groups(check.pid)
+            if len(groups) < 2:
+                raise SystemExit("Could not establish visual-check process ownership")
+            start = time.monotonic()
+            os.killpg(check.pid, signum)
+            if not wait_for(lambda: not listening() and check.poll() is not None, 5):
+                raise SystemExit(f"Port 6106 or runner still active 5s after {signum.name}")
+            if check.returncode not in {128 + signum, -signum}:
+                raise SystemExit(f"Unexpected {signum.name} exit {check.returncode}")
+            print(f"{signum.name}: port 6106 free and runner exited {check.returncode} "
+                  f"after {time.monotonic() - start:.2f}s (bound 5s).")
+        finally:
+            for group in groups:
+                try:
+                    os.killpg(group, signal.SIGKILL)
+                except ProcessLookupError:
+                    pass
+
+
 def main():
     mode = sys.argv[1]
-    if mode != "removed":
-        raise SystemExit("Expected the removed control")
+    if mode not in {"removed", "isolation", "SIGINT", "SIGTERM"}:
+        raise SystemExit("Expected removed, isolation, SIGINT or SIGTERM")
     with TemporaryDirectory(prefix="cypher-visual-probe-") as temp:
         root = Path(temp) / "checkout"
         run(Path.cwd(), "git", "clone", "--quiet", "--shared", "--no-tags", ".", str(root))
@@ -54,6 +127,14 @@ def main():
         os.environ["XDG_CACHE_HOME"] = str(Path(temp) / "cache")
         removed(root)
         run(root, "git", "commit", "--quiet", "-am", "test: plants the visual control")
+        if mode.startswith("SIG"):
+            interrupt(root, base, signal.Signals[mode], Path(temp) / "interrupt.log")
+            return
+        before = {}
+        if mode == "isolation":
+            run(root, "pnpm", "--filter", "@butshouldwe/argus", "--filter", "@butshouldwe/argus-base",
+                "build", capture_output=True)
+            before = output_mtimes(root)
         result, report = compare(root, base)
         story = "visual-regression-choice-controls--snapshot-selection"
         hit = [row for row in report["rows"] if row["id"] == story]
@@ -62,6 +143,13 @@ def main():
                 or f"{story} / core: removed" not in result.stderr):
             raise SystemExit(f"Expected the check to fail and name removed capture {story}")
         print(f"{story} / core: removed ({len(hit)} theme rows)")
+        if mode == "isolation":
+            after = output_mtimes(root)
+            if run(root, "git", "status", "--porcelain", capture_output=True) or before != after:
+                changed = sorted(path for path in before.keys() | after.keys()
+                                 if before.get(path) != after.get(path))
+                raise SystemExit(f"Visual check wrote to the checkout; {len(changed)} output mtimes changed")
+            print(f"Checkout status empty; {len(before)} existing output mtimes unchanged.")
 
 
 if __name__ == "__main__":

@@ -2,10 +2,9 @@ import { execFileSync, spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { once } from 'node:events';
 import { existsSync } from 'node:fs';
-import { mkdir, mkdtemp, readFile, realpath, rename, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import { createServer } from 'node:net';
-import { homedir } from 'node:os';
-import { join, relative, resolve } from 'node:path';
+import { dirname, join } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 import { PNG } from 'pngjs';
@@ -295,16 +294,12 @@ async function diffImages(base, head, path) {
 export async function compareRevisions({ context }) {
   const base = process.env.CYPHER_VISUAL_BASE;
   const head = process.env.CYPHER_VISUAL_HEAD;
+  const tools = process.env.CYPHER_VISUAL_TOOLS;
   const changed = JSON.parse(process.env.CYPHER_VISUAL_PATHS || '[]');
-  if (!base || !head || !changed.length) throw new Error('Use pnpm visual:check --base <sha>.');
+  if (!base || !head || !tools || !changed.length)
+    throw new Error('Use pnpm visual:check --base <sha>.');
   await assertPortFree();
-  const cache = resolve(
-    process.env.XDG_CACHE_HOME || join(homedir(), '.cache'),
-    'cypher-visual-check',
-  );
-  await mkdir(cache, { recursive: true });
-  const outside = relative(await realpath(root), await realpath(cache));
-  if (!outside.startsWith('../')) throw new Error('Visual cache must be outside the checkout.');
+  const cache = dirname(tools);
   const output = await mkdtemp(join(cache, 'run-'));
   const report = join(output, 'report.json');
   console.log(`Visual check report: ${report}`);
@@ -324,7 +319,7 @@ export async function compareRevisions({ context }) {
   await session.addInitScript(watchStoryCompletion);
   const page = await session.newPage();
   page.setDefaultTimeout(25_000);
-  let baseTree;
+  const headTree = join(tools, 'head');
   let headInventory;
   let baseInventory;
   let affected;
@@ -361,8 +356,23 @@ export async function compareRevisions({ context }) {
     }
   };
   try {
-    buildDependencies(root);
-    await withStorybook(root, join(output, 'storybook-head.log'), async (cwd) => {
+    // The dependency graph needs Git history; builds must not see the source checkout.
+    run(
+      tools,
+      'git',
+      'clone',
+      '--quiet',
+      '--shared',
+      '--no-checkout',
+      '--no-tags',
+      '--',
+      root,
+      headTree,
+    );
+    run(headTree, 'git', 'checkout', '--quiet', '--detach', head);
+    run(headTree, 'pnpm', 'install', '--frozen-lockfile');
+    buildDependencies(headTree);
+    await withStorybook(headTree, join(output, 'storybook-head.log'), async (cwd) => {
       affected = affectedStories(cwd, base, changed);
       headInventory = await inventory(page);
       baseInventory = existsSync(capturesPath)
@@ -382,8 +392,8 @@ export async function compareRevisions({ context }) {
           baseInventory.themes.some((theme) => !existsSync(imagePath(baseline, id, theme))),
       );
     if (needsBase()) {
-      baseTree = await mkdtemp(join(output, 'base-'));
-      const archive = join(output, 'base.tar');
+      const baseTree = await mkdtemp(join(tools, 'base-'));
+      const archive = join(tools, 'base.tar');
       try {
         run(root, 'git', 'archive', '--output', archive, base);
         run(baseTree, 'tar', '-xf', archive);
@@ -418,7 +428,7 @@ export async function compareRevisions({ context }) {
     }
     // With no cached base inventory, the full scope is only known after both previews.
     if (headNeedsCapture)
-      await withStorybook(root, join(output, 'storybook-head-capture.log'), captureHead);
+      await withStorybook(headTree, join(output, 'storybook-head-capture.log'), captureHead);
     for (const id of selected) {
       for (const theme of themes) {
         const basePath =
@@ -466,6 +476,5 @@ export async function compareRevisions({ context }) {
     throw error;
   } finally {
     await session.close();
-    if (baseTree) await rm(baseTree, { recursive: true, force: true });
   }
 }
