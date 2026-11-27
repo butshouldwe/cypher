@@ -1,0 +1,15 @@
+$ python3 apps/docs/visual/probe.py isolation --revision 1063a8d6a97a6ffe046f4ab19cc283bb7d321e03
+Source HEAD: 1063a8d6a97a6ffe046f4ab19cc283bb7d321e03
+Comparison HEAD: 217d8c240c312c92596c0a50b3e2d3387f419a29
+Visual exit 1; report status diff; 20 comparisons; 20 base renders; 52.8s.
+visual-regression-choice-controls--snapshot-selection / core: removed (10 theme rows)
+Visual check wrote to the checkout; ignored status changed: False; 550 ignored paths changed; 132 output mtimes changed.
+  apps/docs/node_modules
+  apps/docs/node_modules/.cache
+  apps/docs/node_modules/.cache/sb-vite-plugin-externals
+  apps/docs/node_modules/.cache/sb-vite-plugin-externals/@storybook
+  apps/docs/node_modules/.cache/sb-vite-plugin-externals/@storybook/global.js
+  apps/docs/node_modules/.cache/sb-vite-plugin-externals/storybook
+  apps/docs/node_modules/.cache/sb-vite-plugin-externals/storybook/actions.js
+  apps/docs/node_modules/.cache/sb-vite-plugin-externals/storybook/internal
+# exit: 1

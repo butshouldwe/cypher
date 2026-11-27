@@ -2,10 +2,9 @@ import { execFileSync, spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { once } from 'node:events';
 import { existsSync } from 'node:fs';
-import { mkdir, mkdtemp, readFile, realpath, rename, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import { createServer } from 'node:net';
-import { homedir } from 'node:os';
-import { join, relative, resolve } from 'node:path';
+import { dirname, join } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 import { PNG } from 'pngjs';
@@ -48,7 +47,6 @@ async function withStorybook(tree, log, visit) {
     {
       cwd,
       stdio: ['ignore', 'pipe', 'pipe'],
-      detached: true,
     },
   );
   let output = '';
@@ -75,11 +73,12 @@ async function withStorybook(tree, log, visit) {
     return await visit(cwd);
   } finally {
     if (child.pid && child.exitCode === null && child.signalCode === null) {
-      try {
-        process.kill(-child.pid, 'SIGTERM');
-      } catch (error) {
-        if (error.code !== 'ESRCH') throw error;
-      }
+      child.kill('SIGTERM');
+      const stopped = await Promise.race([
+        closed.then(() => true),
+        delay(2_000, false, { ref: false }),
+      ]);
+      if (!stopped) child.kill('SIGKILL');
     }
     await closed;
     await writeFile(log, output);
@@ -231,7 +230,13 @@ class CaptureError extends Error {
 }
 
 export async function capture(page, side, id, theme, options, path) {
-  const query = new URLSearchParams({ id, viewMode: 'story', globals: `theme:${theme}` });
+  // Pixel comparison must render the historical base even if its axe audit
+  // would fail. This only changes the addon mode for these capture pages.
+  const query = new URLSearchParams({
+    id,
+    viewMode: 'story',
+    globals: `theme:${theme};a11y.manual:!true`,
+  });
   let stage = 'navigation';
   try {
     await page.goto(`${origin}/iframe.html?${query}`);
@@ -295,16 +300,12 @@ async function diffImages(base, head, path) {
 export async function compareRevisions({ context }) {
   const base = process.env.CYPHER_VISUAL_BASE;
   const head = process.env.CYPHER_VISUAL_HEAD;
+  const tools = process.env.CYPHER_VISUAL_TOOLS;
   const changed = JSON.parse(process.env.CYPHER_VISUAL_PATHS || '[]');
-  if (!base || !head || !changed.length) throw new Error('Use pnpm visual:check --base <sha>.');
+  if (!base || !head || !tools || !changed.length)
+    throw new Error('Use pnpm visual:check --base <sha>.');
   await assertPortFree();
-  const cache = resolve(
-    process.env.XDG_CACHE_HOME || join(homedir(), '.cache'),
-    'cypher-visual-check',
-  );
-  await mkdir(cache, { recursive: true });
-  const outside = relative(await realpath(root), await realpath(cache));
-  if (!outside.startsWith('../')) throw new Error('Visual cache must be outside the checkout.');
+  const cache = dirname(tools);
   const output = await mkdtemp(join(cache, 'run-'));
   const report = join(output, 'report.json');
   console.log(`Visual check report: ${report}`);
@@ -322,9 +323,18 @@ export async function compareRevisions({ context }) {
     timezoneId: 'UTC',
   });
   await session.addInitScript(watchStoryCompletion);
-  const page = await session.newPage();
-  page.setDefaultTimeout(25_000);
-  let baseTree;
+  // A preview's HMR client must not reconnect when the next revision takes the port.
+  const withPreview = (tree, log, visit) =>
+    withStorybook(tree, join(output, log), async (cwd) => {
+      const page = await session.newPage();
+      page.setDefaultTimeout(25_000);
+      try {
+        return await visit(page, cwd);
+      } finally {
+        await page.close();
+      }
+    });
+  const headTree = join(tools, 'head');
   let headInventory;
   let baseInventory;
   let affected;
@@ -346,30 +356,49 @@ export async function compareRevisions({ context }) {
     threshold: 0,
     rows,
   });
+  const captureHead = async (page) => {
+    for (const id of selected) {
+      if (!headInventory.captures[id]) continue;
+      for (const theme of headInventory.themes)
+        await capture(
+          page,
+          'head',
+          id,
+          theme,
+          headInventory.captures[id],
+          imagePath(output, id, theme),
+        );
+    }
+  };
   try {
-    buildDependencies(root);
-    await withStorybook(root, join(output, 'storybook-head.log'), async (cwd) => {
+    // The dependency graph needs Git history; builds must not see the source checkout.
+    run(
+      tools,
+      'git',
+      'clone',
+      '--quiet',
+      '--shared',
+      '--no-checkout',
+      '--no-tags',
+      '--',
+      root,
+      headTree,
+    );
+    run(headTree, 'git', 'checkout', '--quiet', '--detach', head);
+    run(headTree, 'pnpm', 'install', '--frozen-lockfile');
+    buildDependencies(headTree);
+    await withPreview(headTree, 'storybook-head.log', async (page, cwd) => {
       affected = affectedStories(cwd, base, changed);
       headInventory = await inventory(page);
       baseInventory = existsSync(capturesPath)
         ? JSON.parse(await readFile(capturesPath, 'utf8'))
         : null;
-      selected = selectCaptures(baseInventory?.captures ?? {}, headInventory.captures, affected);
-      themes = [...new Set([...headInventory.themes, ...(baseInventory?.themes ?? [])])];
-      for (const id of selected) {
-        for (const theme of headInventory.themes) {
-          if (headInventory.captures[id])
-            await capture(
-              page,
-              'head',
-              id,
-              theme,
-              headInventory.captures[id],
-              imagePath(output, id, theme),
-            );
-        }
-      }
+      if (!baseInventory) return;
+      selected = selectCaptures(baseInventory.captures, headInventory.captures, affected);
+      themes = [...new Set([...headInventory.themes, ...baseInventory.themes])];
+      await captureHead(page);
     });
+    const headNeedsCapture = !baseInventory;
     const needsBase = () =>
       !baseInventory ||
       selected.some(
@@ -378,8 +407,8 @@ export async function compareRevisions({ context }) {
           baseInventory.themes.some((theme) => !existsSync(imagePath(baseline, id, theme))),
       );
     if (needsBase()) {
-      baseTree = await mkdtemp(join(output, 'base-'));
-      const archive = join(output, 'base.tar');
+      const baseTree = await mkdtemp(join(tools, 'base-'));
+      const archive = join(tools, 'base.tar');
       try {
         run(root, 'git', 'archive', '--output', archive, base);
         run(baseTree, 'tar', '-xf', archive);
@@ -388,7 +417,7 @@ export async function compareRevisions({ context }) {
       }
       run(baseTree, 'pnpm', 'install', '--frozen-lockfile');
       buildDependencies(baseTree);
-      await withStorybook(baseTree, join(output, 'storybook-base.log'), async () => {
+      await withPreview(baseTree, 'storybook-base.log', async (page) => {
         baseInventory ??= await inventory(page);
         selected = selectCaptures(baseInventory.captures, headInventory.captures, affected);
         themes = [...new Set([...headInventory.themes, ...baseInventory.themes])];
@@ -412,6 +441,8 @@ export async function compareRevisions({ context }) {
         await rename(pending, capturesPath);
       });
     }
+    // With no cached base inventory, the full scope is only known after both previews.
+    if (headNeedsCapture) await withPreview(headTree, 'storybook-head-capture.log', captureHead);
     for (const id of selected) {
       for (const theme of themes) {
         const basePath =
@@ -459,6 +490,5 @@ export async function compareRevisions({ context }) {
     throw error;
   } finally {
     await session.close();
-    if (baseTree) await rm(baseTree, { recursive: true, force: true });
   }
 }

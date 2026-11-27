@@ -1,0 +1,6 @@
+$ python3 apps/docs/visual/probe.py removed --revision c1f1a8613a0a0af7188a8726ed905b9ccdcd9cc1
+Source HEAD: c1f1a8613a0a0af7188a8726ed905b9ccdcd9cc1
+Comparison HEAD: 0571d636dbe0cfa9ab196d27bfec5bd284863c5c
+Visual exit 0; report status pass; 10 comparisons; 10 base renders; 33.4s.
+Expected the check to fail and name removed capture visual-regression-choice-controls--snapshot-selection
+# exit: 1

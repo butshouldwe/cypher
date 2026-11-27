@@ -96,3 +96,13 @@ test('matches capture eligibility on both sides and detects removed captures', (
   ]);
   assert.deepEqual(selectCaptures(base, head, null), ['added', 'retired', 'shared', 'untouched']);
 });
+
+test('inventory changes survive a dependency result containing only the retained capture', () => {
+  const snapshot = 'visual-regression-choice-controls--snapshot';
+  const removed = `${snapshot}-selection`;
+  const added = `${snapshot}-new`;
+  const unselected = 'another-family--snapshot';
+  const base = { [snapshot]: {}, [removed]: {}, [unselected]: {} };
+  const head = { [snapshot]: {}, [added]: {}, [unselected]: {} };
+  assert.deepEqual(selectCaptures(base, head, [snapshot]), [snapshot, added, removed]);
+});

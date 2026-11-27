@@ -27,12 +27,15 @@ export function previewPaths(paths, baseManifest, headManifest) {
 export function baseCacheKey(base, chromium, fonts) {
   // Bump the capture revision whenever screenshot settings or stabilization change.
   return createHash('sha256')
-    .update(JSON.stringify([2, base, chromium, fonts]))
+    .update(JSON.stringify([3, base, chromium, fonts]))
     .digest('hex');
 }
 
 export function selectCaptures(base, head, affected) {
   return [...new Set([...Object.keys(base), ...Object.keys(head)])]
-    .filter((id) => !affected || affected.includes(id))
+    .filter(
+      (id) =>
+        !affected || affected.includes(id) || Object.hasOwn(base, id) !== Object.hasOwn(head, id),
+    )
     .sort();
 }

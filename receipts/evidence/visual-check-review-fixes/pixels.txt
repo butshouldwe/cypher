@@ -1,0 +1,11 @@
+$ python3 apps/docs/visual/probe.py pixels
+Source HEAD: 692e790ee60de10d2f789756ca4d77a124ff1451
+No-op: Visual check passed: empty scope (0 captures; no render inputs changed).
+Cold
+Visual exit 1; report status diff; 100 comparisons; 100 base renders; 183.4s.
+visual-regression-status-indicators--snapshot / core: 35289 diff pixels; all three PNGs present.
+Warm
+Visual exit 1; report status diff; 100 comparisons; 0 base renders; 96.8s.
+visual-regression-status-indicators--snapshot / core: 35289 diff pixels; all three PNGs present.
+Revert: Visual check passed: empty scope (0 captures; no render inputs changed).
+# exit: 0

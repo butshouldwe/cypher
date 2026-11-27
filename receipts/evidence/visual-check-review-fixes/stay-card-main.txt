@@ -1,0 +1,7 @@
+$ python3 apps/docs/visual/probe.py stay --against c1f1a8613a0a0af7188a8726ed905b9ccdcd9cc1
+Source HEAD: 54929e9ab0f57145d1aad83f8f071df37c10a5d0
+Comparison HEAD: 8c1f261dacbe9f5381a010d65908f8432e505d1b
+Comparison base: c1f1a8613a0a0af7188a8726ed905b9ccdcd9cc1
+Visual exit 1; report status diff; 30 comparisons; 30 base renders; 68.7s.
+experimental-relax-booking--snapshot-stay-card: base and head captured in 10 themes; teaching: 198 changed pixels.
+# exit: 0

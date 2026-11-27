@@ -21,7 +21,9 @@ is unchanged.
 attached to the running instance. The graph follows component imports into
 family captures; matching changed filenames alone would miss those captures.
 Shared inputs, removals and incomplete graph results fall back to the full
-set. Test, declaration, prose and visual-harness-only changes pass with empty
+set when the head graph cannot establish scope. Added and removed eligible
+capture IDs are always checked, even if the head graph omits them.
+Test, declaration, prose and visual-harness-only changes pass with empty
 scope. The harness has its own lockfile so changes to its tools cannot change
 Storybook's dependency graph. A workspace lockfile change still selects all
 eligible captures. The check
@@ -40,9 +42,19 @@ report or incomplete run is not a pass. A capture timeout reports `status:
 "error"` with its revision side, story, theme and stage. A completed comparison
 that changed pixels instead reports `status: "diff"`.
 
+Capture pages use the Storybook accessibility addon's manual mode so the pixel
+check can render historical stories with existing accessibility violations.
+Render and play errors still fail the check. The accessibility addon retains
+its normal automatic audit in Storybook outside the capture pages.
+
 **Cache and review.** Reports and images live under
 `${XDG_CACHE_HOME:-$HOME/.cache}/cypher-visual-check`, not in Git. Base renders
 are keyed by the base commit, Chromium build, installed font files and capture
 settings revision. Later checks render only missing base captures. The cache
 can be discarded; it is not an approval record. Review intentional differences
 with the maintainer. Chromatic remains the sole approved baseline.
+
+Both revisions build and render in disposable trees outside the checkout.
+The Vitest and Storybook caches used for the run stay there too. An interrupt
+or termination signal stops the owned preview process group, with a two-second
+grace period before forced termination. No separate preview is stopped.

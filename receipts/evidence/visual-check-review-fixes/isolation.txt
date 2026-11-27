@@ -1,0 +1,7 @@
+$ python3 apps/docs/visual/probe.py isolation
+Source HEAD: 692e790ee60de10d2f789756ca4d77a124ff1451
+Comparison HEAD: a8d8f31fe6108d32fb16951db284feaeb3cbee88
+Visual exit 1; report status diff; 20 comparisons; 20 base renders; 67.1s.
+visual-regression-choice-controls--snapshot-selection / core: removed (10 theme rows)
+Checkout clean; ignored status unchanged; zero added, removed or changed paths (25796 ignored paths and 132 build output mtimes checked).
+# exit: 0

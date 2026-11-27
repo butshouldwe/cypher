@@ -1,0 +1,9 @@
+$ python3 apps/docs/visual/probe.py isolation --revision cd2b38c9748c8724f9db348aa84c50b0a756b1a3
+Source HEAD: cd2b38c9748c8724f9db348aa84c50b0a756b1a3
+Comparison HEAD: 558b349eb1f01240ea391e31fe3ccb926155e01b
+Visual exit 1; report status diff; 20 comparisons; 20 base renders; 46.9s.
+visual-regression-choice-controls--snapshot-selection / core: removed (10 theme rows)
+Visual check wrote to the checkout; ignored status changed: False; 2 ignored paths changed; 0 output mtimes changed.
+  apps/docs/visual/node_modules
+  apps/docs/visual/node_modules/.vite-temp
+# exit: 1

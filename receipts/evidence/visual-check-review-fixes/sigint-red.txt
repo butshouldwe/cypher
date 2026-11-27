@@ -1,0 +1,5 @@
+$ python3 apps/docs/visual/probe.py SIGINT --revision 2d9cc6008752c34492523f9ed2bd49d8dc7477b8
+Source HEAD: 2d9cc6008752c34492523f9ed2bd49d8dc7477b8
+Comparison HEAD: 523b60894a60accac5fd11cc9525b7484b37b6b7
+Port 6106 or runner still active 5s after SIGINT
+# exit: 1
