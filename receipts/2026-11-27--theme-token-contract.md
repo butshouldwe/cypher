@@ -46,6 +46,14 @@ aliases in all 24. Fonts, shadows and textures are separately typed CSS values,
 not extra standalone color slots. The scope includes these existing shapes,
 not an expansion of the color notation.
 
+Review round 1 consolidates the two tables into one contiguous Fields table.
+The reader checks the header and divider, validates every candidate row, and
+reports table-shaped lines outside the table by line number. The seven
+reference-capable color rows move beside their sibling fields without edits.
+Every `var(` opening is checked for a complete, fallback-free `--cy-*` call
+before whole and embedded uses take their distinct paths. The same-theme
+target and slot checks still apply. None of today's theme values uses a fallback.
+
 ## Invariants
 
 - All source themes satisfy the checked-in contract without generation or a
@@ -55,6 +63,8 @@ not an expansion of the color notation.
   probe: `node --test packages/cypher/scripts/check-theme-tokens.test.mjs`
 
 ## Verification
+
+### Initial implementation
 
 - `node --test packages/cypher/scripts/check-theme-tokens.test.mjs` passed
   nine tests including all six requested named red/restore controls.
@@ -90,11 +100,39 @@ not an expansion of the color notation.
   This is not a green full visual run. Raw logs, reports, and PNGs are in the
   local handoff evidence bundle, not in the source history.
 
+### Review round 1
+
+- The 12 new tests failed against the reviewed `c84f15f4f69541f69b2155604f3153002b53701c`
+  in a disposable archive because the checker returned 0 instead of 1.
+  All 21 tests passed with the fix. Every negative control asserted the
+  exact diagnostic and rechecked the restored inputs. See
+  [controls.txt](evidence/theme-token-contract/controls.txt).
+- The old and new checkers both accepted all 24 source themes. The checker
+  still reads exactly the same 189 field rows, byte for byte when compared
+  without regard to order. `generate:tokens` emitted all 24 themes; `git diff`
+  against the reviewed head found no changes in the generated or source tokens.
+- The frozen install, lint, format check, typecheck, workspace tests, size,
+  publish check, build, theme-token check, npm release regression tests and
+  filtered public-tree check all exited 0 for the implementation at
+  `8c6f071d5813d1fd77cb6cd9e8d1057202a9fdd0`. The typecheck resolved 1,591 files.
+- A fresh `npm pack --dry-run --json` still lists 1,374 files (+25 vs. main),
+  with 1,415,766 compressed bytes (+60 vs. the initial candidate, +33,089 vs.
+  main) and 4,459,071 unpacked bytes (+14 vs. the initial candidate, +189,735
+  vs. main).
+- Re-running `pnpm run visual:check --base c1f1a8613a0a0af7188a8726ed905b9ccdcd9cc1`
+  at the implementation commit reached the same Teaching Stay Card render
+  failure and exited 1. Comparing the 64 completed captures against the
+  clean-main captures from the initial round found zero differing pixels.
+  Full visual verification remains incomplete. Raw gate logs and captures
+  are in the round 1 handoff bundle.
+
 ## Accepted risks
 
 This is a source token shape and reference-existence check, not a parser for
 all CSS value semantics. It does not validate contrast or CSS grammar inside
-composite shadows and backgrounds. `oklch()` remains outside this color contract.
+composite shadows and backgrounds beyond the reference rules. The Markdown
+reader supports the single Fields table, not general Markdown tables.
+`oklch()` remains outside this color contract.
 The existing visual failure prevented comparison of the remaining captures.
 
 ## Confidence
@@ -107,3 +145,6 @@ runtime and generated tokens are byte-identical to the independently built base.
 
 Inspect the Markdown rows for coverage and the shared map for byte-preserving
 emitter movement. Check the existing job still requires successful validation.
+For round 1, check that an unquoted or indented row cannot be skipped, that a
+second table is rejected, and that an invalid `var()` call cannot reach the
+whole-or-embedded slot check as a valid reference.

@@ -34,3 +34,77 @@ restored (exit 0): Checked 24 theme token files against schema.md
 ℹ todo 0
 ℹ duration_ms 712.122815
 # exit: 0
+
+# Review round 1: rejects malformed rows and reference calls
+$ node --test packages/cypher/scripts/check-theme-tokens.test.mjs
+Checked 24 theme token files against schema.md
+red (exit 1): schema.md:41: invalid or repeated contract row: | mandatory | Required | string | 24 | Required field. |
+restored (exit 0): Checked 24 theme token files against schema.md
+red (exit 1): schema.md:41: invalid or repeated contract row:  | `extra` | Optional | string | 0 | Optional field. |
+restored (exit 0): Checked 24 theme token files against schema.md
+red (exit 1): schema.md:41: invalid or repeated contract row:    | `extra` | Optional | string | 0 | Optional field. |
+restored (exit 0): Checked 24 theme token files against schema.md
+red (exit 1): schema.md:41: invalid or repeated contract row:     | `extra` | Optional | string | 0 | Optional field. |
+restored (exit 0): Checked 24 theme token files against schema.md
+red (exit 1): schema.md:41: invalid or repeated contract row: 	| `extra` | Optional | string | 0 | Optional field. |
+restored (exit 0): Checked 24 theme token files against schema.md
+red (exit 1): schema.md:231: table row outside the Fields table: | `extra` | Optional | string | 0 | Optional field. |
+restored (exit 0): Checked 24 theme token files against schema.md
+red (exit 1): architect/tokens.json: color.surface.canvas: expected hex or rgba()
+restored (exit 0): Checked 24 theme token files against schema.md
+red (exit 1): architect/tokens.json: physics: required key is missing
+restored (exit 0): Checked 24 theme token files against schema.md
+red (exit 1): architect/tokens.json: unexpected: unknown key
+restored (exit 0): Checked 24 theme token files against schema.md
+red (exit 1): architect/tokens.json: color.surface.canvas: var(--cy-*) is not allowed here
+restored (exit 0): Checked 24 theme token files against schema.md
+red (exit 1): architect/tokens.json: chart.track: unknown token reference --cy-no-such-token
+restored (exit 0): Checked 24 theme token files against schema.md
+red (exit 1): architect/tokens.json: name: expected string
+restored (exit 0): Checked 24 theme token files against schema.md
+red (exit 1): architect/tokens.json: shadow.focusRing: unknown token reference --cy-no-such-token
+restored (exit 0): Checked 24 theme token files against schema.md
+red (exit 1): architect/tokens.json: typography.webFonts[0].styles[0]: expected string
+restored (exit 0): Checked 24 theme token files against schema.md
+red (exit 1): architect/tokens.json: diagram.node.fontFamily: expected var(--cy-*) without a fallback
+restored (exit 0): Checked 24 theme token files against schema.md
+red (exit 1): architect/tokens.json: motion.ease: expected var(--cy-*) without a fallback
+restored (exit 0): Checked 24 theme token files against schema.md
+red (exit 1): architect/tokens.json: shadow.focusRing: expected var(--cy-*) without a fallback
+restored (exit 0): Checked 24 theme token files against schema.md
+red (exit 1): architect/tokens.json: shadow.focusRing: expected var(--cy-*) without a fallback
+restored (exit 0): Checked 24 theme token files against schema.md
+red (exit 1): architect/tokens.json: shadow.focusRing: expected var(--cy-*) without a fallback
+restored (exit 0): Checked 24 theme token files against schema.md
+red (exit 1): architect/tokens.json: shadow.focusRing: var(--cy-*) is not allowed here
+restored (exit 0): Checked 24 theme token files against schema.md
+✔ checks every existing theme file (44.647694ms)
+✔ unquoted key in the Fields table (74.224338ms)
+✔ indented row (" ") in the Fields table (59.973684ms)
+✔ indented row ("   ") in the Fields table (65.886279ms)
+✔ indented row ("    ") in the Fields table (59.155273ms)
+✔ indented row ("\t") in the Fields table (61.98367ms)
+✔ optional row outside the Fields table (61.35747ms)
+✔ OKLCH color (80.288509ms)
+✔ missing required key (82.776624ms)
+✔ unknown top-level key (83.827562ms)
+✔ reference outside allowed slots (88.83913ms)
+✔ dangling color reference (83.352378ms)
+✔ wrong type (89.604732ms)
+✔ dangling embedded reference (89.029199ms)
+✔ wrong nested array item type (94.391726ms)
+✔ non-Cypher font reference (87.277339ms)
+✔ non-Cypher reference in a plain string (96.091415ms)
+✔ whole reference with a fallback (88.454945ms)
+✔ embedded reference with a fallback after a valid reference (92.026752ms)
+✔ unterminated reference (86.692468ms)
+✔ whole reference with surrounding whitespace in an embedded-only slot (96.295481ms)
+ℹ tests 21
+ℹ suites 0
+ℹ pass 21
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1717.546959
+# exit: 0
