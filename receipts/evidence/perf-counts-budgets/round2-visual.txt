@@ -1,0 +1,6 @@
+$ git rev-parse HEAD || exit 2; out=${VISUAL_RAW_LOG:-$(mktemp)}; pnpm run visual:check --base c1f1a8613a0a0af7188a8726ed905b9ccdcd9cc1 >"$out" 2>&1; rc=$?; rg "Visual scope:|Visual check passed|Visual check error:| FAIL |Error:" "$out" || exit 2; exit "$rc"
+1ee6dc2ab57ae7ca0384c67dfa52199bd5dcb9f1
+Visual check error: head experimental-relax-booking--snapshot-stay-card / teaching (render): page.waitForFunction: Error: Story render or play failed
+ FAIL  |chromium| compare.browser.mjs > affected Storybook captures match the base
+Error: head experimental-relax-booking--snapshot-stay-card / teaching (render): page.waitForFunction: Error: Story render or play failed
+# exit: 1

@@ -1,0 +1,12 @@
+$ git rev-parse HEAD || exit 2; out=$(mktemp); trap 'rm -f "$out"' EXIT; pnpm test --force --concurrency=1 >"$out" 2>&1; rc=$?; if test "$rc" -eq 0; then rg "hot-components.test.tsx .*11 tests|Test Files +[0-9]+ passed|Tests +[0-9]+ passed|Tasks:.*successful" "$out" && rg -q "hot-components.test.tsx .*11 tests" "$out" || exit 2; else rg "FAIL|Error|Tests|Test Files" "$out"; fi; exit "$rc"
+700e6b200aec9b63f5acdf8b95be51afa5e9bb9b
+@butshouldwe/argus:test:  Test Files  16 passed (16)
+@butshouldwe/argus:test:       Tests  154 passed (154)
+@butshouldwe/argus-base:test:  Test Files  18 passed (18)
+@butshouldwe/argus-base:test:       Tests  261 passed (261)
+@butshouldwe/cypher:test: ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+@butshouldwe/cypher:test:  FAIL  src/tokens/a11y-gates.test.ts > the transparency gate > every backdrop blur in src/components multiplies by it
+@butshouldwe/cypher:test: Error: Test timed out in 5000ms.
+@butshouldwe/cypher:test:  Test Files  1 failed | 164 passed (165)
+@butshouldwe/cypher:test:       Tests  1 failed | 2407 passed (2408)
+# exit: 1

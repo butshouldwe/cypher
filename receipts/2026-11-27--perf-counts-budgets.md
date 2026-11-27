@@ -15,6 +15,20 @@ files:
   - receipts/evidence/perf-counts-budgets/quality.txt
   - receipts/evidence/perf-counts-budgets/render-red.txt
   - receipts/evidence/perf-counts-budgets/render-repeat.txt
+  - receipts/evidence/perf-counts-budgets/round2-after-clean.txt
+  - receipts/evidence/perf-counts-budgets/round2-after-deferred.txt
+  - receipts/evidence/perf-counts-budgets/round2-after-restored.txt
+  - receipts/evidence/perf-counts-budgets/round2-before-clean.txt
+  - receipts/evidence/perf-counts-budgets/round2-before-deferred.txt
+  - receipts/evidence/perf-counts-budgets/round2-full-tests-first-attempt.txt
+  - receipts/evidence/perf-counts-budgets/round2-full-tests.txt
+  - receipts/evidence/perf-counts-budgets/round2-preview-parity.txt
+  - receipts/evidence/perf-counts-budgets/round2-quality.txt
+  - receipts/evidence/perf-counts-budgets/round2-render-red.txt
+  - receipts/evidence/perf-counts-budgets/round2-render-repeat.txt
+  - receipts/evidence/perf-counts-budgets/round2-size-green.txt
+  - receipts/evidence/perf-counts-budgets/round2-size-red.txt
+  - receipts/evidence/perf-counts-budgets/round2-visual.txt
   - receipts/evidence/perf-counts-budgets/size-green.txt
   - receipts/evidence/perf-counts-budgets/size-red.txt
   - receipts/evidence/perf-counts-budgets/visual-base-control.txt
@@ -47,6 +61,10 @@ records the source-search recipe and exclusions. Consumer provenance is publishe
 
 Use React Profiler commit counts (mount included) with no headroom and
 minified Brotli JavaScript bytes with 3% headroom rounded up to a whole byte.
+Settle mount and each interaction separately before reading the live count:
+async `act` flushes Promise work; fake timers drain pending callbacks. Both
+the fake timer runner and the number of drains are bounded, so work that
+keeps scheduling timers fails instead of yielding a partial count.
 Keep all 20 existing barrel and whole-family budgets unchanged. The existing
 GitHub Quality job already runs `pnpm test` and `pnpm -C packages/cypher size`
 on pull requests, so no workflow or package dependency changes are necessary.
@@ -54,8 +72,9 @@ on pull requests, so no workflow or package dependency changes are necessary.
 ## Invariants
 
 - Every manifest row runs a named jsdom interaction test and fails if its
-  profiled subtree commits more than the measured baseline. A zero-commit
-  measurement also fails.
+  profiled subtree commits more than its measured ceiling after pending work
+  settles. A zero-commit measurement or a timer drain that cannot settle
+  also fails.
   probe: `pnpm test --filter @butshouldwe/cypher -- src/perf/hot-components.test.tsx`
 - Every manifest row has a named-import limit from its built family entry.
   The size probe expects a built workspace.
@@ -68,13 +87,47 @@ Evidence: `receipts/evidence/perf-counts-budgets/`.
 - At base, `pnpm test --force --concurrency=1` passed 2,397 Cypher tests and
   `pnpm -C packages/cypher size` passed. At implementation revision
   `f0d3c5d4eee98ac9b04d372edb7159e8ca905c67`, the same suite passed 2,408 Cypher
-  tests (+11), 2,825 workspace tests total. `full-tests.txt` records the run.
-- `render-repeat.txt` records 10 independent jsdom runs with identical
-  counts. CommandPalette commits 9 times, ScrollProgress 1, and the other
-  nine components 2 each. No test moved to browser mode.
+  tests (+11), 2,825 workspace tests total. `full-tests.txt` records that
+  original run.
+
+### Remeasured render ceilings
+
+The earlier test read the count before deferred commits could land. The
+reviewed ceilings at `53ee7857b5e408ddfce3ed57aebd37817fffd7e0` and the
+settled measurements at `700e6b200aec9b63f5acdf8b95be51afa5e9bb9b` are:
+
+| Component | Before settling | Settled ceiling |
+| --- | ---: | ---: |
+| Badge | 2 | 2 |
+| Button | 2 | 2 |
+| CommandPalette | 9 | 11 |
+| ErrorState | 2 | 2 |
+| Field | 2 | 2 |
+| PromptInput | 2 | 2 |
+| ScrollProgress | 1 | 1 |
+| Skeleton | 2 | 2 |
+| StreamingText | 2 | 2 |
+| TableOfContents | 2 | 2 |
+| ThinkingIndicator | 2 | 2 |
+
+- `render-repeat.txt` records the original synchronous run. Ten independent
+  jsdom runs at the settled ceilings recorded the exact same 11 counts each
+  time (`round2-render-repeat.txt`). No test moved to browser mode.
+- A disposable Badge mutant schedules `setMounted(true)` from a mount effect
+  via `Promise.resolve().then(...)`. On `53ee7857b5e408ddfce3ed57aebd37817fffd7e0`,
+  `pnpm test` reported `Badge: 2` and passed all 11 focused tests despite the
+  mutation (`round2-before-deferred.txt`). The same mutant on
+  `700e6b200aec9b63f5acdf8b95be51afa5e9bb9b` failed only Badge with
+  `Badge committed 3 times (ceiling: 2)` (`round2-after-deferred.txt`).
+  The unmodified copy and the byte-restored copy both passed all 11 tests
+  (`round2-after-clean.txt`, `round2-after-restored.txt`).
+
+### Original controls
+
 - In a disposable copy, add a mount effect in Badge that sets local state
   from false to true. The full `pnpm test` run in `render-red.txt` reports
-  `Badge committed 3 times (ceiling: 2)`; the other 2,407 Cypher tests pass. The unchanged source passes in `full-tests.txt` and
+  `Badge committed 3 times (ceiling: 2)`; the other 2,407 Cypher tests pass.
+  The unchanged implementation passed in `full-tests.txt` and
   `render-repeat.txt`.
 - In a separate disposable copy, import `Flowchart` into `ScrollProgress`
   and render it with `mermaid="flowchart TD; A-->B"`. `size-red.txt` reports
@@ -82,7 +135,27 @@ Evidence: `receipts/evidence/perf-counts-budgets/`.
   On unchanged source, `size-green.txt` records 8,570 bytes for that import
   and passes all 31 size checks.
 - Lint, format check, typecheck, publish check and `pnpm -C apps/docs build`
-  pass (`quality.txt`).
+  pass on the original implementation (`quality.txt`).
+- The synchronous Badge and size mutants were run again after the review
+  fix. They still failed at `3` commits against `2` and `38,733` bytes
+  against `8,828`, respectively (`round2-render-red.txt`,
+  `round2-size-red.txt`).
+
+### Review gate rerun
+
+- The complete suite on `700e6b200aec9b63f5acdf8b95be51afa5e9bb9b`
+  passed 2,825 workspace tests, including 2,408 Cypher tests and all 11
+  render-count scenarios (`round2-full-tests.txt`). The first invocation
+  timed out in the unchanged backdrop-blur audit; the same command passed
+  on retry, without a timeout or test configuration change
+  (`round2-full-tests-first-attempt.txt`).
+- Lint, format check, typecheck, publish check, and the Storybook build
+  passed (`round2-quality.txt`). The clean size check passed all 31 limits;
+  `ScrollProgress via /reading` returned to 8,570 bytes
+  (`round2-size-green.txt`).
+
+### Visual checks
+
 - `pnpm run visual:check --base c1f1a8613a0a0af7188a8726ed905b9ccdcd9cc1`
   exited 1 before diffing pixels: the teaching theme of
   `experimental-relax-booking--snapshot-stay-card` reported a render error.
@@ -93,7 +166,10 @@ Evidence: `receipts/evidence/perf-counts-budgets/`.
   both Storybook builds (351 identical files), plus all 64 corresponding
   Chromium captures produced before the render error (64 byte-identical
   PNGs). The app-shell Core capture was also inspected. These are not a
-  completed full-inventory visual run.
+  completed full-inventory visual run. The review rerun in
+  `round2-visual.txt` reproduced the same failure; its own 64 PNGs matched
+  those from the earlier base-only control (`round2-preview-parity.txt`).
+  The follow-up to the visual harness is outside this change.
 
 ## Accepted risks
 
@@ -108,12 +184,14 @@ Evidence: `receipts/evidence/perf-counts-budgets/`.
 
 ## Confidence
 
-High in the local gates: the two disposable regressions fail at their named
-checks and the untouched implementation passes. The built preview assets and rendered samples match; the full
-local visual comparison remains unverified. No remote CI run was triggered.
+The Promise-deferred control shows the specific false pass the settle step
+closes. The synchronous render and oversized-import controls also still fail
+at their named gates. The built preview assets and completed captures match;
+the full visual inventory remains unverified. No remote CI run was triggered.
 
 ## Reviewer Guidance
 
-Check the source cut, especially layout-level components and local re-exports,
-then check that the manifest remains in Turbo's test inputs and the package's
-existing family and barrel limits are unchanged.
+Replay the same Promise-deferred Badge change on the two pinned revisions.
+Only CommandPalette's ceiling changes after settling. Check that the manifest
+remains in Turbo's test inputs and that its call-site records and family and
+barrel size limits are unchanged by the review fix.
