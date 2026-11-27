@@ -1,67 +1,19 @@
 name: Privacy text
 
-# Trusted events scan text and post the required status on the current PR head.
-# Review events only signal the separate default-branch publisher.
+# Review events run from the PR merge ref. This workflow only signals a rescan.
 
 on:
-  issues:
-    types: [opened, edited]
-  issue_comment:
-    types: [created, edited]
   pull_request_review:
     types: [submitted, edited]
   pull_request_review_comment:
     types: [created, edited]
-  pull_request_target:
-    types: [opened, edited, synchronize, reopened, ready_for_review]
 
 permissions: {}
-
-concurrency:
-  group: privacy-text-${{ startsWith(github.event_name, 'pull_request_review') && 'review' || 'thread' }}-${{ github.event.pull_request.number || github.event.issue.number }}
-  cancel-in-progress: true
 
 jobs:
   review-signal:
     name: Signal text rescan
-    if: github.event_name == 'pull_request_review' || github.event_name == 'pull_request_review_comment'
     runs-on: ${{ vars.CI_RUNNER || 'jog' }}
     timeout-minutes: 5
     steps:
       - run: echo 'The default-branch publisher scans this review event.'
-
-  text:
-    name: Privacy text scan
-    if: github.event_name == 'issues' || github.event_name == 'issue_comment' || github.event_name == 'pull_request_target'
-    permissions:
-      contents: read
-      issues: read
-      pull-requests: read
-      statuses: write
-    # Jog while cypher is private; set CI_RUNNER=ubuntu-latest at the flip (D16).
-    runs-on: ${{ vars.CI_RUNNER || 'jog' }}
-    timeout-minutes: 5
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: ${{ github.event.repository.default_branch }}
-          sparse-checkout: |
-            scripts/privacy_scan.py
-            scripts/thread_check_run.py
-          sparse-checkout-cone-mode: false
-          persist-credentials: false
-
-      - name: Scan the thread and publish the status
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
-          THREAD: ${{ github.event.pull_request.number || github.event.issue.number }}
-          PRIVACY_PATTERNS: ${{ secrets.PRIVACY_PATTERNS }}
-        run: |
-          set -euo pipefail
-          umask 077
-          PRIVACY_PATTERNS_FILE="$(mktemp "$RUNNER_TEMP/privacy-patterns.XXXXXX")"
-          export PRIVACY_PATTERNS_FILE
-          trap 'rm -f -- "$PRIVACY_PATTERNS_FILE"' EXIT
-          printf '%s\n' "$PRIVACY_PATTERNS" > "$PRIVACY_PATTERNS_FILE"
-          unset PRIVACY_PATTERNS
-          python3 -B scripts/thread_check_run.py --thread "$THREAD"

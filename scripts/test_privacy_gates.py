@@ -26,19 +26,18 @@ GUARDS = ("ref created and deleted", "ref deleted", "without before or after ref
 WF_COMMIT_MARKERS = ("pull_request_target:", "refs/pull/", "allow-unsafe-pr-checkout")
 # The review signal has no checkout, credentials or pattern list. Only trusted
 # events can invoke the direct status publisher.
-DEFAULT_BRANCH = "ref: ${{ github.event.repository.default_branch }}"
-TRUSTED_EVENTS = ("if: github.event_name == 'issues' || github.event_name == 'issue_comment' "
-                  "|| github.event_name == 'pull_request_target'")
-WF_TEXT_MARKERS = ("statuses: write", "thread_check_run.py", "pull_request_target:",
-                   DEFAULT_BRANCH, TRUSTED_EVENTS, "permissions: {}", "PRIVACY_PATTERNS")
+DEFAULT_BRANCH = "DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}"
+WF_TEXT_MARKERS = ("permissions: {}", "pull_request_review:", "pull_request_review_comment:")
 HELPER_MARKERS = ("thread_texts", "load_private_patterns", "scan.text_hits",
                   "pulls?state=open", "fingerprints", "head_pulls", "guarded_post",
                   "still_holds", "summarize(", "fingerprints(pieces[number])",
-                  '"pending", PENDING', "/statuses/{head}",
+                  '"--pending-head"', "/statuses/{head}",
                   'return "failure", HIT_SUMMARY, 1')
-# The trusted republisher for review events: paged thread lookup and a checkout
+# The trusted republisher for review events: paged thread lookup and a fetch
 # from the default branch, driven by the completion of review-triggered runs.
-WF_PUBLISH_MARKERS = ("workflow_run:", "workflows: ['Privacy text']",
+WF_PUBLISH_MARKERS = ("workflow_run:", "workflows: ['Privacy text']", "pull_request_target:",
+                      "issue_comment:", "issues:", "PRIVACY_PATTERNS",
+                      '"state": "pending"', '--pending-head "$PENDING_HEAD"',
                       "pull_request_review", "pull_request_review_comment", DEFAULT_BRANCH,
                       "page += 1", "thread_check_run.py", "statuses: write")
 # The scanner keeps the policy-b skip narrow: identity equality, strict tail, the
@@ -62,9 +61,11 @@ def findings_for(helper: str, wf_text: str, wf_commit: str, scanner: str,
     for marker in WF_TEXT_MARKERS:
         if marker not in wf_text:
             out.append(f"privacy-text.yml no longer carries {marker!r}")
-    signal = wf_text.partition("  review-signal:\n")[2].partition("\n  text:\n")[0]
+    signal = wf_text.partition("  review-signal:\n")[2]
     if not signal or any(marker in signal for marker in ("uses:", "permissions:", "secrets.", "github.token")):
         out.append("the review signal is absent or no longer isolated from code and credentials")
+    if any(marker in wf_text for marker in ("statuses: write", "PRIVACY_PATTERNS", "pull_request_target:")):
+        out.append("the review signal must not publish or consume patterns")
     for marker in WF_PUBLISH_MARKERS:
         if marker not in wf_publish:
             out.append(f"privacy-text-publish.yml no longer carries {marker!r}")
@@ -84,6 +85,23 @@ def findings_for(helper: str, wf_text: str, wf_commit: str, scanner: str,
 
 
 class GateShape(unittest.TestCase):
+    def test_direct_and_review_events_cannot_use_separate_status_writers(self):
+        writers = [path for path in (WF_TEXT, WF_PUBLISH) if "statuses: write" in load(path)]
+        self.assertEqual([WF_PUBLISH], writers, "all status writes must share one publisher")
+        workflow = load(WF_PUBLISH)
+        self.assertIn("    concurrency:\n      group: privacy-text-publisher\n      queue: max\n", workflow)
+        self.assertNotIn("cancel-in-progress: true", workflow)
+        self.assertIn("  pull_request_target:\n", workflow)
+        self.assertIn("  issue_comment:\n", workflow)
+        self.assertIn("  workflow_run:\n", workflow)
+
+    def test_publisher_has_no_init_time_action_dependencies(self):
+        workflow = load(WF_PUBLISH)
+        self.assertNotRegex(workflow, r"(?m)^\s*(?:-\s+)?uses\s*:",
+                            "an action can fail to resolve before the pending step runs")
+        self.assertLess(workflow.index('"state": "pending"'), workflow.index("fetch --quiet"))
+        self.assertLess(workflow.index("fetch --quiet"), workflow.index("PRIVACY_PATTERNS_FILE="))
+
     def test_the_committed_bit_keeps_every_promised_property(self):
         found = findings_for(load(HELPER), load(WF_TEXT), load(WF_COMMIT),
                              load(SCANNER), load(WF_PUBLISH))
@@ -98,21 +116,21 @@ class GateShape(unittest.TestCase):
         mutants = [
             ("check-name-renamed", helper.replace(CHECK_NAME, "Privacy text"),
              wf_text, wf_commit, scanner, wf_publish),
-            ("trusted-trigger-dropped", helper,
-             wf_text.replace("  pull_request_target:\n", ""), wf_commit, scanner, wf_publish),
-            ("pending-step-removed", helper.replace('"pending", PENDING', '"success", PENDING'),
-             wf_text, wf_commit, scanner, wf_publish),
-            ("helper-step-removed", helper,
-             wf_text.replace("thread_check_run.py", "x.py"), wf_commit, scanner, wf_publish),
-            ("patterns-load-removed", helper,
-             wf_text.replace("PRIVACY_PATTERNS", "X"), wf_commit, scanner, wf_publish),
+            ("trusted-trigger-dropped", helper, wf_text, wf_commit, scanner,
+             wf_publish.replace("  pull_request_target:\n", "")),
+            ("pending-step-removed", helper, wf_text, wf_commit, scanner,
+             wf_publish.replace('"state": "pending"', '"state": "success"')),
+            ("helper-step-removed", helper, wf_text, wf_commit, scanner,
+             wf_publish.replace("thread_check_run.py", "x.py")),
+            ("patterns-load-removed", helper, wf_text, wf_commit, scanner,
+             wf_publish.replace("PRIVACY_PATTERNS", "X")),
             ("review-signal-granted-credentials", helper,
              wf_text.replace("  review-signal:\n", "  review-signal:\n    permissions: write-all\n"),
              wf_commit, scanner, wf_publish),
             ("review-can-publish", helper,
-             wf_text.replace(TRUSTED_EVENTS, "if: always()"), wf_commit, scanner, wf_publish),
+             wf_text.replace("permissions: {}", "permissions:\n  statuses: write"), wf_commit, scanner, wf_publish),
             ("review-publisher-loads-untrusted-code", helper, wf_text, wf_commit, scanner,
-             wf_publish.replace(DEFAULT_BRANCH, "ref: ${{ github.event.workflow_run.head_sha }}")),
+             wf_publish.replace(DEFAULT_BRANCH, "DEFAULT_BRANCH: ${{ github.event.workflow_run.head_sha }}")),
             ("commit-scan-untrusted", helper, wf_text,
              wf_commit.replace("pull_request_target:", "pull_request:"), scanner, wf_publish),
             ("head-ref-not-pinned", helper, wf_text,

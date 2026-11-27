@@ -1,9 +1,15 @@
 name: Privacy text publish
 
-# Review events only signal a rescan. This publisher runs from the default
-# branch and never reads files, artifacts or verdicts from the triggering run.
+# This publisher runs trusted code and never consumes artifacts or verdicts
+# from the review signal. Every trigger enters the same status writer.
 
 on:
+  issues:
+    types: [opened, edited]
+  issue_comment:
+    types: [created, edited]
+  pull_request_target:
+    types: [opened, edited, synchronize, reopened, ready_for_review]
   workflow_run:
     workflows: ['Privacy text']
     types: [completed]
@@ -14,70 +20,108 @@ permissions:
   pull-requests: read
   statuses: write
 
-concurrency:
-  group: privacy-text-review-publish-${{ github.event.workflow_run.head_sha }}
-  cancel-in-progress: true
-
 jobs:
   publish:
-    name: Privacy text republish
+    name: Privacy text scan
     if: >-
+      github.event_name != 'workflow_run' ||
       github.event.workflow_run.event == 'pull_request_review' ||
       github.event.workflow_run.event == 'pull_request_review_comment'
+    # Different PRs may have the same head. Keep the lookup, invalidation and
+    # verdict inside one repository-wide lock. Do not cancel the active writer.
+    concurrency:
+      group: privacy-text-publisher
+      queue: max
     # Jog while cypher is private; set CI_RUNNER=ubuntu-latest at the flip (D16).
     runs-on: ${{ vars.CI_RUNNER || 'jog' }}
     timeout-minutes: 5
     steps:
-      - name: Resolve the thread
+      - name: Resolve the thread and mark the status pending
         env:
-          GH_TOKEN: ${{ github.token }}
-          RUN_PR: ${{ github.event.workflow_run.pull_requests[0].number }}
+          GITHUB_TOKEN: ${{ github.token }}
+          THREAD: ${{ github.event.pull_request.number || github.event.issue.number || github.event.workflow_run.pull_requests[0].number }}
+          EVENT_HEAD: ${{ github.event.pull_request.head.sha }}
+          IS_PR: ${{ github.event_name == 'pull_request_target' || github.event.issue.pull_request.url != '' || github.event_name == 'workflow_run' }}
           RUN_HEAD: ${{ github.event.workflow_run.head_sha }}
         run: |
           set -euo pipefail
-          number="$RUN_PR"
-          if [ -z "$number" ]; then
-            number="$(python3 -I - "$RUN_HEAD" <<'PY'
+          python3 -I - <<'PY'
           import json
           import os
-          import sys
+          import re
+          import time
           import urllib.request
 
-          head = sys.argv[1]
-          api = os.environ.get("GITHUB_API_URL", "https://api.github.com")
-          page = 1
-          while head:
-              request = urllib.request.Request(
-                  f"{api}/repos/{os.environ['GITHUB_REPOSITORY']}/pulls"
-                  f"?state=open&per_page=100&page={page}",
-                  headers={"Authorization": "Bearer " + os.environ["GH_TOKEN"],
-                           "Accept": "application/vnd.github+json"})
-              with urllib.request.urlopen(request, timeout=30) as response:
-                  items = json.load(response)
-              for item in items:
-                  if ((item.get("head") or {}).get("sha") or "") == head:
-                      print(item["number"])
-                      raise SystemExit(0)
-              if len(items) < 100:
-                  raise SystemExit(0)
-              page += 1
-          PY
-          )"
-          fi
-          if [[ ! "$number" =~ ^[1-9][0-9]*$ ]]; then
-            echo "::error::could not identify the pull request for this review event" >&2
-            exit 1
-          fi
-          echo "THREAD=$number" >> "$GITHUB_ENV"
+          repo = os.environ["GITHUB_REPOSITORY"]
+          api = f"{os.environ.get('GITHUB_API_URL', 'https://api.github.com')}/repos/{repo}"
+          headers = {"Authorization": "Bearer " + os.environ["GITHUB_TOKEN"],
+                     "Accept": "application/vnd.github+json",
+                     "Content-Type": "application/json"}
 
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: ${{ github.event.repository.default_branch }}
-          sparse-checkout: |
-            scripts/privacy_scan.py
-            scripts/thread_check_run.py
-          sparse-checkout-cone-mode: false
-          persist-credentials: false
+          def request(path, fields=None):
+              data = json.dumps(fields).encode() if fields is not None else None
+              req = urllib.request.Request(api + path, data=data, headers=headers)
+              for attempt in range(3):
+                  try:
+                      with urllib.request.urlopen(req, timeout=20) as response:
+                          return json.load(response) if data is None else None
+                  except (OSError, ValueError) as exc:
+                      if attempt == 2:
+                          raise SystemExit(f"GitHub request failed ({type(exc).__name__})") from None
+                      time.sleep(2)
+
+          number = os.environ["THREAD"]
+          head = os.environ["EVENT_HEAD"]
+          if os.environ["IS_PR"] == "true":
+              if not head:
+                  if re.fullmatch(r"[1-9][0-9]*", number):
+                      head = request(f"/pulls/{number}")["head"]["sha"]
+                  elif not number and re.fullmatch(r"[0-9a-f]{40}", os.environ["RUN_HEAD"]):
+                      # A run without a PR association can resolve only by exact head.
+                      page = 1
+                      while True:
+                          items = request(f"/pulls?state=open&per_page=100&page={page}")
+                          match = next((pr for pr in items if pr["head"]["sha"] == os.environ["RUN_HEAD"]), None)
+                          if match is not None:
+                              number, head = str(match["number"]), match["head"]["sha"]
+                              break
+                          if len(items) < 100:
+                              break
+                          page += 1
+              if not re.fullmatch(r"[0-9a-f]{40}", head) or not re.fullmatch(r"[1-9][0-9]*", number):
+                  raise SystemExit("Could not identify the pull request and head for this event.")
+              request(f"/statuses/{head}", {
+                  "context": "Privacy text (thread)",
+                  "state": "pending",
+                  "description": "Scanning pull request text.",
+                  "target_url": f"https://github.com/{repo}/actions/runs/{os.environ['GITHUB_RUN_ID']}",
+              })
+          elif head or not re.fullmatch(r"[1-9][0-9]*", number):
+              raise SystemExit("Could not identify the issue for this event.")
+
+          with open(os.environ["GITHUB_ENV"], "a", encoding="utf-8") as output:
+              output.write(f"THREAD={number}\nPENDING_HEAD={head}\n")
+          PY
+
+      # An action reference resolves during job setup, before pending can post.
+      - name: Fetch trusted scanner files
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          GIT_TERMINAL_PROMPT: '0'
+        run: |
+          set -euo pipefail
+          umask 077
+          source_dir="$(mktemp -d "$RUNNER_TEMP/privacy-source.XXXXXX")"
+          git init --bare --quiet --template= "$source_dir/repo"
+          export GIT_DIR="$source_dir/repo"
+          auth="$(printf 'x-access-token:%s' "$GITHUB_TOKEN" | base64 -w 0)"
+          FETCH_AUTH="Authorization: Basic $auth" git --config-env=http.extraHeader=FETCH_AUTH \
+            -c http.followRedirects=false fetch --quiet --no-tags --depth=1 -- \
+            "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git" "refs/heads/$DEFAULT_BRANCH"
+          git cat-file blob FETCH_HEAD:scripts/privacy_scan.py > "$source_dir/privacy_scan.py"
+          git cat-file blob FETCH_HEAD:scripts/thread_check_run.py > "$source_dir/thread_check_run.py"
+          printf 'TRUSTED_SCRIPTS=%s\n' "$source_dir" >> "$GITHUB_ENV"
 
       - name: Scan the thread and publish the status
         env:
@@ -91,4 +135,4 @@ jobs:
           trap 'rm -f -- "$PRIVACY_PATTERNS_FILE"' EXIT
           printf '%s\n' "$PRIVACY_PATTERNS" > "$PRIVACY_PATTERNS_FILE"
           unset PRIVACY_PATTERNS
-          python3 -B scripts/thread_check_run.py --thread "$THREAD"
+          python3 -B "$TRUSTED_SCRIPTS/thread_check_run.py" --thread "$THREAD" --pending-head "$PENDING_HEAD"

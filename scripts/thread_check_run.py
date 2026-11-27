@@ -3,12 +3,11 @@
 The helper is self-contained: it scans the thread text with the trusted scanner
 beside it, scans every open pull request that shares the head, and posts a verdict
 only when a re-read of the aggregate membership, every head and every text comes
-back unchanged. The helper posts a pending status before scanning, so an earlier
-success does not stand during validation. An issue is scanned without posting a
-status because it has no head commit.
+back unchanged. The trusted workflow invalidates the status before fetching and
+passes that exact head here. An issue has no head and does not get a status.
 
 Usage:
-  python3 -B scripts/thread_check_run.py --thread NUMBER
+  python3 -B scripts/thread_check_run.py --thread NUMBER --pending-head SHA
 
 Exit codes: 0 = verdict posted (or a non-pull-request thread scanned clean);
 1 = a hit was found (posted for a pull request, reported for an issue);
@@ -29,7 +28,6 @@ import urllib.request
 API = "https://api.github.com"
 CHECK_NAME = "Privacy text (thread)"
 
-PENDING = "Scanning pull request text."
 CLEAN_SUMMARY = "Pull request text is clean."
 HIT_SUMMARY = "Scan hit in pull request text. See the workflow log."
 CANNOT_VERIFY = "Could not verify pull request text. See the workflow log."
@@ -157,6 +155,8 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=(__doc__ or "").splitlines()[0])
     parser.add_argument("--thread", type=int, required=True,
                         help="issue or pull request number to scan")
+    parser.add_argument("--pending-head", required=True,
+                        help="head already marked pending; empty for an issue")
     args = parser.parse_args(argv)
 
     repo = os.environ.get("GITHUB_REPOSITORY", "")
@@ -165,26 +165,15 @@ def main(argv: list[str] | None = None) -> int:
         print("error: GITHUB_REPOSITORY and GITHUB_TOKEN are required", file=sys.stderr)
         return 2
 
-    try:
-        pull = get(f"{API}/repos/{repo}/pulls/{args.thread}", token)
-    except urllib.error.HTTPError as exc:
-        if exc.code == 404:
-            pull = None
-        else:
-            print(f"error: GitHub API read failed ({exc.code})", file=sys.stderr)
+    head = args.pending_head
+    if head:
+        try:
+            pull = get(f"{API}/repos/{repo}/pulls/{args.thread}", token)
+        except (OSError, ValueError) as exc:
+            print(f"error: GitHub API read failed ({type(exc).__name__})", file=sys.stderr)
             return 2
-    except (urllib.error.URLError, OSError, ValueError) as exc:
-        print(f"error: GitHub API read failed ({type(exc).__name__})", file=sys.stderr)
-        return 2
-
-    head = ""
-    if pull is not None:
-        head = ((pull.get("head") or {}).get("sha") or "")
-        if not head:
-            print("error: the pull request has no head commit", file=sys.stderr)
-            return 2
-        if guarded_post(repo, token, head, "pending", PENDING) != "posted":
-            print("error: could not mark the thread status pending", file=sys.stderr)
+        if (pull.get("head") or {}).get("sha") != head:
+            print(MOVED)
             return 2
 
     try:
@@ -197,7 +186,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"error: {exc}", file=sys.stderr)
         return 2
 
-    if pull is None:
+    if not head:
         try:
             return scan_issue(repo, token, args.thread, private)
         except (urllib.error.URLError, OSError, ValueError) as exc:
