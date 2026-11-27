@@ -36,6 +36,7 @@
       "types": "./dist/*.d.ts",
       "import": "./dist/*.js"
     },
+    "./entries/*": null,
     "./styles.css": "./dist/styles.css",
     "./themes.css": "./src/tokens/themes.gen.css",
     "./favicons/*": "./themes/favicons/*",
@@ -103,6 +104,10 @@
     "./providers": {
       "types": "./dist/entries/providers.d.ts",
       "import": "./dist/entries/providers.js"
+    },
+    "./reading": {
+      "types": "./dist/entries/reading.d.ts",
+      "import": "./dist/entries/reading.js"
     }
   },
   "publishConfig": {
@@ -350,6 +355,15 @@
         "react-dom"
       ],
       "limit": "1 KB"
+    },
+    {
+      "name": "reading entry",
+      "path": "dist/entries/reading.js",
+      "ignore": [
+        "react",
+        "react-dom"
+      ],
+      "limit": "10 KB"
     }
   ]
 }

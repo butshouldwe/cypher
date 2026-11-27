@@ -1,0 +1,328 @@
+$ pnpm -C packages/cypher size
+[WARN] Failed to replace env in config: ${GITHUB_TOKEN}
+[WARN] Failed to replace env in config: ${GITHUB_TOKEN} in .npmrc key "_authToken"
+$ size-limit
+- Adding to empty esbuild project
+▲ [WARNING] Ignoring this import because "dist/diagrams/index.js" was marked as having no side effects [ignored-bare-import]
+
+    dist/entries/diagrams.js:21:7:
+      21 │ import "../diagrams/index.js";
+         ╵        ~~~~~~~~~~~~~~~~~~~~~~
+
+  It was excluded from the "sideEffects" array in the enclosing "package.json" file:
+
+    package.json:24:2:
+      24 │   "sideEffects": [
+         ╵   ~~~~~~~~~~~~~
+
+▲ [WARNING] Ignoring this import because "dist/components/stretch/timeline.js" was marked as having no side effects [ignored-bare-import]
+
+    dist/diagrams/index.js:1:7:
+      1 │ import "../components/stretch/timeline.js";
+        ╵        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+  It was excluded from the "sideEffects" array in the enclosing "package.json" file:
+
+    package.json:24:2:
+      24 │   "sideEffects": [
+         ╵   ~~~~~~~~~~~~~
+
+▲ [WARNING] Ignoring this import because "dist/components/stretch/org-chart.js" was marked as having no side effects [ignored-bare-import]
+
+    dist/diagrams/index.js:2:7:
+      2 │ import "../components/stretch/org-chart.js";
+        ╵        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+  It was excluded from the "sideEffects" array in the enclosing "package.json" file:
+
+    package.json:24:2:
+      24 │   "sideEffects": [
+         ╵   ~~~~~~~~~~~~~
+
+▲ [WARNING] Ignoring this import because "dist/components/stretch/kanban.js" was marked as having no side effects [ignored-bare-import]
+
+    dist/diagrams/index.js:3:7:
+      3 │ import "../components/stretch/kanban.js";
+        ╵        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+  It was excluded from the "sideEffects" array in the enclosing "package.json" file:
+
+    package.json:24:2:
+      24 │   "sideEffects": [
+         ╵   ~~~~~~~~~~~~~
+
+▲ [WARNING] Ignoring this import because "dist/components/stretch/gantt.js" was marked as having no side effects [ignored-bare-import]
+
+    dist/diagrams/index.js:4:7:
+      4 │ import "../components/stretch/gantt.js";
+        ╵        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+  It was excluded from the "sideEffects" array in the enclosing "package.json" file:
+
+    package.json:24:2:
+      24 │   "sideEffects": [
+         ╵   ~~~~~~~~~~~~~
+
+▲ [WARNING] Ignoring this import because "dist/diagrams/index.js" was marked as having no side effects [ignored-bare-import]
+
+    dist/index.js:236:7:
+      236 │ import "./diagrams/index.js";
+          ╵        ~~~~~~~~~~~~~~~~~~~~~
+
+  It was excluded from the "sideEffects" array in the enclosing "package.json" file:
+
+    package.json:24:2:
+      24 │   "sideEffects": [
+         ╵   ~~~~~~~~~~~~~
+
+▲ [WARNING] Ignoring this import because "dist/components/stretch/timeline.js" was marked as having no side effects [ignored-bare-import]
+
+    dist/diagrams/index.js:1:7:
+      1 │ import "../components/stretch/timeline.js";
+        ╵        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+  It was excluded from the "sideEffects" array in the enclosing "package.json" file:
+
+    package.json:24:2:
+      24 │   "sideEffects": [
+         ╵   ~~~~~~~~~~~~~
+
+▲ [WARNING] Ignoring this import because "dist/components/stretch/org-chart.js" was marked as having no side effects [ignored-bare-import]
+
+    dist/diagrams/index.js:2:7:
+      2 │ import "../components/stretch/org-chart.js";
+        ╵        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+  It was excluded from the "sideEffects" array in the enclosing "package.json" file:
+
+    package.json:24:2:
+      24 │   "sideEffects": [
+         ╵   ~~~~~~~~~~~~~
+
+▲ [WARNING] Ignoring this import because "dist/components/stretch/kanban.js" was marked as having no side effects [ignored-bare-import]
+
+    dist/diagrams/index.js:3:7:
+      3 │ import "../components/stretch/kanban.js";
+        ╵        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+  It was excluded from the "sideEffects" array in the enclosing "package.json" file:
+
+    package.json:24:2:
+      24 │   "sideEffects": [
+         ╵   ~~~~~~~~~~~~~
+
+▲ [WARNING] Ignoring this import because "dist/components/stretch/gantt.js" was marked as having no side effects [ignored-bare-import]
+
+    dist/diagrams/index.js:4:7:
+      4 │ import "../components/stretch/gantt.js";
+        ╵        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+  It was excluded from the "sideEffects" array in the enclosing "package.json" file:
+
+    package.json:24:2:
+      24 │   "sideEffects": [
+         ╵   ~~~~~~~~~~~~~
+
+▲ [WARNING] Ignoring this import because "dist/diagrams/index.js" was marked as having no side effects [ignored-bare-import]
+
+    dist/index.js:236:7:
+      236 │ import "./diagrams/index.js";
+          ╵        ~~~~~~~~~~~~~~~~~~~~~
+
+  It was excluded from the "sideEffects" array in the enclosing "package.json" file:
+
+    package.json:24:2:
+      24 │   "sideEffects": [
+         ╵   ~~~~~~~~~~~~~
+
+▲ [WARNING] Ignoring this import because "dist/components/stretch/timeline.js" was marked as having no side effects [ignored-bare-import]
+
+    dist/diagrams/index.js:1:7:
+      1 │ import "../components/stretch/timeline.js";
+        ╵        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+  It was excluded from the "sideEffects" array in the enclosing "package.json" file:
+
+    package.json:24:2:
+      24 │   "sideEffects": [
+         ╵   ~~~~~~~~~~~~~
+
+▲ [WARNING] Ignoring this import because "dist/components/stretch/org-chart.js" was marked as having no side effects [ignored-bare-import]
+
+    dist/diagrams/index.js:2:7:
+      2 │ import "../components/stretch/org-chart.js";
+        ╵        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+  It was excluded from the "sideEffects" array in the enclosing "package.json" file:
+
+    package.json:24:2:
+      24 │   "sideEffects": [
+         ╵   ~~~~~~~~~~~~~
+
+▲ [WARNING] Ignoring this import because "dist/components/stretch/kanban.js" was marked as having no side effects [ignored-bare-import]
+
+    dist/diagrams/index.js:3:7:
+      3 │ import "../components/stretch/kanban.js";
+        ╵        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+  It was excluded from the "sideEffects" array in the enclosing "package.json" file:
+
+    package.json:24:2:
+      24 │   "sideEffects": [
+         ╵   ~~~~~~~~~~~~~
+
+▲ [WARNING] Ignoring this import because "dist/components/stretch/gantt.js" was marked as having no side effects [ignored-bare-import]
+
+    dist/diagrams/index.js:4:7:
+      4 │ import "../components/stretch/gantt.js";
+        ╵        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+  It was excluded from the "sideEffects" array in the enclosing "package.json" file:
+
+    package.json:24:2:
+      24 │   "sideEffects": [
+         ╵   ~~~~~~~~~~~~~
+
+▲ [WARNING] Ignoring this import because "dist/diagrams/index.js" was marked as having no side effects [ignored-bare-import]
+
+    dist/index.js:236:7:
+      236 │ import "./diagrams/index.js";
+          ╵        ~~~~~~~~~~~~~~~~~~~~~
+
+  It was excluded from the "sideEffects" array in the enclosing "package.json" file:
+
+    package.json:24:2:
+      24 │   "sideEffects": [
+         ╵   ~~~~~~~~~~~~~
+
+▲ [WARNING] Ignoring this import because "dist/components/stretch/timeline.js" was marked as having no side effects [ignored-bare-import]
+
+    dist/diagrams/index.js:1:7:
+      1 │ import "../components/stretch/timeline.js";
+        ╵        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+  It was excluded from the "sideEffects" array in the enclosing "package.json" file:
+
+    package.json:24:2:
+      24 │   "sideEffects": [
+         ╵   ~~~~~~~~~~~~~
+
+▲ [WARNING] Ignoring this import because "dist/components/stretch/org-chart.js" was marked as having no side effects [ignored-bare-import]
+
+    dist/diagrams/index.js:2:7:
+      2 │ import "../components/stretch/org-chart.js";
+        ╵        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+  It was excluded from the "sideEffects" array in the enclosing "package.json" file:
+
+    package.json:24:2:
+      24 │   "sideEffects": [
+         ╵   ~~~~~~~~~~~~~
+
+▲ [WARNING] Ignoring this import because "dist/components/stretch/kanban.js" was marked as having no side effects [ignored-bare-import]
+
+    dist/diagrams/index.js:3:7:
+      3 │ import "../components/stretch/kanban.js";
+        ╵        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+  It was excluded from the "sideEffects" array in the enclosing "package.json" file:
+
+    package.json:24:2:
+      24 │   "sideEffects": [
+         ╵   ~~~~~~~~~~~~~
+
+▲ [WARNING] Ignoring this import because "dist/components/stretch/gantt.js" was marked as having no side effects [ignored-bare-import]
+
+    dist/diagrams/index.js:4:7:
+      4 │ import "../components/stretch/gantt.js";
+        ╵        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+  It was excluded from the "sideEffects" array in the enclosing "package.json" file:
+
+    package.json:24:2:
+      24 │   "sideEffects": [
+         ╵   ~~~~~~~~~~~~~
+
+✔ Adding to empty esbuild project
+
+  Button via barrel
+  Size limit: 25 kB
+  Size:       16.61 kB with all dependencies, minified and brotlied
+
+  CommandPalette via barrel
+  Size limit: 70 kB
+  Size:       62.38 kB with all dependencies, minified and brotlied
+
+  Flowchart via barrel
+  Size limit: 40 kB
+  Size:       38.77 kB with all dependencies, minified and brotlied
+
+  ui entry
+  Size limit: 216 kB
+  Size:       195.75 kB with all dependencies, minified and brotlied
+
+  ai entry
+  Size limit: 21 kB
+  Size:       18.76 kB with all dependencies, minified and brotlied
+
+  brand entry
+  Size limit: 15 kB
+  Size:       13.37 kB with all dependencies, minified and brotlied
+
+  charts entry
+  Size limit: 46 kB
+  Size:       41.8 kB with all dependencies, minified and brotlied
+
+  diagrams entry
+  Size limit: 51 kB
+  Size:       45.81 kB with all dependencies, minified and brotlied
+
+  experimental entry
+  Size limit: 19 kB
+  Size:       17.02 kB with all dependencies, minified and brotlied
+
+  expressive entry
+  Size limit: 49 kB
+  Size:       43.73 kB with all dependencies, minified and brotlied
+
+  idle entry
+  Size limit: 27 kB
+  Size:       23.67 kB with all dependencies, minified and brotlied
+
+  layout entry
+  Size limit: 17 kB
+  Size:       15.11 kB with all dependencies, minified and brotlied
+
+  media entry
+  Size limit: 66 kB
+  Size:       59.51 kB with all dependencies, minified and brotlied
+
+  stretch entry
+  Size limit: 73 kB
+  Size:       66.2 kB with all dependencies, minified and brotlied
+
+  teaching entry
+  Size limit: 14 kB
+  Size:       12.01 kB with all dependencies, minified and brotlied
+
+  theme entry
+  Size limit: 24 kB
+  Size:       21.33 kB with all dependencies, minified and brotlied
+
+  tokens entry
+  Size limit: 24 kB
+  Size:       21.1 kB with all dependencies, minified and brotlied
+
+  text entry
+  Size limit: 14 kB
+  Size:       12.45 kB with all dependencies, minified and brotlied
+
+  providers entry
+  Size limit: 1 kB
+  Size:       744 B with all dependencies, minified and brotlied
+
+  reading entry
+  Size limit: 10 kB
+  Size:       8.71 kB with all dependencies, minified and brotlied
+
+# exit: 0

@@ -1,0 +1,15 @@
+Control: append export * from "./ui.js" to built dist/entries/reading.js
+Command: pnpm -C packages/cypher size
+Exit: 1
+  reading entry
+  Package size limit has exceeded by 185.96 kB
+  Size limit: 10 kB
+  Size:       195.96 kB with all dependencies, minified and brotlied
+
+
+Restore: original file copied back; cmp exit 0
+Command: pnpm -C packages/cypher size
+Exit: 0
+  reading entry
+  Size limit: 10 kB
+  Size:       8.71 kB with all dependencies, minified and brotlied

@@ -34,6 +34,10 @@ Peer dependencies: React 19, React DOM 19, Tailwind CSS v4.
 `@butshouldwe/cypher/themes.css` carries the generated theme worlds; set
 `data-theme` to a `ThemeId` (exported from the package).
 
+For a client island that only renders scroll progress, import `ScrollProgress`
+from `@butshouldwe/cypher/reading` instead of `/ui`. This keeps the rest of the UI
+family out of that island's entry. The `/ui` and root imports remain supported.
+
 ## Development
 
 Requirements: Node.js 26 (matching CI), pnpm 12.6.0 (pinned via
