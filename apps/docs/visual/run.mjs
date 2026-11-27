@@ -47,7 +47,6 @@ async function withStorybook(tree, log, visit) {
     {
       cwd,
       stdio: ['ignore', 'pipe', 'pipe'],
-      detached: true,
     },
   );
   let output = '';
@@ -74,11 +73,12 @@ async function withStorybook(tree, log, visit) {
     return await visit(cwd);
   } finally {
     if (child.pid && child.exitCode === null && child.signalCode === null) {
-      try {
-        process.kill(-child.pid, 'SIGTERM');
-      } catch (error) {
-        if (error.code !== 'ESRCH') throw error;
-      }
+      child.kill('SIGTERM');
+      const stopped = await Promise.race([
+        closed.then(() => true),
+        delay(2_000, false, { ref: false }),
+      ]);
+      if (!stopped) child.kill('SIGKILL');
     }
     await closed;
     await writeFile(log, output);
