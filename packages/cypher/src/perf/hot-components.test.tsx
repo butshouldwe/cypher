@@ -5,7 +5,7 @@ import { PromptInput, StreamingText, ThinkingIndicator } from '../entries/ai';
 import { ScrollProgress } from '../entries/reading';
 import { TableOfContents } from '../entries/teaching';
 import { Badge, Button, CommandPalette, ErrorState, Field, Skeleton } from '../entries/ui';
-import { components } from '../../perf/manifest.json';
+import { components } from '../../test/perf/manifest.json';
 
 function profile(name: string, initial: ReactNode) {
   let commits = 0;

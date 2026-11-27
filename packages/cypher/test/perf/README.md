@@ -1,8 +1,9 @@
 # Hot-component budgets
 
 [`manifest.json`](manifest.json) is shared by the jsdom render tests and
-Size Limit. It lives outside `src` because the inventory and its provenance
-are development inputs, not library exports or tarball contents.
+Size Limit. It lives under `test/` so Turbo invalidates the test cache when
+ceilings change, without treating the inventory as a library export or
+shipping it in the tarball.
 
 ## Selection and provenance
 

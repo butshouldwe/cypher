@@ -1,4 +1,4 @@
-const { components } = require('./perf/manifest.json');
+const { components } = require('./test/perf/manifest.json');
 
 // Whole-family and compatibility-barrel checks keep their existing budgets.
 const barrel = [
