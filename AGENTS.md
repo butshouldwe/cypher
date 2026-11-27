@@ -77,6 +77,13 @@ output in a local Storybook before you push.
 6. Run `pnpm test` for behavior and the axe audit. The MCP `test-run` tool
    still requires a Storybook Vitest project, which `apps/docs` does not have.
 
+Before every automated push, run `pnpm visual:check --base <sha>` from the clean
+worktree being pushed. Use the PR base commit. Do not push on a non-zero exit;
+inspect the report and resolve the difference or bring it to the maintainer.
+This check owns port 6106 and will not use another checkout's server. Run it
+separately from the contributor preview on port 6006. See
+[Local visual check](docs/VISUAL-CHECK.md) for setup, scope and artifacts.
+
 Chromatic runs the visual tests in CI. Only a maintainer accepts, denies or
 quarantines a visual change in Chromatic. An agent lists the visual changes in
 the pull request and never accepts them.
