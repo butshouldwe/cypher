@@ -176,9 +176,9 @@ const controls = [
   ],
   [
     'escaped self-reference',
-    'shadow.focusRing',
+    'diagram.node.fontFamily',
     stringSyntaxRule,
-    String.raw`v\61r(--cy-shadow-focus-ring)`,
+    String.raw`v\61r(--cy-diagram-node-font)`,
   ],
   ['backslash in prose', 'note', stringSyntaxRule, String.raw`one\two`],
   ['standalone opening comment delimiter in prose', 'note', stringSyntaxRule, 'one /* two'],
