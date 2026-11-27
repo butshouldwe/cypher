@@ -1,3 +1,5 @@
 $ python3 apps/docs/visual/probe.py SIGTERM
-SIGTERM: port 6106 free and runner exited 143 after 0.45s (bound 5s).
+Source HEAD: 692e790ee60de10d2f789756ca4d77a124ff1451
+Comparison HEAD: b297169474d31bc7b50a5d5e4410e13cbd3193ba
+SIGTERM: port 6106 free and runner exited 143 after 0.20s (bound 5s).
 # exit: 0

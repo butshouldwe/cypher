@@ -1,11 +1,11 @@
 $ node --test apps/docs/visual/core.check.mjs
-✔ a harness-only diff does not open the preview (1.251788ms)
-✔ the screenshot readiness signal survives completion between polling ticks (0.33983ms)
-✔ a render wait timeout retains the capture identity and stage (0.448096ms)
-✔ test, declaration and docs changes do not start Storybook (0.091441ms)
-✔ cache identity changes with the base, Chromium build or installed fonts (0.759872ms)
-✔ matches capture eligibility on both sides and detects removed captures (0.138369ms)
-✔ inventory changes survive a dependency result containing only the retained capture (0.187593ms)
+✔ a harness-only diff does not open the preview (1.506147ms)
+✔ the screenshot readiness signal survives completion between polling ticks (0.533585ms)
+✔ a render wait timeout retains the capture identity and stage (0.567539ms)
+✔ test, declaration and docs changes do not start Storybook (0.112923ms)
+✔ cache identity changes with the base, Chromium build or installed fonts (0.873987ms)
+✔ matches capture eligibility on both sides and detects removed captures (0.179769ms)
+✔ inventory changes survive a dependency result containing only the retained capture (0.183897ms)
 ℹ tests 7
 ℹ suites 0
 ℹ pass 7
@@ -13,5 +13,5 @@ $ node --test apps/docs/visual/core.check.mjs
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 70.369407
+ℹ duration_ms 67.075156
 # exit: 0

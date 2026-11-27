@@ -20,6 +20,7 @@ files:
   - receipts/evidence/visual-check-review-fixes/sigint-red.txt
   - receipts/evidence/visual-check-review-fixes/sigint.txt
   - receipts/evidence/visual-check-review-fixes/sigterm.txt
+  - receipts/evidence/visual-check-review-fixes/vite-loader-red.txt
 depends_on: [receipts/2026-11-26--local-visual-check.md]
 supersedes: []
 gate_config: []
@@ -58,7 +59,9 @@ each preview so a Vite reload from one revision cannot interrupt the next.
 Build and render in disposable trees. HEAD is a local clone at the exact
 commit so the dependency graph can still resolve `--since` against the base.
 Ship the Vitest/Vite cache to the same disposable area, and retain only the
-reports and reusable baseline outside the checkout.
+reports and reusable baseline outside the checkout. Load the harness's ESM
+config natively: Vite's bundled loader writes a temporary module under the
+checkout's `node_modules` before `cacheDir` takes effect.
 
 Let the CLI parent own the runner's process group, including Storybook. On
 SIGINT or SIGTERM the parent sends SIGTERM and escalates to SIGKILL after two
@@ -81,19 +84,26 @@ Transcripts are under `receipts/evidence/visual-check-review-fixes/`.
   records the corrected exit 1, `diff` status and ten removal rows for
   `visual-regression-choice-controls--snapshot-selection`.
 - `isolation-red.txt`: with the scope fix alone, 132 existing Argus build-output
-  mtimes changed. `isolation.txt` shows a clean checkout and all 132 existing
-  output mtimes unchanged after the same comparison.
+  mtimes changed. On `cd2b38c`, `vite-loader-red.txt` shows zero Argus output
+  changes but two changed ignored paths, including `node_modules/.vite-temp`;
+  the ignored Git status alone did not reflect the write. `isolation.txt`
+  compares `git status --ignored --porcelain -z` and recursively snapshots
+  ignored file and directory mtimes (including both docs dependency trees)
+  alongside the existing Argus build output check. After 20 comparisons,
+  ignored status was unchanged and none of the 25,796 ignored paths or 132
+  build output mtimes changed.
 - `sigint-red.txt`: before the shutdown fix, the runner or preview was still
-  active after the five-second test bound. `sigint.txt` and `sigterm.txt` show
-  signal exit codes 130 and 143 and a free port within five seconds.
+  active after the five-second bound. `sigint.txt` and `sigterm.txt` show
+  normal exits with codes 130 and 143 and a free port within five seconds.
 - `pixels.txt`: a no-op and exact revert passed with empty scope. Shifting Badge
   by one CSS pixel failed and named the Status Indicators family in both cold
   and warm runs (100 comparisons each; 100 cold base renders, zero warm).
   The Core diff contained 35,289 changed pixels, visually confined to the
-  Badge specimens. Base/head/diff PNGs were retained outside Git. The
-  incidental disposable branch label in the revert output is redacted.
+  Badge specimens. Base/head/diff PNGs were retained outside Git.
 - `logic.txt`: seven focused tests passed, including independent Chromium and
   font-hash cache-key changes.
+- Each red transcript records `git rev-parse HEAD` before and after committing
+  the disposable story fixture, so the source and executed revisions are explicit.
 
 ## Accepted risks
 
@@ -113,4 +123,5 @@ outside this change.
 
 Check the cold and warm inventory paths separately. Verify that SIGINT/SIGTERM
 stop only the owned process group and that the cache guard rejects a location
-inside the contributor checkout.
+inside the contributor checkout. Use the ignored-path isolation comparison,
+not plain Git status, to verify the config loader leaves the checkout alone.

@@ -1,5 +1,6 @@
 """Run visual-check controls in a disposable clone, never in the checkout."""
 
+import argparse
 import json
 import os
 from pathlib import Path
@@ -7,8 +8,8 @@ import re
 import shutil
 import signal
 import socket
+import stat
 import subprocess
-import sys
 from tempfile import TemporaryDirectory
 import time
 
@@ -91,6 +92,48 @@ def output_mtimes(root):
             for output in outputs for path in [output, *output.rglob("*")]}
 
 
+def checkout_snapshot(root):
+    status = run(root, "git", "status", "--ignored", "--porcelain", "-z", capture_output=True)
+    mtimes = {}
+
+    def visit(path):
+        info = path.lstat()
+        mtimes[path.relative_to(root)] = info.st_mtime_ns
+        # Do not follow pnpm links. Directory mtimes reveal temporary files
+        # that are created and removed between snapshots.
+        if stat.S_ISDIR(info.st_mode):
+            for child in path.iterdir():
+                visit(child)
+
+    entries = status.rstrip("\0").split("\0")
+    if not status or any(not entry.startswith("!! ") for entry in entries):
+        raise SystemExit("Expected a clean fixture with ignored dependencies and outputs")
+    for entry in entries:
+        visit(root / entry[3:])
+    for dependency in ("apps/docs/visual/node_modules", "apps/docs/node_modules"):
+        if not any(Path(dependency) in path.parents for path in mtimes):
+            raise SystemExit(f"Snapshot did not cover {dependency}")
+    return status, mtimes
+
+
+def assert_checkout_unchanged(root, before, outputs):
+    after_outputs = output_mtimes(root)
+    status, mtimes = checkout_snapshot(root)
+    old_status, old_mtimes = before
+    changed = sorted(path for path in old_mtimes.keys() | mtimes.keys()
+                     if old_mtimes.get(path) != mtimes.get(path))
+    changed_outputs = sum(outputs.get(path) != after_outputs.get(path)
+                          for path in outputs.keys() | after_outputs.keys())
+    if old_status != status or changed or changed_outputs:
+        print(f"Visual check wrote to the checkout; ignored status changed: {old_status != status}; "
+              f"{len(changed)} ignored paths changed; {changed_outputs} output mtimes changed.")
+        for path in changed[:8]:
+            print(f"  {path}")
+        raise SystemExit(1)
+    print(f"Checkout clean; ignored status unchanged; zero added, removed or changed paths "
+          f"({len(mtimes)} ignored paths and {len(outputs)} build output mtimes checked).")
+
+
 def listening():
     with socket.socket() as sock:
         sock.settimeout(0.1)
@@ -140,8 +183,9 @@ def interrupt(root, base, signum, log):
             os.killpg(check.pid, signum)
             if not wait_for(lambda: not listening() and check.poll() is not None, 5):
                 raise SystemExit(f"Port 6106 or runner still active 5s after {signum.name}")
-            if check.returncode not in {128 + signum, -signum}:
-                raise SystemExit(f"Unexpected {signum.name} exit {check.returncode}")
+            if check.returncode != 128 + signum:
+                raise SystemExit(f"Expected a supervised {signum.name} exit {128 + signum}; "
+                                 f"runner exited {check.returncode}")
             print(f"{signum.name}: port 6106 free and runner exited {check.returncode} "
                   f"after {time.monotonic() - start:.2f}s (bound 5s).")
         finally:
@@ -153,15 +197,22 @@ def interrupt(root, base, signum, log):
 
 
 def main():
-    mode = sys.argv[1]
-    if mode not in {"removed", "isolation", "SIGINT", "SIGTERM", "pixels"}:
-        raise SystemExit("Expected removed, isolation, SIGINT, SIGTERM or pixels")
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("mode", choices=["removed", "isolation", "SIGINT", "SIGTERM", "pixels"])
+    parser.add_argument("--revision", help="Exact source commit for a historical control")
+    args = parser.parse_args()
+    mode = args.mode
+    if args.revision and not re.fullmatch(r"[0-9a-f]{40}", args.revision):
+        parser.error("--revision requires a full commit SHA")
     with TemporaryDirectory(prefix="cypher-visual-probe-") as temp:
         root = Path(temp) / "checkout"
         run(Path.cwd(), "git", "clone", "--quiet", "--shared", "--no-tags", ".", str(root))
+        if args.revision:
+            run(root, "git", "switch", "--quiet", "--detach", args.revision)
         base = run(root, "git", "rev-parse", "HEAD", capture_output=True).strip()
-        for args in [("install",), ("--dir", "apps/docs/visual", "--ignore-workspace", "install")]:
-            run(root, "pnpm", *args, "--frozen-lockfile", "--offline", capture_output=True)
+        print(f"Source HEAD: {base}")
+        for install in [("install",), ("--dir", "apps/docs/visual", "--ignore-workspace", "install")]:
+            run(root, "pnpm", *install, "--frozen-lockfile", "--offline", capture_output=True)
         os.environ.setdefault("PLAYWRIGHT_BROWSERS_PATH", str(Path.home() / ".cache/ms-playwright"))
         os.environ["XDG_CACHE_HOME"] = str(Path(temp) / "cache")
         if mode == "pixels":
@@ -169,14 +220,15 @@ def main():
             return
         removed(root)
         run(root, "git", "commit", "--quiet", "-am", "test: plants the visual control")
+        print("Comparison HEAD:", run(root, "git", "rev-parse", "HEAD", capture_output=True).strip())
         if mode.startswith("SIG"):
             interrupt(root, base, signal.Signals[mode], Path(temp) / "interrupt.log")
             return
-        before = {}
+        snapshot = None
         if mode == "isolation":
             run(root, "pnpm", "--filter", "@butshouldwe/argus", "--filter", "@butshouldwe/argus-base",
                 "build", capture_output=True)
-            before = output_mtimes(root)
+            snapshot = (checkout_snapshot(root), output_mtimes(root))
         result, report = compare(root, base)
         story = "visual-regression-choice-controls--snapshot-selection"
         hit = [row for row in report["rows"] if row["id"] == story]
@@ -185,13 +237,8 @@ def main():
                 or f"{story} / core: removed" not in result.stderr):
             raise SystemExit(f"Expected the check to fail and name removed capture {story}")
         print(f"{story} / core: removed ({len(hit)} theme rows)")
-        if mode == "isolation":
-            after = output_mtimes(root)
-            if run(root, "git", "status", "--porcelain", capture_output=True) or before != after:
-                changed = sorted(path for path in before.keys() | after.keys()
-                                 if before.get(path) != after.get(path))
-                raise SystemExit(f"Visual check wrote to the checkout; {len(changed)} output mtimes changed")
-            print(f"Checkout status empty; {len(before)} existing output mtimes unchanged.")
+        if snapshot is not None:
+            assert_checkout_unchanged(root, *snapshot)
 
 
 if __name__ == "__main__":

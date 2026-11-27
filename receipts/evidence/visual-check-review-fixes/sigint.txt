@@ -1,3 +1,5 @@
 $ python3 apps/docs/visual/probe.py SIGINT
+Source HEAD: 692e790ee60de10d2f789756ca4d77a124ff1451
+Comparison HEAD: ea85b595b87b27c1682f711a6a156f2da17c10f8
 SIGINT: port 6106 free and runner exited 130 after 0.30s (bound 5s).
 # exit: 0

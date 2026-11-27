@@ -46,12 +46,17 @@ async function stopGroup(pid) {
 
 async function runVitest(env) {
   // This parent owns the preview's process group, even if Vitest exits on a signal.
-  const child = spawn('pnpm', ['--ignore-workspace', 'exec', 'vitest', 'run'], {
-    cwd: harness,
-    detached: true,
-    env,
-    stdio: 'inherit',
-  });
+  // Vite's bundled config loader writes beside the config before cacheDir applies.
+  const child = spawn(
+    'pnpm',
+    ['--ignore-workspace', 'exec', 'vitest', 'run', '--configLoader', 'native'],
+    {
+      cwd: harness,
+      detached: true,
+      env,
+      stdio: 'inherit',
+    },
+  );
   let interrupted;
   let shutdown;
   const onSignal = (signal) => {
