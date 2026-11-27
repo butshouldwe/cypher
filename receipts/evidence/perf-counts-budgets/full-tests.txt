@@ -1,0 +1,11 @@
+$ out=$(mktemp); trap 'rm -f "$out"' EXIT; pnpm test --force --concurrency=1 >"$out" 2>&1; rc=$?; if test "$rc" -eq 0; then rg "Test Files +[0-9]+ passed|Tests +[0-9]+ passed|Tasks:.*successful" "$out" && rg -q "hot-components.test.tsx .*11 tests" "$out" || exit 2; else rg "FAIL|Error|Tests|Test Files" "$out"; fi; exit "$rc"
+@butshouldwe/argus-base:test:  Test Files  18 passed (18)
+@butshouldwe/argus-base:test:       Tests  261 passed (261)
+@butshouldwe/argus:test:  Test Files  16 passed (16)
+@butshouldwe/argus:test:       Tests  154 passed (154)
+@butshouldwe/cypher:test:  Test Files  165 passed (165)
+@butshouldwe/cypher:test:       Tests  2408 passed (2408)
+@cypher/docs:test:  Test Files  2 passed (2)
+@cypher/docs:test:       Tests  2 passed (2)
+ Tasks:    12 successful, 12 total
+# exit: 0

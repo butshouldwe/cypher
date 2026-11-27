@@ -1,0 +1,29 @@
+$ out=$(mktemp); trap 'rm -f "$out"' EXIT; for cmd in "pnpm lint" "pnpm format:check" "pnpm typecheck" "pnpm publish:check" "pnpm -C apps/docs build"; do printf "Running %s\n" "$cmd"; bash -c "$cmd" >"$out" 2>&1 || { rg -i "error|fail" "$out"; exit 1; }; rg "Found [0-9]+ warnings|All matched files|Tasks:.*successful|Storybook build complete|Storybook built|built in|Output directory" "$out" | perl -pe 's{(Output directory).*}{$1 written}' || :; done
+Running pnpm lint
+argus-demo:lint: Found 0 warnings and 0 errors.
+argus-base-demo:lint: Found 0 warnings and 0 errors.
+@butshouldwe/argus:lint: Found 0 warnings and 0 errors.
+@butshouldwe/argus-base:lint: Found 8 warnings and 0 errors.
+@butshouldwe/cypher:lint: Found 199 warnings and 0 errors.
+ Tasks:    5 successful, 5 total
+Running pnpm format:check
+All matched files use the correct format.
+Running pnpm typecheck
+ Tasks:    10 successful, 10 total
+Running pnpm publish:check
+argus-base-demo:build: │  Vite ✓ built in 768ms
+argus-base-demo:build: ◇  Output directory written
+argus-base-demo:build: └  Storybook build completed successfully
+argus-demo:build: │  Vite ✓ built in 1.18s
+argus-demo:build: ◇  Output directory written
+argus-demo:build: └  Storybook build completed successfully
+@cypher/demo:build: ✓ built in 931ms
+@cypher/docs:build: │  Vite ✓ built in 3.00s
+@cypher/docs:build: ◇  Output directory written
+@cypher/docs:build: └  Storybook build completed successfully
+ Tasks:    11 successful, 11 total
+Running pnpm -C apps/docs build
+│  Vite ✓ built in 5.68s
+◇  Output directory written
+└  Storybook build completed successfully
+# exit: 0

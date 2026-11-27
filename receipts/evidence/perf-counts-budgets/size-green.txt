@@ -1,0 +1,193 @@
+$ set -e; pnpm -C packages/cypher size --json
+[WARN] Failed to replace env in config: ${GITHUB_TOKEN}
+[WARN] Failed to replace env in config: ${GITHUB_TOKEN} in .npmrc key "_authToken"
+$ size-limit --json
+[
+  {
+    "name": "Button via barrel",
+    "passed": true,
+    "size": 16610,
+    "sizeLimit": 25000
+  },
+  {
+    "name": "CommandPalette via barrel",
+    "passed": true,
+    "size": 62384,
+    "sizeLimit": 70000
+  },
+  {
+    "name": "Flowchart via barrel",
+    "passed": true,
+    "size": 38774,
+    "sizeLimit": 40000
+  },
+  {
+    "name": "ui entry",
+    "passed": true,
+    "size": 195755,
+    "sizeLimit": 216000
+  },
+  {
+    "name": "ai entry",
+    "passed": true,
+    "size": 18759,
+    "sizeLimit": 21000
+  },
+  {
+    "name": "brand entry",
+    "passed": true,
+    "size": 13369,
+    "sizeLimit": 15000
+  },
+  {
+    "name": "charts entry",
+    "passed": true,
+    "size": 41798,
+    "sizeLimit": 46000
+  },
+  {
+    "name": "diagrams entry",
+    "passed": true,
+    "size": 45815,
+    "sizeLimit": 51000
+  },
+  {
+    "name": "experimental entry",
+    "passed": true,
+    "size": 17017,
+    "sizeLimit": 19000
+  },
+  {
+    "name": "expressive entry",
+    "passed": true,
+    "size": 43726,
+    "sizeLimit": 49000
+  },
+  {
+    "name": "idle entry",
+    "passed": true,
+    "size": 23671,
+    "sizeLimit": 27000
+  },
+  {
+    "name": "layout entry",
+    "passed": true,
+    "size": 15110,
+    "sizeLimit": 17000
+  },
+  {
+    "name": "media entry",
+    "passed": true,
+    "size": 59511,
+    "sizeLimit": 66000
+  },
+  {
+    "name": "stretch entry",
+    "passed": true,
+    "size": 66204,
+    "sizeLimit": 73000
+  },
+  {
+    "name": "teaching entry",
+    "passed": true,
+    "size": 12014,
+    "sizeLimit": 14000
+  },
+  {
+    "name": "theme entry",
+    "passed": true,
+    "size": 21332,
+    "sizeLimit": 24000
+  },
+  {
+    "name": "tokens entry",
+    "passed": true,
+    "size": 21096,
+    "sizeLimit": 24000
+  },
+  {
+    "name": "text entry",
+    "passed": true,
+    "size": 12448,
+    "sizeLimit": 14000
+  },
+  {
+    "name": "providers entry",
+    "passed": true,
+    "size": 744,
+    "sizeLimit": 1000
+  },
+  {
+    "name": "reading entry",
+    "passed": true,
+    "size": 8714,
+    "sizeLimit": 10000
+  },
+  {
+    "name": "Badge via /ui",
+    "passed": true,
+    "size": 14057,
+    "sizeLimit": 14479
+  },
+  {
+    "name": "Button via /ui",
+    "passed": true,
+    "size": 16561,
+    "sizeLimit": 17058
+  },
+  {
+    "name": "CommandPalette via /ui",
+    "passed": true,
+    "size": 62440,
+    "sizeLimit": 64314
+  },
+  {
+    "name": "ErrorState via /ui",
+    "passed": true,
+    "size": 13538,
+    "sizeLimit": 13945
+  },
+  {
+    "name": "Field via /ui",
+    "passed": true,
+    "size": 13644,
+    "sizeLimit": 14054
+  },
+  {
+    "name": "PromptInput via /ai",
+    "passed": true,
+    "size": 9327,
+    "sizeLimit": 9607
+  },
+  {
+    "name": "ScrollProgress via /reading",
+    "passed": true,
+    "size": 8570,
+    "sizeLimit": 8828
+  },
+  {
+    "name": "Skeleton via /ui",
+    "passed": true,
+    "size": 13216,
+    "sizeLimit": 13613
+  },
+  {
+    "name": "StreamingText via /ai",
+    "passed": true,
+    "size": 13351,
+    "sizeLimit": 13752
+  },
+  {
+    "name": "TableOfContents via /teaching",
+    "passed": true,
+    "size": 9075,
+    "sizeLimit": 9348
+  },
+  {
+    "name": "ThinkingIndicator via /ai",
+    "passed": true,
+    "size": 13585,
+    "sizeLimit": 13993
+  }
+]
+# exit: 0
