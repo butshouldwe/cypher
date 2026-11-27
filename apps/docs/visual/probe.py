@@ -83,6 +83,36 @@ def pixel_control(root, base):
     empty_scope(root, base, "Revert")
 
 
+def stay_card_control(root, base, expect_diff):
+    story = "experimental-relax-booking--snapshot-stay-card"
+    fixture = root / "packages/cypher/src/components/experimental/experimental.stories.tsx"
+    with fixture.open("a") as source:
+        source.write("\n// Render-equivalent scope trigger.\n")
+    run(root, "git", "commit", "--quiet", "-am", "test: selects the experimental story family")
+    print("Comparison HEAD:", run(root, "git", "rev-parse", "HEAD", capture_output=True).strip())
+    print(f"Comparison base: {base}")
+    result, report = compare(root, base)
+    rows = [row for row in report["rows"] if row["id"] == story]
+    status = "diff" if expect_diff else "pass"
+    if (result.returncode != int(expect_diff) or report["status"] != status
+            or not rows or {row["theme"] for row in rows} != set(report["themes"])
+            or not all(row[side] and Path(row[side]).is_file()
+                       for row in rows for side in ("base", "head"))
+            or len(report["selected"]) >= report["eligible"]):
+        raise SystemExit(f"Expected a completed scoped pixel comparison ({status}) for {story}")
+    teaching = next(row for row in rows if row["theme"] == "teaching")
+    if expect_diff and (not teaching["pixels"] or not teaching["diff"]
+                        or not Path(teaching["diff"]).is_file()):
+        raise SystemExit("Expected a teaching-theme pixel diff for the corrected score ink")
+    print(f"{story}: base and head captured in {len(rows)} themes; "
+          f"teaching: {teaching['pixels']} changed pixels.")
+    if (images := os.environ.get("VISUAL_PROBE_IMAGES")) and expect_diff:
+        folder = Path(images)
+        folder.mkdir(parents=True, exist_ok=True)
+        for side in ("base", "head", "diff"):
+            shutil.copyfile(teaching[side], folder / f"stay-card-teaching-{side}.png")
+
+
 def output_mtimes(root):
     outputs = [root / "packages" / package / "dist" for package in ("argus", "argus-base")]
     for output in outputs:
@@ -198,12 +228,15 @@ def interrupt(root, base, signum, log):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("mode", choices=["removed", "isolation", "SIGINT", "SIGTERM", "pixels"])
+    parser.add_argument("mode", choices=["removed", "isolation", "SIGINT", "SIGTERM", "pixels", "stay"])
     parser.add_argument("--revision", help="Exact source commit for a historical control")
+    parser.add_argument("--against", help="Historical comparison base for the Stay Card pixel diff")
     args = parser.parse_args()
     mode = args.mode
-    if args.revision and not re.fullmatch(r"[0-9a-f]{40}", args.revision):
-        parser.error("--revision requires a full commit SHA")
+    if args.against and mode != "stay":
+        parser.error("--against requires stay mode")
+    if any(ref and not re.fullmatch(r"[0-9a-f]{40}", ref) for ref in (args.revision, args.against)):
+        parser.error("Expected full commit SHAs")
     with TemporaryDirectory(prefix="cypher-visual-probe-") as temp:
         root = Path(temp) / "checkout"
         run(Path.cwd(), "git", "clone", "--quiet", "--shared", "--no-tags", ".", str(root))
@@ -217,6 +250,9 @@ def main():
         os.environ["XDG_CACHE_HOME"] = str(Path(temp) / "cache")
         if mode == "pixels":
             pixel_control(root, base)
+            return
+        if mode == "stay":
+            stay_card_control(root, args.against or base, expect_diff=bool(args.against))
             return
         removed(root)
         run(root, "git", "commit", "--quiet", "-am", "test: plants the visual control")

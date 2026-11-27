@@ -27,7 +27,7 @@ export function previewPaths(paths, baseManifest, headManifest) {
 export function baseCacheKey(base, chromium, fonts) {
   // Bump the capture revision whenever screenshot settings or stabilization change.
   return createHash('sha256')
-    .update(JSON.stringify([2, base, chromium, fonts]))
+    .update(JSON.stringify([3, base, chromium, fonts]))
     .digest('hex');
 }
 

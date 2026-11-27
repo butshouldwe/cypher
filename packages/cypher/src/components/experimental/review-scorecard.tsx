@@ -39,10 +39,9 @@ export const ReviewScorecard = forwardRef<HTMLDivElement, ReviewScorecardProps>(
         {overall && (
           <div className="flex items-baseline gap-2.5">
             <span
-              className="inline-flex items-baseline gap-1 rounded-plate px-2 py-0.5 font-mono text-[1.05rem] font-semibold tabular-nums"
+              className="inline-flex items-baseline gap-1 rounded-plate px-2 py-0.5 font-mono text-[1.05rem] font-semibold text-ink tabular-nums"
               style={{
                 background: 'color-mix(in oklab, ' + band(overall.score) + ' 15%, transparent)',
-                color: band(overall.score),
               }}
             >
               {overall.score.toFixed(1)}

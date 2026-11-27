@@ -230,7 +230,13 @@ class CaptureError extends Error {
 }
 
 export async function capture(page, side, id, theme, options, path) {
-  const query = new URLSearchParams({ id, viewMode: 'story', globals: `theme:${theme}` });
+  // Pixel comparison must render the historical base even if its axe audit
+  // would fail. This only changes the addon mode for these capture pages.
+  const query = new URLSearchParams({
+    id,
+    viewMode: 'story',
+    globals: `theme:${theme};a11y.manual:!true`,
+  });
   let stage = 'navigation';
   try {
     await page.goto(`${origin}/iframe.html?${query}`);

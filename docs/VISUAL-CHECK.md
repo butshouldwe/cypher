@@ -42,6 +42,11 @@ report or incomplete run is not a pass. A capture timeout reports `status:
 "error"` with its revision side, story, theme and stage. A completed comparison
 that changed pixels instead reports `status: "diff"`.
 
+Capture pages use the Storybook accessibility addon's manual mode so the pixel
+check can render historical stories with existing accessibility violations.
+Render and play errors still fail the check. The accessibility addon retains
+its normal automatic audit in Storybook outside the capture pages.
+
 **Cache and review.** Reports and images live under
 `${XDG_CACHE_HOME:-$HOME/.cache}/cypher-visual-check`, not in Git. Base renders
 are keyed by the base commit, Chromium build, installed font files and capture

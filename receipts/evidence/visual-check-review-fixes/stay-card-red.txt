@@ -1,0 +1,8 @@
+$ python3 apps/docs/visual/probe.py stay --revision 049bc70f0346c4c275ca1a92779926c691534250
+Source HEAD: 049bc70f0346c4c275ca1a92779926c691534250
+Comparison HEAD: f048824a19f0c732cef9e01bfcb65d2132b81e30
+Comparison base: 049bc70f0346c4c275ca1a92779926c691534250
+Visual exit 1; report status error; 0 comparisons; 24 base renders; 27.4s.
+{'kind': 'capture', 'stage': 'render', 'side': 'base', 'id': 'experimental-relax-booking--snapshot-stay-card', 'theme': 'teaching', 'message': 'page.waitForFunction: Error: Story render or play failed\n    at renderReady (eval at predicate (eval at evaluate (:311:30)), <anonymous>:6:33)\n    at predicate (eval at evaluate (:311:30), <anonymous>:7:27)\n    at next (eval at evaluate (:311:30), <anonymous>:29:33)'}
+Expected a completed scoped pixel comparison (pass) for experimental-relax-booking--snapshot-stay-card
+# exit: 1
