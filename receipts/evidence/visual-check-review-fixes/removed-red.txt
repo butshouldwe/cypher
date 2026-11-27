@@ -1,0 +1,4 @@
+$ python3 apps/docs/visual/probe.py removed
+Visual exit 0; report status pass; 10 comparisons; 10 base renders.
+Expected the check to fail and name removed capture visual-regression-choice-controls--snapshot-selection
+# exit: 1

@@ -78,7 +78,7 @@ def pixel_control(root, base):
             folder.mkdir(parents=True, exist_ok=True)
             for side in ("base", "head", "diff"):
                 shutil.copyfile(hit[side], folder / f"status-indicators-core-{side}.png")
-    run(root, "git", "revert", "--quiet", "--no-edit", "HEAD")
+    run(root, "git", "revert", "--quiet", "--no-edit", "HEAD", capture_output=True)
     empty_scope(root, base, "Revert")
 
 

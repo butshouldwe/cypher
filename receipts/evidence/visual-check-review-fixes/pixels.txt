@@ -1,0 +1,13 @@
+$ python3 apps/docs/visual/probe.py pixels
+No-op: Visual check passed: empty scope (0 captures; no render inputs changed).
+Cold
+Visual exit 1; report status diff; 100 comparisons; 100 base renders; 165.3s.
+visual-regression-status-indicators--snapshot / core: 35289 diff pixels; all three PNGs present.
+Warm
+Visual exit 1; report status diff; 100 comparisons; 0 base renders; 100.6s.
+visual-regression-status-indicators--snapshot / core: 35289 diff pixels; all three PNGs present.
+[[disposable branch redacted] 08a079a] Revert "test: plants a one-pixel Badge shift"
+ Date: Fri Nov 27 16:07:35 2026 -0500
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+Revert: Visual check passed: empty scope (0 captures; no render inputs changed).
+# exit: 0

@@ -1,0 +1,5 @@
+$ python3 apps/docs/visual/probe.py isolation
+Visual exit 1; report status diff; 20 comparisons; 20 base renders.
+visual-regression-choice-controls--snapshot-selection / core: removed (10 theme rows)
+Visual check wrote to the checkout; 132 output mtimes changed
+# exit: 1
