@@ -33,6 +33,9 @@ export function baseCacheKey(base, chromium, fonts) {
 
 export function selectCaptures(base, head, affected) {
   return [...new Set([...Object.keys(base), ...Object.keys(head)])]
-    .filter((id) => !affected || affected.includes(id))
+    .filter(
+      (id) =>
+        !affected || affected.includes(id) || Object.hasOwn(base, id) !== Object.hasOwn(head, id),
+    )
     .sort();
 }

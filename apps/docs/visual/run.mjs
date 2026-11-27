@@ -346,6 +346,20 @@ export async function compareRevisions({ context }) {
     threshold: 0,
     rows,
   });
+  const captureHead = async () => {
+    for (const id of selected) {
+      if (!headInventory.captures[id]) continue;
+      for (const theme of headInventory.themes)
+        await capture(
+          page,
+          'head',
+          id,
+          theme,
+          headInventory.captures[id],
+          imagePath(output, id, theme),
+        );
+    }
+  };
   try {
     buildDependencies(root);
     await withStorybook(root, join(output, 'storybook-head.log'), async (cwd) => {
@@ -354,22 +368,12 @@ export async function compareRevisions({ context }) {
       baseInventory = existsSync(capturesPath)
         ? JSON.parse(await readFile(capturesPath, 'utf8'))
         : null;
-      selected = selectCaptures(baseInventory?.captures ?? {}, headInventory.captures, affected);
-      themes = [...new Set([...headInventory.themes, ...(baseInventory?.themes ?? [])])];
-      for (const id of selected) {
-        for (const theme of headInventory.themes) {
-          if (headInventory.captures[id])
-            await capture(
-              page,
-              'head',
-              id,
-              theme,
-              headInventory.captures[id],
-              imagePath(output, id, theme),
-            );
-        }
-      }
+      if (!baseInventory) return;
+      selected = selectCaptures(baseInventory.captures, headInventory.captures, affected);
+      themes = [...new Set([...headInventory.themes, ...baseInventory.themes])];
+      await captureHead();
     });
+    const headNeedsCapture = !baseInventory;
     const needsBase = () =>
       !baseInventory ||
       selected.some(
@@ -412,6 +416,9 @@ export async function compareRevisions({ context }) {
         await rename(pending, capturesPath);
       });
     }
+    // With no cached base inventory, the full scope is only known after both previews.
+    if (headNeedsCapture)
+      await withStorybook(root, join(output, 'storybook-head-capture.log'), captureHead);
     for (const id of selected) {
       for (const theme of themes) {
         const basePath =
