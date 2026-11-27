@@ -317,8 +317,17 @@ export async function compareRevisions({ context }) {
     timezoneId: 'UTC',
   });
   await session.addInitScript(watchStoryCompletion);
-  const page = await session.newPage();
-  page.setDefaultTimeout(25_000);
+  // A preview's HMR client must not reconnect when the next revision takes the port.
+  const withPreview = (tree, log, visit) =>
+    withStorybook(tree, join(output, log), async (cwd) => {
+      const page = await session.newPage();
+      page.setDefaultTimeout(25_000);
+      try {
+        return await visit(page, cwd);
+      } finally {
+        await page.close();
+      }
+    });
   const headTree = join(tools, 'head');
   let headInventory;
   let baseInventory;
@@ -341,7 +350,7 @@ export async function compareRevisions({ context }) {
     threshold: 0,
     rows,
   });
-  const captureHead = async () => {
+  const captureHead = async (page) => {
     for (const id of selected) {
       if (!headInventory.captures[id]) continue;
       for (const theme of headInventory.themes)
@@ -372,7 +381,7 @@ export async function compareRevisions({ context }) {
     run(headTree, 'git', 'checkout', '--quiet', '--detach', head);
     run(headTree, 'pnpm', 'install', '--frozen-lockfile');
     buildDependencies(headTree);
-    await withStorybook(headTree, join(output, 'storybook-head.log'), async (cwd) => {
+    await withPreview(headTree, 'storybook-head.log', async (page, cwd) => {
       affected = affectedStories(cwd, base, changed);
       headInventory = await inventory(page);
       baseInventory = existsSync(capturesPath)
@@ -381,7 +390,7 @@ export async function compareRevisions({ context }) {
       if (!baseInventory) return;
       selected = selectCaptures(baseInventory.captures, headInventory.captures, affected);
       themes = [...new Set([...headInventory.themes, ...baseInventory.themes])];
-      await captureHead();
+      await captureHead(page);
     });
     const headNeedsCapture = !baseInventory;
     const needsBase = () =>
@@ -402,7 +411,7 @@ export async function compareRevisions({ context }) {
       }
       run(baseTree, 'pnpm', 'install', '--frozen-lockfile');
       buildDependencies(baseTree);
-      await withStorybook(baseTree, join(output, 'storybook-base.log'), async () => {
+      await withPreview(baseTree, 'storybook-base.log', async (page) => {
         baseInventory ??= await inventory(page);
         selected = selectCaptures(baseInventory.captures, headInventory.captures, affected);
         themes = [...new Set([...headInventory.themes, ...baseInventory.themes])];
@@ -427,8 +436,7 @@ export async function compareRevisions({ context }) {
       });
     }
     // With no cached base inventory, the full scope is only known after both previews.
-    if (headNeedsCapture)
-      await withStorybook(headTree, join(output, 'storybook-head-capture.log'), captureHead);
+    if (headNeedsCapture) await withPreview(headTree, 'storybook-head-capture.log', captureHead);
     for (const id of selected) {
       for (const theme of themes) {
         const basePath =

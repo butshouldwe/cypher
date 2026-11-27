@@ -4,6 +4,7 @@ import json
 import os
 from pathlib import Path
 import re
+import shutil
 import signal
 import socket
 import subprocess
@@ -30,6 +31,7 @@ def removed(root):
 
 def compare(root, base):
     command = ["pnpm", "run", "visual:check", "--base", base]
+    start = time.monotonic()
     result = subprocess.run(command, cwd=root, capture_output=True, text=True, timeout=900)
     match = re.search(r"^Visual check report: (.*)$", result.stdout, re.M)
     if not match:
@@ -37,10 +39,47 @@ def compare(root, base):
         raise SystemExit("Visual check did not write a report")
     report = json.loads(Path(match[1]).read_text())
     print(f"Visual exit {result.returncode}; report status {report['status']}; "
-          f"{len(report['rows'])} comparisons; {report['misses']} base renders.")
+          f"{len(report['rows'])} comparisons; {report['misses']} base renders; "
+          f"{time.monotonic() - start:.1f}s.")
     if report["status"] == "error":
         print(report["error"])
     return result, report
+
+
+def empty_scope(root, base, label):
+    result = run(root, "pnpm", "run", "visual:check", "--base", base, capture_output=True)
+    expected = "Visual check passed: empty scope (0 captures; no render inputs changed)."
+    if expected not in result or "Visual check report:" in result:
+        raise SystemExit(f"{label} did not pass with empty scope")
+    print(f"{label}: {expected}")
+
+
+def pixel_control(root, base):
+    run(root, "git", "commit", "--quiet", "--allow-empty", "-m", "test: no-op control")
+    empty_scope(root, base, "No-op")
+    edit(root / "packages/cypher/src/components/ui/badge.tsx",
+         "className={cn(slots.root(), className)} {...props}>",
+         "className={cn(slots.root(), className)} style={{ translate: '1px' }} {...props}>")
+    run(root, "git", "commit", "--quiet", "-am", "test: plants a one-pixel Badge shift")
+    for label in ("Cold", "Warm"):
+        print(label)
+        result, report = compare(root, base)
+        story = "visual-regression-status-indicators--snapshot"
+        hit = next((row for row in report["rows"] if row["id"] == story and row["theme"] == "core"), {})
+        if (result.returncode != 1 or report["status"] != "diff" or not hit.get("pixels")
+                or f"{story} / core:" not in result.stderr
+                or not all(hit.get(side) and Path(hit[side]).is_file() for side in ("base", "head", "diff"))
+                or not (report["misses"] > 0 if label == "Cold" else report["misses"] == 0)
+                or len(report["selected"]) >= report["eligible"]):
+            raise SystemExit("Expected a scoped pixel failure naming the Status Indicators family")
+        print(f"{story} / core: {hit['pixels']} diff pixels; all three PNGs present.")
+        if label == "Cold" and (images := os.environ.get("VISUAL_PROBE_IMAGES")):
+            folder = Path(images)
+            folder.mkdir(parents=True, exist_ok=True)
+            for side in ("base", "head", "diff"):
+                shutil.copyfile(hit[side], folder / f"status-indicators-core-{side}.png")
+    run(root, "git", "revert", "--quiet", "--no-edit", "HEAD")
+    empty_scope(root, base, "Revert")
 
 
 def output_mtimes(root):
@@ -115,8 +154,8 @@ def interrupt(root, base, signum, log):
 
 def main():
     mode = sys.argv[1]
-    if mode not in {"removed", "isolation", "SIGINT", "SIGTERM"}:
-        raise SystemExit("Expected removed, isolation, SIGINT or SIGTERM")
+    if mode not in {"removed", "isolation", "SIGINT", "SIGTERM", "pixels"}:
+        raise SystemExit("Expected removed, isolation, SIGINT, SIGTERM or pixels")
     with TemporaryDirectory(prefix="cypher-visual-probe-") as temp:
         root = Path(temp) / "checkout"
         run(Path.cwd(), "git", "clone", "--quiet", "--shared", "--no-tags", ".", str(root))
@@ -125,6 +164,9 @@ def main():
             run(root, "pnpm", *args, "--frozen-lockfile", "--offline", capture_output=True)
         os.environ.setdefault("PLAYWRIGHT_BROWSERS_PATH", str(Path.home() / ".cache/ms-playwright"))
         os.environ["XDG_CACHE_HOME"] = str(Path(temp) / "cache")
+        if mode == "pixels":
+            pixel_control(root, base)
+            return
         removed(root)
         run(root, "git", "commit", "--quiet", "-am", "test: plants the visual control")
         if mode.startswith("SIG"):
