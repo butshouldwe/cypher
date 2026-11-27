@@ -54,6 +54,13 @@ Every `var(` opening is checked for a complete, fallback-free `--cy-*` call
 before whole and embedded uses take their distinct paths. The same-theme
 target and slot checks still apply. None of today's theme values uses a fallback.
 
+Review round 2 checks every decoded JSON string in a theme before classifying
+references. It rejects backslashes and both CSS comment delimiters in prose,
+nested objects and array elements as well as CSS-valued slots. The diagnostic
+names the file, path and rule. The checker does not remove comments or decode
+CSS escapes: rejecting all three literal sequences keeps the reference rules
+applicable without interpreting additional CSS syntax.
+
 ## Invariants
 
 - All source themes satisfy the checked-in contract without generation or a
@@ -126,6 +133,31 @@ target and slot checks still apply. None of today's theme values uses a fallback
   Full visual verification remains incomplete. Raw gate logs and captures
   are in the round 1 handoff bundle.
 
+### Review round 2
+
+- Enumerating decoded JSON string leaves across `themes/*/tokens.json` found
+  3,668 strings in 24 files and zero instances of the three banned sequences.
+  Both checkers accepted all 24 files. Generation left the tree unchanged.
+- Against the reviewed `cb15ed33a789da0ff9ad80a0f6ea5a270c7bbd27` checker,
+  the nine new controls failed because it accepted their fixtures. All 30
+  tests passed with the fix; the invalid cases assert the exact diagnostic
+  before restoring and checking the original file. See
+  [controls.txt](evidence/theme-token-contract/controls.txt).
+- A separate probe inserted each prohibited sequence at every position in a
+  representative prose string and checked that the marker diagnostic takes
+  precedence over an invalid reference. All 22 generated fixtures were
+  rejected by name and passed after restoration.
+- Frozen install, lint, formatting, types, workspace tests, size,
+  publish check, build, token generation, the contract check, and the npm
+  release regression tests exited 0. The pack dry run listed 1,374 files
+  (+25 vs. main), 1,415,965 compressed bytes (+33,288 vs. main, +199 vs.
+  round 1), and 4,459,455 unpacked bytes (+190,119 vs. main, +384 vs. round 1).
+- At `f1e0bee4d8b1510a881b8ea525639c2b90925950`, the visual command against the
+  same base exited 1 at `experimental-relax-booking--snapshot-stay-card` /
+  `teaching`, the render failure previously reproduced on clean main. All
+  64 completed pairs against the clean-main captures were pixel-identical.
+  The round 2 handoff bundle contains the report, captures and gate logs.
+
 ## Accepted risks
 
 This is a source token shape and reference-existence check, not a parser for
@@ -134,6 +166,8 @@ composite shadows and backgrounds beyond the reference rules. The Markdown
 reader supports the single Fields table, not general Markdown tables.
 `oklch()` remains outside this color contract.
 The existing visual failure prevented comparison of the remaining captures.
+The marker rule deliberately excludes these strings even in prose; it is
+not a claim that the checker recognizes arbitrary CSS syntax.
 
 ## Confidence
 
@@ -148,3 +182,6 @@ emitter movement. Check the existing job still requires successful validation.
 For round 1, check that an unquoted or indented row cannot be skipped, that a
 second table is rejected, and that an invalid `var()` call cannot reach the
 whole-or-embedded slot check as a valid reference.
+For round 2, confirm the scan sees decoded strings before reference
+classification, including prose and array elements, and that the corpus check
+shows no existing value needs to change.
