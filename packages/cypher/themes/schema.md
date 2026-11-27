@@ -1,0 +1,233 @@
+# Cypher theme token contract
+
+Each `themes/<id>/tokens.json` is one theme. This contract describes the 24
+existing themes. Objects allow only their listed keys. Required keys are
+required wherever their containing object appears; counts describe the source
+snapshot, not a fixed theme count. Array lengths are not fixed by this contract.
+
+## Color and references
+
+A **color** is a JSON string containing six-digit hex (`#rrggbb`) or
+comma-separated `rgba(r, g, b, a)` with numeric channels. Among the 24 themes,
+762 color values use hex and 126 use `rgba()` outside the reference-capable
+slots. `oklch()` is not accepted today; whether to add it remains open for
+the J12 theme workshop, not a decision made by this contract.
+
+A **color or reference** also accepts a whole `var(--cy-*)` pointing at another
+CSS token emitted from a field in the same theme. The reference-capable color
+fields are listed separately below. Five of the diagram colors have their own
+CSS properties; the export background is metadata. All seven slots use a
+reference in 24/24 themes.
+
+A **CSS string with embedded references** can use `var(--cy-*)` as part of
+its value, not in place of the whole value. `shadow.focusRing` uses embedded
+references in 24/24 themes and `texture.image` in 11/24. A **font family or
+reference** is a font stack string or a whole `var(--cy-*)`; both diagram font
+family slots use references in 24/24 themes. References must name a token
+emitted from the same theme's fields; `var(--cy-*)` is not accepted in other
+rows.
+
+## Fields
+
+The table is the machine-readable source for field paths, presence and types:
+`check:theme-tokens` reads it directly. Dot notation names an object key;
+`[]` names an array element. A count for an array element or its properties
+counts elements, not files. For example, 22 themes have two web fonts and two
+have one, for 46 font entries total.
+
+| Key path | Presence | Type | Observed | Meaning |
+| --- | --- | --- | --- | --- |
+| `$schema` | Required | schema link | 24 | Relative link to this contract (`../schema.md`). |
+| `id` | Required | theme ID | 24 | Machine identifier; matches the theme directory. |
+| `name` | Required | string | 24 | Human-readable theme name. |
+| `tier` | Optional | experimental tier | 14 | Experimental theme marker; omission means stable. |
+| `physics` | Required | string | 24 | Metaphor that defines the theme's world. |
+| `note` | Required | string | 24 | Design rationale and provenance. |
+| `color` | Required | object | 24 | Semantic palette. |
+| `color.surface` | Required | object | 24 | Surface and background roles. |
+| `color.surface.canvas` | Required | color | 24 | Page background. |
+| `color.surface.paper` | Required | color | 24 | Default content surface. |
+| `color.surface.paperRaised` | Required | color | 24 | Raised content surface. |
+| `color.surface.pressed` | Required | color | 24 | Pressed or recessed surface. |
+| `color.ink` | Required | object | 24 | Text and foreground roles. |
+| `color.ink.default` | Required | color | 24 | Primary ink. |
+| `color.ink.soft` | Required | color | 24 | Secondary ink. |
+| `color.ink.muted` | Required | color | 24 | De-emphasized ink. |
+| `color.ink.faint` | Required | color | 24 | Quietest ink. |
+| `color.line` | Required | object | 24 | Stroke and divider roles. |
+| `color.line.default` | Required | color | 24 | Default border or divider. |
+| `color.line.strong` | Required | color | 24 | Emphasized border or divider. |
+| `color.line.grid` | Required | color | 24 | Subtle grid line. |
+| `color.accent` | Required | object | 24 | Accent palette. |
+| `color.accent.default` | Required | color | 24 | Primary accent. |
+| `color.accent.deep` | Required | color | 24 | Stronger accent emphasis. |
+| `color.accent.soft` | Required | color | 24 | Subtle accent wash. |
+| `color.accent.on` | Required | color | 24 | Foreground on the primary accent. |
+| `color.state` | Required | object | 24 | Feedback colors. |
+| `color.state.flag` | Required | color | 24 | Flag or negative feedback. |
+| `color.state.affirm` | Required | color | 24 | Affirmative feedback. |
+| `color.status` | Required | object | 24 | Decision status colors. |
+| `color.status.accepted` | Required | color | 24 | Accepted decision. |
+| `color.status.proposed` | Required | color | 24 | Proposed decision. |
+| `color.status.superseded` | Required | color | 24 | Superseded decision. |
+| `color.status.rejected` | Required | color | 24 | Rejected decision. |
+| `color.code` | Required | object | 24 | Code and syntax highlighting palette. |
+| `color.code.bg` | Required | color | 24 | Code background. |
+| `color.code.fg` | Required | color | 24 | Default code foreground. |
+| `color.code.key` | Required | color | 24 | Property or mapping key. |
+| `color.code.string` | Required | color | 24 | String literal. |
+| `color.code.comment` | Required | color | 24 | Comment. |
+| `color.code.keyword` | Required | color | 24 | Language keyword. |
+| `color.code.symbol` | Required | color | 24 | Symbol or punctuation. |
+| `color.code.constant` | Required | color | 24 | Constant. |
+| `color.code.fn` | Required | color | 24 | Function name. |
+| `typography` | Required | object | 24 | Font, loading, and type scale settings. |
+| `typography.families` | Required | object | 24 | CSS font stacks by role. |
+| `typography.families.display` | Required | string | 24 | Display type font stack. |
+| `typography.families.body` | Required | string | 24 | Body type font stack. |
+| `typography.families.mono` | Required | string | 24 | Monospace font stack. |
+| `typography.webFonts` | Required | array | 24 | Web font load manifest. |
+| `typography.webFonts[]` | Required | object | 46 | One web font entry. |
+| `typography.webFonts[].family` | Required | string | 46 | Web font family name. |
+| `typography.webFonts[].styles` | Required | array | 46 | Styles to load for that family. |
+| `typography.webFonts[].styles[]` | Required | string | 80 | Font style (observed `normal` or `italic`). |
+| `typography.scale` | Required | object | 24 | Typographic roles and their four CSS settings. |
+| `typography.scale.display` | Required | object | 24 | Type scale for hero and large display text. |
+| `typography.scale.display.size` | Required | string | 24 | Font size for hero and large display text. |
+| `typography.scale.display.leading` | Required | string | 24 | Line height for hero and large display text. |
+| `typography.scale.display.tracking` | Required | string | 24 | Letter spacing for hero and large display text. |
+| `typography.scale.display.weight` | Required | string | 24 | Font weight for hero and large display text. |
+| `typography.scale.headline` | Required | object | 24 | Type scale for headings. |
+| `typography.scale.headline.size` | Required | string | 24 | Font size for headings. |
+| `typography.scale.headline.leading` | Required | string | 24 | Line height for headings. |
+| `typography.scale.headline.tracking` | Required | string | 24 | Letter spacing for headings. |
+| `typography.scale.headline.weight` | Required | string | 24 | Font weight for headings. |
+| `typography.scale.title` | Required | object | 24 | Type scale for titles. |
+| `typography.scale.title.size` | Required | string | 24 | Font size for titles. |
+| `typography.scale.title.leading` | Required | string | 24 | Line height for titles. |
+| `typography.scale.title.tracking` | Required | string | 24 | Letter spacing for titles. |
+| `typography.scale.title.weight` | Required | string | 24 | Font weight for titles. |
+| `typography.scale.body` | Required | object | 24 | Type scale for running text. |
+| `typography.scale.body.size` | Required | string | 24 | Font size for running text. |
+| `typography.scale.body.leading` | Required | string | 24 | Line height for running text. |
+| `typography.scale.body.tracking` | Required | string | 24 | Letter spacing for running text. |
+| `typography.scale.body.weight` | Required | string | 24 | Font weight for running text. |
+| `typography.scale.label` | Required | object | 24 | Type scale for labels. |
+| `typography.scale.label.size` | Required | string | 24 | Font size for labels. |
+| `typography.scale.label.leading` | Required | string | 24 | Line height for labels. |
+| `typography.scale.label.tracking` | Required | string | 24 | Letter spacing for labels. |
+| `typography.scale.label.weight` | Required | string | 24 | Font weight for labels. |
+| `typography.scale.annotation` | Required | object | 24 | Type scale for annotations. |
+| `typography.scale.annotation.size` | Required | string | 24 | Font size for annotations. |
+| `typography.scale.annotation.leading` | Required | string | 24 | Line height for annotations. |
+| `typography.scale.annotation.tracking` | Required | string | 24 | Letter spacing for annotations. |
+| `typography.scale.annotation.weight` | Required | string | 24 | Font weight for annotations. |
+| `typography.scale.meta` | Required | object | 24 | Type scale for metadata. |
+| `typography.scale.meta.size` | Required | string | 24 | Font size for metadata. |
+| `typography.scale.meta.leading` | Required | string | 24 | Line height for metadata. |
+| `typography.scale.meta.tracking` | Required | string | 24 | Letter spacing for metadata. |
+| `typography.scale.meta.weight` | Required | string | 24 | Font weight for metadata. |
+| `space` | Required | object | 24 | Layout spacing and line measures. |
+| `space.pageInline` | Required | string | 24 | Horizontal page gutter. |
+| `space.sectionBlock` | Required | string | 24 | Vertical section gutter. |
+| `space.pageMax` | Required | string | 24 | Maximum page width. |
+| `space.measure` | Required | string | 24 | Default text line measure. |
+| `space.measureEssay` | Required | string | 24 | Essay text line measure. |
+| `space.stackTight` | Required | string | 24 | Compact stack gap. |
+| `space.stack` | Required | string | 24 | Default stack gap. |
+| `space.stackLoose` | Required | string | 24 | Loose stack gap. |
+| `radius` | Required | object | 24 | Corner radii. |
+| `radius.surface` | Required | string | 24 | Surface radius. |
+| `radius.plate` | Required | string | 24 | Plate radius. |
+| `radius.control` | Required | string | 24 | Control radius. |
+| `radius.focus` | Required | string | 24 | Focus indicator radius. |
+| `border` | Required | object | 24 | Border widths. |
+| `border.hairline` | Required | string | 24 | Thin border width. |
+| `border.strong` | Required | string | 24 | Emphasized border width. |
+| `border.heavy` | Required | string | 24 | Heaviest border width. |
+| `shadow` | Required | object | 24 | Shadow values and channels. |
+| `shadow.card` | Required | string | 24 | Card shadow. |
+| `shadow.cardHover` | Required | string | 24 | Card hover shadow. |
+| `shadow.rest` | Required | string | 24 | Resting elevation shadow. |
+| `shadow.raised` | Required | string | 24 | Raised elevation shadow. |
+| `shadow.overlay` | Required | string | 24 | Overlay shadow. |
+| `shadow.popover` | Required | string | 24 | Popover shadow. |
+| `shadow.toast` | Required | string | 24 | Toast shadow. |
+| `shadow.focusRing` | Required | CSS string with embedded references | 24 | Focus-ring shadow layers, including token colors. |
+| `shadow.color` | Required | string | 24 | Comma-separated RGB channels for shadow tint, not a standalone color slot. |
+| `texture` | Required | object | 24 | Decorative surface texture. |
+| `texture.name` | Required | string | 24 | Human-readable texture name. |
+| `texture.image` | Required | CSS string with embedded references | 24 | CSS background image for the pattern, which can include token colors. |
+| `texture.size` | Required | string | 24 | CSS background size for the pattern. |
+| `motion` | Required | object | 24 | Motion character, easing, durations, and springs. |
+| `motion.metaphor` | Required | string | 24 | Prose description of movement. |
+| `motion.ease` | Required | string | 24 | Default CSS easing. |
+| `motion.easeSettle` | Required | string | 24 | CSS settling easing. |
+| `motion.durFast` | Required | string | 24 | Fast duration. |
+| `motion.durBase` | Required | string | 24 | Default duration. |
+| `motion.durSlow` | Required | string | 24 | Slow duration. |
+| `motion.easeProductive` | Required | string | 24 | CSS easing for functional interactions. |
+| `motion.easeExpressive` | Required | string | 24 | CSS easing for expressive transitions. |
+| `motion.durProductive` | Required | string | 24 | Duration for functional interactions. |
+| `motion.durExpressive` | Required | string | 24 | Duration for expressive transitions. |
+| `motion.springPop` | Required | object | 24 | Spring settings for pop motion. |
+| `motion.springPop.stiffness` | Required | number | 24 | Pop spring stiffness. |
+| `motion.springPop.damping` | Required | number | 24 | Pop spring damping. |
+| `motion.springSettle` | Required | object | 24 | Spring settings for settling motion. |
+| `motion.springSettle.stiffness` | Required | number | 24 | Settle spring stiffness. |
+| `motion.springSettle.damping` | Required | number | 24 | Settle spring damping. |
+| `diagram` | Required | object | 24 | Diagram grammar, presentation, and export settings. |
+| `diagram.grammar` | Required | string | 24 | Prose description of node and edge visual language. |
+| `diagram.nodeStroke` | Required | string | 24 | Default node stroke width. |
+| `diagram.edgeStroke` | Required | string | 24 | Default edge stroke width. |
+| `diagram.labelSize` | Required | string | 24 | Default label font size. |
+| `diagram.labelTracking` | Required | string | 24 | Label letter spacing. |
+| `diagram.node` | Required | object | 24 | Node presentation. |
+| `diagram.node.shape` | Required | string | 24 | Node silhouette. |
+| `diagram.node.borderWidth` | Required | string | 24 | Node border width. |
+| `diagram.node.fontFamily` | Required | font family or reference | 24 | CSS font stack or font token for node text. |
+| `diagram.node.fontSize` | Required | string | 24 | Font size for node text. |
+| `diagram.edge` | Required | object | 24 | Edge presentation. |
+| `diagram.edge.style` | Required | string | 24 | Edge routing or stroke style. |
+| `diagram.edge.arrowHead` | Required | string | 24 | Edge endpoint marker. |
+| `diagram.edge.animation` | Required | string | 24 | Edge animation mode. |
+| `diagram.grid` | Required | object | 24 | Diagram grid presentation. |
+| `diagram.grid.show` | Required | string | 24 | Grid pattern or `none`, not a boolean. |
+| `diagram.grid.size` | Required | string | 24 | Grid spacing. |
+| `diagram.label` | Required | object | 24 | Diagram label presentation. |
+| `diagram.label.fontFamily` | Required | font family or reference | 24 | CSS font stack or font token for label text. |
+| `diagram.label.padding` | Required | string | 24 | Label padding. |
+| `diagram.export` | Required | object | 24 | Diagram raster export settings. |
+| `diagram.export.format` | Required | string | 24 | Export file format. |
+| `diagram.export.resolution` | Required | string | 24 | Export scale represented as a string (for example, `2x`). |
+| `chart` | Required | object | 24 | Chart styling and palette. |
+| `chart.treatment` | Required | string | 24 | Prose description of the chart style. |
+| `chart.series` | Required | array | 24 | Ordered data series palette. |
+| `chart.series[]` | Required | color | 120 | Color for one series. |
+| `chart.barRadius` | Required | string | 24 | Bar corner radius. |
+| `interaction` | Required | object | 24 | Interaction feel and state styling. |
+| `interaction.density` | Required | string | 24 | Prose description of layout density. |
+| `interaction.targetMin` | Required | string | 24 | Minimum target size. |
+| `interaction.hoverLift` | Required | string | 24 | Vertical hover offset. |
+| `interaction.pressShift` | Required | string | 24 | Vertical press offset. |
+| `interaction.stateHover` | Required | color | 24 | Hover state overlay color. |
+| `interaction.statePress` | Required | color | 24 | Pressed state overlay color. |
+| `logo` | Required | object | 24 | Wordmark presentation and behavior. |
+| `logo.wordmark` | Required | string | 24 | Literal wordmark text. |
+| `logo.case` | Required | string | 24 | Wordmark capitalization treatment. |
+| `logo.qColorRole` | Required | string | 24 | Palette role for the question mark. |
+| `logo.qStyle` | Required | string | 24 | Question mark emphasis or style. |
+| `logo.behavior` | Required | string | 24 | Prose description of how the wordmark behaves. |
+| `logo.font` | Required | string | 24 | CSS font stack for the wordmark. |
+
+## Reference-capable color fields
+
+| Key path | Presence | Type | Observed | Meaning |
+| --- | --- | --- | --- | --- |
+| `diagram.node.borderColor` | Required | color or reference | 24 | Node border color. |
+| `diagram.node.backgroundColor` | Required | color or reference | 24 | Node fill color. |
+| `diagram.edge.color` | Required | color or reference | 24 | Edge stroke color. |
+| `diagram.grid.color` | Required | color or reference | 24 | Grid line color. |
+| `diagram.label.backgroundColor` | Required | color or reference | 24 | Label backing color. |
+| `diagram.export.background` | Required | color or reference | 24 | Export backing color; stored as metadata, not emitted as its own CSS property. |
+| `chart.track` | Required | color or reference | 24 | Track or trough color. |

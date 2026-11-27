@@ -18,6 +18,8 @@
     "src/tokens/themes.gen.css",
     "src/fonts.css",
     "themes/favicons",
+    "themes/schema.md",
+    "themes/*/tokens.json",
     "fonts"
   ],
   "type": "module",
@@ -116,6 +118,7 @@
   "scripts": {
     "build": "node scripts/emit-tokens.mjs && tsdown && cp src/styles.css dist/styles.css && mkdir -p dist/tokens && cp src/tokens/themes.gen.css src/tokens/tailwind-theme.gen.css dist/tokens/",
     "generate:tokens": "node scripts/emit-tokens.mjs",
+    "check:theme-tokens": "node scripts/check-theme-tokens.mjs",
     "generate:entries": "node scripts/generate-entries.ts && oxfmt src/entries package.json",
     "dev": "tsdown --watch",
     "test": "vitest run",

@@ -1,0 +1,36 @@
+$ node --test packages/cypher/scripts/check-theme-tokens.test.mjs
+Checked 24 theme token files against schema.md
+red (exit 1): architect/tokens.json: color.surface.canvas: expected hex or rgba()
+restored (exit 0): Checked 24 theme token files against schema.md
+red (exit 1): architect/tokens.json: physics: required key is missing
+restored (exit 0): Checked 24 theme token files against schema.md
+red (exit 1): architect/tokens.json: unexpected: unknown key
+restored (exit 0): Checked 24 theme token files against schema.md
+red (exit 1): architect/tokens.json: color.surface.canvas: var(--cy-*) is not allowed here
+restored (exit 0): Checked 24 theme token files against schema.md
+red (exit 1): architect/tokens.json: chart.track: unknown token reference --cy-no-such-token
+restored (exit 0): Checked 24 theme token files against schema.md
+red (exit 1): architect/tokens.json: name: expected string
+restored (exit 0): Checked 24 theme token files against schema.md
+red (exit 1): architect/tokens.json: shadow.focusRing: unknown token reference --cy-no-such-token
+restored (exit 0): Checked 24 theme token files against schema.md
+red (exit 1): architect/tokens.json: typography.webFonts[0].styles[0]: expected string
+restored (exit 0): Checked 24 theme token files against schema.md
+✔ checks every existing theme file (38.908762ms)
+✔ OKLCH color (74.168868ms)
+✔ missing required key (80.376058ms)
+✔ unknown top-level key (80.700128ms)
+✔ reference outside allowed slots (77.532225ms)
+✔ dangling color reference (77.262489ms)
+✔ wrong type (77.340355ms)
+✔ dangling embedded reference (76.581888ms)
+✔ wrong nested array item type (84.885314ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 712.122815
+# exit: 0
