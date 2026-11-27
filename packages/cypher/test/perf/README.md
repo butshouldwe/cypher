@@ -35,9 +35,15 @@ manifest; do not commit checkout names, source paths or revisions.
 
 - `pnpm test` counts React Profiler commits, including mount, for each named
   scenario in `src/perf/hot-components.test.tsx`. Mount and each interaction
-  settle separately: async `act` flushes Promise work, and fake timers drain
-  until none remain. A scenario that keeps scheduling timers fails rather
-  than reporting a partial count. The ceiling is the observed baseline with
+  settle separately. A bounded `act` loop drains timers, Vitest-tracked
+  dynamic imports and browser callback deliveries before reading the count.
+  Resize and intersection observers receive an initial entry per target;
+  media query subscribers receive one synthetic change per query object.
+  The fixture supplies no layout changes. If a scenario needs a browser
+  callback source the fixture rejects, model its delivery or move the
+  scenario to browser mode rather than ignoring the subscription. A scenario
+  that never settles fails instead of reporting a partial count. The ceiling
+  is the observed baseline with
   no extra commits allowed. Counts include work in the measured subtree;
   they do not count React render attempts that never commit.
 - `pnpm -C packages/cypher size` measures the compressed JavaScript needed for

@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { Profiler, useState, type ReactNode } from 'react';
 import { afterEach, expect, test, vi } from 'vitest';
 import { PromptInput, StreamingText, ThinkingIndicator } from '../entries/ai';
@@ -6,20 +6,31 @@ import { ScrollProgress } from '../entries/reading';
 import { TableOfContents } from '../entries/teaching';
 import { Badge, Button, CommandPalette, ErrorState, Field, Skeleton } from '../entries/ui';
 import { components } from '../../test/perf/manifest.json';
+import { installBrowserCallbacks } from '../../test/perf/browser-callbacks';
+
+let callbacks: ReturnType<typeof installBrowserCallbacks> | undefined;
+let commits = 0;
 
 async function settle(action: () => void) {
+  const browser = callbacks;
+  if (!browser) throw new Error('Browser callbacks were not installed');
   await act(async () => action());
-  // Effects from a timer-driven commit can schedule more timers after a drain.
-  for (let drain = 0; vi.getTimerCount() > 0; drain++) {
-    if (drain === 50) throw new Error('Render scenario did not settle after 50 timer drains');
+  // A commit can start new effects after act's callback returns. Require a
+  // quiet drain, including Vite's module queue, before counting commits.
+  for (let drain = 0; drain < 50; drain++) {
+    const before = commits;
     await act(async () => {
-      await vi.runAllTimersAsync();
+      browser.flush();
+      if (vi.getTimerCount() > 0) await vi.runAllTimersAsync();
+      await vi.dynamicImportSettled();
     });
+    browser.assertSupported();
+    if (commits === before && !browser.pending && vi.getTimerCount() === 0) return;
   }
+  throw new Error('Render scenario did not settle after 50 callback drains');
 }
 
 async function profile(name: string, initial: ReactNode) {
-  let commits = 0;
   const wrap = (child: ReactNode) => (
     <Profiler id={name} onRender={() => commits++}>
       {child}
@@ -35,9 +46,15 @@ async function profile(name: string, initial: ReactNode) {
 }
 
 afterEach(() => {
-  vi.useRealTimers();
-  vi.restoreAllMocks();
-  vi.unstubAllGlobals();
+  try {
+    cleanup();
+  } finally {
+    callbacks?.restore();
+    callbacks = undefined;
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
+  }
 });
 
 const scenarios = {
@@ -131,8 +148,15 @@ const scenarios = {
       { id: 'intro', label: 'Intro' },
       { id: 'details', label: 'Details' },
     ];
-    const sample = await profile('TableOfContents', <TableOfContents items={items} />);
-    // Model the bottom edge without relying on jsdom layout or observer delivery.
+    const sample = await profile(
+      'TableOfContents',
+      <>
+        <TableOfContents items={items} />
+        <h2 id="intro">Introduction</h2>
+        <h2 id="details">Article details</h2>
+      </>,
+    );
+    // Model the bottom edge without relying on jsdom layout.
     const viewport = window.innerHeight;
     vi.spyOn(document.documentElement, 'scrollHeight', 'get').mockReturnValue(viewport * 2);
     vi.stubGlobal('scrollY', viewport);
@@ -158,6 +182,8 @@ for (const { component, renderCeiling } of components) {
     const scenario = scenarios[component as keyof typeof scenarios];
     if (!scenario) throw new Error(`Missing render scenario for ${component}`);
     vi.useFakeTimers({ loopLimit: 50 });
+    callbacks = installBrowserCallbacks();
+    commits = 0;
     const count = await scenario();
     if (process.env['REPORT_RENDER_COUNTS'] === '1') console.info(`${component}: ${count}`);
     expect(count, `${component} recorded no React commits`).toBeGreaterThan(0);
