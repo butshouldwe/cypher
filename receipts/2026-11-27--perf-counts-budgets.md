@@ -8,6 +8,7 @@ files:
   - packages/cypher/package.json
   - packages/cypher/src/perf/hot-components.test.tsx
   - packages/cypher/test/perf/README.md
+  - packages/cypher/test/perf/browser-callbacks.ts
   - packages/cypher/test/perf/manifest.json
   - receipts/2026-11-27--perf-counts-budgets.md
   - receipts/evidence/perf-counts-budgets/full-tests.txt
@@ -29,6 +30,34 @@ files:
   - receipts/evidence/perf-counts-budgets/round2-size-green.txt
   - receipts/evidence/perf-counts-budgets/round2-size-red.txt
   - receipts/evidence/perf-counts-budgets/round2-visual.txt
+  - receipts/evidence/perf-counts-budgets/round3-after-clean.txt
+  - receipts/evidence/perf-counts-budgets/round3-after-import.txt
+  - receipts/evidence/perf-counts-budgets/round3-after-intersection.txt
+  - receipts/evidence/perf-counts-budgets/round3-after-media-event.txt
+  - receipts/evidence/perf-counts-budgets/round3-after-media-legacy.txt
+  - receipts/evidence/perf-counts-budgets/round3-after-media-onchange.txt
+  - receipts/evidence/perf-counts-budgets/round3-after-promise.txt
+  - receipts/evidence/perf-counts-budgets/round3-after-resize.txt
+  - receipts/evidence/perf-counts-budgets/round3-after-restored.txt
+  - receipts/evidence/perf-counts-budgets/round3-after-sync.txt
+  - receipts/evidence/perf-counts-budgets/round3-after-unsupported.txt
+  - receipts/evidence/perf-counts-budgets/round3-before-clean.txt
+  - receipts/evidence/perf-counts-budgets/round3-before-import.txt
+  - receipts/evidence/perf-counts-budgets/round3-before-intersection.txt
+  - receipts/evidence/perf-counts-budgets/round3-before-media-event.txt
+  - receipts/evidence/perf-counts-budgets/round3-before-media-legacy.txt
+  - receipts/evidence/perf-counts-budgets/round3-before-media-onchange.txt
+  - receipts/evidence/perf-counts-budgets/round3-before-resize.txt
+  - receipts/evidence/perf-counts-budgets/round3-before-restored.txt
+  - receipts/evidence/perf-counts-budgets/round3-before-unsupported.txt
+  - receipts/evidence/perf-counts-budgets/round3-full-tests.txt
+  - receipts/evidence/perf-counts-budgets/round3-preview-parity.txt
+  - receipts/evidence/perf-counts-budgets/round3-quality.txt
+  - receipts/evidence/perf-counts-budgets/round3-render-red.txt
+  - receipts/evidence/perf-counts-budgets/round3-render-repeat.txt
+  - receipts/evidence/perf-counts-budgets/round3-size-green.txt
+  - receipts/evidence/perf-counts-budgets/round3-size-red.txt
+  - receipts/evidence/perf-counts-budgets/round3-visual.txt
   - receipts/evidence/perf-counts-budgets/size-green.txt
   - receipts/evidence/perf-counts-budgets/size-red.txt
   - receipts/evidence/perf-counts-budgets/visual-base-control.txt
@@ -62,9 +91,13 @@ records the source-search recipe and exclusions. Consumer provenance is publishe
 Use React Profiler commit counts (mount included) with no headroom and
 minified Brotli JavaScript bytes with 3% headroom rounded up to a whole byte.
 Settle mount and each interaction separately before reading the live count:
-async `act` flushes Promise work; fake timers drain pending callbacks. Both
-the fake timer runner and the number of drains are bounded, so work that
-keeps scheduling timers fails instead of yielding a partial count.
+async `act` drains pending timers, Vitest-tracked dynamic imports, and browser
+callbacks until a round is quiet. Resize and intersection observers deliver an
+initial entry per target; `matchMedia` emits one synthetic preference change
+per subscribed query object. The fixture is scoped to the perf tests. It
+rejects unmodeled window and document events and unsupported callback sources
+such as `PerformanceObserver` and `requestIdleCallback`, naming the API.
+Continuously rescheduled work fails instead of yielding a partial count.
 Keep all 20 existing barrel and whole-family budgets unchanged. The existing
 GitHub Quality job already runs `pnpm test` and `pnpm -C packages/cypher size`
 on pull requests, so no workflow or package dependency changes are necessary.
@@ -73,8 +106,8 @@ on pull requests, so no workflow or package dependency changes are necessary.
 
 - Every manifest row runs a named jsdom interaction test and fails if its
   profiled subtree commits more than its measured ceiling after pending work
-  settles. A zero-commit measurement or a timer drain that cannot settle
-  also fails.
+  settles. A zero-commit measurement, a drain that cannot settle, or an
+  unsupported callback subscription detected by the fixture also fails.
   probe: `pnpm test --filter @butshouldwe/cypher -- src/perf/hot-components.test.tsx`
 - Every manifest row has a named-import limit from its built family entry.
   The size probe expects a built workspace.
@@ -96,19 +129,19 @@ The earlier test read the count before deferred commits could land. The
 reviewed ceilings at `53ee7857b5e408ddfce3ed57aebd37817fffd7e0` and the
 settled measurements at `700e6b200aec9b63f5acdf8b95be51afa5e9bb9b` are:
 
-| Component | Before settling | Settled ceiling |
-| --- | ---: | ---: |
-| Badge | 2 | 2 |
-| Button | 2 | 2 |
-| CommandPalette | 9 | 11 |
-| ErrorState | 2 | 2 |
-| Field | 2 | 2 |
-| PromptInput | 2 | 2 |
-| ScrollProgress | 1 | 1 |
-| Skeleton | 2 | 2 |
-| StreamingText | 2 | 2 |
-| TableOfContents | 2 | 2 |
-| ThinkingIndicator | 2 | 2 |
+| Component | Before settling | Before observer delivery | After observer delivery |
+| --- | ---: | ---: | ---: |
+| Badge | 2 | 2 | 2 |
+| Button | 2 | 2 | 2 |
+| CommandPalette | 9 | 11 | 11 |
+| ErrorState | 2 | 2 | 2 |
+| Field | 2 | 2 | 2 |
+| PromptInput | 2 | 2 | 2 |
+| ScrollProgress | 1 | 1 | 1 |
+| Skeleton | 2 | 2 | 2 |
+| StreamingText | 2 | 2 | 2 |
+| TableOfContents | 2 | 2 | 2 |
+| ThinkingIndicator | 2 | 2 | 2 |
 
 - `render-repeat.txt` records the original synchronous run. Ten independent
   jsdom runs at the settled ceilings recorded the exact same 11 counts each
@@ -121,6 +154,33 @@ settled measurements at `700e6b200aec9b63f5acdf8b95be51afa5e9bb9b` are:
   `Badge committed 3 times (ceiling: 2)` (`round2-after-deferred.txt`).
   The unmodified copy and the byte-restored copy both passed all 11 tests
   (`round2-after-clean.txt`, `round2-after-restored.txt`).
+
+### Browser callbacks and dynamic imports
+
+The paired `round3-before-*.txt` and `round3-after-*.txt` transcripts run
+the same Badge mutations in disposable copies of
+`0ca3f199a2117d1915b448811d45a7807f482985` and
+`fa45841cf4367e97034a847cb0b821012e2cb159` respectively. Whitespace-only
+context markers in the printed diffs are omitted. Each observer and
+dynamic-import mutation passed at two commits and failed only Badge on the
+fix with `Badge committed 3 times (ceiling: 2)`:
+
+| Control suffix | Extra update scheduled by |
+| --- | --- |
+| `resize` | Initial `ResizeObserver` delivery |
+| `intersection` | Initial `IntersectionObserver` delivery |
+| `media-event` | `MediaQueryList.addEventListener('change', …)` |
+| `media-legacy` | `MediaQueryList.addListener` |
+| `media-onchange` | `MediaQueryList.onchange` |
+| `import` | Dynamic import started from a fake timer |
+
+An `online` subscription also passed the predecessor at two commits;
+the fix refused to measure it and named `window.addEventListener(online)`
+(`round3-before-unsupported.txt`, `round3-after-unsupported.txt`). The
+Promise and synchronous update controls still failed only Badge, and the
+restored copy passed (`round3-after-promise.txt`, `round3-after-sync.txt`,
+`round3-after-restored.txt`). The 11 clean counts match the previous
+ceilings with no slack and no browser-mode migration (`round3-render-repeat.txt`).
 
 ### Original controls
 
@@ -153,6 +213,12 @@ settled measurements at `700e6b200aec9b63f5acdf8b95be51afa5e9bb9b` are:
   passed (`round2-quality.txt`). The clean size check passed all 31 limits;
   `ScrollProgress via /reading` returned to 8,570 bytes
   (`round2-size-green.txt`).
+- On `fa45841cf4367e97034a847cb0b821012e2cb159`, all 2,825 workspace tests
+  passed (2,408 Cypher tests, including the 11 scenarios). Lint, format,
+  typecheck, publish check, Storybook build and all 31 size checks passed
+  (`round3-full-tests.txt`, `round3-quality.txt`, `round3-size-green.txt`).
+  The synchronous Badge and oversized-import controls still failed at their
+  named gates (`round3-render-red.txt`, `round3-size-red.txt`).
 
 ### Visual checks
 
@@ -169,13 +235,20 @@ settled measurements at `700e6b200aec9b63f5acdf8b95be51afa5e9bb9b` are:
   completed full-inventory visual run. The review rerun in
   `round2-visual.txt` reproduced the same failure; its own 64 PNGs matched
   those from the earlier base-only control (`round2-preview-parity.txt`).
-  The follow-up to the visual harness is outside this change.
+- The exact command at `fa45841cf4367e97034a847cb0b821012e2cb159`
+  stopped on the same story and theme (`round3-visual.txt`). All 64 completed
+  capture pairs matched again (`round3-preview-parity.txt`); the Core app-shell
+  image was inspected. The follow-up to the visual harness is outside this
+  change.
 
 ## Accepted risks
 
 - Maintainer: Profiler counts committed work in each scenario's subtree, not
   aborted render attempts or a count of component-function invocations.
   Scenario counts do not measure all consuming applications' runtime paths.
+- Maintainer: The jsdom fixture does not simulate layout or a stream of
+  viewport changes. When adding a new browser callback source, provide
+  deterministic delivery for it or move that scenario to browser mode.
 - Maintainer: The local visual harness hits an inherited render error before
   the full inventory can be compared; the preview asset and partial PNG
   comparisons do not claim a green run of that harness.
@@ -184,14 +257,14 @@ settled measurements at `700e6b200aec9b63f5acdf8b95be51afa5e9bb9b` are:
 
 ## Confidence
 
-The Promise-deferred control shows the specific false pass the settle step
-closes. The synchronous render and oversized-import controls also still fail
-at their named gates. The built preview assets and completed captures match;
-the full visual inventory remains unverified. No remote CI run was triggered.
+Paired controls show that the gate now detects commits from observer callbacks
+and timer-started dynamic imports as well as Promise-deferred updates. It rejects
+the tested unsupported subscription by name. The oversized import still fails
+its named limit. The full visual inventory remains unverified. No remote CI
+run was triggered.
 
 ## Reviewer Guidance
 
-Replay the same Promise-deferred Badge change on the two pinned revisions.
-Only CommandPalette's ceiling changes after settling. Check that the manifest
-remains in Turbo's test inputs and that its call-site records and family and
-barrel size limits are unchanged by the review fix.
+Replay the paired Badge mutations on their pinned revisions. The observer
+and import repair changes no measured ceiling. Check that the manifest remains
+in Turbo's test inputs and its call-site records and size limits are unchanged.

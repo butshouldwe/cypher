@@ -1,0 +1,29 @@
+$ git rev-parse HEAD || exit 2; git diff -- packages/cypher/src/components/ui/badge.tsx || exit 2; out=$(mktemp); trap 'rm -f "$out"' EXIT; REPORT_RENDER_COUNTS=1 pnpm test --filter @butshouldwe/cypher --force --concurrency=1 --env-mode=loose -- src/perf/hot-components.test.tsx --reporter=verbose >"$out" 2>&1; rc=$?; rg "Badge:|FAIL.*R2 Badge|AssertionError: Badge committed|Cannot deliver browser callbacks|Tests +([0-9]+ failed|[0-9]+ passed)" "$out" || exit 2; exit "$rc"
+fa45841cf4367e97034a847cb0b821012e2cb159
+diff --git a/packages/cypher/src/components/ui/badge.tsx b/packages/cypher/src/components/ui/badge.tsx
+index 11d6e16..cd528cb 100644
+--- a/packages/cypher/src/components/ui/badge.tsx
++++ b/packages/cypher/src/components/ui/badge.tsx
+@@ -1,4 +1,4 @@
+-import { forwardRef, type ComponentPropsWithoutRef, type ReactNode } from 'react';
++import { useEffect, useState, forwardRef, type ComponentPropsWithoutRef, type ReactNode } from 'react';
+ import { cn } from '@/lib/cn';
+ import { badge, type BadgeVariants } from './badge.variants';
+
+@@ -43,6 +43,11 @@ export const Badge = forwardRef<HTMLSpanElement, BadgeProps>(
+     },
+     ref,
+   ) => {
++    const [, setMounted] = useState(false);
++    useEffect(() => {
++      const update = () => setMounted(true);
++      const media = matchMedia("(prefers-reduced-motion: reduce)"); media.addEventListener("change", update); return () => media.removeEventListener("change", update);
++    }, []);
+     const slots = badge({ tone, variant, interactive: onDismiss != null });
+     return (
+       <span ref={ref} className={cn(slots.root(), className)} {...props}>
+@butshouldwe/cypher:test: Badge: 3
+@butshouldwe/cypher:test:  FAIL  src/perf/hot-components.test.tsx > R2 Badge stays within its render-count ceiling
+@butshouldwe/cypher:test: AssertionError: Badge committed 3 times (ceiling: 2): expected 3 to be less than or equal to 2
+@butshouldwe/cypher:test:       Tests  1 failed | 10 passed (11)
+# exit: 1
