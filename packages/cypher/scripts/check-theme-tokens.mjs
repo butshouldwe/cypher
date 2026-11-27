@@ -8,8 +8,10 @@ const root = process.argv[2] ?? defaultRoot;
 const hex = /^#[\da-f]{6}$/i;
 const numeric = String.raw`[+-]?(?:\d+(?:\.\d+)?|\.\d+)`;
 const rgba = new RegExp(`^rgba\\(\\s*${Array(4).fill(numeric).join('\\s*,\\s*')}\\s*\\)$`, 'i');
-const colorRef = /^var\(\s*(--cy-[\w-]+)\s*\)$/i;
-const tokenRef = /var\(\s*(--cy-[\w-]+)/gi;
+const referenceCall = String.raw`var\(\s*(--cy-[\w-]+)\s*\)`;
+const wholeReference = new RegExp(`^${referenceCall}$`, 'i');
+// A bare opening is a malformed call, not a string without references.
+const referenceCalls = new RegExp(`${referenceCall}|var\\(`, 'gi');
 const types = new Set([
   'object',
   'array',
@@ -24,18 +26,57 @@ const types = new Set([
   'font family or reference',
 ]);
 
+// One unindented five-column pipe table defines the contract. Detect candidate
+// rows broadly enough that malformed rows cannot disappear into the prose.
+const looksLikeRow = (line) => line.trimStart().startsWith('|') || /\|.*\|/.test(line);
+const tableHeader = '| Key path | Presence | Type | Observed | Meaning |';
+const tableDivider = '| --- | --- | --- | --- | --- |';
+
+function contractRows(file, text) {
+  const lines = text.split(/\r?\n/);
+  const section = lines.indexOf('## Fields');
+  if (section === -1) throw new Error(`${file}: missing Fields section`);
+  const start = lines.findIndex(
+    (line, i) => i > section && (looksLikeRow(line) || /^#/.test(line)),
+  );
+  if (start === -1 || !looksLikeRow(lines[start])) {
+    throw new Error(`${file}: missing Fields table`);
+  }
+  const rowError = (i, rule) => new Error(`${file}:${i + 1}: ${rule}: ${lines[i] ?? ''}`);
+  if (lines[start].trimEnd() !== tableHeader) throw rowError(start, 'invalid Fields table header');
+  if (lines[start + 1]?.trimEnd() !== tableDivider) {
+    throw rowError(start + 1, 'invalid Fields table divider');
+  }
+  const firstBodyRow = start + 2;
+  let end = firstBodyRow;
+  while (end < lines.length && looksLikeRow(lines[end])) end += 1;
+  const outside = lines.findIndex((line, i) => (i < start || i >= end) && looksLikeRow(line));
+  if (outside !== -1) throw rowError(outside, 'table row outside the Fields table');
+  return lines.slice(firstBodyRow, end).map((row, i) => [row, firstBodyRow + i + 1]);
+}
+
 function readRows(file, text) {
   const fields = new Map([['', { type: 'object', children: new Map() }]]);
-  for (const row of text.split(/\r?\n/).filter((line) => /^\|\s*`/.test(line))) {
-    const [, key, presence, type] = row.split('|').map((part) => part.trim());
-    const path = key.slice(1, -1);
+  for (const [row, line] of contractRows(file, text)) {
+    const cells = row
+      .trimEnd()
+      .split('|')
+      .map((part) => part.trim());
+    const [open, key, presence, type, observed, meaning, close] = cells;
+    const path = key?.slice(1, -1);
     if (
+      !row.startsWith('|') ||
+      cells.length !== 7 ||
+      open !== '' ||
+      close !== '' ||
       !/^`(?:\$?\w+(?:\[\])?\.)*\$?\w+(?:\[\])?`$/.test(key) ||
       !['Required', 'Optional'].includes(presence) ||
       !types.has(type) ||
+      !/^\d+$/.test(observed) ||
+      !meaning ||
       fields.has(path)
     ) {
-      throw new Error(`${file}: invalid or repeated contract row: ${row}`);
+      throw new Error(`${file}:${line}: invalid or repeated contract row: ${row}`);
     }
     fields.set(path, { type, required: presence === 'Required', children: new Map() });
   }
@@ -100,9 +141,13 @@ function validateObject(rule, value, path, context) {
 }
 
 function validateReferences(type, value, path, { targets, fail }) {
-  const refs = [...value.matchAll(tokenRef)];
+  const refs = [...value.matchAll(referenceCalls)];
   if (!refs.length) return true;
-  const allowed = colorRef.test(value)
+  if (refs.some(([, ref]) => ref === undefined)) {
+    fail(path, 'expected var(--cy-*) without a fallback');
+    return false;
+  }
+  const allowed = wholeReference.test(value.trim())
     ? type === 'color or reference' || type === 'font family or reference'
     : type === 'CSS string with embedded references';
   if (!allowed) {
@@ -124,7 +169,10 @@ const stringRules = new Map([
   ['color', [isColor, 'expected hex or rgba()']],
   [
     'color or reference',
-    [(value) => isColor(value) || colorRef.test(value), 'expected hex, rgba() or var(--cy-*)'],
+    [
+      (value) => isColor(value) || wholeReference.test(value),
+      'expected hex, rgba() or var(--cy-*)',
+    ],
   ],
 ]);
 

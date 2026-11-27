@@ -23,14 +23,15 @@ A **CSS string with embedded references** can use `var(--cy-*)` as part of
 its value, not in place of the whole value. `shadow.focusRing` uses embedded
 references in 24/24 themes and `texture.image` in 11/24. A **font family or
 reference** is a font stack string or a whole `var(--cy-*)`; both diagram font
-family slots use references in 24/24 themes. References must name a token
-emitted from the same theme's fields; `var(--cy-*)` is not accepted in other
-rows.
+family slots use references in 24/24 themes. References must name another token
+emitted from the same theme's fields. Other `var()` names, fallbacks, and
+`var()` in rows that do not allow references are not accepted.
 
 ## Fields
 
-The table is the machine-readable source for field paths, presence and types:
-`check:theme-tokens` reads it directly. Dot notation names an object key;
+This single unindented pipe table is the machine-readable source for field
+paths, presence and types: `check:theme-tokens` reads it directly and rejects
+table rows elsewhere in this document. Dot notation names an object key;
 `[]` names an array element. A count for an array element or its properties
 counts elements, not files. For example, 22 themes have two web fonts and two
 have one, for 46 font entries total.
@@ -185,26 +186,33 @@ have one, for 46 font entries total.
 | `diagram.node` | Required | object | 24 | Node presentation. |
 | `diagram.node.shape` | Required | string | 24 | Node silhouette. |
 | `diagram.node.borderWidth` | Required | string | 24 | Node border width. |
+| `diagram.node.borderColor` | Required | color or reference | 24 | Node border color. |
+| `diagram.node.backgroundColor` | Required | color or reference | 24 | Node fill color. |
 | `diagram.node.fontFamily` | Required | font family or reference | 24 | CSS font stack or font token for node text. |
 | `diagram.node.fontSize` | Required | string | 24 | Font size for node text. |
 | `diagram.edge` | Required | object | 24 | Edge presentation. |
 | `diagram.edge.style` | Required | string | 24 | Edge routing or stroke style. |
 | `diagram.edge.arrowHead` | Required | string | 24 | Edge endpoint marker. |
 | `diagram.edge.animation` | Required | string | 24 | Edge animation mode. |
+| `diagram.edge.color` | Required | color or reference | 24 | Edge stroke color. |
 | `diagram.grid` | Required | object | 24 | Diagram grid presentation. |
 | `diagram.grid.show` | Required | string | 24 | Grid pattern or `none`, not a boolean. |
 | `diagram.grid.size` | Required | string | 24 | Grid spacing. |
+| `diagram.grid.color` | Required | color or reference | 24 | Grid line color. |
 | `diagram.label` | Required | object | 24 | Diagram label presentation. |
 | `diagram.label.fontFamily` | Required | font family or reference | 24 | CSS font stack or font token for label text. |
 | `diagram.label.padding` | Required | string | 24 | Label padding. |
+| `diagram.label.backgroundColor` | Required | color or reference | 24 | Label backing color. |
 | `diagram.export` | Required | object | 24 | Diagram raster export settings. |
 | `diagram.export.format` | Required | string | 24 | Export file format. |
 | `diagram.export.resolution` | Required | string | 24 | Export scale represented as a string (for example, `2x`). |
+| `diagram.export.background` | Required | color or reference | 24 | Export backing color; stored as metadata, not emitted as its own CSS property. |
 | `chart` | Required | object | 24 | Chart styling and palette. |
 | `chart.treatment` | Required | string | 24 | Prose description of the chart style. |
 | `chart.series` | Required | array | 24 | Ordered data series palette. |
 | `chart.series[]` | Required | color | 120 | Color for one series. |
 | `chart.barRadius` | Required | string | 24 | Bar corner radius. |
+| `chart.track` | Required | color or reference | 24 | Track or trough color. |
 | `interaction` | Required | object | 24 | Interaction feel and state styling. |
 | `interaction.density` | Required | string | 24 | Prose description of layout density. |
 | `interaction.targetMin` | Required | string | 24 | Minimum target size. |
@@ -219,15 +227,3 @@ have one, for 46 font entries total.
 | `logo.qStyle` | Required | string | 24 | Question mark emphasis or style. |
 | `logo.behavior` | Required | string | 24 | Prose description of how the wordmark behaves. |
 | `logo.font` | Required | string | 24 | CSS font stack for the wordmark. |
-
-## Reference-capable color fields
-
-| Key path | Presence | Type | Observed | Meaning |
-| --- | --- | --- | --- | --- |
-| `diagram.node.borderColor` | Required | color or reference | 24 | Node border color. |
-| `diagram.node.backgroundColor` | Required | color or reference | 24 | Node fill color. |
-| `diagram.edge.color` | Required | color or reference | 24 | Edge stroke color. |
-| `diagram.grid.color` | Required | color or reference | 24 | Grid line color. |
-| `diagram.label.backgroundColor` | Required | color or reference | 24 | Label backing color. |
-| `diagram.export.background` | Required | color or reference | 24 | Export backing color; stored as metadata, not emitted as its own CSS property. |
-| `chart.track` | Required | color or reference | 24 | Track or trough color. |

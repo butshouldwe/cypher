@@ -22,6 +22,55 @@ const count = readdirSync(themes, { withFileTypes: true }).filter(
   (entry) => entry.isDirectory() && existsSync(join(themes, entry.name, 'tokens.json')),
 ).length;
 
+test('checks every existing theme file', () => {
+  console.log(green(themes));
+});
+
+const schema = readFileSync(join(themes, 'schema.md'), 'utf8');
+const firstField = '| `$schema` | Required | schema link | 24 |';
+const requiredRow = '| mandatory | Required | string | 24 | Required field. |';
+const optionalRow = '| `extra` | Optional | string | 0 | Optional field. |';
+
+const schemaControls = [
+  ['unquoted key in the Fields table', requiredRow, 'invalid or repeated contract row'],
+  ...[' ', '   ', '    ', '\t'].map((indent) => [
+    `indented row (${JSON.stringify(indent)}) in the Fields table`,
+    `${indent}${optionalRow}`,
+    'invalid or repeated contract row',
+  ]),
+  [
+    'optional row outside the Fields table',
+    optionalRow,
+    'table row outside the Fields table',
+    true,
+  ],
+];
+
+for (const [label, row, rule, outside] of schemaControls) {
+  test(label, () => {
+    const root = mkdtempSync(join(tmpdir(), 'cypher-theme-check-'));
+    try {
+      cpSync(themes, root, { recursive: true });
+      const file = join(root, 'schema.md');
+      assert.ok(schema.includes(firstField));
+      const mutant = outside
+        ? `${schema.trimEnd()}\n\n${row}\n`
+        : schema.replace(firstField, `${row}\n${firstField}`);
+      const rowLine = mutant.split('\n').indexOf(row) + 1;
+      assert.ok(rowLine > 0);
+      writeFileSync(file, mutant);
+      const red = check(root);
+      assert.equal(red.status, 1, red.stderr || red.stdout);
+      assert.equal(red.stderr.trim(), `${file}:${rowLine}: ${rule}: ${row}`);
+      console.log(`red (exit ${red.status}): schema.md:${rowLine}: ${rule}: ${row}`);
+      writeFileSync(file, schema);
+      console.log(`restored (exit 0): ${green(root)}`);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+}
+
 function check(root) {
   const result = spawnSync(process.execPath, [checker, root], {
     encoding: 'utf8',
@@ -38,10 +87,6 @@ function green(root) {
   assert.equal(result.stdout.trim(), `Checked ${count} theme token files against schema.md`);
   return result.stdout.trim();
 }
-
-test('checks every existing theme file', () => {
-  console.log(green(themes));
-});
 
 const controls = [
   ['OKLCH color', 'color.surface.canvas', 'expected hex or rgba()', 'oklch(0.5 0.1 125)'],
@@ -67,6 +112,42 @@ const controls = [
     '0 0 0 2px var(--cy-no-such-token)',
   ],
   ['wrong nested array item type', 'typography.webFonts[0].styles[0]', 'expected string', 42],
+  [
+    'non-Cypher font reference',
+    'diagram.node.fontFamily',
+    'expected var(--cy-*) without a fallback',
+    'var(--no-such-font)',
+  ],
+  [
+    'non-Cypher reference in a plain string',
+    'motion.ease',
+    'expected var(--cy-*) without a fallback',
+    'VAR(--other)',
+  ],
+  [
+    'whole reference with a fallback',
+    'shadow.focusRing',
+    'expected var(--cy-*) without a fallback',
+    'var(--cy-shadow-card, none)',
+  ],
+  [
+    'embedded reference with a fallback after a valid reference',
+    'shadow.focusRing',
+    'expected var(--cy-*) without a fallback',
+    '0 0 0 1px var(--cy-ink), 0 0 0 2px var(--cy-shadow-card, var(--cy-ink))',
+  ],
+  [
+    'unterminated reference',
+    'shadow.focusRing',
+    'expected var(--cy-*) without a fallback',
+    '0 0 0 1px var(--cy-ink',
+  ],
+  [
+    'whole reference with surrounding whitespace in an embedded-only slot',
+    'shadow.focusRing',
+    'var(--cy-*) is not allowed here',
+    '  var( --cy-shadow-card )  ',
+  ],
 ];
 
 for (const [label, path, rule, value] of controls) {
@@ -84,7 +165,7 @@ for (const [label, path, rule, value] of controls) {
       else parent[key] = value;
       writeFileSync(file, JSON.stringify(fixture));
       const red = check(root);
-      assert.equal(red.status, 1, red.stderr);
+      assert.equal(red.status, 1, red.stderr || red.stdout);
       const diagnostic = `${file}: ${path}: ${rule}`;
       assert.equal(red.stderr.trim(), diagnostic);
       console.log(`red (exit ${red.status}): ${relative}: ${path}: ${rule}`);
