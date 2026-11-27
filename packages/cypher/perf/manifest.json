@@ -1,0 +1,115 @@
+{
+  "usageSampled": "2026-11-27",
+  "components": [
+    {
+      "component": "Badge",
+      "entry": "ui",
+      "renderCeiling": 2,
+      "sizeLimitBytes": 14479,
+      "usage": {
+        "consumers": 2,
+        "callSites": 16
+      }
+    },
+    {
+      "component": "Button",
+      "entry": "ui",
+      "renderCeiling": 2,
+      "sizeLimitBytes": 17058,
+      "usage": {
+        "consumers": 2,
+        "callSites": 34
+      }
+    },
+    {
+      "component": "CommandPalette",
+      "entry": "ui",
+      "renderCeiling": 9,
+      "sizeLimitBytes": 64314,
+      "usage": {
+        "consumers": 2,
+        "callSites": 2
+      }
+    },
+    {
+      "component": "ErrorState",
+      "entry": "ui",
+      "renderCeiling": 2,
+      "sizeLimitBytes": 13945,
+      "usage": {
+        "consumers": 3,
+        "callSites": 9
+      }
+    },
+    {
+      "component": "Field",
+      "entry": "ui",
+      "renderCeiling": 2,
+      "sizeLimitBytes": 14054,
+      "usage": {
+        "consumers": 1,
+        "callSites": 7
+      }
+    },
+    {
+      "component": "PromptInput",
+      "entry": "ai",
+      "renderCeiling": 2,
+      "sizeLimitBytes": 9607,
+      "usage": {
+        "consumers": 2,
+        "callSites": 7
+      }
+    },
+    {
+      "component": "ScrollProgress",
+      "entry": "reading",
+      "renderCeiling": 1,
+      "sizeLimitBytes": 8828,
+      "usage": {
+        "consumers": 1,
+        "callSites": 1
+      }
+    },
+    {
+      "component": "Skeleton",
+      "entry": "ui",
+      "renderCeiling": 2,
+      "sizeLimitBytes": 13613,
+      "usage": {
+        "consumers": 1,
+        "callSites": 12
+      }
+    },
+    {
+      "component": "StreamingText",
+      "entry": "ai",
+      "renderCeiling": 2,
+      "sizeLimitBytes": 13752,
+      "usage": {
+        "consumers": 2,
+        "callSites": 7
+      }
+    },
+    {
+      "component": "TableOfContents",
+      "entry": "teaching",
+      "renderCeiling": 2,
+      "sizeLimitBytes": 9348,
+      "usage": {
+        "consumers": 1,
+        "callSites": 1
+      }
+    },
+    {
+      "component": "ThinkingIndicator",
+      "entry": "ai",
+      "renderCeiling": 2,
+      "sizeLimitBytes": 13993,
+      "usage": {
+        "consumers": 2,
+        "callSites": 7
+      }
+    }
+  ]
+}

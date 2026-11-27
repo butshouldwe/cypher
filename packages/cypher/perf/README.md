@@ -1,0 +1,50 @@
+# Hot-component budgets
+
+[`manifest.json`](manifest.json) is shared by the jsdom render tests and
+Size Limit. It lives outside `src` because the inventory and its provenance
+are development inputs, not library exports or tarball contents.
+
+## Selection and provenance
+
+The 11 entries cover (1) interactive controls, feedback states and agent
+surfaces with at least seven static call sites and (2) a site-wide
+command palette and article-wide reading rail, whose shared layouts hide their
+reach from a tag count. Text, Stack and Kbd are excluded as typography, layout
+and shortcut-label primitives respectively; CitationCard, Input and
+ToolCallTimeline fall below the count threshold. This is source frequency,
+not traffic or the number of instances mounted at runtime.
+
+To refresh the inventory, run this in each application checkout that depends
+on the package. Set `rev` to the revision being measured:
+
+```sh
+git grep -nE "['\"]@butshouldwe/cypher(['\"]|/)" "$rev" -- src app apps packages
+git grep -nE "from ['\"][^'\"]*/ds['\"]" "$rev" -- app src
+# For each imported binding, with alias set to the local JSX name:
+git grep -oE "<${alias}([[:space:]/>]|$)" "$rev" -- "$file" | wc -l
+```
+
+Read the named import declarations before counting tags; do not count tests,
+stories, comments, receipts, styles or type-only imports. Follow local design
+system re-exports and wrappers to their JSX sites. Exclude vendored components
+and CSS-only use. Keep only aggregate consumer and call-site counts in the
+manifest; do not commit checkout names, source paths or revisions.
+
+## What blocks
+
+- `pnpm test` counts React Profiler commits, including mount, for each named
+  scenario in `src/perf/hot-components.test.tsx`. The ceiling is the observed
+  baseline with no extra commits allowed. Counts include work in the measured
+  subtree; they do not count React render attempts that never commit.
+- `pnpm -C packages/cypher size` measures the compressed JavaScript needed for
+  a single named import from its built family entry, externalizing React and
+  React DOM as in the existing checks. Each ceiling is measured bytes plus
+  3%, rounded up to a whole byte. The whole-family and barrel checks also run.
+- There is no duration assertion. Both commands already run as blocking steps
+  in the pull-request Quality workflow.
+
+Inspect counts with `REPORT_RENDER_COUNTS=1 pnpm -C packages/cypher exec vitest
+run src/perf/hot-components.test.tsx --reporter=verbose` (run as one line).
+Inspect exact sizes with `pnpm -C packages/cypher size --json` after building.
+If an intentional interaction changes a ceiling, explain why and repeat the
+scenario ten times; do not raise the ceiling to absorb nondeterminism.
