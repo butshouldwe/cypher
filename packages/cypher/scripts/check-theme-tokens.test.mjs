@@ -88,6 +88,8 @@ function green(root) {
   return result.stdout.trim();
 }
 
+const stringSyntaxRule = 'backslashes and CSS comment delimiters (/* and */) are not allowed';
+
 const controls = [
   ['OKLCH color', 'color.surface.canvas', 'expected hex or rgba()', 'oklch(0.5 0.1 125)'],
   ['missing required key', 'physics', 'required key is missing', undefined],
@@ -147,6 +149,45 @@ const controls = [
     'shadow.focusRing',
     'var(--cy-*) is not allowed here',
     '  var( --cy-shadow-card )  ',
+  ],
+  [
+    'comment after a whole reference',
+    'shadow.focusRing',
+    stringSyntaxRule,
+    'var(--cy-shadow-card) /* reuse */',
+  ],
+  [
+    'comment before a whole reference',
+    'shadow.focusRing',
+    stringSyntaxRule,
+    '/* reuse */ var(--cy-shadow-card)',
+  ],
+  [
+    'escaped function name in a font slot',
+    'diagram.node.fontFamily',
+    stringSyntaxRule,
+    String.raw`v\61r(--no-such-font)`,
+  ],
+  [
+    'escaped reference with a fallback',
+    'shadow.focusRing',
+    stringSyntaxRule,
+    String.raw`v\61r(--cy-shadow-card, none)`,
+  ],
+  [
+    'escaped self-reference',
+    'shadow.focusRing',
+    stringSyntaxRule,
+    String.raw`v\61r(--cy-shadow-focus-ring)`,
+  ],
+  ['backslash in prose', 'note', stringSyntaxRule, String.raw`one\two`],
+  ['standalone opening comment delimiter in prose', 'note', stringSyntaxRule, 'one /* two'],
+  ['standalone closing comment delimiter in prose', 'note', stringSyntaxRule, 'one */ two'],
+  [
+    'comment delimiter in a nested array item',
+    'typography.webFonts[0].styles[0]',
+    stringSyntaxRule,
+    'normal*/',
   ],
 ];
 

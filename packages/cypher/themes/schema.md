@@ -7,6 +7,12 @@ snapshot, not a fixed theme count. Array lengths are not fixed by this contract.
 
 ## Color and references
 
+A backslash (`\`) or either CSS comment delimiter (`/*` or `*/`) is not
+allowed anywhere in a decoded string value, including prose. None occurs in
+the 3,668 string values across the 24 source themes. The checker rejects these
+sequences before classifying references so CSS escapes and comments cannot
+bypass the reference rules; it neither decodes CSS escapes nor strips comments.
+
 A **color** is a JSON string containing six-digit hex (`#rrggbb`) or
 comma-separated `rgba(r, g, b, a)` with numeric channels. Among the 24 themes,
 762 color values use hex and 126 use `rgba()` outside the reference-capable

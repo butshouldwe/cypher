@@ -201,6 +201,23 @@ function validate(rule, value, path, context) {
   }
 }
 
+// Reject these sequences in decoded JSON strings before interpreting references.
+const forbiddenStringParts = ['\\', '/*', '*/'];
+
+function checkStringSyntax(value, path, fail) {
+  if (typeof value === 'string') {
+    if (forbiddenStringParts.some((part) => value.includes(part))) {
+      fail(path, 'backslashes and CSS comment delimiters (/* and */) are not allowed');
+    }
+  } else if (Array.isArray(value)) {
+    value.forEach((item, index) => checkStringSyntax(item, `${path}[${index}]`, fail));
+  } else if (value && typeof value === 'object') {
+    for (const [key, child] of Object.entries(value)) {
+      checkStringSyntax(child, path ? `${path}.${key}` : key, fail);
+    }
+  }
+}
+
 async function main() {
   const contract = await readContract();
   const dirs = await readdir(root, { withFileTypes: true });
@@ -226,6 +243,12 @@ async function main() {
       fail('$', `expected valid JSON (${error.message})`);
       continue;
     }
+    let invalidString = false;
+    checkStringSyntax(theme, '', (path, message) => {
+      invalidString = true;
+      fail(path, message);
+    });
+    if (invalidString) continue;
     validate(contract, theme, '', { id: dir.name, targets: referenceTargets(theme), fail });
   }
   if (!count) throw new Error(`${root}: no */tokens.json files found`);
