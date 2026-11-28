@@ -1,0 +1,44 @@
+warm-1: diff; chromium=151.0.7922.34; fonts=96da28680ed3d116e8d631a0071b44c9bb394914161d7abbfce486049e104ac7; key=1acf150387f2258ce6066b6d34964546c2a67b4c9f0a36fd0535067209c5e5cb; base=1e4e3cc2bd4bbf400412f19d4b865f20d0d99071; head=94d751d962617440822ec6a8716cc25db9c5ac93; same SHA=False; eligible=57; selected=1; themes=10; comparisons=10; base renders=0; total diff pixels=355
+visual-regression-expressive-interactions--snapshot	core	103	f9daf9aa360b12ae0c1510f21fce88c3abedd4a54ef9f557edaf762e05013e1f
+visual-regression-expressive-interactions--snapshot	cypher	43	e3e15ee3e29e5f47ec2bf3e363807b20f2e44fdcd50561c0fd4639e7b583854a
+visual-regression-expressive-interactions--snapshot	architect	0	-
+visual-regression-expressive-interactions--snapshot	hermes	29	fd9854ba04e530582ce84faa355b5a8fb2f71a5a607e4df69e1166ad9d170466
+visual-regression-expressive-interactions--snapshot	teaching	118	055a0c1618b7040e45f2b4bc5e21fc558581b583c91782db4e947fa97c69cb87
+visual-regression-expressive-interactions--snapshot	creation-engine	29	165c341ca5bb68e875bcbd2a26334de5e2e4ba35e39ff3ddf8c22fac9ec2b081
+visual-regression-expressive-interactions--snapshot	crt-rain	0	-
+visual-regression-expressive-interactions--snapshot	marble-circuit	33	6933f8c90e68fe201a1d63960953581aba6d681a65c2b568b89abb6f63851f77
+visual-regression-expressive-interactions--snapshot	bubblegum	0	-
+visual-regression-expressive-interactions--snapshot	daydream	0	-
+warm-2: diff; chromium=151.0.7922.34; fonts=96da28680ed3d116e8d631a0071b44c9bb394914161d7abbfce486049e104ac7; key=1acf150387f2258ce6066b6d34964546c2a67b4c9f0a36fd0535067209c5e5cb; base=1e4e3cc2bd4bbf400412f19d4b865f20d0d99071; head=94d751d962617440822ec6a8716cc25db9c5ac93; same SHA=False; eligible=57; selected=1; themes=10; comparisons=10; base renders=0; total diff pixels=293
+visual-regression-expressive-interactions--snapshot	core	0	-
+visual-regression-expressive-interactions--snapshot	cypher	43	e3e15ee3e29e5f47ec2bf3e363807b20f2e44fdcd50561c0fd4639e7b583854a
+visual-regression-expressive-interactions--snapshot	architect	43	0634e28464b9c1f74ba74957938356f53971e6b979b429745ac8d3a2b6e7750a
+visual-regression-expressive-interactions--snapshot	hermes	0	-
+visual-regression-expressive-interactions--snapshot	teaching	118	055a0c1618b7040e45f2b4bc5e21fc558581b583c91782db4e947fa97c69cb87
+visual-regression-expressive-interactions--snapshot	creation-engine	0	-
+visual-regression-expressive-interactions--snapshot	crt-rain	0	-
+visual-regression-expressive-interactions--snapshot	marble-circuit	0	-
+visual-regression-expressive-interactions--snapshot	bubblegum	89	2c6e79d47866b76bbbb85bc575b4314244105567c988f716b5f1a8ca0c00e396
+visual-regression-expressive-interactions--snapshot	daydream	0	-
+cold-1: diff; chromium=151.0.7922.34; fonts=96da28680ed3d116e8d631a0071b44c9bb394914161d7abbfce486049e104ac7; key=1acf150387f2258ce6066b6d34964546c2a67b4c9f0a36fd0535067209c5e5cb; base=1e4e3cc2bd4bbf400412f19d4b865f20d0d99071; head=94d751d962617440822ec6a8716cc25db9c5ac93; same SHA=False; eligible=57; selected=1; themes=10; comparisons=10; base renders=10; total diff pixels=303
+visual-regression-expressive-interactions--snapshot	core	14	3d280eb82143c110f9f41201b316aa0ca790cb2d3db0c1f6632bcb488bcf82b5
+visual-regression-expressive-interactions--snapshot	cypher	0	-
+visual-regression-expressive-interactions--snapshot	architect	43	0634e28464b9c1f74ba74957938356f53971e6b979b429745ac8d3a2b6e7750a
+visual-regression-expressive-interactions--snapshot	hermes	0	-
+visual-regression-expressive-interactions--snapshot	teaching	0	-
+visual-regression-expressive-interactions--snapshot	creation-engine	0	-
+visual-regression-expressive-interactions--snapshot	crt-rain	69	db0fdd968e55c9a1bb7a697b1588e032914bc41a941bd4b85ec47e931c822854
+visual-regression-expressive-interactions--snapshot	marble-circuit	33	6933f8c90e68fe201a1d63960953581aba6d681a65c2b568b89abb6f63851f77
+visual-regression-expressive-interactions--snapshot	bubblegum	89	2c6e79d47866b76bbbb85bc575b4314244105567c988f716b5f1a8ca0c00e396
+visual-regression-expressive-interactions--snapshot	daydream	55	e18ad0584f4cb13679f9fc094725a559ce349a6f1c5bdcef89b710bb68174455
+cold-2: diff; chromium=151.0.7922.34; fonts=96da28680ed3d116e8d631a0071b44c9bb394914161d7abbfce486049e104ac7; key=1acf150387f2258ce6066b6d34964546c2a67b4c9f0a36fd0535067209c5e5cb; base=1e4e3cc2bd4bbf400412f19d4b865f20d0d99071; head=94d751d962617440822ec6a8716cc25db9c5ac93; same SHA=False; eligible=57; selected=1; themes=10; comparisons=10; base renders=10; total diff pixels=297
+visual-regression-expressive-interactions--snapshot	core	0	-
+visual-regression-expressive-interactions--snapshot	cypher	0	-
+visual-regression-expressive-interactions--snapshot	architect	57	189fde13f8381d9c843b06c40134bebcad7f92e5a23f42d270c8ce1f0e3975d9
+visual-regression-expressive-interactions--snapshot	hermes	0	-
+visual-regression-expressive-interactions--snapshot	teaching	118	055a0c1618b7040e45f2b4bc5e21fc558581b583c91782db4e947fa97c69cb87
+visual-regression-expressive-interactions--snapshot	creation-engine	0	-
+visual-regression-expressive-interactions--snapshot	crt-rain	0	-
+visual-regression-expressive-interactions--snapshot	marble-circuit	33	6933f8c90e68fe201a1d63960953581aba6d681a65c2b568b89abb6f63851f77
+visual-regression-expressive-interactions--snapshot	bubblegum	89	2c6e79d47866b76bbbb85bc575b4314244105567c988f716b5f1a8ca0c00e396
+visual-regression-expressive-interactions--snapshot	daydream	0	-

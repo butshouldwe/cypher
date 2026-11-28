@@ -1,0 +1,12 @@
+$ python3 -B apps/docs/visual/probe.py expressive
+Source HEAD: bf3edadad756785fa6cd1ee636071456a386d979
+Expressive Interactions: cold
+Visual exit 0; report status pass; 10 comparisons; 10 base renders; 32.6s.
+visual-regression-expressive-interactions--snapshot: 0 changed pixels across 10 themes.
+Expressive Interactions: warm
+Visual exit 0; report status pass; 10 comparisons; 0 base renders; 13.9s.
+visual-regression-expressive-interactions--snapshot: 0 changed pixels across 10 themes.
+Expressive Interactions: one-pixel shift
+Visual exit 1; report status diff; 10 comparisons; 0 base renders; 18.2s.
+visual-regression-expressive-interactions--snapshot: 3935632 changed pixels across 10 themes.
+# exit: 0
