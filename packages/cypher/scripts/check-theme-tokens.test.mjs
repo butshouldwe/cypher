@@ -361,14 +361,14 @@ const emitterOutputs = new Map([
   ],
 ]);
 const scripts = fileURLToPath(new URL('./', import.meta.url));
-const invalidOutput = /NaN|undefined|\[object/;
+const invalidOutput = /NaN|-?Infinity|undefined|\[object/;
 // Reuse the build tool's locked YAML parser without a new dependency.
 const { parse: parseYaml } = createRequire(import.meta.resolve('tsdown/package.json'))('yaml');
 
 // Architect is in the auxiliary emitters' five-theme set. The schema link and
 // directory-matching ID have no alternate accepted value within this fixture.
 const parityCases = /** @type {const} */ ([
-  ['all source themes pass emitter preflight'],
+  ['all source themes pass emission'],
   ['hex canvas', (t) => (t.color.surface.canvas = '#151921')],
   ['rgba interaction color', (t) => (t.interaction.stateHover = 'rgba(233,231,222,0.06)')],
   ['color alias', (t) => (t.chart.track = 'var(--cy-line-grid)')],
@@ -650,52 +650,36 @@ for (const [label, theme, emitter, verify] of [
   });
 }
 
-for (const [label, group, key, value] of [
-  ['shadow', 'shadow', 'card', '0 1px 2px rgba(1, 2, 3, )'],
-  [
-    'nested escaped gradient color',
-    'texture',
-    'image',
-    String.raw`linear-gradient(#123456, R\47 BA(1, 2, 3, ))`,
-  ],
-  [
-    'malformed color mix',
-    'texture',
-    'image',
-    'linear-gradient(#123456, color-mix(in srgb, #123456, ))',
-  ],
+for (const [label, color, expected] of [
+  ['near-black', 'rgba(0, 0, 0.000000000000001, 1)', '0 0% 0%'],
+  ['near-white', 'rgba(255, 255, 254.99999999999997, 1)', '0 0% 100%'],
 ]) {
-  void test(`round-two control: every emitter rejects ${label} before writing`, () => {
+  void test(`finite dashboard border for ${label} near-neutral color`, () => {
     withEmitterFixture(
-      (root, input) => {
-        green(input);
-        const statuses = Array.from(emitterOutputs, ([emitter, outputs]) => ({
-          emitter,
-          outputs,
-          result: runEmitter(root, emitter),
-        }));
-        assert.deepEqual(
-          statuses.map(({ result }) => result.status),
-          Array(emitterOutputs.size).fill(1),
-        );
-        for (const { emitter, result, outputs } of statuses) {
-          assert.ok(
-            result.stderr.includes(`architect: ${group}.${key}:`),
-            `${emitter}: ${result.stderr}`,
-          );
-          assert.ok(result.stderr.includes(JSON.stringify(value)), emitter);
-          assert.equal(result.stdout, '', emitter);
-          for (const output of outputs) {
-            if (output === 'themes/hermes') {
-              assert.deepEqual(readdirSync(join(root, output)), ['tokens.json']);
-            } else {
-              assert.equal(existsSync(join(root, output)), false, `${emitter}: ${output}`);
-            }
-          }
-        }
+      (root) => {
+        checkEmitter(root, 'emit-dashboard-themes.mjs', ['themes/dashboard']);
+        const doc = parseYaml(readOutput(root, 'themes/dashboard/architect.yaml'));
+        assert.equal(/--border: ([^;]+) !important;/.exec(doc.customCSS)?.[1], expected);
       },
-      (t) => (t[group][key] = value),
+      (t) => (t.color.line.default = color),
     );
+  });
+}
+
+const acceptanceCases = /** @type {const} */ ([
+  ['a shadow with percentage alpha', (t) => (t.shadow.card = '0 1px 2px rgba(1, 2, 3, 50%)')],
+  ['prose mentioning rgba()', (t) => (t.note = 'Use rgba() for translucent borders.')],
+]);
+for (const [label, mutate] of acceptanceCases) {
+  void test(`all six emitters accept ${label}`, () => {
+    withEmitterFixture((root, input) => {
+      green(input);
+      const statuses = Array.from(
+        emitterOutputs.keys(),
+        (emitter) => runEmitter(root, emitter).status,
+      );
+      assert.deepEqual(statuses, Array(emitterOutputs.size).fill(0));
+    }, mutate);
   });
 }
 
@@ -766,7 +750,7 @@ for (const [emitter] of emitterOutputs) {
   });
 }
 
-for (const marker of ['NaN', 'undefined', '[object']) {
+for (const marker of ['NaN', 'Infinity', '-Infinity', 'undefined', '[object']) {
   void test(`rejects generated output containing ${marker}`, () => {
     withEmitterFixture(
       (root) => {

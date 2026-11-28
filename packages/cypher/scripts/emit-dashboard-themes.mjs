@@ -44,16 +44,21 @@ const toHslTriplet = (rgb) => {
   const max = Math.max(r, g, b),
     min = Math.min(r, g, b),
     d = max - min;
+  const l = (max + min) / 2;
   let hue = 0;
-  if (d) {
+  let s = 0;
+  if (d > Number.EPSILON) {
+    // Keep the denominator away from cancellation near black and white.
+    const denominator = l <= 0.5 ? max + min : 1 - max + (1 - min);
+    s = d / denominator;
     if (max === r) hue = ((g - b) / d) % 6;
     else if (max === g) hue = (b - r) / d + 2;
     else hue = (r - g) / d + 4;
     hue *= 60;
     if (hue < 0) hue += 360;
   }
-  const l = (max + min) / 2;
-  const s = d === 0 ? 0 : d / (1 - Math.abs(2 * l - 1));
+  if (!Number.isFinite(hue) || !Number.isFinite(s) || !Number.isFinite(l))
+    throw new Error('Non-finite dashboard border HSL');
   return `${Math.round(hue)} ${Math.round(s * 100)}% ${Math.round(l * 100)}%`;
 };
 

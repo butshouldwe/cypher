@@ -20,17 +20,18 @@ CSS and set `data-skin="cypher-architect"` (etc.) on the root.
 VS Code gets `#rrggbbaa` for emitted `rgba()` colors so the editor can
 apply the original transparency. Opaque-only fields (dashboard HSL
 triplets and Rich terminal colors) composite `rgba()` over the source
-palette's own `color.surface.canvas` in sRGB, rounding to bytes before
-writing opaque hex or converting to HSL. Existing opaque hex values are
-unchanged by this conversion. Emitters tokenize color values before
-serialization: CSS fields that retain transparency use `rgba(R, G, B, A)`
-with integer channels and normalized alpha, not the token's raw spelling.
+palette's own `color.surface.canvas` in sRGB. Fractional channels are
+preserved until the final hex or HSL encoding. Existing opaque hex values
+are unchanged by this conversion. Emitters tokenize standalone color
+values before serialization: CSS fields that retain transparency use
+canonical `rgba(R, G, B, A)` with unrounded channels and normalized alpha.
 Target-specific fallback mappings such as editor selections are unchanged.
 
-All six emitters check the token contract before rendering and fail on
-unparseable token colors, `NaN`, `undefined`, or `[object` in generated
-output. The Quality job runs all six emitters, applies the repository
-formatter, and rejects drift from committed output.
+All six emitters check the token contract before rendering. Standalone
+color conversions reject unparseable colors, and generated output containing
+`NaN`, `Infinity`, `-Infinity`, `undefined`, or `[object` is rejected.
+The Quality job runs all six emitters, applies the repository formatter,
+and rejects drift from committed output.
 
 ## ⚑ Honest flag
 These are **generated, not verified against a live install** — hermes-webui
