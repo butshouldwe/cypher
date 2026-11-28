@@ -32,7 +32,8 @@ Any other function or token type, unmatched function closer, non-function
 block, or CSS parse error fails. The allowlists constrain syntax and do not
 check the complete grammar of every CSS property.
 
-A **color** is a JSON string containing six-digit hex (`#rrggbb`) or
+A **color** is a JSON string containing literal six-digit hex (`#rrggbb`,
+with no surrounding trivia because emitters read the string directly) or
 comma-separated `rgba(r, g, b, a)` with numeric channels. Among the 24 themes,
 762 color values use hex and 126 use `rgba()` outside the reference-capable
 slots. `oklch()` is not accepted today; whether to add it remains open for

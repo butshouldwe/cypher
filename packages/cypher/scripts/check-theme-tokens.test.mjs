@@ -114,6 +114,12 @@ test('accepts escaped function names, CSS trivia, and case folding in a whole co
 
 const controls = [
   [
+    'hex with trailing CSS trivia is not a literal hex value',
+    'color.surface.canvas',
+    'expected hex or rgba()',
+    '#123456 /* not part of the hex literal */',
+  ],
+  [
     'important declaration suffix',
     'shadow.focusRing',
     'CSS token delim-token is not allowed',

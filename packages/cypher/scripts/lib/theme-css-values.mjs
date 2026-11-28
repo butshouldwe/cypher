@@ -26,7 +26,8 @@ const tokenTypes = new Set([
 
 const significant = (nodes) =>
   nodes.filter((node) => node.type !== 'whitespace' && node.type !== 'comment');
-const functionName = (node) => node.name[4].value.toLowerCase();
+const functionName = (node) =>
+  node.name[4].value.replace(/[A-Z]/g, (letter) => letter.toLowerCase());
 const isVar = (node) => node.type === 'function' && functionName(node) === 'var';
 const isToken = (node, type) => node.type === 'token' && node.value[0] === type;
 const fallbackRule = 'expected var(--cy-*) without a fallback';
@@ -60,11 +61,11 @@ function checkNodes(nodes, refs) {
   return undefined;
 }
 
-function isColor(nodes) {
+function isColor(nodes, css) {
   if (nodes.length !== 1) return false;
   const [node] = nodes;
   // Keep the literal hex spelling consumed by the theme emitters.
-  if (isToken(node, TokenType.Hash)) return /^#[0-9a-f]{6}$/i.test(node.value[1]);
+  if (isToken(node, TokenType.Hash)) return node.value[1] === css && /^#[0-9a-f]{6}$/i.test(css);
   if (node.type !== 'function' || functionName(node) !== 'rgba') return false;
   const args = significant(node.value);
   return (
@@ -105,8 +106,8 @@ export function validateCss(type, css, path, { targets, fail }) {
     if (!targets.has(ref)) fail(path, `unknown token reference ${ref}`);
     else if (targets.get(ref) === path) fail(path, `reference ${ref} must name another token`);
   }
-  if (type === 'color' && !isColor(nodes)) fail(path, 'expected hex or rgba()');
-  if (type === 'color or reference' && !whole && !isColor(nodes)) {
+  if (type === 'color' && !isColor(nodes, css)) fail(path, 'expected hex or rgba()');
+  if (type === 'color or reference' && !whole && !isColor(nodes, css)) {
     fail(path, 'expected hex, rgba() or var(--cy-*)');
   }
 }
