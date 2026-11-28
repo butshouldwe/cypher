@@ -250,7 +250,7 @@ export const Carousel = forwardRef<HTMLDivElement, CarouselProps>(
       const start = fromUrl ?? defaultIndex;
       if (start > 0) goTo(start, true);
       // mount only — defaultIndex/urlParam are starting points, not controlled props
-      // eslint-disable-next-line react-hooks/exhaustive-deps
+      // oxlint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
     // Autoplay: APG-shaped — pauses on hover, on focus within, in hidden

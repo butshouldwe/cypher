@@ -33,6 +33,7 @@ export function AnimatedCounter({
       typeof matchMedia !== 'undefined' &&
       matchMedia('(prefers-reduced-motion: reduce)').matches
     ) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- Settle on the new value without scheduling an animation frame for reduced motion.
       setDisplay(value);
       return;
     }

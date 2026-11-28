@@ -358,7 +358,7 @@ export const ShaderCanvas = forwardRef<HTMLDivElement, ShaderCanvasProps>(
       };
       return teardown;
       // fragment/quality/colorTokens changes rebuild the whole rig
-      // eslint-disable-next-line react-hooks/exhaustive-deps
+      // oxlint-disable-next-line react-hooks/exhaustive-deps
     }, [fragment, quality, colorTokens.join(' ')]);
 
     return (

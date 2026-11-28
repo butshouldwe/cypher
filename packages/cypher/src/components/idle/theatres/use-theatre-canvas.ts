@@ -91,7 +91,7 @@ export function useTheatreCanvas(
       reduceMotion?.removeEventListener?.('change', onReduceMotionChange);
     };
     // draw is stable per call site by convention
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // oxlint-disable-next-line react-hooks/exhaustive-deps
   }, [ref]);
 }
 

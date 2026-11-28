@@ -120,6 +120,7 @@ export function IdleStage({ children, stage: forced, exitMs = 400, className }: 
       if (exitTimer.current !== undefined) clearTimeout(exitTimer.current);
       exitTimer.current = undefined;
       wasTheatre.current = true;
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- Cancel the outgoing transition on theatre re-entry without an extra timer.
       setWaking(false);
       return;
     }
@@ -144,6 +145,7 @@ export function IdleStage({ children, stage: forced, exitMs = 400, className }: 
   const [settled, setSettled] = useState(false);
   useEffect(() => {
     if (!paused) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- Clear the prior pause ramp before a subsequent pause.
       setSettled(false);
       return;
     }

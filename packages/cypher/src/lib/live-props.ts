@@ -31,6 +31,6 @@ export function useLiveProps(
       return;
     }
     // keys/plugins are stable per call site by convention
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // oxlint-disable-next-line react-hooks/exhaustive-deps
   }, [global, ref]);
 }

@@ -1,7 +1,7 @@
 import * as Argus from '@butshouldwe/argus';
 import type { ArgusItem, FilmstripSide } from '@butshouldwe/argus';
 
-export interface ArgusDemoGalleryProps {
+interface ArgusDemoGalleryProps {
   items: ArgusItem[];
   /** Sets data-palette on the gallery's own wrapper — overrides the
    *  Storybook toolbar global for stories that need a fixed palette. */

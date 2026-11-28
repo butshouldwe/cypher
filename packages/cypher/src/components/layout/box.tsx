@@ -10,7 +10,7 @@ export interface BoxProps extends ComponentPropsWithoutRef<'div'>, BoxVariants {
 /** The bare surface primitive: token-resolved background, border, padding. */
 export const Box = forwardRef<HTMLElement, BoxProps>(
   ({ as: Tag = 'div', surface, bordered, padding, className, ...props }, ref) => (
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- polymorphic ref
+    // oxlint-disable-next-line @typescript-eslint/no-explicit-any -- polymorphic ref
     <Tag
       ref={ref as any}
       className={cn(box({ surface, bordered, padding }), className)}

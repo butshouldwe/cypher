@@ -60,12 +60,13 @@ export function SlotText({ phrases, hold = 2200, step = 28, className, ...props 
       cancelled = true;
       clearTimeout(timeout);
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- restart only when the script changes
+    // oxlint-disable-next-line react-hooks/exhaustive-deps -- restart only when the script changes
   }, [phrases.join('|'), hold, step]);
 
   return (
     <span className={cn('font-mono', className)} {...props}>
       <span aria-hidden="true">{text}</span>
+      {/* eslint-disable-next-line react-hooks/refs -- Announce the same phrase as the timer-driven frame without adding an independent render. */}
       <span className="sr-only">{phrases[indexRef.current] ?? phrases[0]}</span>
     </span>
   );

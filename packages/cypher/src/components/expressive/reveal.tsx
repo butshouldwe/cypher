@@ -17,6 +17,7 @@ function useEntered<T extends HTMLElement>(once: boolean, threshold: number) {
     const node = ref.current;
     if (!node) return;
     if (typeof IntersectionObserver === 'undefined') {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- Reveal immediately when the browser cannot observe intersections.
       setEntered(true);
       return;
     }

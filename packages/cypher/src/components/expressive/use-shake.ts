@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef } from 'react';
 
 /** The slice of DeviceMotionEvent the detector reads (duck-typed for tests). */
 export interface ShakeMotionEvent {
@@ -50,7 +50,9 @@ export function useShake({
   enabled = true,
 }: UseShakeOptions): UseShakeResult {
   const shakeRef = useRef(onShake);
-  shakeRef.current = onShake;
+  useLayoutEffect(() => {
+    shakeRef.current = onShake;
+  }, [onShake]);
   const lastReadingRef = useRef<{ x: number; y: number; z: number } | null>(null);
   // -Infinity, not 0: the first shake must never sit inside a phantom cooldown
   const lastFiredRef = useRef(-Infinity);

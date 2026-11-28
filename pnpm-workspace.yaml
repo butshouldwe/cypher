@@ -1,5 +1,4 @@
 packages:
-  - 'experiments/*'
   - 'packages/*'
   - 'apps/*'
 
@@ -14,6 +13,16 @@ onlyBuiltDependencies:
 minimumReleaseAgeExclude:
   - '@butshouldwe/argus'
   - '@butshouldwe/argus-base'
+  # The dead-code gate pins the latest stable release and its platform binaries.
+  - '@fallow-cli/darwin-arm64@3.50.0'
+  - '@fallow-cli/darwin-x64@3.50.0'
+  - '@fallow-cli/linux-arm64-gnu@3.50.0'
+  - '@fallow-cli/linux-arm64-musl@3.50.0'
+  - '@fallow-cli/linux-x64-gnu@3.50.0'
+  - '@fallow-cli/linux-x64-musl@3.50.0'
+  - '@fallow-cli/win32-arm64-msvc@3.50.0'
+  - '@fallow-cli/win32-x64-msvc@3.50.0'
+  - fallow@3.50.0
 
 allowBuilds:
   better-sqlite3: true

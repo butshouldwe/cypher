@@ -35,18 +35,6 @@ export function ThemeSwitcher({
     return current && themes.includes(current) ? current : themes[0]!;
   });
 
-  useEffect(() => {
-    if (!storageKey) return;
-    let saved: ThemeId | null = null;
-    try {
-      saved = localStorage.getItem(storageKey) as ThemeId | null;
-    } catch {
-      // Storage can be denied by browser policy; the component remains in-memory.
-    }
-    if (saved && themes.includes(saved) && saved !== theme) pick(saved);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
   const pick = (next: ThemeId) => {
     setTheme(next);
     switchTheme(next);
@@ -59,6 +47,19 @@ export function ThemeSwitcher({
     }
     onThemeChange?.(next);
   };
+
+  useEffect(() => {
+    if (!storageKey) return;
+    let saved: ThemeId | null = null;
+    try {
+      saved = localStorage.getItem(storageKey) as ThemeId | null;
+    } catch {
+      // Storage can be denied by browser policy; the component remains in-memory.
+    }
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Restore the saved browser theme using the same state, DOM and callback path as a user choice.
+    if (saved && themes.includes(saved) && saved !== theme) pick(saved);
+    // oxlint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const slots = themeSwitcher();
 
