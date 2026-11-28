@@ -57,6 +57,19 @@ SCOPED_CONTROLS = (
     ('See `@storybook/addon-docs/blocks`.\n', (0, CLEAN), (0, CLEAN)),
     ('Use `@media`, or email docs@example.com.\n', (0, CLEAN), (0, CLEAN)),
 )
+URL_CONTROLS = (
+    *((source + '\n', (0, CLEAN), (1, BAD_SCOPE_LINE_1 + ('1 findings.',))) for source in (
+        '[pkg](https://www.npmjs.com/package/%40cypher/react)',
+        '[pkg](https://www.npmjs.com/package/%40cypher%2Freact)',
+        '![pkg](https://example.com/%40cypher%2Freact)',
+        'See https://example.com/%40cypher%2freact.',
+        '[pkg](packages/%40cypher%2Freact)',
+    )),
+    ('[pkg](https://www.npmjs.com/package/%40butshouldwe/cypher)\n', (0, CLEAN), (0, CLEAN)),
+    ('[page](https://example.com/one%20two)\n', (0, CLEAN), (0, CLEAN)),
+    ('[pkg](https://example.com/%E0%A4%A)\n', (0, CLEAN),
+     (1, ('GuideImportControl.mdx:1: Malformed percent escape in guide URL', '1 findings.'))),
+)
 
 
 def git(*args):
@@ -80,8 +93,8 @@ def paired_review(case, root, before_ref):
     if previous == current:
         raise SystemExit('Before and current checker bytes must differ')
     fixture = root / GUIDES / 'GuideImportControl.mdx'
-    if case == 'scoped':
-        controls = SCOPED_CONTROLS
+    if case in ('scoped', 'url'):
+        controls = SCOPED_CONTROLS if case == 'scoped' else URL_CONTROLS
     else:
         positive = case == 'type-only'
         controls = [
@@ -103,8 +116,8 @@ def paired_review(case, root, before_ref):
 
 def main():
     parser = argparse.ArgumentParser()
-    paired = {'scoped', *REVIEW_CONTROLS}
-    parser.add_argument('case', choices=['base', 'name', 'subpath', 'syntax', 'export-map', 'scoped', *REVIEW_CONTROLS])
+    paired = {'scoped', 'url', *REVIEW_CONTROLS}
+    parser.add_argument('case', choices=['base', 'name', 'subpath', 'syntax', 'export-map', *sorted(paired)])
     parser.add_argument('--before-ref', help='reviewed checker revision for a paired control')
     args = parser.parse_args()
     case = args.case

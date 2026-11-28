@@ -219,6 +219,10 @@ describe('guide imports (R2: copyable public API)', () => {
 });
 
 describe('scoped package mentions (R1: wrong package in copyable guidance)', () => {
+  it('reports a malformed URL escape on the source line', async () => {
+    const { issues } = await guide('\n[pkg](https://example.com/%E0%A4%A)');
+    expect(issues).toEqual(['Example.mdx:2: Malformed percent escape in guide URL']);
+  });
   it('reports the same root across suffixes, line endings, and positions', async () => {
     const root = '@unknown-scope/pkg.name_2';
     for (const newline of ['\n', '\r\n', '\r']) {
@@ -245,6 +249,16 @@ describe('scoped package mentions (R1: wrong package in copyable guidance)', () 
     ['unknown fence', fence('# @cypher/react', 'python'), 2],
     ['link label', '[@cypher/react](https://example.com)', 1],
     ['link URL with subpath and version', '[package](https://example.com/@cypher/react/ui@1)', 1],
+    ['encoded at sign in a link', '[pkg](https://www.npmjs.com/package/%40cypher/react)', 1],
+    ['encoded slash in a link', '[pkg](https://www.npmjs.com/package/%40cypher%2Freact)', 1],
+    ['encoded package in an image URL', '![pkg](https://example.com/%40cypher%2Freact)', 1],
+    ['encoded package in a bare URL', 'See https://example.com/%40cypher%2freact.', 1],
+    ['encoded package in a relative link', '[pkg](packages/%40cypher%2Freact)', 1],
+    [
+      'encoded package in a reference destination',
+      '[pkg][target]\n\n[target]: packages/%40cypher%2Freact',
+      3,
+    ],
     ['MDX ESM', "export const target = '@cypher/react';", 1],
   ])('rejects %s at the package line', async (_name, source, line) => {
     const { issues } = await guide(source);
@@ -257,6 +271,9 @@ describe('scoped package mentions (R1: wrong package in copyable guidance)', () 
     ['allowlisted external', 'See `@storybook/addon-docs/blocks`.'],
     ['CSS at-rule and email', 'Use `@media`, or email docs@example.com.'],
     ['unscoped mention', 'The text-only rule does not check `cypher-react`.'],
+    ['encoded Cypher package URL', '[pkg](https://www.npmjs.com/package/%40butshouldwe/cypher)'],
+    ['partly encoded Cypher package URL', '[pkg](packages/@butshouldwe/cyphe%72)'],
+    ['unrelated URL escape', '[page](https://example.com/one%20two)'],
     ...['sh', 'bash', 'shell'].map((lang) => [lang, fence('pnpm add @butshouldwe/cypher', lang)]),
   ])('accepts %s', async (_name, source) => {
     const { issues } = await guide(source);

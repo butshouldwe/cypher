@@ -375,21 +375,45 @@ function checkFence(node, report) {
   });
 }
 
+const bareUrl = /(?:[a-z][a-z\d+.-]*:)?\/\/[^\s<>"'`]+/giu;
+
+function decodeGuideUrl(url, line, report) {
+  try {
+    return decodeURIComponent(url);
+  } catch {
+    report(line, 'Malformed percent escape in guide URL');
+    return url;
+  }
+}
+
 export async function checkGuide(text, file) {
   const issues = [];
+  const destinations = [];
   let fences = 0;
   const report = (line, message) => issues.push(`${file}:${line ?? 1}: ${message}`);
-  for (const [index, line] of text.split(/\r\n?|\n/u).entries()) {
-    for (const [name] of line.matchAll(scopedName)) {
+  const checkScopedNames = (source, line) => {
+    for (const [name] of source.matchAll(scopedName)) {
       if (!allowedScopedPackages.has(name)) {
-        report(index + 1, `"${name}" is not an allowed scoped package in guides`);
+        report(line, `"${name}" is not an allowed scoped package in guides`);
       }
     }
-  }
+  };
   // Use Storybook's MDX parser so ESM, embedded expressions and nested fences
   // are classified exactly as they are in the rendered guide.
   const inspect = () => (tree) => {
     walk(tree, (node, parent) => {
+      if (typeof node.url === 'string' && node.url.includes('%')) {
+        const { start, end } = node.position;
+        const source = text.slice(start.offset, end.offset);
+        const marker = node.type === 'definition' ? ']:' : '](';
+        const labelEnd = source.indexOf(marker);
+        const offset = source.indexOf(node.url, labelEnd < 0 ? 0 : labelEnd + marker.length);
+        if (offset < 0) {
+          checkScopedNames(decodeGuideUrl(node.url, start.line, report), start.line);
+        } else {
+          destinations.push([start.offset + offset, node.url]);
+        }
+      }
       if (node.type === 'code') {
         fences += 1;
         checkFence(node, report);
@@ -415,6 +439,34 @@ export async function checkGuide(text, file) {
         ? error.message
         : `Cannot parse MDX (${error.ruleId ?? error.code ?? 'syntax error'})`,
     );
+  }
+  // Keep diagnostics on the original line even when a URL decodes to a newline.
+  // Scan raw URL-shaped text too, including examples the MDX AST sees as code.
+  destinations.sort(([a], [b]) => a - b);
+  let destinationIndex = 0;
+  let line = 0;
+  for (const match of text.matchAll(/[^\r\n]*(?:\r\n?|\n|$)/gu)) {
+    line += 1;
+    const raw = match[0];
+    const checkText = (source) =>
+      checkScopedNames(
+        source.replace(bareUrl, (url) =>
+          url.includes('%') ? decodeGuideUrl(url, line, report) : url,
+        ),
+        line,
+      );
+    let cursor = 0;
+    while (destinationIndex < destinations.length) {
+      const [offset, url] = destinations[destinationIndex];
+      const column = offset - match.index;
+      if (column >= raw.length) break;
+      destinationIndex += 1;
+      if (column < cursor) continue;
+      checkText(raw.slice(cursor, column));
+      checkScopedNames(decodeGuideUrl(url, line, report), line);
+      cursor = column + url.length;
+    }
+    checkText(raw.slice(cursor));
   }
   return { issues, fences };
 }
