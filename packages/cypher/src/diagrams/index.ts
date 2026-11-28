@@ -73,11 +73,7 @@ export {
 } from './fig';
 
 // D13/D14/D15/D19 canonical implementations (earlier batches):
-export { Timeline, type TimelineProps, type TimelineEvent } from '../components/stretch/timeline';
-export { OrgChart, type OrgChartProps, type OrgNode } from '../components/stretch/org-chart';
-export { GanttChart, type GanttChartProps, type GanttTask } from '../components/stretch/gantt';
-export {
-  KanbanBoard,
-  type KanbanBoardProps,
-  type KanbanColumn,
-} from '../components/stretch/kanban';
+export { Timeline } from '../components/stretch/timeline';
+export { OrgChart } from '../components/stretch/org-chart';
+export { GanttChart } from '../components/stretch/gantt';
+export { KanbanBoard } from '../components/stretch/kanban';

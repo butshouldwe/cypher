@@ -4,4 +4,4 @@
  * working; carousel.test.tsx beside it runs the original stretch contract
  * against the re-export as the no-consumer-breaks proof.
  */
-export { Carousel, type CarouselProps } from '../media/carousel';
+export { Carousel } from '../media/carousel';
