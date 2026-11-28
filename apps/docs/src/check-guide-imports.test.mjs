@@ -96,4 +96,120 @@ describe('guide imports (R2: copyable public API)', () => {
       }
     }
   });
+
+  it.each([
+    ['plain install', 'Install with pnpm add @cypher/react.', '@cypher/react'],
+    ['formatted install argument', 'Run npm install `@cypher/react`.', '@cypher/react'],
+    ['formatted install verb', 'Run **pnpm add** @cypher/react.', '@cypher/react'],
+    ['foreign flag cannot hide a package', '`npm i --filter @cypher/react`', '@cypher/react'],
+    ['registry alias', '`npm i @butshouldwe/cypher@npm:@cypher/react`', '@cypher/react'],
+    [
+      'opaque namespace re-export',
+      fence("export * as ui from '@butshouldwe/cypher/ui';"),
+      'Cannot resolve namespace re-export',
+    ],
+    ['inline install', 'Use `npm i --save-dev @cypher/react`.', '@cypher/react'],
+    ['multiple install arguments', '`yarn add react @cypher/react`', '@cypher/react'],
+    [
+      'flag with value',
+      '`pnpm --filter docs add --registry=https://registry.npmjs.org @cypher/react`',
+      '@cypher/react',
+    ],
+    ['unresolved install target', '`bun add "$PACKAGE"`', '$PACKAGE'],
+    ['install subpath', '`pnpm install @butshouldwe/cypher/not-an-entry`', 'not-an-entry'],
+    [
+      'dynamic destructuring',
+      fence("const { ThemeToggle: Toggle } = await import('@butshouldwe/cypher/ui');"),
+      '"ThemeToggle" is not exported',
+    ],
+    [
+      'dynamic namespace',
+      fence("const ui = await import('@butshouldwe/cypher/ui'); <ui.ThemeToggle />;"),
+      '"ThemeToggle" is not exported',
+    ],
+    [
+      'static namespace JSX',
+      fence("import * as ui from '@butshouldwe/cypher/ui'; <ui.ThemeToggle />;"),
+      '"ThemeToggle" is not exported',
+    ],
+    [
+      'static namespace destructuring',
+      fence("import * as ui from '@butshouldwe/cypher/ui'; const { ThemeToggle } = ui;"),
+      '"ThemeToggle" is not exported',
+    ],
+    [
+      'computed namespace',
+      fence("import * as ui from '@butshouldwe/cypher/ui'; ui[key];"),
+      'Cannot resolve namespace member',
+    ],
+    [
+      'namespace escape',
+      fence("import * as ui from '@butshouldwe/cypher/ui'; use(ui);"),
+      'Cannot resolve namespace use',
+    ],
+    [
+      'dynamic escape',
+      fence("const pending = import('@butshouldwe/cypher/ui');"),
+      'Cannot resolve dynamic import',
+    ],
+    [
+      'MDX namespace',
+      "import * as ui from '@butshouldwe/cypher/ui';\n\n<ui.ThemeToggle />\n",
+      'Cannot resolve namespace',
+    ],
+    [
+      'unbound JSX name',
+      fence('export const Example = () => <ThemeToggle />;'),
+      'Unbound JSX component "ThemeToggle"',
+    ],
+    [
+      'unbound JSX member root',
+      fence('export const Example = () => <ui.ThemeSwitcher />;'),
+      'Unbound JSX component "ui"',
+    ],
+    [
+      'out-of-scope JSX name',
+      fence('function build() { const Foo = () => null; } <Foo />;'),
+      'Unbound JSX component "Foo"',
+    ],
+  ])('rejects %s', async (_name, source, diagnostic) => {
+    const { issues } = await guide(source);
+    expect(issues.join('\n')).toContain(diagnostic);
+  });
+
+  it.each([
+    ['install with versions', 'Use `pnpm i -D "@butshouldwe/cypher@latest" react@19`.'],
+    ['install flags without packages', 'Run `npm install --ignore-scripts`.'],
+    ['standalone install in prose', 'Run `npm install` to get started.'],
+    [
+      'namespace type member',
+      fence("import * as ui from '@butshouldwe/cypher/ui'; type T = ui.ButtonProps;"),
+    ],
+    ['local JSX binding', fence('export const Example = (Widget) => <Widget />;')],
+    [
+      'dynamic destructuring',
+      fence("const { Button: Action } = await import('@butshouldwe/cypher/ui'); <Action />;"),
+    ],
+    [
+      'awaited member',
+      fence("const Action = (await import('@butshouldwe/cypher/ui')).Button; <Action />;"),
+    ],
+    [
+      'namespace members',
+      fence("import * as ui from '@butshouldwe/cypher/ui'; const T = ui['Button']; <ui.Button />;"),
+    ],
+    [
+      'local shadowing',
+      fence(
+        "import * as ui from '@butshouldwe/cypher/ui'; function Example(ui) { return <ui.Custom />; } <ui.Button />;",
+      ),
+    ],
+    [
+      'type-only value import',
+      fence("import type { Button } from '@butshouldwe/cypher/ui'; type T = typeof Button;"),
+    ],
+  ])('accepts %s', async (_name, source) => {
+    const { issues } = await guide(source);
+    expect(issues).toEqual([]);
+  });
 });

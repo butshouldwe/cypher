@@ -15,8 +15,26 @@ GUIDES = Path('apps/docs/src')
 DOC = GUIDES / 'GettingStarted.mdx'
 THEMES = GUIDES / 'Themes.mdx'
 MANIFEST = Path('packages/cypher/package.json')
-COMMAND = ['node', 'apps/docs/src/check-guide-imports.mjs']
+CHECKER = GUIDES / 'check-guide-imports.mjs'
+COMMAND = ['node', str(CHECKER)]
 ENV = {**os.environ, 'npm_config_offline': 'true', 'NO_COLOR': '1', 'CI': '1'}
+
+REVIEW_CONTROLS = {
+    'install': (
+        ('Install with pnpm add @cypher/react.\n', '@cypher/react'),
+        ('Run `npm i --save-dev @cypher/react`.\n', '@cypher/react'),
+    ),
+    'namespace': (
+        ("```tsx\nconst { ThemeToggle } = await import('@butshouldwe/cypher/ui');\n```\n", '"ThemeToggle" is not exported'),
+        ("```tsx\nimport * as ui from '@butshouldwe/cypher/ui';\n<ui.ThemeToggle />;\n```\n", '"ThemeToggle" is not exported'),
+    ),
+    'jsx': (
+        ('```tsx\nexport const Example = () => <ThemeToggle />;\n```\n', 'Unbound JSX component "ThemeToggle"'),
+    ),
+    'type-only': (
+        ("```tsx\nimport type { Button } from '@butshouldwe/cypher/ui';\ntype T = typeof Button;\n```\n", '"Button" is not exported'),
+    ),
+}
 
 
 def git(*args):
@@ -33,10 +51,34 @@ def run(command, root, status, expected):
         raise SystemExit('Unexpected verdict or missing diagnostic')
 
 
+def paired_review(case, root, before_ref):
+    checker = root / CHECKER
+    previous = git('show', f'{before_ref}:{CHECKER}')
+    current = checker.read_bytes()
+    if previous == current:
+        raise SystemExit('Before and current checker bytes must differ')
+    fixture = root / GUIDES / 'GuideImportControl.mdx'
+    positive = case == 'type-only'
+    for source, witness in REVIEW_CONTROLS[case]:
+        fixture.write_text(source)
+        print(f'Planted in {fixture.name}:\n{source}', flush=True)
+        checker.write_bytes(previous)
+        print('Before: reviewed checker', flush=True)
+        run(COMMAND, root, int(positive), [witness] if positive else ['0 findings.'])
+        checker.write_bytes(current)
+        print('After: current checker, identical fixture', flush=True)
+        run(COMMAND, root, int(not positive), ['0 findings.'] if positive else [witness])
+        fixture.unlink()
+
+
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument('case', choices=['base', 'name', 'subpath', 'syntax', 'export-map'])
-    case = parser.parse_args().case
+    parser.add_argument('case', choices=['base', 'name', 'subpath', 'syntax', 'export-map', *REVIEW_CONTROLS])
+    parser.add_argument('--before-ref', help='reviewed checker revision for a paired control')
+    args = parser.parse_args()
+    case = args.case
+    if case in REVIEW_CONTROLS and not args.before_ref:
+        parser.error('paired controls require --before-ref')
     with tempfile.TemporaryDirectory(prefix='cypher-guide-control-') as temporary:
         root = Path(temporary)
         with tarfile.open(fileobj=BytesIO(git('archive', 'HEAD')), mode='r:') as archive:
@@ -48,7 +90,10 @@ def main():
         print(f'Disposable fixture: {case}', flush=True)
         clean = ['checked 6 guides, 5 code blocks, 0 findings.']
         run(COMMAND, root, 0, clean)
-        if case == 'base':
+        if case in REVIEW_CONTROLS:
+            paired_review(case, root, args.before_ref)
+            paths = ()
+        elif case == 'base':
             for path in (DOC, THEMES):
                 (root / path).write_bytes(git('show', f'{BASE}:{path}'))
             print('Replayed unchanged guides from the base commit.', flush=True)

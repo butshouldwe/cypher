@@ -15,6 +15,10 @@ files:
   - receipts/evidence/guide-import-check/final-imports.txt
   - receipts/evidence/guide-import-check/name.txt
   - receipts/evidence/guide-import-check/quality-test.txt
+  - receipts/evidence/guide-import-check/review-install.txt
+  - receipts/evidence/guide-import-check/review-namespace.txt
+  - receipts/evidence/guide-import-check/review-jsx.txt
+  - receipts/evidence/guide-import-check/review-type-only.txt
   - receipts/evidence/guide-import-check/subpath.txt
   - receipts/evidence/guide-import-check/syntax.txt
   - receipts/evidence/guide-import-check/visual.txt
@@ -44,6 +48,18 @@ probes:
   - name: quality-test
     run: pnpm test
     transcript: receipts/evidence/guide-import-check/quality-test.txt
+  - name: review-install
+    run: python3 scripts/probe-guide-imports.py install --before-ref HEAD\^
+    transcript: receipts/evidence/guide-import-check/review-install.txt
+  - name: review-namespace
+    run: python3 scripts/probe-guide-imports.py namespace --before-ref HEAD\^
+    transcript: receipts/evidence/guide-import-check/review-namespace.txt
+  - name: review-jsx
+    run: python3 scripts/probe-guide-imports.py jsx --before-ref HEAD\^
+    transcript: receipts/evidence/guide-import-check/review-jsx.txt
+  - name: review-type-only
+    run: python3 scripts/probe-guide-imports.py type-only --before-ref HEAD\^
+    transcript: receipts/evidence/guide-import-check/review-type-only.txt
   - name: story-captures
     run: pnpm run visual:check --base 2718c4f6b2c8868cd693f5a177c523b778d512f9
     transcript: receipts/evidence/guide-import-check/visual.txt
@@ -64,7 +80,17 @@ out. Node resolves the real package export map and the checker verifies that its
 target exists. The TypeScript checker reads built declarations for named imports,
 including aliases, re-exports, and type-only bindings. No new dependencies are needed.
 Only `react` (peer dependency) and `Meta` from `@storybook/addon-docs/blocks` (guide
-registration) are allowlisted. No guide code is executed.
+registration) are allowlisted for imports; only packages suitable for standalone
+examples are allowed in install commands. No guide code or commands are executed.
+
+For prose and inline code, check static package arguments for pnpm and npm
+`i`/`install`, and pnpm, Yarn, and Bun `add`, using the same package allowlist
+as imports. Install targets must be package roots; an exported subpath is
+not an installable package. Babel's lexical scopes tie namespace uses and JSX
+roots to their actual bindings. Statically selected namespace members and
+awaited destructuring use the same export lookup as named imports. Reject opaque
+uses rather than guessing. A type-only import accepts an exported value for
+use in a type query, without allowing types as value imports.
 
 In Getting Started, use `/ui` for `Button`, `Card`, `Text`, and `ThemeSwitcher`; use
 `/layout` for `Container` and `Section`, and `/styles.css` for the stylesheet. The
@@ -75,7 +101,8 @@ a Markdown list preserves its content without exempting unparseable fences.
 ## Invariants
 
 - The docs test task checks every top-level MDX guide and exits nonzero on unknown
-  import specifiers, missing named exports, or unreadable syntax or export metadata.
+  import or install targets, missing named exports, unbound JSX components in
+  examples, or unreadable syntax or export metadata.
   probe: `pnpm test --filter=@cypher/docs`
 
 ## Verification
@@ -89,10 +116,24 @@ control starts green, exits 1 with the named diagnostic, and goes green on rever
 and missing `exports`. The checker runs through the docs package test in the
 nonexistent-name control.
 
+The review controls flip on identical fixtures when only the checker changes:
+
+| Finding | Before | After |
+| --- | --- | --- |
+| Prose `pnpm add` and inline `npm i --save-dev` | Exit 0 | Exit 1, names `@cypher/react` on line 1 in both |
+| Awaited destructuring and `<ui.ThemeToggle />` | Exit 0 | Exit 1, names `ThemeToggle` on lines 2 and 3 respectively |
+| Unbound `<ThemeToggle />` | Exit 0 | Exit 1, names the unbound component on line 2 |
+| `import type { Button }` used as `typeof Button` | Exit 1, names `Button` | Exit 0, zero findings |
+
+All four probes started with the unmodified guides green and returned to green
+when the fixture was removed. The paired transcripts were captured at the
+implementation commit with its parent as the reviewed checker; to replay from
+another revision, pass the exact reviewed revision as `--before-ref`.
+
 `.github/workflows/quality.yml` already runs `pnpm test` (line 86). The local replay
 showed `pnpm test` → `turbo test` → the docs test task, with a cache miss and the guide
-checker output. Twelve Turbo tasks succeeded, and the docs suite passed all 14 tests,
-including 12 import-check tests. No workflow changed.
+checker output. Twelve Turbo tasks succeeded, and the docs suite passed all 46 tests,
+including 44 guide-checker tests. No workflow changed.
 
 | Gate | Result |
 | --- | --- |
@@ -104,10 +145,11 @@ including 12 import-check tests. No workflow changed.
 | `pnpm -C packages/cypher size` | exit 0, existing budgets pass |
 | `pnpm publish:check` | 11/11 tasks successful; local packaging checks only |
 | `pnpm -C apps/docs build` | Storybook build succeeded |
-| `pnpm run visual:check --base <base>` | 57 eligible, 57 affected, 570 compared; zero pixel differences (exit 0) |
+| `pnpm run visual:check --base <base>` (initial implementation) | 57 eligible, 57 affected, 570 compared; zero pixel differences (exit 0) |
 
-The scoped visual harness captures eligible stories rather than the Markdown docs
-pages. Separate before/after Chromium captures cover both changed guides at 390 and
+The review round did not change any MDX guide bytes, so it reuses the initial
+visual evidence. The scoped visual harness captures eligible stories rather
+than the Markdown docs pages. Separate before/after Chromium captures cover both changed guides at 390 and
 1200 CSS px, with `core` and `cypher` toolbar settings and reduced motion. The
 Storybook index stayed at 145 docs entries. Themes changes only the source string in
 its snippet (990 desktop / 307 phone pixels; no size change). Getting Started changes
@@ -121,10 +163,17 @@ has one minor empty-header finding.
 
 ## Accepted risks
 
-- The gate checks module paths and explicit imported bindings, not whole-program type
-  correctness, runtime property access, or the behavior of examples. Literal dynamic
-  imports check the module specifier only. New fence languages need a parser before
-  use. Arbitrary HTML scripts and CommonJS imports are not accepted as examples.
+- The gate checks static imports, install commands, and fenced JSX bindings, not
+  whole-program type correctness or example behavior. Use named imports in MDX;
+  namespace imports there are rejected rather than tracking them across prose and
+  embedded expressions. In fenced code, select namespace members directly; opaque
+  aliases, computed members without a string literal, and dynamic imports not
+  awaited in the block are rejected. New fence languages need a parser before use.
+- Install checks recognize static registry commands in Markdown prose and inline
+  code, not arbitrary shell programs. Keep complete commands in inline code if
+  surrounding prose could be mistaken for arguments. Unknown flags and unsupported
+  package specs are not accepted. Arbitrary HTML scripts and CommonJS imports are
+  not accepted as examples.
 - The Themes comparison table already overflows the 390 px viewport on both
   revisions. This change does not alter that table.
 - No remote CI or Chromatic publication was performed; local comparison is not
@@ -132,12 +181,14 @@ has one minor empty-header finding.
 
 ## Confidence
 
-The same checker catches each original import site and the disposable regressions.
-The build, test chain, and rendered docs were exercised without publication.
+The checker catches each original import and the planted review regressions while
+accepting the valid type query. The build, test chain, and rendered docs were
+exercised locally without publication. The final pre-push run is attached to the
+review handoff; it runs without push ref input.
 
 ## Reviewer Guidance
 
-Review the module-resolution boundary, the external allowlist, and the failure modes
-for fences and declarations. The `scripts/probe-guide-imports.py` controls need built
+Review the module-resolution boundary, package allowlist, and the refusal paths for
+install flags, indirect namespace use, and unbound fenced JSX. The `scripts/probe-guide-imports.py` controls need built
 Cypher output and the locked dependencies available offline. The usual repo test task
 builds dependencies before invoking the checker.

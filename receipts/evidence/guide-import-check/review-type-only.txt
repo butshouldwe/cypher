@@ -1,0 +1,25 @@
+$ python3 scripts/probe-guide-imports.py type-only --before-ref HEAD\^
+Disposable fixture: type-only
+$ node apps/docs/src/check-guide-imports.mjs
+Guide imports: checked 6 guides, 5 code blocks, 0 findings.
+checker exit: 0
+Planted in GuideImportControl.mdx:
+```tsx
+import type { Button } from '@butshouldwe/cypher/ui';
+type T = typeof Button;
+```
+
+Before: reviewed checker
+$ node apps/docs/src/check-guide-imports.mjs
+Guide imports: checked 7 guides, 6 code blocks, 1 findings.
+apps/docs/src/GuideImportControl.mdx:2: "Button" is not exported as a type by "@butshouldwe/cypher/ui"
+checker exit: 1
+After: current checker, identical fixture
+$ node apps/docs/src/check-guide-imports.mjs
+Guide imports: checked 7 guides, 6 code blocks, 0 findings.
+checker exit: 0
+Reverted fixture inputs.
+$ node apps/docs/src/check-guide-imports.mjs
+Guide imports: checked 6 guides, 5 code blocks, 0 findings.
+checker exit: 0
+# exit: 0

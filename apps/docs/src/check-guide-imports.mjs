@@ -1,7 +1,7 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { parseSync } from '@babel/core';
+import { parseSync, traverse } from '@babel/core';
 import loadMdx from '@storybook/addon-docs/mdx-loader';
 import remarkGfm from 'remark-gfm';
 import ts from 'typescript-docgen';
@@ -86,12 +86,8 @@ function exportTable(specifier) {
       return [
         [
           symbol.name,
-          {
-            value:
-              Boolean(target.flags & ts.SymbolFlags.Value) &&
-              !checker.getTypeOnlyAliasDeclaration(symbol),
-            type: Boolean(target.flags & (ts.SymbolFlags.Type | ts.SymbolFlags.Namespace)),
-          },
+          Boolean(target.flags & ts.SymbolFlags.Value) &&
+            !checker.getTypeOnlyAliasDeclaration(symbol),
         ],
       ];
     }),
@@ -115,9 +111,15 @@ function importsAt(node, parent) {
       ].includes('type');
       return [{ name, typeOnly, line: binding.loc?.start.line }];
     });
-    return { source: node.source, names };
+    const namespace = node.specifiers?.find(
+      (binding) => binding.type === 'ImportNamespaceSpecifier',
+    );
+    const namespaceExport =
+      node.exported ||
+      node.specifiers?.some((binding) => binding.type === 'ExportNamespaceSpecifier');
+    return { source: node.source, names, namespace, namespaceExport };
   }
-  if (node.type === 'ImportExpression') return { source: node.source, names: [] };
+  if (node.type === 'ImportExpression') return { source: node.source, names: [], dynamic: true };
   if (
     node.type === 'TSImportEqualsDeclaration' &&
     node.moduleReference.type === 'TSExternalModuleReference'
@@ -141,17 +143,18 @@ function importsAt(node, parent) {
     };
   }
   if (['CallExpression', 'OptionalCallExpression'].includes(node.type)) {
-    if (node.callee?.type === 'Import') return { source: node.arguments[0], names: [] };
+    if (node.callee?.type === 'Import')
+      return { source: node.arguments[0], names: [], dynamic: true };
     if (node.callee?.name === 'require')
       return { source: node.arguments[0], names: [], unsupported: true };
   }
   return null;
 }
 
-function inspectImport(node, parent, report) {
+function inspectImport(node, parent, report, path) {
   const request = importsAt(node, parent);
   if (!request) return;
-  const { source, names, unsupported } = request;
+  const { source, names, unsupported, namespace, namespaceExport, dynamic } = request;
   const line = node.loc?.start.line;
   const specifier = source?.value;
   if (typeof specifier !== 'string') {
@@ -162,9 +165,50 @@ function inspectImport(node, parent, report) {
     report(line, `"${specifier}": use an ES module import in guide examples`);
     return;
   }
+  if (namespaceExport) {
+    report(
+      line,
+      `Cannot resolve namespace re-export from "${specifier}"; re-export named bindings`,
+    );
+  }
+  if (namespace) {
+    if (path) {
+      names.push(
+        ...namespaceBindings(path, namespace.local.name, node.importKind === 'type', report),
+      );
+    } else {
+      report(
+        line,
+        `Cannot resolve namespace use from "${specifier}" across MDX; use named imports`,
+      );
+    }
+  }
+  if (dynamic) {
+    if (path?.parentPath.isAwaitExpression()) {
+      const awaited = path.parentPath;
+      const consumer = awaited.parentPath;
+      if (consumer.isVariableDeclarator() && consumer.get('id').isIdentifier()) {
+        names.push(...namespaceBindings(consumer, consumer.node.id.name, false, report));
+      } else {
+        names.push(...namespaceUse(awaited, false, report));
+      }
+    } else {
+      report(
+        line,
+        `Cannot resolve dynamic import from "${specifier}"; await it in a code block and select named exports`,
+      );
+    }
+  }
+  inspectSpecifier(specifier, names, line, report);
+}
+
+function inspectSpecifier(specifier, names, line, report, install = false) {
   if (external.has(specifier)) {
     const allowed = external.get(specifier);
-    if (allowed && (names.length === 0 || names.some(({ name }) => !allowed.has(name)))) {
+    if (
+      allowed &&
+      (install || names.length === 0 || names.some(({ name }) => !allowed.has(name)))
+    ) {
       report(
         line,
         `"${names.map(({ name }) => name).join(', ') || specifier}" is not allowlisted from "${specifier}"`,
@@ -186,6 +230,10 @@ function inspectImport(node, parent, report) {
     }
     return;
   }
+  if (install && specifier !== packageName) {
+    report(line, `"${specifier}" is not an installable package; install "${packageName}"`);
+    return;
+  }
   const path = runtimeFile(specifier);
   if (!path) {
     report(line, `"${specifier}" does not resolve to a published entry`);
@@ -198,13 +246,215 @@ function inspectImport(node, parent, report) {
   }
   const table = exportTable(specifier);
   for (const { name, typeOnly, line: bindingLine } of names) {
-    if (!table.get(name)?.[typeOnly ? 'type' : 'value']) {
+    if (!(typeOnly ? table.has(name) : table.get(name))) {
       report(
         bindingLine ?? line,
-        `"${name}" is not exported ${typeOnly ? 'as a type' : 'as a value'} by "${specifier}"`,
+        `"${name}" is not exported ${typeOnly ? 'by' : 'as a value by'} "${specifier}"`,
       );
     }
   }
+}
+
+function namespaceUse(path, typeOnly, report) {
+  const parent = path.parentPath;
+  const names = [];
+  const select = (key, computed, asType = typeOnly) => {
+    const name = computed || key.type === 'StringLiteral' ? key.value : key.name;
+    const line = key.loc?.start.line;
+    if (typeof name === 'string') names.push({ name, typeOnly: asType, line });
+    else report(line, 'Cannot resolve namespace member; use a literal export name');
+  };
+  if (
+    path.key === 'object' &&
+    (parent.isMemberExpression() ||
+      parent.isOptionalMemberExpression() ||
+      parent.isJSXMemberExpression())
+  ) {
+    select(parent.node.property, parent.node.computed);
+  } else if (path.key === 'left' && parent.isTSQualifiedName()) {
+    let qualified = parent;
+    while (qualified.parentPath.isTSQualifiedName()) qualified = qualified.parentPath;
+    select(parent.node.right, false, typeOnly || !qualified.parentPath.isTSTypeQuery());
+  } else if (
+    path.key === 'init' &&
+    parent.isVariableDeclarator() &&
+    parent.get('id').isObjectPattern()
+  ) {
+    for (const property of parent.node.id.properties) {
+      if (property.type === 'ObjectProperty') select(property.key, property.computed);
+      else
+        report(
+          property.loc?.start.line,
+          'Cannot resolve namespace rest binding; select named exports',
+        );
+    }
+  } else {
+    report(
+      path.node.loc?.start.line,
+      'Cannot resolve namespace use; select named exports directly',
+    );
+  }
+  return names;
+}
+
+function namespaceBindings(path, name, typeOnly, report) {
+  const binding = path.scope.getBinding(name);
+  if (!binding?.constant) {
+    report(
+      path.node.loc?.start.line,
+      `Cannot resolve namespace binding "${name}"; it must not be reassigned`,
+    );
+    return [];
+  }
+  return binding.referencePaths.flatMap((reference) => namespaceUse(reference, typeOnly, report));
+}
+
+function checkJsx(path, report) {
+  let { name } = path.node;
+  const member = name.type === 'JSXMemberExpression';
+  while (name.type === 'JSXMemberExpression') name = name.object;
+  if (!member && !/^[A-Z]/u.test(name.name ?? '')) return;
+  if (name.name === 'this' && member) return;
+  const binding = path.scope.getBinding(name.name);
+  if (
+    !binding ||
+    binding.path.node.importKind === 'type' ||
+    binding.path.parent?.importKind === 'type'
+  ) {
+    report(
+      name.loc?.start.line,
+      `Unbound JSX component "${name.name}"; import or define it in this block`,
+    );
+  }
+}
+
+// Install examples are static registry commands, not shell programs. An
+// unrecognized flag might consume the next token, so do not guess its arity.
+const installCommand =
+  /(?<![\w./-])(?<manager>pnpm|npm|yarn|bun)[ \t]+(?<prefix>(?:-[\w-]+(?:=[^\s]+|[ \t]+[^\s-][^\s]*)?[ \t]+)*?)(?<verb>install|add|i)(?![\w-])/gu;
+const switchFlags = new Set([
+  '-D',
+  '-P',
+  '-O',
+  '-E',
+  '-g',
+  '--save-dev',
+  '--save-prod',
+  '--save-optional',
+  '--save-exact',
+  '--save',
+  '--no-save',
+  '--dev',
+  '--optional',
+  '--exact',
+  '--global',
+  '--workspace-root',
+  '--ignore-scripts',
+  '--frozen-lockfile',
+  '--offline',
+  '--no-audit',
+  '--no-fund',
+]);
+const sharedValueFlags = ['--registry', '--tag'];
+const valueFlags = new Map([
+  ['npm', new Set([...sharedValueFlags, '--workspace', '--prefix', '-w'])],
+  ['pnpm', new Set([...sharedValueFlags, '--filter', '--filter-prod', '--dir', '-C'])],
+  ['yarn', new Set([...sharedValueFlags, '--cwd'])],
+  ['bun', new Set([...sharedValueFlags, '--cwd', '--config', '-c'])],
+]);
+const registryTarget = /^((?:@[\w.-]+\/)?[\w-][\w./-]*)(?:@[\w.*^~<>=|+-]+)?$/u;
+const installToken = /"([^"\n]*)"|'([^'\n]*)'|[^\s;,&|()!?]+/uy;
+
+function installArguments(manager, args, line, report, preCommand = false) {
+  let valueFor;
+  let flags = true;
+  let packages = 0;
+  const tokens = args.replace(/^[ \t]+/u, '');
+  let offset = 0;
+  while (offset < tokens.length) {
+    installToken.lastIndex = offset;
+    const match = installToken.exec(tokens);
+    if (!match) break;
+    const raw = match[1] ?? match[2] ?? match[0];
+    const token = raw.replace(/[.]$/u, '');
+    offset = installToken.lastIndex;
+    while (tokens[offset] === ' ' || tokens[offset] === '\t') offset += 1;
+    if (valueFor) {
+      if (token.startsWith('-')) report(line, `Expected a value for install flag "${valueFor}"`);
+      valueFor = undefined;
+    } else if (flags && token === '--') {
+      flags = false;
+    } else if (flags && token.startsWith('-')) {
+      const [flag, value] = token.split('=', 2);
+      if (valueFlags.get(manager).has(flag)) {
+        if (value === undefined) valueFor = flag;
+        else if (!value) report(line, `Expected a value for install flag "${flag}"`);
+      } else if (
+        (!switchFlags.has(flag) && !(manager === 'pnpm' && flag === '-w')) ||
+        value !== undefined
+      ) {
+        report(line, `Cannot resolve install flag "${token}"`);
+      }
+    } else {
+      const specifier = registryTarget.exec(token)?.[1];
+      if (!specifier || preCommand) report(line, `Cannot resolve install argument "${token}"`);
+      else inspectSpecifier(specifier, [], line, report, true);
+      packages += 1;
+    }
+  }
+  if (valueFor) report(line, `Expected a value for install flag "${valueFor}"`);
+  return packages;
+}
+
+function installMatches(value) {
+  return Array.from(value.matchAll(installCommand)).filter(({ groups: { manager, verb } }) =>
+    verb === 'add' ? manager !== 'npm' : manager === 'npm' || manager === 'pnpm',
+  );
+}
+
+function checkInstallText(value, lineAt, report) {
+  for (const match of installMatches(value)) {
+    const { manager, verb, prefix } = match.groups;
+    const line = lineAt(match.index);
+    installArguments(manager, prefix, line, report, true);
+    const args = value.slice(match.index + match[0].length);
+    const packages = installArguments(manager, args, line, report);
+    if (verb === 'add' && !packages) report(line, `"${manager} add" needs an explicit package`);
+  }
+}
+
+function checkProse(node, report, scanned) {
+  let value = '';
+  const locations = [];
+  function collect(part) {
+    if (part.type === 'text' || part.type === 'inlineCode') {
+      scanned.add(part);
+      // Keep a full inline command separate from the surrounding sentence, but
+      // allow prose to format a single argument or flag as inline code.
+      const command = part.type === 'inlineCode' && installMatches(part.value).length > 0;
+      if (command) value += '\n';
+      locations.push({ offset: value.length, node: part });
+      value += part.value;
+      if (command) value += '\n';
+    } else if (part.children) {
+      for (const child of part.children) collect(child);
+    } else {
+      value += '\n';
+    }
+  }
+  collect(node);
+  checkInstallText(
+    value,
+    (index) => {
+      const start = locations.findLast(({ offset }) => offset <= index);
+      return (
+        start.node.position.start.line +
+        start.node.value.slice(0, index - start.offset).split('\n').length -
+        1
+      );
+    },
+    report,
+  );
 }
 
 function walk(node, visit, parent) {
@@ -235,15 +485,17 @@ function checkFence(node, report) {
     );
     return;
   }
-  walk(ast, (part, parent) => {
-    if (
-      node.lang === 'html' &&
-      part.type === 'JSXOpeningElement' &&
-      part.name.name?.toLowerCase() === 'script'
-    ) {
-      report(line + part.loc.start.line, 'Use a JavaScript code block for script examples');
-    }
-    inspectImport(part, parent, (offset, message) => report(line + (offset ?? 1), message));
+  const reportInFence = (offset, message) => report(line + (offset ?? 1), message);
+  traverse(ast, {
+    enter(path) {
+      inspectImport(path.node, path.parent, reportInFence, path);
+    },
+    JSXOpeningElement(path) {
+      if (node.lang === 'html' && path.node.name.name?.toLowerCase() === 'script') {
+        reportInFence(path.node.loc.start.line, 'Use a JavaScript code block for script examples');
+      }
+      checkJsx(path, reportInFence);
+    },
   });
 }
 
@@ -253,14 +505,22 @@ export async function checkGuide(text, file) {
   const report = (line, message) => issues.push(`${file}:${line ?? 1}: ${message}`);
   // Use Storybook's MDX parser so ESM, embedded expressions and nested fences
   // are classified exactly as they are in the rendered guide.
-  const inspect = () => (tree) =>
+  const inspect = () => (tree) => {
+    const scanned = new WeakSet();
     walk(tree, (node, parent) => {
       if (node.type === 'code') {
         fences += 1;
         checkFence(node, report);
       }
+      if (
+        ['paragraph', 'heading', 'tableCell', 'text', 'inlineCode'].includes(node.type) &&
+        !scanned.has(node)
+      ) {
+        checkProse(node, report, scanned);
+      }
       inspectImport(node, parent, report);
     });
+  };
   try {
     await new Promise((resolve, reject) =>
       loadMdx.call(

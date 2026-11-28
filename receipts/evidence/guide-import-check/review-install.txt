@@ -1,0 +1,34 @@
+$ python3 scripts/probe-guide-imports.py install --before-ref HEAD\^
+Disposable fixture: install
+$ node apps/docs/src/check-guide-imports.mjs
+Guide imports: checked 6 guides, 5 code blocks, 0 findings.
+checker exit: 0
+Planted in GuideImportControl.mdx:
+Install with pnpm add @cypher/react.
+
+Before: reviewed checker
+$ node apps/docs/src/check-guide-imports.mjs
+Guide imports: checked 7 guides, 5 code blocks, 0 findings.
+checker exit: 0
+After: current checker, identical fixture
+$ node apps/docs/src/check-guide-imports.mjs
+Guide imports: checked 7 guides, 5 code blocks, 1 findings.
+apps/docs/src/GuideImportControl.mdx:1: "@cypher/react" is not an allowed package; use "@butshouldwe/cypher" for Cypher examples
+checker exit: 1
+Planted in GuideImportControl.mdx:
+Run `npm i --save-dev @cypher/react`.
+
+Before: reviewed checker
+$ node apps/docs/src/check-guide-imports.mjs
+Guide imports: checked 7 guides, 5 code blocks, 0 findings.
+checker exit: 0
+After: current checker, identical fixture
+$ node apps/docs/src/check-guide-imports.mjs
+Guide imports: checked 7 guides, 5 code blocks, 1 findings.
+apps/docs/src/GuideImportControl.mdx:1: "@cypher/react" is not an allowed package; use "@butshouldwe/cypher" for Cypher examples
+checker exit: 1
+Reverted fixture inputs.
+$ node apps/docs/src/check-guide-imports.mjs
+Guide imports: checked 6 guides, 5 code blocks, 0 findings.
+checker exit: 0
+# exit: 0
