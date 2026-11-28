@@ -36,6 +36,40 @@ export const lowercaseHex = /^#[0-9a-f]{6}$/;
 const hexRule = 'expected lowercase #rrggbb';
 const fallbackRule = 'expected var(--cy-*) without a fallback';
 
+const densityLengthUnits = ['px', 'rem', 'em'];
+
+function isNonNegativeDimension(token, units) {
+  return (
+    token?.[0] === TokenType.Dimension &&
+    Number.isFinite(token[4].value) &&
+    token[4].value >= 0 &&
+    units.includes(token[4].unit.toLowerCase())
+  );
+}
+
+export function isDensityLength(css, form) {
+  if (form !== 'length' && form !== 'length-or-clamp') return false;
+  let malformed = false;
+  const tokens = tokenize({ css }, { onParseError: () => (malformed = true) }).filter(
+    ([kind]) => ![TokenType.Whitespace, TokenType.EOF, TokenType.Comment].includes(kind),
+  );
+  if (malformed) return false;
+  if (tokens.length === 1) return isNonNegativeDimension(tokens[0], densityLengthUnits);
+  if (form !== 'length-or-clamp' || tokens.length !== 7) return false;
+
+  const [start, lower, firstComma, preferred, secondComma, upper, end] = tokens;
+  return (
+    start[0] === TokenType.Function &&
+    start[4].value.toLowerCase() === 'clamp' &&
+    firstComma[0] === TokenType.Comma &&
+    secondComma[0] === TokenType.Comma &&
+    end[0] === TokenType.CloseParen &&
+    isNonNegativeDimension(lower, densityLengthUnits) &&
+    isNonNegativeDimension(preferred, ['vw']) &&
+    isNonNegativeDimension(upper, densityLengthUnits)
+  );
+}
+
 function readReference(node) {
   const args = significant(node.value);
   if (args.length !== 1 || !isToken(args[0], TokenType.Ident)) return undefined;

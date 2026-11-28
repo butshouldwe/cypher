@@ -5,6 +5,17 @@ existing themes. Objects allow only their listed keys. Required keys are
 required wherever their containing object appears; counts describe the source
 snapshot, not a fixed theme count.
 
+## Density-scaled spacing
+
+Use a single finite, non-negative length in `px`, `rem`, or `em` for
+`space.stackTight`, `space.stack`, and `space.stackLoose`. `space.sectionBlock`
+also accepts `clamp()` with exactly three arguments: a length in `px`, `rem`,
+or `em`, a length in `vw`, and another length in `px`, `rem`, or `em`. Each
+argument must be finite and non-negative, for example `clamp(48px, 7vw, 88px)`.
+Other functions and bare numbers are not allowed in these tokens. Write `0px`
+instead of `0`: multiplying a unitless number by the density factor still
+produces a number, which CSS properties such as `gap` cannot use as a length.
+
 ## Color and references
 
 The Fields table marks CSS-bearing strings as `CSS string`, `color`,

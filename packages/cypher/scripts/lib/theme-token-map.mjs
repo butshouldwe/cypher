@@ -1,3 +1,12 @@
+// Keep the rhythmic spacing responsive to density without scaling page gutters
+// or the minimum interactive target size.
+export const DENSITY_SCALED = new Map([
+  ['space.stackTight', 'length'],
+  ['space.stack', 'length'],
+  ['space.stackLoose', 'length'],
+  ['space.sectionBlock', 'length-or-clamp'],
+]);
+
 /**
  * path in tokens.json → CSS custom property → Tailwind theme variables
  * (order = emit order). Deprecated shadcn-era aliases stay beside the

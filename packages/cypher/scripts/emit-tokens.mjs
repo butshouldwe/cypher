@@ -17,7 +17,7 @@ import {
   writeGenerated,
 } from './lib/theme-emitter-output.mjs';
 import { solveSpring } from './lib/spring-core.mjs';
-import { chartSeriesProperty, TOKEN_MAP } from './lib/theme-token-map.mjs';
+import { chartSeriesProperty, DENSITY_SCALED, TOKEN_MAP } from './lib/theme-token-map.mjs';
 
 const pkgRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const THEMES_DIR = join(pkgRoot, 'themes');
@@ -25,19 +25,6 @@ const OUT_CSS = join(pkgRoot, 'src/tokens/themes.gen.css');
 const OUT_TAILWIND_CSS = join(pkgRoot, 'src/tokens/tailwind-theme.gen.css');
 const OUT_TS = join(pkgRoot, 'src/tokens/tokens.gen.ts');
 await validateEmitterInputs(pkgRoot);
-
-/*
- * Runtime density (DESIGN-DNA roadmap): rhythm tokens emit through a
- * --cy-density multiplier so [data-density='compact'] re-resolves them at
- * runtime, layered over per-theme defaults. Gutters (pageInline) and the
- * a11y target floor (targetMin) deliberately do not participate.
- */
-const DENSITY_SCALED = new Set([
-  'space.stackTight',
-  'space.stack',
-  'space.stackLoose',
-  'space.sectionBlock',
-]);
 
 const get = (obj, path) => path.split('.').reduce((acc, key) => acc?.[key], obj);
 

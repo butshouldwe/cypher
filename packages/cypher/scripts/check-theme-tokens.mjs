@@ -7,11 +7,12 @@ import { unified } from 'unified';
 import { matchesComposite } from './lib/theme-composites.mjs';
 import {
   cssTypes,
+  isDensityLength,
   isRgbTriplet,
   validateCompositeSyntax,
   validateCss,
 } from './lib/theme-css-values.mjs';
-import { chartSeriesProperty, TOKEN_MAP } from './lib/theme-token-map.mjs';
+import { chartSeriesProperty, DENSITY_SCALED, TOKEN_MAP } from './lib/theme-token-map.mjs';
 
 const arrayLengths = new Map([
   ['array of 5', [5]],
@@ -220,6 +221,14 @@ function validateString(type, value, path, context) {
   const { id, fail } = context;
   if (typeof value !== 'string') {
     fail(path, 'expected string');
+    return;
+  }
+  // Density multiplication preserves the CSS value type, so even zero needs a unit.
+  const densityForm = DENSITY_SCALED.get(path);
+  if (DENSITY_SCALED.has(path) && !isDensityLength(value, densityForm)) {
+    const length = 'expected a non-negative length in px, rem, or em';
+    const clamp = ' or clamp(<length>, <non-negative vw length>, <length>)';
+    fail(path, densityForm === 'length-or-clamp' ? length + clamp : length);
     return;
   }
   if (cssTypes.has(type)) {
