@@ -1,6 +1,6 @@
 ---
 slice: theme-checker-composites
-pr: 0
+pr: 30
 repository: butshouldwe/cypher
 created: 2026-11-28
 files:
