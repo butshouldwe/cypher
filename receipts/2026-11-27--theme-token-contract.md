@@ -9,8 +9,10 @@ files:
   - packages/cypher/scripts/check-theme-tokens.mjs
   - packages/cypher/scripts/check-theme-tokens.test.mjs
   - packages/cypher/scripts/emit-tokens.mjs
+  - packages/cypher/scripts/lib/theme-css-values.mjs
   - packages/cypher/scripts/lib/theme-token-map.mjs
   - packages/cypher/themes/schema.md
+  - pnpm-lock.yaml
   - receipts/2026-11-27--theme-token-contract.md
   - receipts/evidence/theme-token-contract/controls.txt
 supersedes: []
@@ -60,6 +62,15 @@ nested objects and array elements as well as CSS-valued slots. The diagnostic
 names the file, path and rule. The checker does not remove comments or decode
 CSS escapes: rejecting all three literal sequences keeps the reference rules
 applicable without interpreting additional CSS syntax.
+
+Review round 3 replaces both source classifiers with pinned parsers. GFM
+provides actual rows and cells, so a missing cell cannot disappear into
+unvalidated prose. The CSS classifier walks tokenized component values,
+rejects parser errors and anything outside the measured syntax, and resolves
+decoded references against the same-theme map. Comments are trivia in CSS
+slots, but a comment cannot turn a whole alias into an embedded one. Non-CSS
+strings retain the round 2 marker check. Literal hex remains unwrapped so
+existing emitters can read the raw string.
 
 ## Invariants
 
@@ -158,22 +169,54 @@ applicable without interpreting additional CSS syntax.
   64 completed pairs against the clean-main captures were pixel-identical.
   The round 2 handoff bundle contains the report, captures and gate logs.
 
+### Review round 3
+
+- Exact baseline `5ec9f5c3b7f3fc6b1b344ad262e8f9b375b48437` checked all 24
+  themes and passed the previous 30 controls. The first test-only round 3
+  run against that checker failed eight cases. The candidate at
+  `752901e4ae8a8561958493154bb181866e409f35` checked the same 24 unchanged
+  files and passed all 46 controls. Each negative fixture asserts the exact
+  diagnostic and reruns the checker after restoration. See
+  [controls.txt](evidence/theme-token-contract/controls.txt).
+- The CSS census parsed the Fields table and tokenized 3,000 values in its
+  121 CSS-valued paths across 24 themes. `schema.md` records all nine function
+  names and nine non-trivia token types with their occurrence counts. The
+  pinned tokenizer does not treat NBSP as CSS whitespace: in the reported
+  fixture it emits a delimiter, so `var()` does not have one ident argument.
+- The 360 constructed reference cases passed. A scratch mutation run made
+  ten controls fail: nine mutated checkers accepted a bad fixture, and the
+  function-name mutant lost its expected `env()` diagnostic even though the
+  narrower color grammar still rejected the fixture.
+- At the implementation revision, frozen install, lint, format check,
+  typecheck, workspace tests, build, size, `publish:check`, the theme check,
+  the pinned public-export check, and 33 npm release controls exited 0.
+  `generate:tokens` left no diff. The lockfile is byte-identical outside the
+  `packages/cypher` importer. The install needed no new package resolution.
+- `npm pack --dry-run --json ./packages/cypher` listed 1,374 files
+  (+25 vs. main, unchanged vs. round 2), 1,416,719 compressed bytes
+  (+34,042 vs. main, +754 vs. round 2), and 4,461,226 unpacked bytes
+  (+191,890 vs. main, +1,771 vs. round 2).
+- The visual classifier still selects a non-empty scope because the manifest,
+  lockfile, and checker scripts are conservatively treated as render inputs.
+  No source theme or generated token changed. The round 3 browser run could
+  not start while a concurrent run owned the harness's fixed port 6106;
+  prior rounds' screenshots are not evidence for this head.
+
 ## Accepted risks
 
-This is a source token shape and reference-existence check, not a parser for
-all CSS value semantics. It does not validate contrast or CSS grammar inside
-composite shadows and backgrounds beyond the reference rules. The Markdown
-reader supports the single Fields table, not general Markdown tables.
+This is a source token shape and reference-existence check, not a full CSS
+property or contrast validator. The Markdown contract intentionally consumes
+one Fields table. Earlier tests now expect syntax, slot, or target diagnostics
+where the CSS parser supersedes the raw marker ban; the fixtures still fail.
 `oklch()` remains outside this color contract.
-The existing visual failure prevented comparison of the remaining captures.
-The marker rule deliberately excludes these strings even in prose; it is
-not a claim that the checker recognizes arbitrary CSS syntax.
+Earlier rounds could not compare every capture; round 3 does not claim any
+new visual comparison.
 
 ## Confidence
 
-The checker runs without dependencies and catches each named failure in the
-actual CLI. No runtime exports or theme values were changed. The packed
-runtime and generated tokens are byte-identical to the independently built base.
+The checker uses five exact, already-resolved development dependencies and
+catches each named failure in the actual CLI. No runtime exports or theme
+values changed. Token generation left the tree unchanged.
 
 ## Reviewer Guidance
 
@@ -185,3 +228,5 @@ whole-or-embedded slot check as a valid reference.
 For round 2, confirm the scan sees decoded strings before reference
 classification, including prose and array elements, and that the corpus check
 shows no existing value needs to change.
+For round 3, check GFM row arity and block boundaries, the closed CSS syntax
+allowlists, and same-theme resolution of decoded identifiers.

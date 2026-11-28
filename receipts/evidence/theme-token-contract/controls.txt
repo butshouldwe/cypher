@@ -213,3 +213,162 @@ restored (exit 0): Checked 24 theme token files against schema.md
 ℹ todo 0
 ℹ duration_ms 2419.131757
 # exit: 0
+
+## Round 3: parser-based validation
+
+# Test-first run against checker at 5ec9f5c: exit 1. Eight tests failed.
+#   one-pipe final row
+#   piped paragraph in Fields
+#   important declaration suffix
+#   semicolon declaration suffix
+#   NBSP inside a color reference
+#   env in a color slot
+#   attr in a color slot
+#   simple block in a CSS string slot
+# With CSS and Markdown parsers at the implementation revision:
++ node --test packages/cypher/scripts/check-theme-tokens.test.mjs
+Checked 24 theme token files against schema.md
+red (exit 1): schema.md:258: invalid or repeated contract row: `mandatory` | Required
+restored (exit 0): Checked 24 theme token files against schema.md
+red (exit 1): schema.md:69: invalid or repeated contract row: | `extra` | Optional | string | 0 | Optional field. | Surplus |
+restored (exit 0): Checked 24 theme token files against schema.md
+red (exit 1): schema.md:259: table row outside the Fields table: `mandatory` | Required
+restored (exit 0): Checked 24 theme token files against schema.md
+red (exit 1): schema.md:69: invalid or repeated contract row: | mandatory | Required | string | 24 | Required field. |
+restored (exit 0): Checked 24 theme token files against schema.md
+red (exit 1): schema.md:69: invalid or repeated contract row:  | `extra` | Optional | string | 0 | Optional field. |
+restored (exit 0): Checked 24 theme token files against schema.md
+red (exit 1): schema.md:69: invalid or repeated contract row:    | `extra` | Optional | string | 0 | Optional field. |
+restored (exit 0): Checked 24 theme token files against schema.md
+red (exit 1): schema.md:69: invalid or repeated contract row:     | `extra` | Optional | string | 0 | Optional field. |
+restored (exit 0): Checked 24 theme token files against schema.md
+red (exit 1): schema.md:69: invalid or repeated contract row: 	| `extra` | Optional | string | 0 | Optional field. |
+restored (exit 0): Checked 24 theme token files against schema.md
+red (exit 1): schema.md:261: table row outside the Fields table: | `extra` | Optional | string | 0 | Optional field. |
+restored (exit 0): Checked 24 theme token files against schema.md
+Checked 24 theme token files against schema.md
+red (exit 1): architect/tokens.json: color.surface.canvas: expected hex or rgba()
+restored (exit 0): Checked 24 theme token files against schema.md
+red (exit 1): architect/tokens.json: shadow.focusRing: CSS token delim-token is not allowed
+restored (exit 0): Checked 24 theme token files against schema.md
+red (exit 1): architect/tokens.json: shadow.focusRing: CSS token semicolon-token is not allowed
+restored (exit 0): Checked 24 theme token files against schema.md
+red (exit 1): architect/tokens.json: chart.track: expected var(--cy-*) without a fallback
+restored (exit 0): Checked 24 theme token files against schema.md
+red (exit 1): architect/tokens.json: chart.track: expected var(--cy-*) without a fallback
+restored (exit 0): Checked 24 theme token files against schema.md
+red (exit 1): architect/tokens.json: shadow.focusRing: expected var(--cy-*) without a fallback
+restored (exit 0): Checked 24 theme token files against schema.md
+red (exit 1): architect/tokens.json: motion.ease: expected var(--cy-*) without a fallback
+restored (exit 0): Checked 24 theme token files against schema.md
+red (exit 1): architect/tokens.json: color.surface.canvas: CSS function env() is not allowed
+restored (exit 0): Checked 24 theme token files against schema.md
+red (exit 1): architect/tokens.json: color.surface.canvas: CSS function attr() is not allowed
+restored (exit 0): Checked 24 theme token files against schema.md
+red (exit 1): architect/tokens.json: texture.image: CSS token url-token is not allowed
+restored (exit 0): Checked 24 theme token files against schema.md
+red (exit 1): architect/tokens.json: texture.image: expected var(--cy-*) without a fallback
+restored (exit 0): Checked 24 theme token files against schema.md
+red (exit 1): architect/tokens.json: shadow.card: CSS blocks are not allowed
+restored (exit 0): Checked 24 theme token files against schema.md
+red (exit 1): architect/tokens.json: color.surface.canvas: CSS function oklch() is not allowed
+restored (exit 0): Checked 24 theme token files against schema.md
+red (exit 1): architect/tokens.json: physics: required key is missing
+restored (exit 0): Checked 24 theme token files against schema.md
+red (exit 1): architect/tokens.json: unexpected: unknown key
+restored (exit 0): Checked 24 theme token files against schema.md
+red (exit 1): architect/tokens.json: color.surface.canvas: var(--cy-*) is not allowed here
+restored (exit 0): Checked 24 theme token files against schema.md
+red (exit 1): architect/tokens.json: chart.track: unknown token reference --cy-no-such-token
+restored (exit 0): Checked 24 theme token files against schema.md
+red (exit 1): architect/tokens.json: name: expected string
+restored (exit 0): Checked 24 theme token files against schema.md
+red (exit 1): architect/tokens.json: shadow.focusRing: unknown token reference --cy-no-such-token
+restored (exit 0): Checked 24 theme token files against schema.md
+red (exit 1): architect/tokens.json: typography.webFonts[0].styles[0]: expected string
+restored (exit 0): Checked 24 theme token files against schema.md
+red (exit 1): architect/tokens.json: diagram.node.fontFamily: expected var(--cy-*) without a fallback
+restored (exit 0): Checked 24 theme token files against schema.md
+red (exit 1): architect/tokens.json: motion.ease: expected var(--cy-*) without a fallback
+restored (exit 0): Checked 24 theme token files against schema.md
+red (exit 1): architect/tokens.json: shadow.focusRing: expected var(--cy-*) without a fallback
+restored (exit 0): Checked 24 theme token files against schema.md
+red (exit 1): architect/tokens.json: shadow.focusRing: expected var(--cy-*) without a fallback
+restored (exit 0): Checked 24 theme token files against schema.md
+red (exit 1): architect/tokens.json: shadow.focusRing: expected a non-empty CSS value without parse errors
+restored (exit 0): Checked 24 theme token files against schema.md
+red (exit 1): architect/tokens.json: shadow.focusRing: var(--cy-*) is not allowed here
+restored (exit 0): Checked 24 theme token files against schema.md
+red (exit 1): architect/tokens.json: shadow.focusRing: var(--cy-*) is not allowed here
+restored (exit 0): Checked 24 theme token files against schema.md
+red (exit 1): architect/tokens.json: shadow.focusRing: var(--cy-*) is not allowed here
+restored (exit 0): Checked 24 theme token files against schema.md
+red (exit 1): architect/tokens.json: diagram.node.fontFamily: expected var(--cy-*) without a fallback
+restored (exit 0): Checked 24 theme token files against schema.md
+red (exit 1): architect/tokens.json: shadow.focusRing: expected var(--cy-*) without a fallback
+restored (exit 0): Checked 24 theme token files against schema.md
+red (exit 1): architect/tokens.json: diagram.node.fontFamily: reference --cy-diagram-node-font must name another token
+restored (exit 0): Checked 24 theme token files against schema.md
+red (exit 1): architect/tokens.json: note: backslashes and CSS comment delimiters (/* and */) are not allowed
+restored (exit 0): Checked 24 theme token files against schema.md
+red (exit 1): architect/tokens.json: note: backslashes and CSS comment delimiters (/* and */) are not allowed
+restored (exit 0): Checked 24 theme token files against schema.md
+red (exit 1): architect/tokens.json: note: backslashes and CSS comment delimiters (/* and */) are not allowed
+restored (exit 0): Checked 24 theme token files against schema.md
+red (exit 1): architect/tokens.json: typography.webFonts[0].styles[0]: backslashes and CSS comment delimiters (/* and */) are not allowed
+restored (exit 0): Checked 24 theme token files against schema.md
+✔ checks every existing theme file (190.064749ms)
+✔ one-pipe final row (323.314327ms)
+✔ surplus Fields table cell (361.340044ms)
+✔ piped paragraph in Fields (338.757977ms)
+✔ unquoted key in the Fields table (340.398175ms)
+✔ indented row (" ") in the Fields table (323.915688ms)
+✔ indented row ("   ") in the Fields table (327.210625ms)
+✔ indented row ("    ") in the Fields table (283.078695ms)
+✔ indented row ("\t") in the Fields table (272.597343ms)
+✔ optional row outside the Fields table (296.898297ms)
+✔ accepts escaped function names, CSS trivia, and case folding in a whole color alias (187.457737ms)
+✔ hex with trailing CSS trivia is not a literal hex value (334.095304ms)
+✔ important declaration suffix (343.716758ms)
+✔ semicolon declaration suffix (355.590562ms)
+✔ NBSP inside a color reference (318.23063ms)
+✔ color reference with a fallback (383.813145ms)
+✔ uppercase non-Cypher reference in a composite (405.589565ms)
+✔ empty var in a CSS string slot (340.117928ms)
+✔ env in a color slot (334.350775ms)
+✔ attr in a color slot (346.720345ms)
+✔ unquoted URL token in a composite slot (395.195876ms)
+✔ non-Cypher reference nested in an allowed function (379.094546ms)
+✔ simple block in a CSS string slot (384.960406ms)
+✔ OKLCH color (343.312936ms)
+✔ missing required key (354.347692ms)
+✔ unknown top-level key (329.817115ms)
+✔ reference outside allowed slots (348.225219ms)
+✔ dangling color reference (315.548417ms)
+✔ wrong type (346.484621ms)
+✔ dangling embedded reference (362.99449ms)
+✔ wrong nested array item type (321.954644ms)
+✔ non-Cypher font reference (321.899581ms)
+✔ non-Cypher reference in a plain string (357.268875ms)
+✔ whole reference with a fallback (369.643375ms)
+✔ embedded reference with a fallback after a valid reference (339.091204ms)
+✔ unterminated reference (423.01039ms)
+✔ whole reference with surrounding whitespace in an embedded-only slot (336.675284ms)
+✔ comment after a whole reference (355.904204ms)
+✔ comment before a whole reference (351.861709ms)
+✔ escaped function name in a font slot (350.530833ms)
+✔ escaped reference with a fallback (367.465422ms)
+✔ escaped self-reference (363.136066ms)
+✔ backslash in prose (374.102985ms)
+✔ standalone opening comment delimiter in prose (338.832106ms)
+✔ standalone closing comment delimiter in prose (361.32703ms)
+✔ comment delimiter in a nested array item (375.628959ms)
+ℹ tests 46
+ℹ suites 0
+ℹ pass 46
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 15733.27564
+exit=0
