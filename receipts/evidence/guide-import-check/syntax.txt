@@ -1,4 +1,4 @@
-$ python3 receipts/evidence/guide-import-check/replay.py syntax
+$ python3 scripts/probe-guide-imports.py syntax
 Disposable fixture: syntax
 $ node apps/docs/src/check-guide-imports.mjs
 Guide imports: checked 6 guides, 5 code blocks, 0 findings.

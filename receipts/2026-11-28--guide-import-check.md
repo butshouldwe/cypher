@@ -15,31 +15,31 @@ files:
   - receipts/evidence/guide-import-check/final-imports.txt
   - receipts/evidence/guide-import-check/name.txt
   - receipts/evidence/guide-import-check/quality-test.txt
-  - receipts/evidence/guide-import-check/replay.py
   - receipts/evidence/guide-import-check/subpath.txt
   - receipts/evidence/guide-import-check/syntax.txt
   - receipts/evidence/guide-import-check/visual.txt
+  - scripts/probe-guide-imports.py
 depends_on: []
 supersedes: []
 gate_config: []
 probes:
   - name: base-replay
-    run: python3 receipts/evidence/guide-import-check/replay.py base
+    run: python3 scripts/probe-guide-imports.py base
     transcript: receipts/evidence/guide-import-check/base.txt
   - name: corrected-guides
     run: node apps/docs/src/check-guide-imports.mjs
     transcript: receipts/evidence/guide-import-check/final-imports.txt
   - name: nonexistent-name
-    run: python3 receipts/evidence/guide-import-check/replay.py name
+    run: python3 scripts/probe-guide-imports.py name
     transcript: receipts/evidence/guide-import-check/name.txt
   - name: nonexistent-subpath
-    run: python3 receipts/evidence/guide-import-check/replay.py subpath
+    run: python3 scripts/probe-guide-imports.py subpath
     transcript: receipts/evidence/guide-import-check/subpath.txt
   - name: syntax-error
-    run: python3 receipts/evidence/guide-import-check/replay.py syntax
+    run: python3 scripts/probe-guide-imports.py syntax
     transcript: receipts/evidence/guide-import-check/syntax.txt
   - name: missing-export-map
-    run: python3 receipts/evidence/guide-import-check/replay.py export-map
+    run: python3 scripts/probe-guide-imports.py export-map
     transcript: receipts/evidence/guide-import-check/export-map.txt
   - name: quality-test
     run: pnpm test
@@ -138,6 +138,6 @@ The build, test chain, and rendered docs were exercised without publication.
 ## Reviewer Guidance
 
 Review the module-resolution boundary, the external allowlist, and the failure modes
-for fences and declarations. The `replay.py` controls need built Cypher output and the
-locked dependencies available offline. The usual repo test task builds dependencies
-before invoking the checker.
+for fences and declarations. The `scripts/probe-guide-imports.py` controls need built
+Cypher output and the locked dependencies available offline. The usual repo test task
+builds dependencies before invoking the checker.
