@@ -5,6 +5,7 @@ repository: butshouldwe/cypher
 created: 2026-11-28
 files:
   - apps/docs/package.json
+  - apps/docs/src/AIWorkflow.mdx
   - apps/docs/src/GettingStarted.mdx
   - apps/docs/src/Themes.mdx
   - apps/docs/src/check-guide-imports.mjs
@@ -19,6 +20,8 @@ files:
   - receipts/evidence/guide-import-check/review-namespace.txt
   - receipts/evidence/guide-import-check/review-jsx.txt
   - receipts/evidence/guide-import-check/review-type-only.txt
+  - receipts/evidence/guide-import-check/review-scoped.txt
+  - receipts/evidence/guide-import-check/visual-rebase.txt
   - receipts/evidence/guide-import-check/subpath.txt
   - receipts/evidence/guide-import-check/syntax.txt
   - receipts/evidence/guide-import-check/visual.txt
@@ -46,7 +49,7 @@ probes:
     run: python3 scripts/probe-guide-imports.py export-map
     transcript: receipts/evidence/guide-import-check/export-map.txt
   - name: quality-test
-    run: pnpm test
+    run: pnpm test --force
     transcript: receipts/evidence/guide-import-check/quality-test.txt
   - name: review-install
     run: python3 scripts/probe-guide-imports.py install --before-ref HEAD\^
@@ -60,6 +63,12 @@ probes:
   - name: review-type-only
     run: python3 scripts/probe-guide-imports.py type-only --before-ref HEAD\^
     transcript: receipts/evidence/guide-import-check/review-type-only.txt
+  - name: review-scoped
+    run: python3 scripts/probe-guide-imports.py scoped --before-ref HEAD\^
+    transcript: receipts/evidence/guide-import-check/review-scoped.txt
+  - name: rebased-story-captures
+    run: pnpm run visual:check --base d8c872aa25ca6015c02255378f4ec851c4b143d5
+    transcript: receipts/evidence/guide-import-check/visual-rebase.txt
   - name: story-captures
     run: pnpm run visual:check --base 2718c4f6b2c8868cd693f5a177c523b778d512f9
     transcript: receipts/evidence/guide-import-check/visual.txt
@@ -75,22 +84,21 @@ The package README, homepage, and other documentation are outside this change.
 
 The gate uses Storybook's MDX parser for source locations, inline ESM, and fences;
 Babel parses fenced JavaScript and TypeScript. HTML examples must be static,
-JSX-compatible markup. Unsupported or missing fence languages fail instead of opting
-out. Node resolves the real package export map and the checker verifies that its
-target exists. The TypeScript checker reads built declarations for named imports,
-including aliases, re-exports, and type-only bindings. No new dependencies are needed.
-Only `react` (peer dependency) and `Meta` from `@storybook/addon-docs/blocks` (guide
-registration) are allowlisted for imports; only packages suitable for standalone
-examples are allowed in install commands. No guide code or commands are executed.
+JSX-compatible markup. `sh`, `bash`, and `shell` are text-only; other unsupported
+or missing fence languages fail closed. Node resolves the real package export map
+and the checker verifies that its target exists. The TypeScript checker reads built
+declarations for named imports, including aliases, re-exports, and type-only
+bindings. No new dependencies are needed. Only `react` (peer dependency) and `Meta`
+from `@storybook/addon-docs/blocks` (guide registration) are allowlisted for imports.
 
-For prose and inline code, check static package arguments for pnpm and npm
-`i`/`install`, and pnpm, Yarn, and Bun `add`, using the same package allowlist
-as imports. Install targets must be package roots; an exported subpath is
-not an installable package. Babel's lexical scopes tie namespace uses and JSX
-roots to their actual bindings. Statically selected namespace members and
-awaited destructuring use the same export lookup as named imports. Reject opaque
-uses rather than guessing. A type-only import accepts an exported value for
-use in a type query, without allowing types as value imports.
+The text rule scans literal scoped package names in every line of the guide source,
+including prose, inline code, links, all fences, and MDX ESM. It compares only the
+`@scope/name` root against the Cypher package and the roots of the existing external
+allowlist. It does not parse commands or validate shell syntax. An actual import
+still must pass the separate entry and export checks. Babel's lexical scopes tie
+namespace uses and JSX roots to their actual bindings. Statically selected
+namespace members and awaited destructuring use the same lookup as named imports;
+opaque uses fail. A type-only import may reference a value in a type query.
 
 In Getting Started, use `/ui` for `Button`, `Card`, `Text`, and `ThemeSwitcher`; use
 `/layout` for `Container` and `Section`, and `/styles.css` for the stylesheet. The
@@ -98,82 +106,89 @@ switcher example uses `variant="compact"`, which cycles themes on a single butto
 Both guides use `/theme` for `switchTheme`. The untagged file inventory was not code;
 a Markdown list preserves its content without exempting unparseable fences.
 
+AI Workflow describes the Storybook MCP addon by name in prose rather than giving
+its npm identifier. The guide still points to `.storybook/main.ts`, where the addon
+is configured. This keeps the external allowlist unchanged.
+
 ## Invariants
 
 - The docs test task checks every top-level MDX guide and exits nonzero on unknown
-  import or install targets, missing named exports, unbound JSX components in
-  examples, or unreadable syntax or export metadata.
+  import targets, disallowed scoped package mentions, missing named exports,
+  unbound fenced JSX components, or unreadable syntax or export metadata.
   probe: `pnpm test --filter=@cypher/docs`
 
 ## Verification
 
-Base: `2718c4f6b2c8868cd693f5a177c523b778d512f9`. The checker on the original
-guide bytes exited 1 with seven findings: all five old import sites, the nonexistent
-`ThemeToggle` on the same line as the first one, and the untagged file inventory.
-The corrected guides exit 0: six guides, five fences, zero findings. Each disposable
-control starts green, exits 1 with the named diagnostic, and goes green on revert:
-`NoSuchGuideExport`, `/no-such-guide-entry`, malformed TSX (`BrokenGuideSnippet`),
-and missing `exports`. The checker runs through the docs package test in the
-nonexistent-name control.
+Rebased onto `d8c872aa25ca6015c02255378f4ec851c4b143d5`. The original guide bytes
+are unchanged from the initial base. Replaying them with the final checker exits 1
+and reports 13 findings: five wrong import sites, five matching scoped mentions,
+`ThemeToggle`, the untagged file inventory, and the package name in AI Workflow.
+Corrected corpus: six guides, five fences, zero findings. The name, subpath, syntax,
+and export-map controls still reject the planted input and pass on revert.
 
-The review controls flip on identical fixtures when only the checker changes:
+The historical paired probes show that awaited destructuring and static namespace
+JSX reject `ThemeToggle`, unbound JSX rejects the same component, and a valid
+`import type { Button }` type query passes. All three were replayed after the
+scoped-package change. The earlier install probe is historical; its wrong-package
+examples still fail, now under the text rule rather than a command parser.
 
-| Finding | Before | After |
+The scoped-package probe compares byte-identical fixtures with the reviewed and
+new checkers:
+
+| Fixture | Reviewed | New |
 | --- | --- | --- |
-| Prose `pnpm add` and inline `npm i --save-dev` | Exit 0 | Exit 1, names `@cypher/react` on line 1 in both |
-| Awaited destructuring and `<ui.ThemeToggle />` | Exit 0 | Exit 1, names `ThemeToggle` on lines 2 and 3 respectively |
-| Unbound `<ThemeToggle />` | Exit 0 | Exit 1, names the unbound component on line 2 |
-| `import type { Button }` used as `typeof Button` | Exit 1, names `Button` | Exit 0, zero findings |
+| Split inline code, soft break, quoted prefix value, plain mention | Exit 0 | Exit 1, names the scoped package at its source line |
+| Wrong scoped name in `sh` | Exit 1, unsupported fence | Exit 1, names the package on line 2 |
+| Wrong scoped name in an unknown fence | Exit 1, unsupported fence | Exit 1, names both the fence and package |
+| Valid package followed by a sentence | Exit 1, misreads `Install` | Exit 0 |
+| Shell fence with the Cypher package | Exit 1, unsupported fence | Exit 0 |
+| Ordinary prose, allowed external subpath, CSS at-rule and email | Exit 0 | Exit 0 |
 
-All four probes started with the unmodified guides green and returned to green
-when the fixture was removed. The paired transcripts were captured at the
-implementation commit with its parent as the reviewed checker; to replay from
-another revision, pass the exact reviewed revision as `--before-ref`.
+Paired recordings use the implementation commit's parent as `--before-ref`; after
+further commits or squash, pass the exact reviewed revision instead. The durable
+test suite checks the same behavior without depending on branch history.
 
-`.github/workflows/quality.yml` already runs `pnpm test` (line 86). The local replay
-showed `pnpm test` → `turbo test` → the docs test task, with a cache miss and the guide
-checker output. Twelve Turbo tasks succeeded, and the docs suite passed all 46 tests,
-including 44 guide-checker tests. No workflow changed.
+`.github/workflows/quality.yml` runs `pnpm test` (line 88). The uncached local replay
+via `pnpm test --force` ran `turbo test --force`, invoked the docs checker and
+Vitest, and passed 13/13 tasks. The docs suite passed 63 tests, including 61 checker
+tests. No workflow changed.
 
 | Gate | Result |
 | --- | --- |
-| `pnpm lint` with the base pinned | 0 new errors, 0 new warnings; 3,131 inherited findings |
+| `pnpm lint` with the rebased base pinned | 0 new errors, 0 new warnings; 3,170 inherited findings |
 | `pnpm deadcode` | 18 exact roots match tsdown; no dead-code issues |
 | `pnpm format:check` | exit 0 |
-| `pnpm typecheck` | 10/10 tasks successful |
-| `pnpm test` | 12/12 tasks successful; includes the story accessibility suite |
-| `pnpm -C packages/cypher size` | exit 0, existing budgets pass |
+| `pnpm typecheck` | 11/11 tasks successful |
+| `pnpm test --force` | 13/13 tasks successful; includes the story accessibility suite |
+| `pnpm -C packages/cypher size` | existing budgets pass |
 | `pnpm publish:check` | 11/11 tasks successful; local packaging checks only |
 | `pnpm -C apps/docs build` | Storybook build succeeded |
-| `pnpm run visual:check --base <base>` (initial implementation) | 57 eligible, 57 affected, 570 compared; zero pixel differences (exit 0) |
+| `pnpm run visual:check --base <base>` | 57 eligible, 57 affected, 570 fresh base renders and comparisons; zero pixel changes (exit 0) |
 
-The review round did not change any MDX guide bytes, so it reuses the initial
-visual evidence. The scoped visual harness captures eligible stories rather
-than the Markdown docs pages. Separate before/after Chromium captures cover both changed guides at 390 and
-1200 CSS px, with `core` and `cypher` toolbar settings and reduced motion. The
-Storybook index stayed at 145 docs entries. Themes changes only the source string in
-its snippet (990 desktop / 307 phone pixels; no size change). Getting Started changes
-import text, adds one import line, renders the file inventory as a list, and shows the
-compact switcher example. Those changes reflow content below the snippets (115,825
-desktop / 79,051 phone pixels). No component rendering changed. Evidence is in the
-before/after screenshot bundle under `base/` and `head/`. In all eight head views,
-Tab reached the focus-visible Copy button and Enter put the corrected import on the
-clipboard. axe found no serious or critical violations; the unchanged Themes table
-has one minor empty-header finding.
+The original guide screenshots show the intentional import-text and list changes:
+Themes changes only its snippet text. Getting Started changes the imports, adds
+one import line, renders the file inventory as a list, and shows the compact
+switcher example. The earlier browser audit found no serious or critical axe
+issues; Tab reached Copy and Enter copied the corrected import in all eight
+views. The unmodified Themes table has a minor empty-header finding.
+
+Standalone AI Workflow renders were compared at 390 and 1200 CSS px under the
+`core` and `cypher` toolbar settings, with reduced motion. In each setting, the
+updated MCP sentence and removed inline-code styling change 4,153 phone pixels
+(rows 322–342) and 8,728 desktop pixels (rows 250–270); the rest of each image and
+its dimensions are unchanged. Axe reported no violations and Tab reached the
+focus-visible MCP heading anchor in each head view. Before/after screenshots are
+kept with the review handoff, not in the source tree.
 
 ## Accepted risks
 
-- The gate checks static imports, install commands, and fenced JSX bindings, not
-  whole-program type correctness or example behavior. Use named imports in MDX;
-  namespace imports there are rejected rather than tracking them across prose and
-  embedded expressions. In fenced code, select namespace members directly; opaque
-  aliases, computed members without a string literal, and dynamic imports not
-  awaited in the block are rejected. New fence languages need a parser before use.
-- Install checks recognize static registry commands in Markdown prose and inline
-  code, not arbitrary shell programs. Keep complete commands in inline code if
-  surrounding prose could be mistaken for arguments. Unknown flags and unsupported
-  package specs are not accepted. Arbitrary HTML scripts and CommonJS imports are
-  not accepted as examples.
+- The text rule does not catch an unscoped wrong name such as `cypher-react` in
+  prose or shell text. JavaScript and TypeScript imports still use the separate
+  allowlist and export rules. Shell fences are not executed or syntax-checked.
+- The gate is not a whole-program type or behavior check. Use named imports in
+  MDX. In fenced code, select namespace members directly; opaque aliases, dynamic
+  computed members, and imports not awaited in the block are rejected. Arbitrary
+  HTML scripts and CommonJS imports are not accepted as examples.
 - The Themes comparison table already overflows the 390 px viewport on both
   revisions. This change does not alter that table.
 - No remote CI or Chromatic publication was performed; local comparison is not
@@ -181,14 +196,13 @@ has one minor empty-header finding.
 
 ## Confidence
 
-The checker catches each original import and the planted review regressions while
-accepting the valid type query. The build, test chain, and rendered docs were
-exercised locally without publication. The final pre-push run is attached to the
-review handoff; it runs without push ref input.
+The corrected corpus, paired controls, and real package export checks passed.
+The final pre-push transcript is attached to the review handoff; the hook runs
+locally without push ref input.
 
 ## Reviewer Guidance
 
-Review the module-resolution boundary, package allowlist, and the refusal paths for
-install flags, indirect namespace use, and unbound fenced JSX. The `scripts/probe-guide-imports.py` controls need built
-Cypher output and the locked dependencies available offline. The usual repo test task
-builds dependencies before invoking the checker.
+Review the literal text rule separately from module resolution: a text mention does
+not need to name a public subpath, while an actual import does. The
+`scripts/probe-guide-imports.py` controls need built Cypher output and locked
+dependencies available offline. The usual test task builds the dependencies first.

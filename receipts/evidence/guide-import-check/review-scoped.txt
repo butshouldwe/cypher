@@ -1,0 +1,152 @@
+$ python3 scripts/probe-guide-imports.py scoped --before-ref HEAD\^
+Disposable fixture: scoped
+$ node apps/docs/src/check-guide-imports.mjs
+Guide imports: checked 6 guides, 5 code blocks, 0 findings.
+checker exit: 0
+Planted in GuideImportControl.mdx:
+`npm install` `@cypher/react`.
+
+Before: reviewed checker
+$ node apps/docs/src/check-guide-imports.mjs
+Guide imports: checked 7 guides, 5 code blocks, 0 findings.
+checker exit: 0
+After: current checker, identical fixture
+$ node apps/docs/src/check-guide-imports.mjs
+Guide imports: checked 7 guides, 5 code blocks, 1 findings.
+apps/docs/src/GuideImportControl.mdx:1: "@cypher/react" is not an allowed scoped package in guides
+checker exit: 1
+Planted in GuideImportControl.mdx:
+Run npm install
+@cypher/react.
+
+Before: reviewed checker
+$ node apps/docs/src/check-guide-imports.mjs
+Guide imports: checked 7 guides, 5 code blocks, 0 findings.
+checker exit: 0
+After: current checker, identical fixture
+$ node apps/docs/src/check-guide-imports.mjs
+Guide imports: checked 7 guides, 5 code blocks, 1 findings.
+apps/docs/src/GuideImportControl.mdx:2: "@cypher/react" is not an allowed scoped package in guides
+checker exit: 1
+Planted in GuideImportControl.mdx:
+Run pnpm --dir "./my app" add @cypher/react.
+
+Before: reviewed checker
+$ node apps/docs/src/check-guide-imports.mjs
+Guide imports: checked 7 guides, 5 code blocks, 0 findings.
+checker exit: 0
+After: current checker, identical fixture
+$ node apps/docs/src/check-guide-imports.mjs
+Guide imports: checked 7 guides, 5 code blocks, 1 findings.
+apps/docs/src/GuideImportControl.mdx:1: "@cypher/react" is not an allowed scoped package in guides
+checker exit: 1
+Planted in GuideImportControl.mdx:
+The package is @cypher/react.
+
+Before: reviewed checker
+$ node apps/docs/src/check-guide-imports.mjs
+Guide imports: checked 7 guides, 5 code blocks, 0 findings.
+checker exit: 0
+After: current checker, identical fixture
+$ node apps/docs/src/check-guide-imports.mjs
+Guide imports: checked 7 guides, 5 code blocks, 1 findings.
+apps/docs/src/GuideImportControl.mdx:1: "@cypher/react" is not an allowed scoped package in guides
+checker exit: 1
+Planted in GuideImportControl.mdx:
+```sh
+pnpm add @cypher/react
+```
+
+Before: reviewed checker
+$ node apps/docs/src/check-guide-imports.mjs
+Guide imports: checked 7 guides, 6 code blocks, 1 findings.
+apps/docs/src/GuideImportControl.mdx:1: Unsupported code block language: sh
+checker exit: 1
+After: current checker, identical fixture
+$ node apps/docs/src/check-guide-imports.mjs
+Guide imports: checked 7 guides, 6 code blocks, 1 findings.
+apps/docs/src/GuideImportControl.mdx:2: "@cypher/react" is not an allowed scoped package in guides
+checker exit: 1
+Planted in GuideImportControl.mdx:
+```python
+# @cypher/react
+```
+
+Before: reviewed checker
+$ node apps/docs/src/check-guide-imports.mjs
+Guide imports: checked 7 guides, 6 code blocks, 1 findings.
+apps/docs/src/GuideImportControl.mdx:1: Unsupported code block language: python
+checker exit: 1
+After: current checker, identical fixture
+$ node apps/docs/src/check-guide-imports.mjs
+Guide imports: checked 7 guides, 6 code blocks, 2 findings.
+apps/docs/src/GuideImportControl.mdx:2: "@cypher/react" is not an allowed scoped package in guides
+apps/docs/src/GuideImportControl.mdx:1: Unsupported code block language: python
+checker exit: 1
+Planted in GuideImportControl.mdx:
+Run pnpm add @butshouldwe/cypher. Install a theme next.
+
+Before: reviewed checker
+$ node apps/docs/src/check-guide-imports.mjs
+Guide imports: checked 7 guides, 5 code blocks, 4 findings.
+apps/docs/src/GuideImportControl.mdx:1: "Install" is not an allowed package; use "@butshouldwe/cypher" for Cypher examples
+apps/docs/src/GuideImportControl.mdx:1: "a" is not an allowed package; use "@butshouldwe/cypher" for Cypher examples
+apps/docs/src/GuideImportControl.mdx:1: "theme" is not an allowed package; use "@butshouldwe/cypher" for Cypher examples
+apps/docs/src/GuideImportControl.mdx:1: "next" is not an allowed package; use "@butshouldwe/cypher" for Cypher examples
+checker exit: 1
+After: current checker, identical fixture
+$ node apps/docs/src/check-guide-imports.mjs
+Guide imports: checked 7 guides, 5 code blocks, 0 findings.
+checker exit: 0
+Planted in GuideImportControl.mdx:
+Some teams add a theme, others install fonts.
+
+Before: reviewed checker
+$ node apps/docs/src/check-guide-imports.mjs
+Guide imports: checked 7 guides, 5 code blocks, 0 findings.
+checker exit: 0
+After: current checker, identical fixture
+$ node apps/docs/src/check-guide-imports.mjs
+Guide imports: checked 7 guides, 5 code blocks, 0 findings.
+checker exit: 0
+Planted in GuideImportControl.mdx:
+```sh
+pnpm add @butshouldwe/cypher
+```
+
+Before: reviewed checker
+$ node apps/docs/src/check-guide-imports.mjs
+Guide imports: checked 7 guides, 6 code blocks, 1 findings.
+apps/docs/src/GuideImportControl.mdx:1: Unsupported code block language: sh
+checker exit: 1
+After: current checker, identical fixture
+$ node apps/docs/src/check-guide-imports.mjs
+Guide imports: checked 7 guides, 6 code blocks, 0 findings.
+checker exit: 0
+Planted in GuideImportControl.mdx:
+See `@storybook/addon-docs/blocks`.
+
+Before: reviewed checker
+$ node apps/docs/src/check-guide-imports.mjs
+Guide imports: checked 7 guides, 5 code blocks, 0 findings.
+checker exit: 0
+After: current checker, identical fixture
+$ node apps/docs/src/check-guide-imports.mjs
+Guide imports: checked 7 guides, 5 code blocks, 0 findings.
+checker exit: 0
+Planted in GuideImportControl.mdx:
+Use `@media`, or email docs@example.com.
+
+Before: reviewed checker
+$ node apps/docs/src/check-guide-imports.mjs
+Guide imports: checked 7 guides, 5 code blocks, 0 findings.
+checker exit: 0
+After: current checker, identical fixture
+$ node apps/docs/src/check-guide-imports.mjs
+Guide imports: checked 7 guides, 5 code blocks, 0 findings.
+checker exit: 0
+Reverted fixture inputs.
+$ node apps/docs/src/check-guide-imports.mjs
+Guide imports: checked 6 guides, 5 code blocks, 0 findings.
+checker exit: 0
+# exit: 0
