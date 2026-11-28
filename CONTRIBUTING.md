@@ -35,6 +35,19 @@ Commit messages: conventional prefixes (`feat:`, `fix:`, `docs:`, `ci:`,
 - `apps/*` — demos and Storybook docs. Not published; they prove the library
   in real surfaces.
 
+## Linting changed files
+
+`pnpm lint` compares Cypher and Argus Base changes against the merge base
+with `origin/main`. Override that ref with `LINT_BASE` if your local remote
+has a different name. Fetch the base branch first if it is missing. The
+command reports new errors and warnings in changed source files, including
+local untracked source files. Existing diagnostics do not block a change;
+new errors do. Other workspaces keep their existing lint checks.
+
+`pnpm lint:all` runs the full checks, including existing debt. Both sides of
+the changed-file comparison use the installed toolchain and current lint
+config, so the comparison measures source changes, not a change of policy.
+
 ## Adding a component
 
 - Add `name.tsx` with a colocated `name.test.tsx` and `name.stories.tsx`
