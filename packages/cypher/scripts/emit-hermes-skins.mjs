@@ -11,7 +11,12 @@
 import { mkdir, readFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { opaqueHex, validateEmitterInputs, writeGenerated } from './lib/theme-emitter-output.mjs';
+import {
+  opaqueHex,
+  validateEmitterInputs,
+  writeGenerated,
+  yamlString,
+} from './lib/theme-emitter-output.mjs';
 
 const pkgRoot = join(dirname(fileURLToPath(import.meta.url)), '..');
 const OUT_DIR = join(pkgRoot, 'themes/hermes');
@@ -250,8 +255,8 @@ function toYaml(value, indent = 0) {
     return value
       .map((item) =>
         Array.isArray(item)
-          ? `${pad}- [${item.map((x) => JSON.stringify(x)).join(', ')}]`
-          : `${pad}- ${JSON.stringify(item)}`,
+          ? `${pad}- [${item.map(yamlString).join(', ')}]`
+          : `${pad}- ${yamlString(item)}`,
       )
       .join('\n');
   }
@@ -259,7 +264,7 @@ function toYaml(value, indent = 0) {
     .map(([key, val]) =>
       typeof val === 'object'
         ? `${pad}${key}:\n${toYaml(val, indent + 1)}`
-        : `${pad}${key}: ${JSON.stringify(val)}`,
+        : `${pad}${key}: ${yamlString(val)}`,
     )
     .join('\n');
 }

@@ -22,9 +22,10 @@ apply the original transparency. Opaque-only fields (dashboard HSL
 triplets and Rich terminal colors) composite `rgba()` over the source
 palette's own `color.surface.canvas` in sRGB, rounding to bytes before
 writing opaque hex or converting to HSL. Existing opaque hex values are
-unchanged by this conversion. CSS fields that accept `rgba()` keep the CSS
-value; target-specific fallback mappings such as editor selections are
-unchanged.
+unchanged by this conversion. Emitters tokenize color values before
+serialization: CSS fields that retain transparency use `rgba(R, G, B, A)`
+with integer channels and normalized alpha, not the token's raw spelling.
+Target-specific fallback mappings such as editor selections are unchanged.
 
 All six emitters check the token contract before rendering and fail on
 unparseable token colors, `NaN`, `undefined`, or `[object` in generated

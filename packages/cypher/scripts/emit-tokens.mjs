@@ -11,7 +11,11 @@ import { existsSync } from 'node:fs';
 import { readdir, readFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { validateEmitterInputs, writeGenerated } from './lib/theme-emitter-output.mjs';
+import {
+  canonicalColor,
+  validateEmitterInputs,
+  writeGenerated,
+} from './lib/theme-emitter-output.mjs';
 import { solveSpring } from './lib/spring-core.mjs';
 import { chartSeriesProperty, TOKEN_MAP } from './lib/theme-token-map.mjs';
 
@@ -65,6 +69,13 @@ for (const id of ids) {
   const tokens = JSON.parse(await readFile(join(THEMES_DIR, id, 'tokens.json'), 'utf8'));
   if (tokens.id !== id)
     throw new Error(`theme id mismatch: dir '${id}' vs tokens.id '${tokens.id}'`);
+  for (const [object, keys] of [
+    [tokens.color.line, ['default', 'strong', 'grid']],
+    [tokens.color.accent, ['soft']],
+    [tokens.interaction, ['stateHover', 'statePress']],
+  ]) {
+    for (const key of keys) object[key] = canonicalColor(object[key]);
+  }
   themes[id] = tokens;
 
   const lines = [];

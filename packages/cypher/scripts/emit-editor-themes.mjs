@@ -11,6 +11,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
   alphaHex,
+  canonicalColor,
   hexToRgb,
   validateEmitterInputs,
   writeGenerated,
@@ -95,7 +96,7 @@ for (const id of ids) {
   --bg: ${c.surface.canvas};
   --bg-elevated: ${c.surface.paperRaised};
   --surface: ${c.surface.paper};
-  --border: ${c.line.default};
+  --border: ${canonicalColor(c.line.default)};
   --text: ${c.ink.default};
   --text-muted: ${c.ink.muted};
   --text-faint: ${c.ink.faint};

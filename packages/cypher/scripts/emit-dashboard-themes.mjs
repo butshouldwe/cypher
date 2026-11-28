@@ -14,11 +14,13 @@ import { mkdir, readFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
+  canonicalColor,
   hexToRgb,
   opaqueHex,
   rgbToHex,
   validateEmitterInputs,
   writeGenerated,
+  yamlString,
 } from './lib/theme-emitter-output.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -73,7 +75,7 @@ for (const id of ids) {
   const card = soften(c.surface.paperRaised); // capped below pure white by soften()
   const fg = c.ink.default; // main text — dark on light themes, light on dark
   const fgMuted = c.ink.muted;
-  const border = c.line.default;
+  const border = canonicalColor(c.line.default);
   const primary = c.accent.default;
   const primaryFg = c.accent.on;
   const success = c.state.affirm;
@@ -82,33 +84,33 @@ for (const id of ids) {
   // links: on dark themes the accent already pops; on light themes use the deep accent for contrast
   const link = isDark ? primary : c.accent.deep;
 
-  // Double-quoted family names (valid inside YAML single-quoted scalars + valid CSS).
+  // Keep the family names quoted in CSS; yamlString escapes them for YAML.
   const sans = '"Literata", "Literata Fallback", Georgia, serif';
   const mono = '"Red Hat Mono", "RHM Fallback", ui-monospace, "Courier New", monospace';
 
   const label = `Cypher · ${t.name.replace(/^butshouldwe\s*/i, '')}`;
-  const yaml = `name: cypher-${id}
-label: ${/[\p{Cc}\p{Cs}\u2028\u2029]|[:#]|\s$/u.test(label) ? JSON.stringify(label) : label}
-description: ${JSON.stringify(`${t.physics} — ${isDark ? 'dark' : 'light'}.`)}
+  const yaml = `name: ${yamlString(`cypher-${id}`)}
+label: ${yamlString(label)}
+description: ${yamlString(`${t.physics} — ${isDark ? 'dark' : 'light'}.`)}
 
 palette:
   background:
-    hex: "${bg}"
+    hex: ${yamlString(bg)}
     alpha: 1.0
   midground:
-    hex: "${fg}"
+    hex: ${yamlString(fg)}
     alpha: 1.0
   foreground:
-    hex: "${primary}"
+    hex: ${yamlString(primary)}
     alpha: 0.0
-  warmGlow: "${rgba(fg, 0.05)}"
+  warmGlow: ${yamlString(rgba(fg, 0.05))}
   noiseOpacity: 0
 
 typography:
-  fontSans: '${sans}'
-  fontMono: '${mono}'
-  fontDisplay: '${sans}'
-  fontUrl: "${FONT_URL}"
+  fontSans: ${yamlString(sans)}
+  fontMono: ${yamlString(mono)}
+  fontDisplay: ${yamlString(sans)}
+  fontUrl: ${yamlString(FONT_URL)}
   baseSize: "17px"
   lineHeight: "1.55"
   letterSpacing: "0"
@@ -121,35 +123,35 @@ assets:
   bg: "none"
 
 colorOverrides:
-  card: "${card}"
-  cardForeground: "${fg}"
-  popover: "${surface}"
-  popoverForeground: "${fg}"
-  primary: "${primary}"
-  primaryForeground: "${primaryFg}"
-  secondary: "${surface}"
-  secondaryForeground: "${fg}"
-  muted: "${surface}"
-  mutedForeground: "${fgMuted}"
-  accent: "${surface}"
-  accentForeground: "${primary}"
-  destructive: "${destructive}"
-  destructiveForeground: "${primaryFg}"
-  success: "${success}"
-  warning: "${warning}"
-  border: "${border}"
-  input: "${border}"
-  ring: "${primary}"
+  card: ${yamlString(card)}
+  cardForeground: ${yamlString(fg)}
+  popover: ${yamlString(surface)}
+  popoverForeground: ${yamlString(fg)}
+  primary: ${yamlString(primary)}
+  primaryForeground: ${yamlString(primaryFg)}
+  secondary: ${yamlString(surface)}
+  secondaryForeground: ${yamlString(fg)}
+  muted: ${yamlString(surface)}
+  mutedForeground: ${yamlString(fgMuted)}
+  accent: ${yamlString(surface)}
+  accentForeground: ${yamlString(primary)}
+  destructive: ${yamlString(destructive)}
+  destructiveForeground: ${yamlString(primaryFg)}
+  success: ${yamlString(success)}
+  warning: ${yamlString(warning)}
+  border: ${yamlString(border)}
+  input: ${yamlString(border)}
+  ring: ${yamlString(primary)}
 
 componentStyles:
   card:
-    background: "${card}"
-    boxShadow: "0 1px 2px ${rgba(isDark ? '#000000' : '#1c1a15', isDark ? 0.3 : 0.05)}, 0 4px 12px ${rgba(isDark ? '#000000' : '#1c1a15', isDark ? 0.35 : 0.07)}"
+    background: ${yamlString(card)}
+    boxShadow: ${yamlString(`0 1px 2px ${rgba(isDark ? '#000000' : '#1c1a15', isDark ? 0.3 : 0.05)}, 0 4px 12px ${rgba(isDark ? '#000000' : '#1c1a15', isDark ? 0.35 : 0.07)}`)}
   header:
-    background: "${bg}"
-    borderBottom: "1px solid ${border}"
+    background: ${yamlString(bg)}
+    borderBottom: ${yamlString(`1px solid ${border}`)}
   backdrop:
-    background: "${bg}"
+    background: ${yamlString(bg)}
     fillerOpacity: "0"
     fillerBlendMode: "normal"
     backgroundSize: "auto"

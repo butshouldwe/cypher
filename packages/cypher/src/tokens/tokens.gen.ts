@@ -230,8 +230,8 @@ export const themes = {
       "targetMin": "44px",
       "hoverLift": "-2px",
       "pressShift": "1px",
-      "stateHover": "rgba(28,26,21,0.04)",
-      "statePress": "rgba(28,26,21,0.08)"
+      "stateHover": "rgba(28, 26, 21, 0.04)",
+      "statePress": "rgba(28, 26, 21, 0.08)"
     },
     "logo": {
       "wordmark": "butshouldwe?",
@@ -471,8 +471,8 @@ export const themes = {
       "targetMin": "44px",
       "hoverLift": "0px",
       "pressShift": "1px",
-      "stateHover": "rgba(233,231,222,0.05)",
-      "statePress": "rgba(233,231,222,0.10)"
+      "stateHover": "rgba(233, 231, 222, 0.05)",
+      "statePress": "rgba(233, 231, 222, 0.1)"
     },
     "logo": {
       "wordmark": "butshouldwe?",
@@ -1429,8 +1429,8 @@ export const themes = {
       "targetMin": "48px",
       "hoverLift": "-3px",
       "pressShift": "2px",
-      "stateHover": "rgba(216,27,96,0.06)",
-      "statePress": "rgba(216,27,96,0.12)"
+      "stateHover": "rgba(216, 27, 96, 0.06)",
+      "statePress": "rgba(216, 27, 96, 0.12)"
     },
     "logo": {
       "wordmark": "butshouldwe?",
@@ -1670,8 +1670,8 @@ export const themes = {
       "targetMin": "44px",
       "hoverLift": "0px",
       "pressShift": "1px",
-      "stateHover": "rgba(236,225,203,0.05)",
-      "statePress": "rgba(236,225,203,0.10)"
+      "stateHover": "rgba(236, 225, 203, 0.05)",
+      "statePress": "rgba(236, 225, 203, 0.1)"
     },
     "logo": {
       "wordmark": "butshouldwe?",
@@ -1703,7 +1703,7 @@ export const themes = {
       },
       "line": {
         "default": "rgba(166, 176, 192, 0.14)",
-        "strong": "rgba(166, 176, 192, 0.30)",
+        "strong": "rgba(166, 176, 192, 0.3)",
         "grid": "rgba(166, 176, 192, 0.05)"
       },
       "accent": {
@@ -1911,8 +1911,8 @@ export const themes = {
       "targetMin": "44px",
       "hoverLift": "0px",
       "pressShift": "1px",
-      "stateHover": "rgba(166,176,192,0.06)",
-      "statePress": "rgba(166,176,192,0.12)"
+      "stateHover": "rgba(166, 176, 192, 0.06)",
+      "statePress": "rgba(166, 176, 192, 0.12)"
     },
     "logo": {
       "wordmark": "butshouldwe?",
@@ -2152,8 +2152,8 @@ export const themes = {
       "targetMin": "44px",
       "hoverLift": "0px",
       "pressShift": "1px",
-      "stateHover": "rgba(240,239,232,0.05)",
-      "statePress": "rgba(240,239,232,0.10)"
+      "stateHover": "rgba(240, 239, 232, 0.05)",
+      "statePress": "rgba(240, 239, 232, 0.1)"
     },
     "logo": {
       "wordmark": "butshouldwe?",
@@ -2386,8 +2386,8 @@ export const themes = {
       "targetMin": "48px",
       "hoverLift": "-2px",
       "pressShift": "1px",
-      "stateHover": "rgba(107,75,232,0.06)",
-      "statePress": "rgba(107,75,232,0.10)"
+      "stateHover": "rgba(107, 75, 232, 0.06)",
+      "statePress": "rgba(107, 75, 232, 0.1)"
     },
     "logo": {
       "wordmark": "butshouldwe?",
@@ -3350,8 +3350,8 @@ export const themes = {
       "targetMin": "44px",
       "hoverLift": "-1px",
       "pressShift": "1px",
-      "stateHover": "rgba(239,234,221,0.05)",
-      "statePress": "rgba(239,234,221,0.10)"
+      "stateHover": "rgba(239, 234, 221, 0.05)",
+      "statePress": "rgba(239, 234, 221, 0.1)"
     },
     "logo": {
       "wordmark": "butshouldwe?",
@@ -3832,8 +3832,8 @@ export const themes = {
       "targetMin": "44px",
       "hoverLift": "-1px",
       "pressShift": "1px",
-      "stateHover": "rgba(8,13,16,0.04)",
-      "statePress": "rgba(8,13,16,0.08)"
+      "stateHover": "rgba(8, 13, 16, 0.04)",
+      "statePress": "rgba(8, 13, 16, 0.08)"
     },
     "logo": {
       "wordmark": "butshouldwe?",
@@ -5278,8 +5278,8 @@ export const themes = {
       "targetMin": "48px",
       "hoverLift": "-2px",
       "pressShift": "1px",
-      "stateHover": "rgba(32,33,28,0.04)",
-      "statePress": "rgba(32,33,28,0.08)"
+      "stateHover": "rgba(32, 33, 28, 0.04)",
+      "statePress": "rgba(32, 33, 28, 0.08)"
     },
     "logo": {
       "wordmark": "butshouldwe?",

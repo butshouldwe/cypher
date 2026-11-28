@@ -439,6 +439,9 @@ function runEmitter(root, emitter) {
   return result;
 }
 
+// Use the printable BMP subset so YAML 1.1 loaders see the same stream.
+const forbiddenYaml = /[^\t\n\r\u0020-\u007e\u00a0-\ud7ff\ue000-\ufffd]/u;
+
 function checkEmitter(root, emitter, outputs) {
   const result = runEmitter(root, emitter);
   assert.equal(result.status, 0, `${emitter}: ${result.stderr || result.stdout}`);
@@ -447,8 +450,30 @@ function checkEmitter(root, emitter, outputs) {
   for (const file of outputs.flatMap((output) => outputFiles(root, output))) {
     const text = readOutput(root, file);
     assert.doesNotMatch(text, invalidOutput, file);
-    if (file.endsWith('.yaml')) parseYaml(text);
-    else if (file.endsWith('.json')) JSON.parse(text);
+    if (file.endsWith('.yaml')) {
+      assert.doesNotMatch(text, forbiddenYaml, file);
+      const doc = parseYaml(text);
+      if (file.startsWith('themes/dashboard/')) {
+        const id = file.split('/').at(-1).slice(0, -5);
+        const tokens = JSON.parse(readOutput(root, `themes/${id}/tokens.json`));
+        const rgb = tokens.color.surface.canvas
+          .slice(1)
+          .match(/../g)
+          .map((hex) => parseInt(hex, 16));
+        const [r, g, b] = rgb;
+        const mode = r * 0.299 + g * 0.587 + b * 0.114 < 128 ? 'dark' : 'light';
+        assert.equal(doc.name, `cypher-${id}`, file);
+        assert.equal(doc.label, `Cypher · ${tokens.name.replace(/^butshouldwe\s*/i, '')}`, file);
+        assert.equal(doc.description, `${tokens.physics} — ${mode}.`, file);
+      } else {
+        const committed = parseYaml(readOutput(join(scripts, '..'), file));
+        const { colors, ...metadata } = doc;
+        const { colors: expectedColors, ...expected } = committed;
+        assert.deepEqual(metadata, expected, file);
+        assert.deepEqual(Object.keys(colors), Object.keys(expectedColors), file);
+        for (const color of Object.values(colors)) assert.match(color, /^#[0-9a-f]{6}$/, file);
+      }
+    } else if (file.endsWith('.json')) JSON.parse(text);
   }
 }
 
@@ -476,6 +501,87 @@ function withEmitterFixture(run, mutate, theme = 'architect') {
     rmSync(root, { recursive: true, force: true });
   }
 }
+
+for (const [label, color] of [
+  ['escaped function', String.raw`R\47 BA(233,231,222,.14)`],
+  ['multiline arguments', 'rgba(233,\n231,222,.14)'],
+  ['quoted CSS comment', 'rgba(233, /* " */ 231,222,.14)'],
+]) {
+  void test(`round-one control: canonical border from ${label}`, () => {
+    withEmitterFixture(
+      (root, input) => {
+        green(input);
+        checkEmitter(root, 'emit-dashboard-themes.mjs', ['themes/dashboard']);
+        const doc = parseYaml(readOutput(root, 'themes/dashboard/architect.yaml'));
+        assert.equal(doc.colorOverrides.border, 'rgba(233, 231, 222, 0.14)');
+        assert.match(doc.customCSS, /border-color: rgba\(233, 231, 222, 0\.14\) !important/);
+        checkEmitter(root, 'emit-editor-themes.mjs', ['themes/vscode', 'themes/webui']);
+        assert.match(
+          readOutput(root, 'themes/webui/architect.css'),
+          /--border: rgba\(233, 231, 222, 0\.14\);/,
+        );
+        checkEmitter(root, 'emit-tokens.mjs', emitterOutputs.get('emit-tokens.mjs'));
+        assert.match(
+          readOutput(root, 'src/tokens/themes.gen.css'),
+          /--cy-line: rgba\(233, 231, 222, 0\.14\);/,
+        );
+        assert.match(
+          readOutput(root, 'src/tokens/tokens.gen.ts'),
+          /"default": "rgba\(233, 231, 222, 0\.14\)"/,
+        );
+      },
+      (t) => (t.color.line.default = color),
+    );
+  });
+}
+
+for (const [label, control] of [
+  ['DEL', '\u007f'],
+  ['NEL', '\u0085'],
+]) {
+  void test(`round-one control: dashboard YAML preserves ${label}`, () => {
+    const value = `Signal${control}room`;
+    withEmitterFixture(
+      (root, input) => {
+        green(input);
+        checkEmitter(root, 'emit-dashboard-themes.mjs', ['themes/dashboard']);
+        const text = readOutput(root, 'themes/dashboard/architect.yaml');
+        assert.doesNotMatch(text, forbiddenYaml, label);
+        const doc = parseYaml(text);
+        assert.equal(doc.label, `Cypher · ${value}`);
+        assert.equal(doc.description, `${value} — dark.`);
+      },
+      (t) => {
+        t.name = value;
+        t.physics = value;
+      },
+    );
+  });
+}
+
+void test('YAML string scalar round-trips punctuation and Unicode controls', async () => {
+  const { yamlString } = await import('./lib/theme-emitter-output.mjs');
+  const samples = [
+    '\u007f',
+    '\u0080',
+    '\u0085',
+    '\u009f',
+    '\u2028',
+    '\u2029',
+    '\ufeff',
+    '"quote" \\ : #\t\n',
+    '\ufffe\uffff😀',
+  ];
+  for (let code = 0; code <= 0x9f; code++) {
+    if (code < 0x20 || code >= 0x7f) samples.push(String.fromCharCode(code));
+  }
+  for (const sample of samples) {
+    const value = `before${sample}after`;
+    const yaml = `text: ${yamlString(value)}\n`;
+    assert.doesNotMatch(yaml, forbiddenYaml);
+    assert.equal(parseYaml(yaml).text, value);
+  }
+});
 
 void test('dashboard border triplet composites over the theme canvas', () => {
   withEmitterFixture(

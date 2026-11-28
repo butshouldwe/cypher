@@ -25,18 +25,38 @@ function rgbaChannels(color) {
   const [r, g, b, a] = tokenize({ css: color })
     .filter(([type]) => type === TokenType.Number)
     .map((token) => token[4].value);
-  return [[r, g, b].map((n) => clamp(n, 255)), clamp(a, 1)];
+  if (![r, g, b, a].every(Number.isFinite)) throw new Error('Invalid RGBA channels');
+  return [[r, g, b].map((n) => Math.round(clamp(n, 255))), clamp(a, 1)];
 }
 
 export function alphaHex(color) {
-  if (color.startsWith('#')) return color;
+  if (/^#[0-9a-f]{6}$/.test(color)) return color;
   const [rgb, alpha] = rgbaChannels(color);
   return rgbToHex([...rgb, alpha * 255]);
 }
 
 export function opaqueHex(color, canvas) {
-  if (color.startsWith('#')) return color;
+  if (/^#[0-9a-f]{6}$/.test(color)) return color;
   const [rgb, alpha] = rgbaChannels(color);
   const background = hexToRgb(canvas);
   return rgbToHex(rgb.map((channel, i) => channel * alpha + background[i] * (1 - alpha)));
+}
+
+export function canonicalColor(color) {
+  if (/^#[0-9a-f]{6}$/.test(color)) return color;
+  const [channels, alpha] = rgbaChannels(color);
+  return `rgba(${[...channels, alpha].join(', ')})`;
+}
+
+// Escape bytes outside the portable YAML 1.1 printable subset. Use a single
+// YAML code-point escape for astral characters to preserve them across loaders.
+export function yamlString(value) {
+  return JSON.stringify(value).replace(
+    /[\u007f-\u009f\u2028\u2029\ufeff\ufffe\uffff\u{10000}-\u{10ffff}]/gu,
+    (char) => {
+      const code = char.codePointAt(0);
+      const hex = code.toString(16);
+      return code > 0xffff ? `\\U${hex.padStart(8, '0')}` : `\\u${hex.padStart(4, '0')}`;
+    },
+  );
 }
