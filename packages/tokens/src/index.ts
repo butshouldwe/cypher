@@ -1,3 +1,1 @@
-// Design tokens — generated from tokens.css
-// Placeholder until Style Dictionary pipeline is wired
-export const tokens = {} as const;
+export const resolvedDir: URL = new URL('./resolved/', import.meta.url);

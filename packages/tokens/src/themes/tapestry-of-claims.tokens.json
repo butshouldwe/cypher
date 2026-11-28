@@ -1,0 +1,1077 @@
+{
+  "$extensions": {
+    "com.butshouldwe.cypher": {
+      "legacyJson": {
+        "escapeNonAscii": false
+      }
+    }
+  },
+  "name": {
+    "$value": "Tapestry of Claims — The Realm Remembers"
+  },
+  "tier": {
+    "$value": "experimental"
+  },
+  "physics": {
+    "$value": "power is woven history: every pact adds a visible thread, every betrayal leaves a cut, and the realm becomes a textile record that no claimant fully controls"
+  },
+  "note": {
+    "$value": "Hexreign commission 2026-07-28. Plate: artifacts/hexreign-theme-proofs/11-tapestry-of-claims.png. Living-history world: midnight wool, flax parchment, antique brass, heraldic threads, stitched borders, claim knots, and a loom-like alliance ledger. Nearest Cypher neighbor is living-protocol; moved axes: palette, typography, material, diagram grammar, motion, layout, chart treatment, copy voice, and idle metaphor."
+  },
+  "color": {
+    "surface": {
+      "canvas": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.0353, 0.051, 0.0824],
+          "hex": "#090d15"
+        }
+      },
+      "paper": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.0667, 0.0941, 0.1529],
+          "hex": "#111827"
+        }
+      },
+      "paperRaised": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.0941, 0.1333, 0.2078],
+          "hex": "#182235"
+        }
+      },
+      "pressed": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.0275, 0.0431, 0.0706],
+          "hex": "#070b12"
+        }
+      }
+    },
+    "ink": {
+      "default": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.9608, 0.9176, 0.8235],
+          "hex": "#f5ead2"
+        }
+      },
+      "soft": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.9333, 0.8784, 0.7647],
+          "hex": "#eee0c3"
+        }
+      },
+      "muted": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.9255, 0.8745, 0.7725],
+          "hex": "#ecdfc5"
+        }
+      },
+      "faint": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.7843, 0.7176, 0.5765],
+          "hex": "#c8b793"
+        }
+      }
+    },
+    "line": {
+      "default": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.8039, 0.6941, 0.4627],
+          "alpha": 0.28,
+          "hex": "#cdb176"
+        }
+      },
+      "strong": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.8667, 0.749, 0.4902],
+          "alpha": 0.66,
+          "hex": "#ddbf7d"
+        }
+      },
+      "grid": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.8078, 0.7373, 0.5922],
+          "alpha": 0.09,
+          "hex": "#cebc97"
+        }
+      }
+    },
+    "accent": {
+      "default": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.8471, 0.6784, 0.3373],
+          "hex": "#d8ad56"
+        }
+      },
+      "deep": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.5961, 0.4392, 0.1765],
+          "hex": "#98702d"
+        }
+      },
+      "soft": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.8471, 0.6784, 0.3373],
+          "alpha": 0.14,
+          "hex": "#d8ad56"
+        }
+      },
+      "on": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.0902, 0.0627, 0.0196],
+          "hex": "#171005"
+        }
+      }
+    },
+    "state": {
+      "flag": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.8824, 0.4275, 0.3843],
+          "hex": "#e16d62"
+        }
+      },
+      "affirm": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.4039, 0.7686, 0.6196],
+          "hex": "#67c49e"
+        }
+      }
+    },
+    "status": {
+      "accepted": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.4039, 0.7686, 0.6196],
+          "hex": "#67c49e"
+        }
+      },
+      "proposed": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.8471, 0.6784, 0.3373],
+          "hex": "#d8ad56"
+        }
+      },
+      "superseded": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.7843, 0.7176, 0.5765],
+          "hex": "#c8b793"
+        }
+      },
+      "rejected": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.8824, 0.4275, 0.3843],
+          "hex": "#e16d62"
+        }
+      }
+    },
+    "code": {
+      "bg": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.0353, 0.051, 0.0824],
+          "hex": "#090d15"
+        }
+      },
+      "fg": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.9608, 0.9176, 0.8235],
+          "hex": "#f5ead2"
+        }
+      },
+      "key": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.8471, 0.6784, 0.3373],
+          "hex": "#d8ad56"
+        }
+      },
+      "string": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.4039, 0.7686, 0.6196],
+          "hex": "#67c49e"
+        }
+      },
+      "comment": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.7843, 0.7176, 0.5765],
+          "hex": "#c8b793"
+        }
+      },
+      "keyword": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.8824, 0.4275, 0.3843],
+          "hex": "#e16d62"
+        }
+      },
+      "symbol": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.9333, 0.8784, 0.7647],
+          "hex": "#eee0c3"
+        }
+      },
+      "constant": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.6588, 0.5725, 0.8863],
+          "hex": "#a892e2"
+        }
+      },
+      "fn": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.4588, 0.7255, 0.8588],
+          "hex": "#75b9db"
+        }
+      }
+    }
+  },
+  "typography": {
+    "families": {
+      "display": {
+        "$type": "fontFamily",
+        "$value": ["Literata", "Literata Fallback", "Georgia", "serif"],
+        "$extensions": {
+          "com.butshouldwe.cypher": {
+            "css": "'Literata', 'Literata Fallback', Georgia, serif"
+          }
+        }
+      },
+      "body": {
+        "$type": "fontFamily",
+        "$value": ["Literata", "Literata Fallback", "Georgia", "serif"],
+        "$extensions": {
+          "com.butshouldwe.cypher": {
+            "css": "'Literata', 'Literata Fallback', Georgia, serif"
+          }
+        }
+      },
+      "mono": {
+        "$type": "fontFamily",
+        "$value": ["Red Hat Mono", "RHM Fallback", "Courier New", "monospace"]
+      }
+    },
+    "webFonts": {
+      "0": {
+        "$extensions": {
+          "com.butshouldwe.cypher": {
+            "legacyJson": {
+              "inline": true
+            }
+          }
+        },
+        "family": {
+          "$value": "Literata"
+        },
+        "styles": {
+          "0": {
+            "$value": "normal"
+          },
+          "1": {
+            "$value": "italic"
+          }
+        }
+      },
+      "1": {
+        "$extensions": {
+          "com.butshouldwe.cypher": {
+            "legacyJson": {
+              "inline": true
+            }
+          }
+        },
+        "family": {
+          "$value": "Red Hat Mono"
+        },
+        "styles": {
+          "0": {
+            "$value": "normal"
+          }
+        }
+      }
+    },
+    "scale": {
+      "display": {
+        "size": {
+          "$value": "clamp(3rem, 12cqi, 7rem)",
+          "$extensions": {
+            "com.butshouldwe.cypher": {
+              "css": "clamp(3rem, 12cqi, 7rem)"
+            }
+          }
+        },
+        "leading": {
+          "$type": "number",
+          "$value": 0.92
+        },
+        "tracking": {
+          "$value": "0.02em",
+          "$extensions": {
+            "com.butshouldwe.cypher": {
+              "css": "0.02em"
+            }
+          }
+        },
+        "weight": {
+          "$type": "fontWeight",
+          "$value": 620
+        }
+      },
+      "headline": {
+        "size": {
+          "$value": "clamp(1.9rem, 4.2vw, 3.25rem)",
+          "$extensions": {
+            "com.butshouldwe.cypher": {
+              "css": "clamp(1.9rem, 4.2vw, 3.25rem)"
+            }
+          }
+        },
+        "leading": {
+          "$type": "number",
+          "$value": 1.03
+        },
+        "tracking": {
+          "$value": "0.018em",
+          "$extensions": {
+            "com.butshouldwe.cypher": {
+              "css": "0.018em"
+            }
+          }
+        },
+        "weight": {
+          "$type": "fontWeight",
+          "$value": 620
+        }
+      },
+      "title": {
+        "size": {
+          "$type": "dimension",
+          "$value": {
+            "value": 1.3,
+            "unit": "rem"
+          }
+        },
+        "leading": {
+          "$type": "number",
+          "$value": 1.22
+        },
+        "tracking": {
+          "$value": "0.018em",
+          "$extensions": {
+            "com.butshouldwe.cypher": {
+              "css": "0.018em"
+            }
+          }
+        },
+        "weight": {
+          "$type": "fontWeight",
+          "$value": 650
+        }
+      },
+      "body": {
+        "size": {
+          "$type": "dimension",
+          "$value": {
+            "value": 1.0625,
+            "unit": "rem"
+          }
+        },
+        "leading": {
+          "$type": "number",
+          "$value": 1.72
+        },
+        "tracking": {
+          "$value": "0.004em",
+          "$extensions": {
+            "com.butshouldwe.cypher": {
+              "css": "0.004em"
+            }
+          }
+        },
+        "weight": {
+          "$type": "fontWeight",
+          "$value": 400
+        }
+      },
+      "label": {
+        "size": {
+          "$type": "dimension",
+          "$value": {
+            "value": 1,
+            "unit": "rem"
+          }
+        },
+        "leading": {
+          "$type": "number",
+          "$value": 1.36
+        },
+        "tracking": {
+          "$value": "0.16em",
+          "$extensions": {
+            "com.butshouldwe.cypher": {
+              "css": "0.16em"
+            }
+          }
+        },
+        "weight": {
+          "$type": "fontWeight",
+          "$value": 720
+        }
+      },
+      "annotation": {
+        "size": {
+          "$type": "dimension",
+          "$value": {
+            "value": 1.0625,
+            "unit": "rem"
+          }
+        },
+        "leading": {
+          "$type": "number",
+          "$value": 1.52
+        },
+        "tracking": {
+          "$value": "0.018em",
+          "$extensions": {
+            "com.butshouldwe.cypher": {
+              "css": "0.018em"
+            }
+          }
+        },
+        "weight": {
+          "$type": "fontWeight",
+          "$value": 500
+        }
+      },
+      "meta": {
+        "size": {
+          "$type": "dimension",
+          "$value": {
+            "value": 1,
+            "unit": "rem"
+          }
+        },
+        "leading": {
+          "$type": "number",
+          "$value": 1.46
+        },
+        "tracking": {
+          "$value": "0.1em",
+          "$extensions": {
+            "com.butshouldwe.cypher": {
+              "css": "0.1em"
+            }
+          }
+        },
+        "weight": {
+          "$type": "fontWeight",
+          "$value": 650
+        }
+      }
+    }
+  },
+  "space": {
+    "pageInline": {
+      "$value": "clamp(20px, 4vw, 60px)",
+      "$extensions": {
+        "com.butshouldwe.cypher": {
+          "css": "clamp(20px, 4vw, 60px)"
+        }
+      }
+    },
+    "sectionBlock": {
+      "$value": "clamp(52px, 8vw, 104px)",
+      "$extensions": {
+        "com.butshouldwe.cypher": {
+          "css": "clamp(52px, 8vw, 104px)"
+        }
+      }
+    },
+    "pageMax": {
+      "$type": "dimension",
+      "$value": {
+        "value": 1500,
+        "unit": "px"
+      }
+    },
+    "measure": {
+      "$value": "62ch",
+      "$extensions": {
+        "com.butshouldwe.cypher": {
+          "css": "62ch"
+        }
+      }
+    },
+    "measureEssay": {
+      "$value": "70ch",
+      "$extensions": {
+        "com.butshouldwe.cypher": {
+          "css": "70ch"
+        }
+      }
+    },
+    "stackTight": {
+      "$type": "dimension",
+      "$value": {
+        "value": 8,
+        "unit": "px"
+      }
+    },
+    "stack": {
+      "$type": "dimension",
+      "$value": {
+        "value": 16,
+        "unit": "px"
+      }
+    },
+    "stackLoose": {
+      "$type": "dimension",
+      "$value": {
+        "value": 30,
+        "unit": "px"
+      }
+    }
+  },
+  "radius": {
+    "surface": {
+      "$type": "dimension",
+      "$value": {
+        "value": 3,
+        "unit": "px"
+      }
+    },
+    "plate": {
+      "$type": "dimension",
+      "$value": {
+        "value": 2,
+        "unit": "px"
+      }
+    },
+    "control": {
+      "$type": "dimension",
+      "$value": {
+        "value": 3,
+        "unit": "px"
+      }
+    },
+    "focus": {
+      "$type": "dimension",
+      "$value": {
+        "value": 5,
+        "unit": "px"
+      }
+    }
+  },
+  "border": {
+    "hairline": {
+      "$type": "dimension",
+      "$value": {
+        "value": 1,
+        "unit": "px"
+      }
+    },
+    "strong": {
+      "$type": "dimension",
+      "$value": {
+        "value": 2,
+        "unit": "px"
+      }
+    },
+    "heavy": {
+      "$type": "dimension",
+      "$value": {
+        "value": 4,
+        "unit": "px"
+      }
+    }
+  },
+  "shadow": {
+    "card": {
+      "$value": "inset 0 1px 0 rgba(245,234,210,0.05), 0 18px 40px rgba(0,0,0,0.46)",
+      "$extensions": {
+        "com.butshouldwe.cypher": {
+          "css": "inset 0 1px 0 rgba(245,234,210,0.05), 0 18px 40px rgba(0,0,0,0.46)"
+        }
+      }
+    },
+    "cardHover": {
+      "$value": "inset 0 1px 0 rgba(245,234,210,0.07), 0 24px 56px rgba(0,0,0,0.58)",
+      "$extensions": {
+        "com.butshouldwe.cypher": {
+          "css": "inset 0 1px 0 rgba(245,234,210,0.07), 0 24px 56px rgba(0,0,0,0.58)"
+        }
+      }
+    },
+    "rest": {
+      "$value": "0 12px 32px rgba(0,0,0,0.42)",
+      "$extensions": {
+        "com.butshouldwe.cypher": {
+          "css": "0 12px 32px rgba(0,0,0,0.42)"
+        }
+      }
+    },
+    "raised": {
+      "$value": "inset 0 1px 0 rgba(245,234,210,0.06), 0 26px 64px rgba(0,0,0,0.6)",
+      "$extensions": {
+        "com.butshouldwe.cypher": {
+          "css": "inset 0 1px 0 rgba(245,234,210,0.06), 0 26px 64px rgba(0,0,0,0.6)"
+        }
+      }
+    },
+    "overlay": {
+      "$value": "inset 0 1px 0 rgba(245,234,210,0.08), 0 36px 100px rgba(0,0,0,0.76)",
+      "$extensions": {
+        "com.butshouldwe.cypher": {
+          "css": "inset 0 1px 0 rgba(245,234,210,0.08), 0 36px 100px rgba(0,0,0,0.76)"
+        }
+      }
+    },
+    "popover": {
+      "$value": "inset 0 1px 0 rgba(245,234,210,0.07), 0 26px 70px rgba(0,0,0,0.66)",
+      "$extensions": {
+        "com.butshouldwe.cypher": {
+          "css": "inset 0 1px 0 rgba(245,234,210,0.07), 0 26px 70px rgba(0,0,0,0.66)"
+        }
+      }
+    },
+    "toast": {
+      "$value": "inset 0 1px 0 rgba(245,234,210,0.07), 0 30px 78px rgba(0,0,0,0.7)",
+      "$extensions": {
+        "com.butshouldwe.cypher": {
+          "css": "inset 0 1px 0 rgba(245,234,210,0.07), 0 30px 78px rgba(0,0,0,0.7)"
+        }
+      }
+    },
+    "focusRing": {
+      "$value": "0 0 0 2px #090d15, 0 0 0 4px #d8ad56, 0 0 18px 3px color-mix(in srgb, #d8ad56 34%, transparent)",
+      "$extensions": {
+        "com.butshouldwe.cypher": {
+          "css": "0 0 0 2px var(--cy-surface-canvas), 0 0 0 4px var(--cy-accent), 0 0 18px 3px color-mix(in srgb, var(--cy-accent) 34%, transparent)"
+        }
+      }
+    },
+    "color": {
+      "$value": "0,0,0",
+      "$extensions": {
+        "com.butshouldwe.cypher": {
+          "css": "0,0,0"
+        }
+      }
+    }
+  },
+  "texture": {
+    "name": {
+      "$value": "midnight-wool-and-gilt-thread"
+    },
+    "image": {
+      "$value": "repeating-linear-gradient(0deg, rgba(245, 234, 210, 0.018) 0 1px, transparent 1px 4px), repeating-linear-gradient(90deg, rgba(216, 173, 86, 0.015) 0 1px, transparent 1px 5px), radial-gradient(circle at 50% -10%, rgba(216, 173, 86, 0.1), transparent 44%)",
+      "$extensions": {
+        "com.butshouldwe.cypher": {
+          "css": "repeating-linear-gradient(0deg, rgba(245, 234, 210, 0.018) 0 1px, transparent 1px 4px), repeating-linear-gradient(90deg, rgba(216, 173, 86, 0.015) 0 1px, transparent 1px 5px), radial-gradient(circle at 50% -10%, rgba(216, 173, 86, 0.1), transparent 44%)"
+        }
+      }
+    },
+    "size": {
+      "$value": "100% 100%, 100% 100%, 100% 100%",
+      "$extensions": {
+        "com.butshouldwe.cypher": {
+          "css": "100% 100%, 100% 100%, 100% 100%"
+        }
+      }
+    }
+  },
+  "motion": {
+    "metaphor": {
+      "$value": "the loom draws and releases tension — threads travel, knots cinch, and cut fibers recoil once before becoming history"
+    },
+    "ease": {
+      "$type": "cubicBezier",
+      "$value": [0.24, 0.7, 0.22, 1]
+    },
+    "easeSettle": {
+      "$type": "cubicBezier",
+      "$value": [0.16, 1, 0.28, 1]
+    },
+    "durFast": {
+      "$type": "duration",
+      "$value": {
+        "value": 140,
+        "unit": "ms"
+      }
+    },
+    "durBase": {
+      "$type": "duration",
+      "$value": {
+        "value": 310,
+        "unit": "ms"
+      }
+    },
+    "durSlow": {
+      "$type": "duration",
+      "$value": {
+        "value": 780,
+        "unit": "ms"
+      }
+    },
+    "easeProductive": {
+      "$type": "cubicBezier",
+      "$value": [0.3, 0, 0.2, 1]
+    },
+    "easeExpressive": {
+      "$type": "cubicBezier",
+      "$value": [0.16, 1, 0.3, 1]
+    },
+    "durProductive": {
+      "$type": "duration",
+      "$value": {
+        "value": 200,
+        "unit": "ms"
+      }
+    },
+    "durExpressive": {
+      "$type": "duration",
+      "$value": {
+        "value": 820,
+        "unit": "ms"
+      }
+    },
+    "springPop": {
+      "$extensions": {
+        "com.butshouldwe.cypher": {
+          "legacyJson": {
+            "inline": true
+          }
+        }
+      },
+      "stiffness": {
+        "$type": "number",
+        "$value": 122
+      },
+      "damping": {
+        "$type": "number",
+        "$value": 25
+      }
+    },
+    "springSettle": {
+      "$extensions": {
+        "com.butshouldwe.cypher": {
+          "legacyJson": {
+            "inline": true
+          }
+        }
+      },
+      "stiffness": {
+        "$type": "number",
+        "$value": 88
+      },
+      "damping": {
+        "$type": "number",
+        "$value": 29
+      }
+    }
+  },
+  "diagram": {
+    "grammar": {
+      "$value": "claim-weave cartography: faction seals are weighted knots, alliances are doubled weft threads, oaths are stitched labels, and betrayals remain as severed ends"
+    },
+    "nodeStroke": {
+      "$type": "dimension",
+      "$value": {
+        "value": 2,
+        "unit": "px"
+      }
+    },
+    "edgeStroke": {
+      "$type": "dimension",
+      "$value": {
+        "value": 2,
+        "unit": "px"
+      }
+    },
+    "labelSize": {
+      "$type": "dimension",
+      "$value": {
+        "value": 11,
+        "unit": "px"
+      }
+    },
+    "labelTracking": {
+      "$value": "0.1em",
+      "$extensions": {
+        "com.butshouldwe.cypher": {
+          "css": "0.1em"
+        }
+      }
+    },
+    "node": {
+      "shape": {
+        "$value": "diamond"
+      },
+      "borderWidth": {
+        "$type": "dimension",
+        "$value": {
+          "value": 2,
+          "unit": "px"
+        }
+      },
+      "borderColor": {
+        "$value": "{color.line.strong}"
+      },
+      "backgroundColor": {
+        "$value": "{color.surface.paperRaised}"
+      },
+      "fontFamily": {
+        "$value": "{typography.families.display}"
+      },
+      "fontSize": {
+        "$type": "dimension",
+        "$value": {
+          "value": 12,
+          "unit": "px"
+        }
+      }
+    },
+    "edge": {
+      "style": {
+        "$value": "orthogonal"
+      },
+      "color": {
+        "$value": "{color.accent.default}"
+      },
+      "arrowHead": {
+        "$value": "none"
+      },
+      "animation": {
+        "$value": "flow"
+      }
+    },
+    "grid": {
+      "$extensions": {
+        "com.butshouldwe.cypher": {
+          "legacyJson": {
+            "inline": true
+          }
+        }
+      },
+      "show": {
+        "$value": "square"
+      },
+      "size": {
+        "$type": "dimension",
+        "$value": {
+          "value": 24,
+          "unit": "px"
+        }
+      },
+      "color": {
+        "$value": "{color.line.grid}"
+      }
+    },
+    "label": {
+      "fontFamily": {
+        "$value": "{typography.families.mono}"
+      },
+      "backgroundColor": {
+        "$value": "{color.surface.canvas}"
+      },
+      "padding": {
+        "$value": "3px 8px",
+        "$extensions": {
+          "com.butshouldwe.cypher": {
+            "css": "3px 8px"
+          }
+        }
+      }
+    },
+    "export": {
+      "format": {
+        "$value": "png"
+      },
+      "resolution": {
+        "$value": "2x"
+      },
+      "background": {
+        "$value": "{color.surface.canvas}"
+      }
+    }
+  },
+  "chart": {
+    "treatment": {
+      "$value": "power as dyed thread under tension — width shows commitment, knots show obligations, frays show uncertainty, and every color is redundantly named"
+    },
+    "series": {
+      "0": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.8471, 0.6784, 0.3373],
+          "hex": "#d8ad56"
+        }
+      },
+      "1": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.4039, 0.7686, 0.6196],
+          "hex": "#67c49e"
+        }
+      },
+      "2": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.8824, 0.4275, 0.3843],
+          "hex": "#e16d62"
+        }
+      },
+      "3": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.6588, 0.5725, 0.8863],
+          "hex": "#a892e2"
+        }
+      },
+      "4": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.4588, 0.7255, 0.8588],
+          "hex": "#75b9db"
+        }
+      }
+    },
+    "track": {
+      "$value": "{color.surface.pressed}"
+    },
+    "barRadius": {
+      "$type": "dimension",
+      "$value": {
+        "value": 1,
+        "unit": "px"
+      }
+    }
+  },
+  "interaction": {
+    "density": {
+      "$value": "loom table — the realm-wide weave remains visible while one claim, oath, or severed thread is inspected in depth"
+    },
+    "targetMin": {
+      "$type": "dimension",
+      "$value": {
+        "value": 44,
+        "unit": "px"
+      }
+    },
+    "hoverLift": {
+      "$type": "dimension",
+      "$value": {
+        "value": -1,
+        "unit": "px"
+      }
+    },
+    "pressShift": {
+      "$type": "dimension",
+      "$value": {
+        "value": 1,
+        "unit": "px"
+      }
+    },
+    "stateHover": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0.8471, 0.6784, 0.3373],
+        "alpha": 0.09,
+        "hex": "#d8ad56"
+      }
+    },
+    "statePress": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0.8471, 0.6784, 0.3373],
+        "alpha": 0.17,
+        "hex": "#d8ad56"
+      }
+    }
+  },
+  "logo": {
+    "wordmark": {
+      "$value": "butshouldwe?"
+    },
+    "case": {
+      "$value": "lowercase"
+    },
+    "qColorRole": {
+      "$value": "accent"
+    },
+    "qStyle": {
+      "$value": "italic"
+    },
+    "behavior": {
+      "$value": "the question mark is a hooked tapestry needle; its dot is a claim knot that tightens once before the realm begins weaving"
+    },
+    "font": {
+      "$type": "fontFamily",
+      "$value": ["Literata", "Literata Fallback", "Georgia", "serif"],
+      "$extensions": {
+        "com.butshouldwe.cypher": {
+          "css": "'Literata', 'Literata Fallback', Georgia, serif"
+        }
+      }
+    }
+  }
+}

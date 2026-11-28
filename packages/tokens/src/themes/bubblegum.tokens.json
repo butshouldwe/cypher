@@ -1,0 +1,1041 @@
+{
+  "$extensions": {
+    "com.butshouldwe.cypher": {
+      "legacyJson": {
+        "escapeNonAscii": true
+      }
+    }
+  },
+  "name": {
+    "$value": "Bubblegum — Candy Counter"
+  },
+  "physics": {
+    "$value": "a sweet shop at eye level — everything rounded, glossy, and one bounce from a giggle"
+  },
+  "note": {
+    "$value": "A deliberate departure from the evidence-forward eight. Round is the thesis: pill controls (radius.control 999px), big pillowed surfaces (radius.surface 26px), and springy back-out easing (overshoot > 1) so motion boings instead of glides. Saturated raspberry accent on a strawberry-milk canvas, chunky friendly borders, rose-tinted pillow shadows, and a pink polka-dot canvas. Body ink is a deep plum (AAA on canvas) — playful never costs legibility. Display/body ride a rounded-sans system stack (documented upgrade: Baloo 2 / Fredoka); only Red Hat Mono is force-loaded so nothing 404s."
+  },
+  "color": {
+    "surface": {
+      "canvas": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [1, 0.949, 0.9608],
+          "hex": "#fff2f5"
+        }
+      },
+      "paper": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [1, 0.9804, 0.9843],
+          "hex": "#fffafb"
+        }
+      },
+      "paperRaised": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [1, 1, 1],
+          "hex": "#ffffff"
+        }
+      },
+      "pressed": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [1, 0.8784, 0.9137],
+          "hex": "#ffe0e9"
+        }
+      }
+    },
+    "ink": {
+      "default": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.2392, 0.1059, 0.1686],
+          "hex": "#3d1b2b"
+        }
+      },
+      "soft": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.4275, 0.2275, 0.3216],
+          "hex": "#6d3a52"
+        }
+      },
+      "muted": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.5412, 0.3098, 0.4196],
+          "hex": "#8a4f6b"
+        }
+      },
+      "faint": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.5765, 0.3725, 0.4667],
+          "hex": "#935f77"
+        }
+      }
+    },
+    "line": {
+      "default": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [1, 0.8157, 0.8667],
+          "hex": "#ffd0dd"
+        }
+      },
+      "strong": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.949, 0.6392, 0.7412],
+          "hex": "#f2a3bd"
+        }
+      },
+      "grid": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.8471, 0.1059, 0.3765],
+          "alpha": 0.06,
+          "hex": "#d81b60"
+        }
+      }
+    },
+    "accent": {
+      "default": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.7529, 0.0941, 0.3373],
+          "hex": "#c01856"
+        }
+      },
+      "deep": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.6392, 0.0745, 0.2941],
+          "hex": "#a3134b"
+        }
+      },
+      "soft": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [1, 0.8392, 0.902],
+          "hex": "#ffd6e6"
+        }
+      },
+      "on": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [1, 0.9804, 0.9843],
+          "hex": "#fffafb"
+        }
+      }
+    },
+    "state": {
+      "flag": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.8235, 0.1216, 0.2353],
+          "hex": "#d21f3c"
+        }
+      },
+      "affirm": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.0392, 0.4784, 0.3216],
+          "hex": "#0a7a52"
+        }
+      }
+    },
+    "status": {
+      "accepted": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.0392, 0.4784, 0.3216],
+          "hex": "#0a7a52"
+        }
+      },
+      "proposed": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.6039, 0.302, 0.0196],
+          "hex": "#9a4d05"
+        }
+      },
+      "superseded": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.5412, 0.3098, 0.4196],
+          "hex": "#8a4f6b"
+        }
+      },
+      "rejected": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.8235, 0.1216, 0.2353],
+          "hex": "#d21f3c"
+        }
+      }
+    },
+    "code": {
+      "bg": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.9922, 0.9255, 0.9529],
+          "hex": "#fdecf3"
+        }
+      },
+      "fg": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.2392, 0.1059, 0.1686],
+          "hex": "#3d1b2b"
+        }
+      },
+      "key": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.7529, 0.102, 0.3451],
+          "hex": "#c01a58"
+        }
+      },
+      "string": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.0549, 0.4784, 0.3294],
+          "hex": "#0e7a54"
+        }
+      },
+      "comment": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.549, 0.3725, 0.4549],
+          "hex": "#8c5f74"
+        }
+      },
+      "keyword": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.4784, 0.1843, 0.8392],
+          "hex": "#7a2fd6"
+        }
+      },
+      "symbol": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.4275, 0.2275, 0.3216],
+          "hex": "#6d3a52"
+        }
+      },
+      "constant": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.6039, 0.302, 0.0196],
+          "hex": "#9a4d05"
+        }
+      },
+      "fn": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.1373, 0.3451, 0.7843],
+          "hex": "#2358c8"
+        }
+      }
+    }
+  },
+  "typography": {
+    "families": {
+      "display": {
+        "$type": "fontFamily",
+        "$value": [
+          "Baloo 2",
+          "Fredoka",
+          "Quicksand",
+          "Varela Round",
+          "system-ui",
+          "-apple-system",
+          "Segoe UI",
+          "sans-serif"
+        ],
+        "$extensions": {
+          "com.butshouldwe.cypher": {
+            "css": "'Baloo 2', 'Fredoka', 'Quicksand', 'Varela Round', system-ui, -apple-system, 'Segoe UI', sans-serif"
+          }
+        }
+      },
+      "body": {
+        "$type": "fontFamily",
+        "$value": [
+          "Quicksand",
+          "Nunito",
+          "Varela Round",
+          "system-ui",
+          "-apple-system",
+          "Segoe UI",
+          "sans-serif"
+        ],
+        "$extensions": {
+          "com.butshouldwe.cypher": {
+            "css": "'Quicksand', 'Nunito', 'Varela Round', system-ui, -apple-system, 'Segoe UI', sans-serif"
+          }
+        }
+      },
+      "mono": {
+        "$type": "fontFamily",
+        "$value": ["Red Hat Mono", "RHM Fallback", "Courier New", "monospace"]
+      }
+    },
+    "webFonts": {
+      "0": {
+        "family": {
+          "$value": "Red Hat Mono"
+        },
+        "styles": {
+          "0": {
+            "$value": "normal"
+          },
+          "1": {
+            "$value": "italic"
+          }
+        }
+      }
+    },
+    "scale": {
+      "display": {
+        "size": {
+          "$value": "clamp(2.6rem, 12cqi, 6rem)",
+          "$extensions": {
+            "com.butshouldwe.cypher": {
+              "css": "clamp(2.6rem, 12cqi, 6rem)"
+            }
+          }
+        },
+        "leading": {
+          "$type": "number",
+          "$value": 1.02
+        },
+        "tracking": {
+          "$value": "-0.02em",
+          "$extensions": {
+            "com.butshouldwe.cypher": {
+              "css": "-0.02em"
+            }
+          }
+        },
+        "weight": {
+          "$type": "fontWeight",
+          "$value": 800
+        }
+      },
+      "headline": {
+        "size": {
+          "$value": "clamp(1.9rem, 4vw, 3rem)",
+          "$extensions": {
+            "com.butshouldwe.cypher": {
+              "css": "clamp(1.9rem, 4vw, 3rem)"
+            }
+          }
+        },
+        "leading": {
+          "$type": "number",
+          "$value": 1.1
+        },
+        "tracking": {
+          "$value": "-0.01em",
+          "$extensions": {
+            "com.butshouldwe.cypher": {
+              "css": "-0.01em"
+            }
+          }
+        },
+        "weight": {
+          "$type": "fontWeight",
+          "$value": 700
+        }
+      },
+      "title": {
+        "size": {
+          "$type": "dimension",
+          "$value": {
+            "value": 1.5,
+            "unit": "rem"
+          }
+        },
+        "leading": {
+          "$type": "number",
+          "$value": 1.3
+        },
+        "tracking": {
+          "$type": "number",
+          "$value": 0
+        },
+        "weight": {
+          "$type": "fontWeight",
+          "$value": 700
+        }
+      },
+      "body": {
+        "size": {
+          "$type": "dimension",
+          "$value": {
+            "value": 1.125,
+            "unit": "rem"
+          }
+        },
+        "leading": {
+          "$type": "number",
+          "$value": 1.7
+        },
+        "tracking": {
+          "$type": "number",
+          "$value": 0
+        },
+        "weight": {
+          "$type": "fontWeight",
+          "$value": 450
+        }
+      },
+      "label": {
+        "size": {
+          "$type": "dimension",
+          "$value": {
+            "value": 0.78,
+            "unit": "rem"
+          }
+        },
+        "leading": {
+          "$type": "number",
+          "$value": 1.4
+        },
+        "tracking": {
+          "$value": "0.06em",
+          "$extensions": {
+            "com.butshouldwe.cypher": {
+              "css": "0.06em"
+            }
+          }
+        },
+        "weight": {
+          "$type": "fontWeight",
+          "$value": 700
+        }
+      },
+      "annotation": {
+        "size": {
+          "$type": "dimension",
+          "$value": {
+            "value": 0.85,
+            "unit": "rem"
+          }
+        },
+        "leading": {
+          "$type": "number",
+          "$value": 1.6
+        },
+        "tracking": {
+          "$type": "number",
+          "$value": 0
+        },
+        "weight": {
+          "$type": "fontWeight",
+          "$value": 400
+        }
+      },
+      "meta": {
+        "size": {
+          "$type": "dimension",
+          "$value": {
+            "value": 0.78,
+            "unit": "rem"
+          }
+        },
+        "leading": {
+          "$type": "number",
+          "$value": 1.5
+        },
+        "tracking": {
+          "$value": "0.02em",
+          "$extensions": {
+            "com.butshouldwe.cypher": {
+              "css": "0.02em"
+            }
+          }
+        },
+        "weight": {
+          "$type": "fontWeight",
+          "$value": 500
+        }
+      }
+    }
+  },
+  "space": {
+    "pageInline": {
+      "$value": "clamp(22px, 5.5vw, 80px)",
+      "$extensions": {
+        "com.butshouldwe.cypher": {
+          "css": "clamp(22px, 5.5vw, 80px)"
+        }
+      }
+    },
+    "sectionBlock": {
+      "$value": "clamp(72px, 10vw, 128px)",
+      "$extensions": {
+        "com.butshouldwe.cypher": {
+          "css": "clamp(72px, 10vw, 128px)"
+        }
+      }
+    },
+    "pageMax": {
+      "$type": "dimension",
+      "$value": {
+        "value": 1240,
+        "unit": "px"
+      }
+    },
+    "measure": {
+      "$value": "56ch",
+      "$extensions": {
+        "com.butshouldwe.cypher": {
+          "css": "56ch"
+        }
+      }
+    },
+    "measureEssay": {
+      "$value": "60ch",
+      "$extensions": {
+        "com.butshouldwe.cypher": {
+          "css": "60ch"
+        }
+      }
+    },
+    "stackTight": {
+      "$type": "dimension",
+      "$value": {
+        "value": 12,
+        "unit": "px"
+      }
+    },
+    "stack": {
+      "$type": "dimension",
+      "$value": {
+        "value": 20,
+        "unit": "px"
+      }
+    },
+    "stackLoose": {
+      "$type": "dimension",
+      "$value": {
+        "value": 36,
+        "unit": "px"
+      }
+    }
+  },
+  "radius": {
+    "surface": {
+      "$type": "dimension",
+      "$value": {
+        "value": 26,
+        "unit": "px"
+      }
+    },
+    "plate": {
+      "$type": "dimension",
+      "$value": {
+        "value": 18,
+        "unit": "px"
+      }
+    },
+    "control": {
+      "$type": "dimension",
+      "$value": {
+        "value": 999,
+        "unit": "px"
+      }
+    },
+    "focus": {
+      "$type": "dimension",
+      "$value": {
+        "value": 8,
+        "unit": "px"
+      }
+    }
+  },
+  "border": {
+    "hairline": {
+      "$type": "dimension",
+      "$value": {
+        "value": 1.5,
+        "unit": "px"
+      }
+    },
+    "strong": {
+      "$type": "dimension",
+      "$value": {
+        "value": 2,
+        "unit": "px"
+      }
+    },
+    "heavy": {
+      "$type": "dimension",
+      "$value": {
+        "value": 3,
+        "unit": "px"
+      }
+    }
+  },
+  "shadow": {
+    "card": {
+      "$value": "0 2px 6px rgba(163,19,75,0.08), 0 12px 28px rgba(163,19,75,0.10)",
+      "$extensions": {
+        "com.butshouldwe.cypher": {
+          "css": "0 2px 6px rgba(163,19,75,0.08), 0 12px 28px rgba(163,19,75,0.10)"
+        }
+      }
+    },
+    "cardHover": {
+      "$value": "0 4px 10px rgba(163,19,75,0.10), 0 18px 40px rgba(163,19,75,0.14)",
+      "$extensions": {
+        "com.butshouldwe.cypher": {
+          "css": "0 4px 10px rgba(163,19,75,0.10), 0 18px 40px rgba(163,19,75,0.14)"
+        }
+      }
+    },
+    "rest": {
+      "$value": "0 2px 6px rgba(163,19,75,0.08), 0 12px 28px rgba(163,19,75,0.10)",
+      "$extensions": {
+        "com.butshouldwe.cypher": {
+          "css": "0 2px 6px rgba(163,19,75,0.08), 0 12px 28px rgba(163,19,75,0.10)"
+        }
+      }
+    },
+    "raised": {
+      "$value": "0 4px 10px rgba(163,19,75,0.10), 0 18px 40px rgba(163,19,75,0.14)",
+      "$extensions": {
+        "com.butshouldwe.cypher": {
+          "css": "0 4px 10px rgba(163,19,75,0.10), 0 18px 40px rgba(163,19,75,0.14)"
+        }
+      }
+    },
+    "overlay": {
+      "$value": "0 4px 10px rgba(163,19,75,0.10), 0 28px 60px rgba(163,19,75,0.16)",
+      "$extensions": {
+        "com.butshouldwe.cypher": {
+          "css": "0 4px 10px rgba(163,19,75,0.10), 0 28px 60px rgba(163,19,75,0.16)"
+        }
+      }
+    },
+    "popover": {
+      "$value": "0 2px 8px rgba(163,19,75,0.10), 0 14px 32px rgba(163,19,75,0.13)",
+      "$extensions": {
+        "com.butshouldwe.cypher": {
+          "css": "0 2px 8px rgba(163,19,75,0.10), 0 14px 32px rgba(163,19,75,0.13)"
+        }
+      }
+    },
+    "toast": {
+      "$value": "0 4px 10px rgba(163,19,75,0.12), 0 20px 44px rgba(163,19,75,0.16)",
+      "$extensions": {
+        "com.butshouldwe.cypher": {
+          "css": "0 4px 10px rgba(163,19,75,0.12), 0 20px 44px rgba(163,19,75,0.16)"
+        }
+      }
+    },
+    "focusRing": {
+      "$value": "0 0 0 3px #fffafb, 0 0 0 6px #c01856",
+      "$extensions": {
+        "com.butshouldwe.cypher": {
+          "css": "0 0 0 3px var(--cy-surface-paper), 0 0 0 6px var(--cy-accent)"
+        }
+      }
+    },
+    "color": {
+      "$value": "163,19,75",
+      "$extensions": {
+        "com.butshouldwe.cypher": {
+          "css": "163,19,75"
+        }
+      }
+    }
+  },
+  "texture": {
+    "name": {
+      "$value": "candy polka dots"
+    },
+    "image": {
+      "$value": "radial-gradient(#d81b600f 2px, transparent 2.5px)",
+      "$extensions": {
+        "com.butshouldwe.cypher": {
+          "css": "radial-gradient(var(--cy-line-grid) 2px, transparent 2.5px)"
+        }
+      }
+    },
+    "size": {
+      "$value": "22px 22px",
+      "$extensions": {
+        "com.butshouldwe.cypher": {
+          "css": "22px 22px"
+        }
+      }
+    }
+  },
+  "motion": {
+    "metaphor": {
+      "$value": "everything boings — a spring under every surface, nothing arrives without a little bounce"
+    },
+    "ease": {
+      "$type": "cubicBezier",
+      "$value": [0.34, 1.56, 0.64, 1]
+    },
+    "easeSettle": {
+      "$type": "cubicBezier",
+      "$value": [0.22, 1.4, 0.36, 1]
+    },
+    "durFast": {
+      "$type": "duration",
+      "$value": {
+        "value": 160,
+        "unit": "ms"
+      }
+    },
+    "durBase": {
+      "$type": "duration",
+      "$value": {
+        "value": 300,
+        "unit": "ms"
+      }
+    },
+    "durSlow": {
+      "$type": "duration",
+      "$value": {
+        "value": 620,
+        "unit": "ms"
+      }
+    },
+    "easeProductive": {
+      "$type": "cubicBezier",
+      "$value": [0.3, 1.3, 0.5, 1]
+    },
+    "easeExpressive": {
+      "$type": "cubicBezier",
+      "$value": [0.5, 1.8, 0.4, 1]
+    },
+    "durProductive": {
+      "$type": "duration",
+      "$value": {
+        "value": 160,
+        "unit": "ms"
+      }
+    },
+    "durExpressive": {
+      "$type": "duration",
+      "$value": {
+        "value": 520,
+        "unit": "ms"
+      }
+    },
+    "springPop": {
+      "stiffness": {
+        "$type": "number",
+        "$value": 260
+      },
+      "damping": {
+        "$type": "number",
+        "$value": 12
+      }
+    },
+    "springSettle": {
+      "stiffness": {
+        "$type": "number",
+        "$value": 170
+      },
+      "damping": {
+        "$type": "number",
+        "$value": 16
+      }
+    }
+  },
+  "diagram": {
+    "grammar": {
+      "$value": "gumball map: fat pill stations, curved candy-lace paths, dot state pips"
+    },
+    "nodeStroke": {
+      "$type": "dimension",
+      "$value": {
+        "value": 2,
+        "unit": "px"
+      }
+    },
+    "edgeStroke": {
+      "$type": "dimension",
+      "$value": {
+        "value": 2,
+        "unit": "px"
+      }
+    },
+    "labelSize": {
+      "$type": "dimension",
+      "$value": {
+        "value": 12,
+        "unit": "px"
+      }
+    },
+    "labelTracking": {
+      "$value": "0.02em",
+      "$extensions": {
+        "com.butshouldwe.cypher": {
+          "css": "0.02em"
+        }
+      }
+    },
+    "node": {
+      "shape": {
+        "$value": "pill"
+      },
+      "borderWidth": {
+        "$type": "dimension",
+        "$value": {
+          "value": 2,
+          "unit": "px"
+        }
+      },
+      "borderColor": {
+        "$value": "{color.accent.default}"
+      },
+      "backgroundColor": {
+        "$value": "{color.surface.paperRaised}"
+      },
+      "fontFamily": {
+        "$value": "{typography.families.body}"
+      },
+      "fontSize": {
+        "$type": "dimension",
+        "$value": {
+          "value": 13,
+          "unit": "px"
+        }
+      }
+    },
+    "edge": {
+      "style": {
+        "$value": "curved"
+      },
+      "color": {
+        "$value": "{color.accent.default}"
+      },
+      "arrowHead": {
+        "$value": "round"
+      },
+      "animation": {
+        "$value": "none"
+      }
+    },
+    "grid": {
+      "show": {
+        "$value": "dots"
+      },
+      "size": {
+        "$type": "dimension",
+        "$value": {
+          "value": 24,
+          "unit": "px"
+        }
+      },
+      "color": {
+        "$value": "{color.line.grid}"
+      }
+    },
+    "label": {
+      "fontFamily": {
+        "$value": "{typography.families.body}"
+      },
+      "backgroundColor": {
+        "$value": "{color.surface.paper}"
+      },
+      "padding": {
+        "$value": "4px 10px",
+        "$extensions": {
+          "com.butshouldwe.cypher": {
+            "css": "4px 10px"
+          }
+        }
+      }
+    },
+    "export": {
+      "format": {
+        "$value": "png"
+      },
+      "resolution": {
+        "$value": "2x"
+      },
+      "background": {
+        "$value": "{color.surface.canvas}"
+      }
+    }
+  },
+  "chart": {
+    "treatment": {
+      "$value": "candy jar: fat pill bars, direct labels, a fistful of bright flavors"
+    },
+    "series": {
+      "0": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.898, 0.0941, 0.4784],
+          "hex": "#e5187a"
+        }
+      },
+      "1": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [1, 0.4784, 0.102],
+          "hex": "#ff7a1a"
+        }
+      },
+      "2": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.1647, 0.6549, 1],
+          "hex": "#2aa7ff"
+        }
+      },
+      "3": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.0706, 0.7216, 0.5255],
+          "hex": "#12b886"
+        }
+      },
+      "4": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.9608, 0.7059, 0],
+          "hex": "#f5b400"
+        }
+      }
+    },
+    "track": {
+      "$value": "{color.surface.pressed}"
+    },
+    "barRadius": {
+      "$type": "dimension",
+      "$value": {
+        "value": 999,
+        "unit": "px"
+      }
+    }
+  },
+  "interaction": {
+    "density": {
+      "$value": "generous and tappable — big round targets, room to bounce"
+    },
+    "targetMin": {
+      "$type": "dimension",
+      "$value": {
+        "value": 48,
+        "unit": "px"
+      }
+    },
+    "hoverLift": {
+      "$type": "dimension",
+      "$value": {
+        "value": -3,
+        "unit": "px"
+      }
+    },
+    "pressShift": {
+      "$type": "dimension",
+      "$value": {
+        "value": 2,
+        "unit": "px"
+      }
+    },
+    "stateHover": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0.8471, 0.1059, 0.3765],
+        "alpha": 0.06,
+        "hex": "#d81b60"
+      },
+      "$extensions": {
+        "com.butshouldwe.cypher": {
+          "css": "rgba(216,27,96,0.06)"
+        }
+      }
+    },
+    "statePress": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0.8471, 0.1059, 0.3765],
+        "alpha": 0.12,
+        "hex": "#d81b60"
+      },
+      "$extensions": {
+        "com.butshouldwe.cypher": {
+          "css": "rgba(216,27,96,0.12)"
+        }
+      }
+    }
+  },
+  "logo": {
+    "wordmark": {
+      "$value": "butshouldwe?"
+    },
+    "case": {
+      "$value": "lowercase"
+    },
+    "qColorRole": {
+      "$value": "accent"
+    },
+    "qStyle": {
+      "$value": "bold"
+    },
+    "behavior": {
+      "$value": "the ? bounces on a spring when idle — a bubble that will not sit still; big, round, magenta"
+    },
+    "font": {
+      "$type": "fontFamily",
+      "$value": ["Baloo 2", "Fredoka", "Quicksand", "system-ui", "-apple-system", "sans-serif"],
+      "$extensions": {
+        "com.butshouldwe.cypher": {
+          "css": "'Baloo 2', 'Fredoka', 'Quicksand', system-ui, -apple-system, sans-serif"
+        }
+      }
+    }
+  }
+}

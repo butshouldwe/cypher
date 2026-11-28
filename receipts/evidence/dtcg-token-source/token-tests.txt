@@ -1,0 +1,33 @@
+$ cd packages/tokens && node_modules/.bin/vitest run --reporter=tap-flat
+TAP version 13
+1..29
+ok 1 - test/agreement.test.ts > core builds when no CSS text disagrees with its value # time=55.06ms
+ok 2 - test/agreement.test.ts > the build fails when a color token keeps CSS text that is not its value # time=28.91ms
+ok 3 - test/agreement.test.ts > the build fails when a dimension token keeps CSS text that is not its value # time=20.06ms
+ok 4 - test/agreement.test.ts > the build fails when a duration token keeps CSS text that is not its value # time=21.67ms
+ok 5 - test/agreement.test.ts > the build fails when a cubicBezier token keeps CSS text that is not its value # time=21.87ms
+ok 6 - test/agreement.test.ts > the build fails when a number token keeps CSS text that is not its value # time=16.06ms
+ok 7 - test/agreement.test.ts > the build fails when a fontWeight token keeps CSS text that is not its value # time=13.01ms
+ok 8 - test/agreement.test.ts > the build fails when a fontFamily token keeps CSS text that is not its value # time=18.87ms
+ok 9 - test/css-values.test.ts > every number and fontWeight token is a JSON number in the resolved file # time=54.65ms
+ok 10 - test/css-values.test.ts > a translucent color with no CSS text is written as rgba() in the theme file # time=24.41ms
+ok 11 - test/css-values.test.ts > diagram.node.borderColor var( --cy-ink ) converts, builds and is written back # time=24.12ms
+ok 12 - test/css-values.test.ts > shadow.focusRing 0 0 0 2px VAR(--cy-ink) converts, builds and is written back # time=24.46ms
+ok 13 - test/css-values.test.ts > shadow.focusRing 0 0 0 2px var(/* c */--cy-ink) converts, builds and is written back # time=23.06ms
+ok 14 - test/css-values.test.ts > shadow.focusRing 0 0 0 2px "var(--cy-ink)" converts, builds and is written back # time=19.03ms
+ok 15 - test/css-values.test.ts > typography.families.display 'Acme, Inc.', serif converts, builds and is written back # time=17.63ms
+ok 16 - test/css-values.test.ts > typography.families.display 'D\\'Angelo Sans', serif converts, builds and is written back # time=22.59ms
+ok 17 - test/css-values.test.ts > typography.scale.body.leading 1e2 converts, builds and is written back # time=20.15ms
+ok 18 - test/css-values.test.ts > typography.scale.body.leading +1 converts, builds and is written back # time=27.40ms
+ok 19 - test/css-values.test.ts > typography.scale.body.leading -0 converts, builds and is written back # time=19.35ms
+ok 20 - test/css-values.test.ts > space.stack 1e2px converts, builds and is written back # time=12.09ms
+ok 21 - test/css-values.test.ts > space.stack -0px converts, builds and is written back # time=14.79ms
+ok 22 - test/css-values.test.ts > motion.durFast 1e2ms converts, builds and is written back # time=13.58ms
+ok 23 - test/css-values.test.ts > motion.ease cubic-bezier(1e-1, 0, 1, 1) converts, builds and is written back # time=14.49ms
+ok 24 - test/css-values.test.ts > the font list ["D'Angelo Sans","serif"] with CSS text undefined is written as 'D\\'Angelo Sans', serif # time=10.38ms
+ok 25 - test/css-values.test.ts > the font list ["Acme, Inc.","serif"] with CSS text 'Acme, Inc.', serif is written as 'Acme, Inc.', serif # time=14.78ms
+ok 26 - test/entry.test.ts > the built entry point named in package.json exports the folder of resolved files # time=12.41ms
+ok 27 - test/modes.test.ts > a second mode adds its own resolved file and changes none of the existing output # time=87.30ms
+ok 28 - test/roundtrip.test.ts > converting every legacy theme file and building it reproduces the file byte for byte # time=395.91ms
+ok 29 - test/types.test.ts > every length, time, cubic-bezier, numeral and font stack in the source has a DTCG type # time=12.37ms
+# exit: 0

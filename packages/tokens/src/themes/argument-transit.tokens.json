@@ -1,0 +1,1032 @@
+{
+  "$extensions": {
+    "com.butshouldwe.cypher": {
+      "legacyJson": {
+        "escapeNonAscii": true
+      }
+    }
+  },
+  "name": {
+    "$value": "Argument Transit — Swiss Wayfinding"
+  },
+  "tier": {
+    "$value": "experimental"
+  },
+  "physics": {
+    "$value": "claims are routes and evidence is track — you move through complexity like a transit system, transfers and all"
+  },
+  "note": {
+    "$value": "Theme Frontier wave 4 (overnight 2026-07-12). Plate: vibe-checks batch-07/07-argument-transit-swiss-wayfinding.png. Signage white, signage black, transit-line palette (claims red, counterclaims blue, evidence green, risks yellow, system gray). Wayfinding blue leads text-bearing accents; red stays semantic (claims, flags). Nearest shipped neighbor is teaching (light, instructional); moved axes: palette (signage + line colors), typography (transit-signage mono display vs serif), diagram grammar (the transit atlas — route lines, transfer rings, conditional spurs), component material (signage plates, near-flat), motion metaphor (transit: along routes, never diagonally), chart treatment (route-line pill bars), idle metaphor (night service)."
+  },
+  "color": {
+    "surface": {
+      "canvas": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.9686, 0.9647, 0.949],
+          "hex": "#f7f6f2"
+        }
+      },
+      "paper": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.9922, 0.9882, 0.9765],
+          "hex": "#fdfcf9"
+        }
+      },
+      "paperRaised": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [1, 1, 1],
+          "hex": "#ffffff"
+        }
+      },
+      "pressed": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.9176, 0.9098, 0.8784],
+          "hex": "#eae8e0"
+        }
+      }
+    },
+    "ink": {
+      "default": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.0627, 0.0667, 0.0706],
+          "hex": "#101112"
+        }
+      },
+      "soft": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.2039, 0.2118, 0.2275],
+          "hex": "#34363a"
+        }
+      },
+      "muted": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.3216, 0.3333, 0.3569],
+          "hex": "#52555b"
+        }
+      },
+      "faint": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.4235, 0.4353, 0.4627],
+          "hex": "#6c6f76"
+        }
+      }
+    },
+    "line": {
+      "default": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.0627, 0.0667, 0.0706],
+          "alpha": 0.16,
+          "hex": "#101112"
+        }
+      },
+      "strong": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.0627, 0.0667, 0.0706],
+          "alpha": 0.5,
+          "hex": "#101112"
+        }
+      },
+      "grid": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.0627, 0.0667, 0.0706],
+          "alpha": 0.05,
+          "hex": "#101112"
+        }
+      }
+    },
+    "accent": {
+      "default": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.1216, 0.3098, 0.7686],
+          "hex": "#1f4fc4"
+        }
+      },
+      "deep": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.0902, 0.2275, 0.5725],
+          "hex": "#173a92"
+        }
+      },
+      "soft": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.8863, 0.9137, 0.9843],
+          "hex": "#e2e9fb"
+        }
+      },
+      "on": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [1, 1, 1],
+          "hex": "#ffffff"
+        }
+      }
+    },
+    "state": {
+      "flag": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.7529, 0.1333, 0.1333],
+          "hex": "#c02222"
+        }
+      },
+      "affirm": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.1098, 0.5098, 0.2824],
+          "hex": "#1c8248"
+        }
+      }
+    },
+    "status": {
+      "accepted": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.1176, 0.5412, 0.298],
+          "hex": "#1e8a4c"
+        }
+      },
+      "proposed": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.6902, 0.4784, 0.0745],
+          "hex": "#b07a13"
+        }
+      },
+      "superseded": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.4235, 0.4353, 0.4627],
+          "hex": "#6c6f76"
+        }
+      },
+      "rejected": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.7529, 0.1333, 0.1333],
+          "hex": "#c02222"
+        }
+      }
+    },
+    "code": {
+      "bg": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.9333, 0.9255, 0.8941],
+          "hex": "#eeece4"
+        }
+      },
+      "fg": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.0627, 0.0667, 0.0706],
+          "hex": "#101112"
+        }
+      },
+      "key": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.1216, 0.3098, 0.7686],
+          "hex": "#1f4fc4"
+        }
+      },
+      "string": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.1176, 0.5412, 0.298],
+          "hex": "#1e8a4c"
+        }
+      },
+      "comment": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.4, 0.4078, 0.4353],
+          "hex": "#66686f"
+        }
+      },
+      "keyword": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.7529, 0.1333, 0.1333],
+          "hex": "#c02222"
+        }
+      },
+      "symbol": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.0627, 0.0667, 0.0706],
+          "hex": "#101112"
+        }
+      },
+      "constant": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.6902, 0.4784, 0.0745],
+          "hex": "#b07a13"
+        }
+      },
+      "fn": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.0902, 0.2275, 0.5725],
+          "hex": "#173a92"
+        }
+      }
+    }
+  },
+  "typography": {
+    "families": {
+      "display": {
+        "$type": "fontFamily",
+        "$value": ["Red Hat Mono", "RHM Fallback", "Courier New", "monospace"]
+      },
+      "body": {
+        "$type": "fontFamily",
+        "$value": ["Literata", "Literata Fallback", "Georgia", "serif"],
+        "$extensions": {
+          "com.butshouldwe.cypher": {
+            "css": "'Literata', 'Literata Fallback', Georgia, serif"
+          }
+        }
+      },
+      "mono": {
+        "$type": "fontFamily",
+        "$value": ["Red Hat Mono", "RHM Fallback", "Courier New", "monospace"]
+      }
+    },
+    "webFonts": {
+      "0": {
+        "family": {
+          "$value": "Red Hat Mono"
+        },
+        "styles": {
+          "0": {
+            "$value": "normal"
+          }
+        }
+      },
+      "1": {
+        "family": {
+          "$value": "Literata"
+        },
+        "styles": {
+          "0": {
+            "$value": "normal"
+          },
+          "1": {
+            "$value": "italic"
+          }
+        }
+      }
+    },
+    "scale": {
+      "display": {
+        "size": {
+          "$value": "clamp(2.3rem, 10.5cqi, 5rem)",
+          "$extensions": {
+            "com.butshouldwe.cypher": {
+              "css": "clamp(2.3rem, 10.5cqi, 5rem)"
+            }
+          }
+        },
+        "leading": {
+          "$type": "number",
+          "$value": 1.02
+        },
+        "tracking": {
+          "$value": "-0.02em",
+          "$extensions": {
+            "com.butshouldwe.cypher": {
+              "css": "-0.02em"
+            }
+          }
+        },
+        "weight": {
+          "$type": "fontWeight",
+          "$value": 700
+        }
+      },
+      "headline": {
+        "size": {
+          "$value": "clamp(1.5rem, 3.2vw, 2.3rem)",
+          "$extensions": {
+            "com.butshouldwe.cypher": {
+              "css": "clamp(1.5rem, 3.2vw, 2.3rem)"
+            }
+          }
+        },
+        "leading": {
+          "$type": "number",
+          "$value": 1.1
+        },
+        "tracking": {
+          "$value": "-0.015em",
+          "$extensions": {
+            "com.butshouldwe.cypher": {
+              "css": "-0.015em"
+            }
+          }
+        },
+        "weight": {
+          "$type": "fontWeight",
+          "$value": 700
+        }
+      },
+      "title": {
+        "size": {
+          "$type": "dimension",
+          "$value": {
+            "value": 1.1,
+            "unit": "rem"
+          }
+        },
+        "leading": {
+          "$type": "number",
+          "$value": 1.28
+        },
+        "tracking": {
+          "$value": "-0.005em",
+          "$extensions": {
+            "com.butshouldwe.cypher": {
+              "css": "-0.005em"
+            }
+          }
+        },
+        "weight": {
+          "$type": "fontWeight",
+          "$value": 700
+        }
+      },
+      "body": {
+        "size": {
+          "$type": "dimension",
+          "$value": {
+            "value": 1.0625,
+            "unit": "rem"
+          }
+        },
+        "leading": {
+          "$type": "number",
+          "$value": 1.66
+        },
+        "tracking": {
+          "$type": "number",
+          "$value": 0
+        },
+        "weight": {
+          "$type": "fontWeight",
+          "$value": 400
+        }
+      },
+      "label": {
+        "size": {
+          "$type": "dimension",
+          "$value": {
+            "value": 0.68,
+            "unit": "rem"
+          }
+        },
+        "leading": {
+          "$type": "number",
+          "$value": 1.4
+        },
+        "tracking": {
+          "$value": "0.12em",
+          "$extensions": {
+            "com.butshouldwe.cypher": {
+              "css": "0.12em"
+            }
+          }
+        },
+        "weight": {
+          "$type": "fontWeight",
+          "$value": 500
+        }
+      },
+      "annotation": {
+        "size": {
+          "$type": "dimension",
+          "$value": {
+            "value": 0.75,
+            "unit": "rem"
+          }
+        },
+        "leading": {
+          "$type": "number",
+          "$value": 1.5
+        },
+        "tracking": {
+          "$value": "0.01em",
+          "$extensions": {
+            "com.butshouldwe.cypher": {
+              "css": "0.01em"
+            }
+          }
+        },
+        "weight": {
+          "$type": "fontWeight",
+          "$value": 400
+        }
+      },
+      "meta": {
+        "size": {
+          "$type": "dimension",
+          "$value": {
+            "value": 0.7,
+            "unit": "rem"
+          }
+        },
+        "leading": {
+          "$type": "number",
+          "$value": 1.45
+        },
+        "tracking": {
+          "$value": "0.06em",
+          "$extensions": {
+            "com.butshouldwe.cypher": {
+              "css": "0.06em"
+            }
+          }
+        },
+        "weight": {
+          "$type": "fontWeight",
+          "$value": 500
+        }
+      }
+    }
+  },
+  "space": {
+    "pageInline": {
+      "$value": "clamp(20px, 4.5vw, 64px)",
+      "$extensions": {
+        "com.butshouldwe.cypher": {
+          "css": "clamp(20px, 4.5vw, 64px)"
+        }
+      }
+    },
+    "sectionBlock": {
+      "$value": "clamp(52px, 7.5vw, 96px)",
+      "$extensions": {
+        "com.butshouldwe.cypher": {
+          "css": "clamp(52px, 7.5vw, 96px)"
+        }
+      }
+    },
+    "pageMax": {
+      "$type": "dimension",
+      "$value": {
+        "value": 1380,
+        "unit": "px"
+      }
+    },
+    "measure": {
+      "$value": "60ch",
+      "$extensions": {
+        "com.butshouldwe.cypher": {
+          "css": "60ch"
+        }
+      }
+    },
+    "measureEssay": {
+      "$value": "64ch",
+      "$extensions": {
+        "com.butshouldwe.cypher": {
+          "css": "64ch"
+        }
+      }
+    },
+    "stackTight": {
+      "$type": "dimension",
+      "$value": {
+        "value": 8,
+        "unit": "px"
+      }
+    },
+    "stack": {
+      "$type": "dimension",
+      "$value": {
+        "value": 16,
+        "unit": "px"
+      }
+    },
+    "stackLoose": {
+      "$type": "dimension",
+      "$value": {
+        "value": 28,
+        "unit": "px"
+      }
+    }
+  },
+  "radius": {
+    "surface": {
+      "$type": "dimension",
+      "$value": {
+        "value": 2,
+        "unit": "px"
+      }
+    },
+    "plate": {
+      "$type": "dimension",
+      "$value": {
+        "value": 2,
+        "unit": "px"
+      }
+    },
+    "control": {
+      "$type": "dimension",
+      "$value": {
+        "value": 4,
+        "unit": "px"
+      }
+    },
+    "focus": {
+      "$type": "dimension",
+      "$value": {
+        "value": 2,
+        "unit": "px"
+      }
+    }
+  },
+  "border": {
+    "hairline": {
+      "$type": "dimension",
+      "$value": {
+        "value": 1,
+        "unit": "px"
+      }
+    },
+    "strong": {
+      "$type": "dimension",
+      "$value": {
+        "value": 2,
+        "unit": "px"
+      }
+    },
+    "heavy": {
+      "$type": "dimension",
+      "$value": {
+        "value": 3,
+        "unit": "px"
+      }
+    }
+  },
+  "shadow": {
+    "card": {
+      "$value": "0 0 0 1px rgba(16,17,18,0.08), 0 1px 3px rgba(16,17,18,0.08)",
+      "$extensions": {
+        "com.butshouldwe.cypher": {
+          "css": "0 0 0 1px rgba(16,17,18,0.08), 0 1px 3px rgba(16,17,18,0.08)"
+        }
+      }
+    },
+    "cardHover": {
+      "$value": "0 0 0 1px rgba(16,17,18,0.14), 0 3px 8px rgba(16,17,18,0.1)",
+      "$extensions": {
+        "com.butshouldwe.cypher": {
+          "css": "0 0 0 1px rgba(16,17,18,0.14), 0 3px 8px rgba(16,17,18,0.1)"
+        }
+      }
+    },
+    "rest": {
+      "$value": "0 0 0 1px rgba(16,17,18,0.08), 0 1px 3px rgba(16,17,18,0.08)",
+      "$extensions": {
+        "com.butshouldwe.cypher": {
+          "css": "0 0 0 1px rgba(16,17,18,0.08), 0 1px 3px rgba(16,17,18,0.08)"
+        }
+      }
+    },
+    "raised": {
+      "$value": "0 0 0 1px rgba(16,17,18,0.14), 0 3px 8px rgba(16,17,18,0.1)",
+      "$extensions": {
+        "com.butshouldwe.cypher": {
+          "css": "0 0 0 1px rgba(16,17,18,0.14), 0 3px 8px rgba(16,17,18,0.1)"
+        }
+      }
+    },
+    "overlay": {
+      "$value": "0 0 0 1px rgba(16,17,18,0.16), 0 16px 40px rgba(16,17,18,0.16)",
+      "$extensions": {
+        "com.butshouldwe.cypher": {
+          "css": "0 0 0 1px rgba(16,17,18,0.16), 0 16px 40px rgba(16,17,18,0.16)"
+        }
+      }
+    },
+    "popover": {
+      "$value": "0 0 0 1px rgba(16,17,18,0.14), 0 8px 20px rgba(16,17,18,0.12)",
+      "$extensions": {
+        "com.butshouldwe.cypher": {
+          "css": "0 0 0 1px rgba(16,17,18,0.14), 0 8px 20px rgba(16,17,18,0.12)"
+        }
+      }
+    },
+    "toast": {
+      "$value": "0 0 0 1px rgba(16,17,18,0.16), 0 10px 28px rgba(16,17,18,0.14)",
+      "$extensions": {
+        "com.butshouldwe.cypher": {
+          "css": "0 0 0 1px rgba(16,17,18,0.16), 0 10px 28px rgba(16,17,18,0.14)"
+        }
+      }
+    },
+    "focusRing": {
+      "$value": "0 0 0 2px #fdfcf9, 0 0 0 4px #1f4fc4",
+      "$extensions": {
+        "com.butshouldwe.cypher": {
+          "css": "0 0 0 2px var(--cy-surface-paper), 0 0 0 4px var(--cy-accent)"
+        }
+      }
+    },
+    "color": {
+      "$value": "16,17,18",
+      "$extensions": {
+        "com.butshouldwe.cypher": {
+          "css": "16,17,18"
+        }
+      }
+    }
+  },
+  "texture": {
+    "name": {
+      "$value": "station-dot-grid"
+    },
+    "image": {
+      "$value": "radial-gradient(rgba(16, 17, 18, 0.05) 1px, transparent 1px)",
+      "$extensions": {
+        "com.butshouldwe.cypher": {
+          "css": "radial-gradient(rgba(16, 17, 18, 0.05) 1px, transparent 1px)"
+        }
+      }
+    },
+    "size": {
+      "$value": "24px 24px",
+      "$extensions": {
+        "com.butshouldwe.cypher": {
+          "css": "24px 24px"
+        }
+      }
+    }
+  },
+  "motion": {
+    "metaphor": {
+      "$value": "transit — things move along routes, never diagonally; arrivals announce themselves and stop precisely"
+    },
+    "ease": {
+      "$type": "cubicBezier",
+      "$value": [0.5, 0, 0.15, 1]
+    },
+    "easeSettle": {
+      "$type": "cubicBezier",
+      "$value": [0.4, 0, 0.1, 1]
+    },
+    "durFast": {
+      "$type": "duration",
+      "$value": {
+        "value": 100,
+        "unit": "ms"
+      }
+    },
+    "durBase": {
+      "$type": "duration",
+      "$value": {
+        "value": 220,
+        "unit": "ms"
+      }
+    },
+    "durSlow": {
+      "$type": "duration",
+      "$value": {
+        "value": 440,
+        "unit": "ms"
+      }
+    },
+    "easeProductive": {
+      "$type": "cubicBezier",
+      "$value": [0.5, 0, 0.25, 1]
+    },
+    "easeExpressive": {
+      "$type": "cubicBezier",
+      "$value": [0.45, 0, 0.15, 1]
+    },
+    "durProductive": {
+      "$type": "duration",
+      "$value": {
+        "value": 140,
+        "unit": "ms"
+      }
+    },
+    "durExpressive": {
+      "$type": "duration",
+      "$value": {
+        "value": 380,
+        "unit": "ms"
+      }
+    },
+    "springPop": {
+      "stiffness": {
+        "$type": "number",
+        "$value": 200
+      },
+      "damping": {
+        "$type": "number",
+        "$value": 22
+      }
+    },
+    "springSettle": {
+      "stiffness": {
+        "$type": "number",
+        "$value": 140
+      },
+      "damping": {
+        "$type": "number",
+        "$value": 26
+      }
+    }
+  },
+  "diagram": {
+    "grammar": {
+      "$value": "transit atlas: colored route lines by argument role (claims red, counters blue, evidence green, risks yellow, system gray), transfer-ring stations, dashed conditional spurs, dead-end stubs"
+    },
+    "nodeStroke": {
+      "$type": "dimension",
+      "$value": {
+        "value": 2,
+        "unit": "px"
+      }
+    },
+    "edgeStroke": {
+      "$type": "dimension",
+      "$value": {
+        "value": 3,
+        "unit": "px"
+      }
+    },
+    "labelSize": {
+      "$type": "dimension",
+      "$value": {
+        "value": 10,
+        "unit": "px"
+      }
+    },
+    "labelTracking": {
+      "$value": "0.06em",
+      "$extensions": {
+        "com.butshouldwe.cypher": {
+          "css": "0.06em"
+        }
+      }
+    },
+    "node": {
+      "shape": {
+        "$value": "circle"
+      },
+      "borderWidth": {
+        "$type": "dimension",
+        "$value": {
+          "value": 2,
+          "unit": "px"
+        }
+      },
+      "borderColor": {
+        "$value": "{color.ink.default}"
+      },
+      "backgroundColor": {
+        "$value": "{color.surface.paperRaised}"
+      },
+      "fontFamily": {
+        "$value": "{typography.families.mono}"
+      },
+      "fontSize": {
+        "$type": "dimension",
+        "$value": {
+          "value": 11,
+          "unit": "px"
+        }
+      }
+    },
+    "edge": {
+      "style": {
+        "$value": "orthogonal"
+      },
+      "color": {
+        "$value": "{color.accent.default}"
+      },
+      "arrowHead": {
+        "$value": "none"
+      },
+      "animation": {
+        "$value": "none"
+      }
+    },
+    "grid": {
+      "show": {
+        "$value": "none"
+      },
+      "size": {
+        "$type": "dimension",
+        "$value": {
+          "value": 24,
+          "unit": "px"
+        }
+      },
+      "color": {
+        "$value": "{color.line.grid}"
+      }
+    },
+    "label": {
+      "fontFamily": {
+        "$value": "{typography.families.mono}"
+      },
+      "backgroundColor": {
+        "$value": "{color.surface.paperRaised}"
+      },
+      "padding": {
+        "$value": "2px 6px",
+        "$extensions": {
+          "com.butshouldwe.cypher": {
+            "css": "2px 6px"
+          }
+        }
+      }
+    },
+    "export": {
+      "format": {
+        "$value": "png"
+      },
+      "resolution": {
+        "$value": "2x"
+      },
+      "background": {
+        "$value": "{color.surface.canvas}"
+      }
+    }
+  },
+  "chart": {
+    "treatment": {
+      "$value": "route-line bars — pill-capped like transit lines, one argument role per color, stations as data points"
+    },
+    "series": {
+      "0": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.7529, 0.1333, 0.1333],
+          "hex": "#c02222"
+        }
+      },
+      "1": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.1216, 0.3098, 0.7686],
+          "hex": "#1f4fc4"
+        }
+      },
+      "2": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.1176, 0.5412, 0.298],
+          "hex": "#1e8a4c"
+        }
+      },
+      "3": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.6902, 0.4784, 0.0745],
+          "hex": "#b07a13"
+        }
+      },
+      "4": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.3216, 0.3333, 0.3569],
+          "hex": "#52555b"
+        }
+      }
+    },
+    "track": {
+      "$value": "{color.surface.pressed}"
+    },
+    "barRadius": {
+      "$type": "dimension",
+      "$value": {
+        "value": 999,
+        "unit": "px"
+      }
+    }
+  },
+  "interaction": {
+    "density": {
+      "$value": "efficient — signage answers before you ask; nothing decorative on the platform"
+    },
+    "targetMin": {
+      "$type": "dimension",
+      "$value": {
+        "value": 44,
+        "unit": "px"
+      }
+    },
+    "hoverLift": {
+      "$type": "dimension",
+      "$value": {
+        "value": 0,
+        "unit": "px"
+      }
+    },
+    "pressShift": {
+      "$type": "dimension",
+      "$value": {
+        "value": 1,
+        "unit": "px"
+      }
+    },
+    "stateHover": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0.1216, 0.3098, 0.7686],
+        "alpha": 0.06,
+        "hex": "#1f4fc4"
+      }
+    },
+    "statePress": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0.1216, 0.3098, 0.7686],
+        "alpha": 0.12,
+        "hex": "#1f4fc4"
+      }
+    }
+  },
+  "logo": {
+    "wordmark": {
+      "$value": "butshouldwe?"
+    },
+    "case": {
+      "$value": "lowercase"
+    },
+    "qColorRole": {
+      "$value": "accent"
+    },
+    "qStyle": {
+      "$value": "italic"
+    },
+    "behavior": {
+      "$value": "transit beacon blink — the dot is a station beacon on the service cadence; the curl is the route it serves"
+    },
+    "font": {
+      "$type": "fontFamily",
+      "$value": ["Literata", "Literata Fallback", "Georgia", "serif"],
+      "$extensions": {
+        "com.butshouldwe.cypher": {
+          "css": "'Literata', 'Literata Fallback', Georgia, serif"
+        }
+      }
+    }
+  }
+}

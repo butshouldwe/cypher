@@ -1,0 +1,1035 @@
+{
+  "$extensions": {
+    "com.butshouldwe.cypher": {
+      "legacyJson": {
+        "escapeNonAscii": true
+      }
+    }
+  },
+  "name": {
+    "$value": "Cypher — Battle Ledger"
+  },
+  "physics": {
+    "$value": "a scored bout under stage light"
+  },
+  "note": {
+    "$value": "Canonical source of truth (Phase 1A). Mono-forward + data-dense per Steve (2026-07-06): the instrument voice leads display type; serif is reserved for prose. Editorial scoreboard, not console sci-fi (CYPHER-DS-AUDIT guardrail)."
+  },
+  "color": {
+    "surface": {
+      "canvas": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.0627, 0.0627, 0.0745],
+          "hex": "#101013"
+        }
+      },
+      "paper": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.0902, 0.0902, 0.1098],
+          "hex": "#17171c"
+        }
+      },
+      "paperRaised": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.1137, 0.1137, 0.1373],
+          "hex": "#1d1d23"
+        }
+      },
+      "pressed": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.0392, 0.0392, 0.051],
+          "hex": "#0a0a0d"
+        }
+      }
+    },
+    "ink": {
+      "default": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.9412, 0.9373, 0.9098],
+          "hex": "#f0efe8"
+        }
+      },
+      "soft": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.8118, 0.8078, 0.7725],
+          "hex": "#cfcec5"
+        }
+      },
+      "muted": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.6392, 0.6353, 0.6],
+          "hex": "#a3a299"
+        }
+      },
+      "faint": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.5608, 0.5569, 0.5137],
+          "hex": "#8f8e83"
+        }
+      }
+    },
+    "line": {
+      "default": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.9412, 0.9373, 0.9098],
+          "alpha": 0.16,
+          "hex": "#f0efe8"
+        }
+      },
+      "strong": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.9412, 0.9373, 0.9098],
+          "alpha": 0.36,
+          "hex": "#f0efe8"
+        }
+      },
+      "grid": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.9412, 0.9373, 0.9098],
+          "alpha": 0.045,
+          "hex": "#f0efe8"
+        }
+      }
+    },
+    "accent": {
+      "default": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.302, 0.8392, 0.7765],
+          "hex": "#4dd6c6"
+        }
+      },
+      "deep": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.498, 0.902, 0.8549],
+          "hex": "#7fe6da"
+        }
+      },
+      "soft": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.302, 0.8392, 0.7765],
+          "alpha": 0.15,
+          "hex": "#4dd6c6"
+        }
+      },
+      "on": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.0392, 0.0824, 0.0706],
+          "hex": "#0a1512"
+        }
+      }
+    },
+    "state": {
+      "flag": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.898, 0.4471, 0.3961],
+          "hex": "#e57265"
+        }
+      },
+      "affirm": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.3725, 0.7686, 0.5725],
+          "hex": "#5fc492"
+        }
+      }
+    },
+    "status": {
+      "accepted": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.3725, 0.7686, 0.5725],
+          "hex": "#5fc492"
+        }
+      },
+      "proposed": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.8784, 0.698, 0.3608],
+          "hex": "#e0b25c"
+        }
+      },
+      "superseded": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.6392, 0.6353, 0.6],
+          "hex": "#a3a299"
+        }
+      },
+      "rejected": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.898, 0.4471, 0.3961],
+          "hex": "#e57265"
+        }
+      }
+    },
+    "code": {
+      "bg": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.0471, 0.0471, 0.0627],
+          "hex": "#0c0c10"
+        }
+      },
+      "fg": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.9412, 0.9373, 0.9098],
+          "hex": "#f0efe8"
+        }
+      },
+      "key": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.302, 0.8392, 0.7765],
+          "hex": "#4dd6c6"
+        }
+      },
+      "string": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.8118, 0.8078, 0.7725],
+          "hex": "#cfcec5"
+        }
+      },
+      "comment": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.5608, 0.5569, 0.5137],
+          "hex": "#8f8e83"
+        }
+      },
+      "keyword": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.498, 0.902, 0.8549],
+          "hex": "#7fe6da"
+        }
+      },
+      "symbol": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.8118, 0.8078, 0.7725],
+          "hex": "#cfcec5"
+        }
+      },
+      "constant": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.498, 0.902, 0.8549],
+          "hex": "#7fe6da"
+        }
+      },
+      "fn": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.498, 0.902, 0.8549],
+          "hex": "#7fe6da"
+        }
+      }
+    }
+  },
+  "typography": {
+    "families": {
+      "display": {
+        "$type": "fontFamily",
+        "$value": ["Red Hat Mono", "RHM Fallback", "Courier New", "monospace"]
+      },
+      "body": {
+        "$type": "fontFamily",
+        "$value": ["Literata", "Literata Fallback", "Georgia", "serif"],
+        "$extensions": {
+          "com.butshouldwe.cypher": {
+            "css": "'Literata', 'Literata Fallback', Georgia, serif"
+          }
+        }
+      },
+      "mono": {
+        "$type": "fontFamily",
+        "$value": ["Red Hat Mono", "RHM Fallback", "Courier New", "monospace"]
+      }
+    },
+    "webFonts": {
+      "0": {
+        "family": {
+          "$value": "Red Hat Mono"
+        },
+        "styles": {
+          "0": {
+            "$value": "normal"
+          },
+          "1": {
+            "$value": "italic"
+          }
+        }
+      },
+      "1": {
+        "family": {
+          "$value": "Literata"
+        },
+        "styles": {
+          "0": {
+            "$value": "normal"
+          },
+          "1": {
+            "$value": "italic"
+          }
+        }
+      }
+    },
+    "scale": {
+      "display": {
+        "size": {
+          "$value": "clamp(2rem, 10.5cqi, 4.6rem)",
+          "$extensions": {
+            "com.butshouldwe.cypher": {
+              "css": "clamp(2rem, 10.5cqi, 4.6rem)"
+            }
+          }
+        },
+        "leading": {
+          "$type": "number",
+          "$value": 1.02
+        },
+        "tracking": {
+          "$value": "-0.01em",
+          "$extensions": {
+            "com.butshouldwe.cypher": {
+              "css": "-0.01em"
+            }
+          }
+        },
+        "weight": {
+          "$type": "fontWeight",
+          "$value": 600
+        }
+      },
+      "headline": {
+        "size": {
+          "$value": "clamp(1.4rem, 3vw, 2.1rem)",
+          "$extensions": {
+            "com.butshouldwe.cypher": {
+              "css": "clamp(1.4rem, 3vw, 2.1rem)"
+            }
+          }
+        },
+        "leading": {
+          "$type": "number",
+          "$value": 1.1
+        },
+        "tracking": {
+          "$type": "number",
+          "$value": 0
+        },
+        "weight": {
+          "$type": "fontWeight",
+          "$value": 600
+        }
+      },
+      "title": {
+        "size": {
+          "$type": "dimension",
+          "$value": {
+            "value": 1.15,
+            "unit": "rem"
+          }
+        },
+        "leading": {
+          "$type": "number",
+          "$value": 1.25
+        },
+        "tracking": {
+          "$value": "0.01em",
+          "$extensions": {
+            "com.butshouldwe.cypher": {
+              "css": "0.01em"
+            }
+          }
+        },
+        "weight": {
+          "$type": "fontWeight",
+          "$value": 600
+        }
+      },
+      "body": {
+        "size": {
+          "$type": "dimension",
+          "$value": {
+            "value": 1.0625,
+            "unit": "rem"
+          }
+        },
+        "leading": {
+          "$type": "number",
+          "$value": 1.65
+        },
+        "tracking": {
+          "$type": "number",
+          "$value": 0
+        },
+        "weight": {
+          "$type": "fontWeight",
+          "$value": 400
+        }
+      },
+      "label": {
+        "size": {
+          "$type": "dimension",
+          "$value": {
+            "value": 0.66,
+            "unit": "rem"
+          }
+        },
+        "leading": {
+          "$type": "number",
+          "$value": 1.35
+        },
+        "tracking": {
+          "$value": "0.14em",
+          "$extensions": {
+            "com.butshouldwe.cypher": {
+              "css": "0.14em"
+            }
+          }
+        },
+        "weight": {
+          "$type": "fontWeight",
+          "$value": 500
+        }
+      },
+      "annotation": {
+        "size": {
+          "$type": "dimension",
+          "$value": {
+            "value": 0.72,
+            "unit": "rem"
+          }
+        },
+        "leading": {
+          "$type": "number",
+          "$value": 1.5
+        },
+        "tracking": {
+          "$type": "number",
+          "$value": 0
+        },
+        "weight": {
+          "$type": "fontWeight",
+          "$value": 400
+        }
+      },
+      "meta": {
+        "size": {
+          "$type": "dimension",
+          "$value": {
+            "value": 0.7,
+            "unit": "rem"
+          }
+        },
+        "leading": {
+          "$type": "number",
+          "$value": 1.45
+        },
+        "tracking": {
+          "$value": "0.07em",
+          "$extensions": {
+            "com.butshouldwe.cypher": {
+              "css": "0.07em"
+            }
+          }
+        },
+        "weight": {
+          "$type": "fontWeight",
+          "$value": 400
+        }
+      }
+    }
+  },
+  "space": {
+    "pageInline": {
+      "$value": "clamp(20px, 4.5vw, 64px)",
+      "$extensions": {
+        "com.butshouldwe.cypher": {
+          "css": "clamp(20px, 4.5vw, 64px)"
+        }
+      }
+    },
+    "sectionBlock": {
+      "$value": "clamp(44px, 6.5vw, 80px)",
+      "$extensions": {
+        "com.butshouldwe.cypher": {
+          "css": "clamp(44px, 6.5vw, 80px)"
+        }
+      }
+    },
+    "pageMax": {
+      "$type": "dimension",
+      "$value": {
+        "value": 1360,
+        "unit": "px"
+      }
+    },
+    "measure": {
+      "$value": "68ch",
+      "$extensions": {
+        "com.butshouldwe.cypher": {
+          "css": "68ch"
+        }
+      }
+    },
+    "measureEssay": {
+      "$value": "68ch",
+      "$extensions": {
+        "com.butshouldwe.cypher": {
+          "css": "68ch"
+        }
+      }
+    },
+    "stackTight": {
+      "$type": "dimension",
+      "$value": {
+        "value": 8,
+        "unit": "px"
+      }
+    },
+    "stack": {
+      "$type": "dimension",
+      "$value": {
+        "value": 14,
+        "unit": "px"
+      }
+    },
+    "stackLoose": {
+      "$type": "dimension",
+      "$value": {
+        "value": 24,
+        "unit": "px"
+      }
+    }
+  },
+  "radius": {
+    "surface": {
+      "$type": "dimension",
+      "$value": {
+        "value": 4,
+        "unit": "px"
+      }
+    },
+    "plate": {
+      "$type": "dimension",
+      "$value": {
+        "value": 2,
+        "unit": "px"
+      }
+    },
+    "control": {
+      "$type": "dimension",
+      "$value": {
+        "value": 4,
+        "unit": "px"
+      }
+    },
+    "focus": {
+      "$type": "dimension",
+      "$value": {
+        "value": 2,
+        "unit": "px"
+      }
+    }
+  },
+  "border": {
+    "hairline": {
+      "$type": "dimension",
+      "$value": {
+        "value": 1,
+        "unit": "px"
+      }
+    },
+    "strong": {
+      "$type": "dimension",
+      "$value": {
+        "value": 1.5,
+        "unit": "px"
+      }
+    },
+    "heavy": {
+      "$type": "dimension",
+      "$value": {
+        "value": 2,
+        "unit": "px"
+      }
+    }
+  },
+  "shadow": {
+    "card": {
+      "$value": "3px 3px 0 rgba(6,6,14,0.5)",
+      "$extensions": {
+        "com.butshouldwe.cypher": {
+          "css": "3px 3px 0 rgba(6,6,14,0.5)"
+        }
+      }
+    },
+    "cardHover": {
+      "$value": "5px 5px 0 rgba(6,6,14,0.55)",
+      "$extensions": {
+        "com.butshouldwe.cypher": {
+          "css": "5px 5px 0 rgba(6,6,14,0.55)"
+        }
+      }
+    },
+    "rest": {
+      "$value": "3px 3px 0 rgba(6,6,14,0.5)",
+      "$extensions": {
+        "com.butshouldwe.cypher": {
+          "css": "3px 3px 0 rgba(6,6,14,0.5)"
+        }
+      }
+    },
+    "raised": {
+      "$value": "5px 5px 0 rgba(6,6,14,0.55)",
+      "$extensions": {
+        "com.butshouldwe.cypher": {
+          "css": "5px 5px 0 rgba(6,6,14,0.55)"
+        }
+      }
+    },
+    "overlay": {
+      "$value": "8px 8px 0 rgba(6,6,14,0.55)",
+      "$extensions": {
+        "com.butshouldwe.cypher": {
+          "css": "8px 8px 0 rgba(6,6,14,0.55)"
+        }
+      }
+    },
+    "popover": {
+      "$value": "6px 6px 0 rgba(6,6,14,0.55)",
+      "$extensions": {
+        "com.butshouldwe.cypher": {
+          "css": "6px 6px 0 rgba(6,6,14,0.55)"
+        }
+      }
+    },
+    "toast": {
+      "$value": "10px 10px 0 rgba(6,6,14,0.6)",
+      "$extensions": {
+        "com.butshouldwe.cypher": {
+          "css": "10px 10px 0 rgba(6,6,14,0.6)"
+        }
+      }
+    },
+    "focusRing": {
+      "$value": "0 0 0 2px #101013, 0 0 0 4.5px #4dd6c6, 0 0 16px 4px color-mix(in srgb, #4dd6c6 38%, transparent)",
+      "$extensions": {
+        "com.butshouldwe.cypher": {
+          "css": "0 0 0 2px var(--cy-surface-canvas), 0 0 0 4.5px var(--cy-accent), 0 0 16px 4px color-mix(in srgb, var(--cy-accent) 38%, transparent)"
+        }
+      }
+    },
+    "color": {
+      "$value": "6,6,14",
+      "$extensions": {
+        "com.butshouldwe.cypher": {
+          "css": "6,6,14"
+        }
+      }
+    }
+  },
+  "texture": {
+    "name": {
+      "$value": "ledger rules"
+    },
+    "image": {
+      "$value": "linear-gradient(#f0efe80b 1px, transparent 1px)",
+      "$extensions": {
+        "com.butshouldwe.cypher": {
+          "css": "linear-gradient(var(--cy-line-grid) 1px, transparent 1px)"
+        }
+      }
+    },
+    "size": {
+      "$value": "100% 30px",
+      "$extensions": {
+        "com.butshouldwe.cypher": {
+          "css": "100% 30px"
+        }
+      }
+    }
+  },
+  "motion": {
+    "metaphor": {
+      "$value": "bell to bell — everything lands on the beat"
+    },
+    "ease": {
+      "$type": "cubicBezier",
+      "$value": [0.16, 1, 0.3, 1]
+    },
+    "easeSettle": {
+      "$type": "cubicBezier",
+      "$value": [0.22, 1, 0.36, 1]
+    },
+    "durFast": {
+      "$type": "duration",
+      "$value": {
+        "value": 100,
+        "unit": "ms"
+      }
+    },
+    "durBase": {
+      "$type": "duration",
+      "$value": {
+        "value": 190,
+        "unit": "ms"
+      }
+    },
+    "durSlow": {
+      "$type": "duration",
+      "$value": {
+        "value": 380,
+        "unit": "ms"
+      }
+    },
+    "easeProductive": {
+      "$type": "cubicBezier",
+      "$value": [0.2, 0, 0.38, 0.9]
+    },
+    "easeExpressive": {
+      "$type": "cubicBezier",
+      "$value": [0.4, 0.14, 0.3, 1]
+    },
+    "durProductive": {
+      "$type": "duration",
+      "$value": {
+        "value": 100,
+        "unit": "ms"
+      }
+    },
+    "durExpressive": {
+      "$type": "duration",
+      "$value": {
+        "value": 420,
+        "unit": "ms"
+      }
+    },
+    "springPop": {
+      "stiffness": {
+        "$type": "number",
+        "$value": 220
+      },
+      "damping": {
+        "$type": "number",
+        "$value": 17
+      }
+    },
+    "springSettle": {
+      "stiffness": {
+        "$type": "number",
+        "$value": 150
+      },
+      "damping": {
+        "$type": "number",
+        "$value": 22
+      }
+    }
+  },
+  "diagram": {
+    "grammar": {
+      "$value": "scoreboard apparatus: token bars, eval meters, variant brackets, roster status dots"
+    },
+    "nodeStroke": {
+      "$type": "dimension",
+      "$value": {
+        "value": 1.6,
+        "unit": "px"
+      }
+    },
+    "edgeStroke": {
+      "$type": "dimension",
+      "$value": {
+        "value": 1.6,
+        "unit": "px"
+      }
+    },
+    "labelSize": {
+      "$type": "dimension",
+      "$value": {
+        "value": 10,
+        "unit": "px"
+      }
+    },
+    "labelTracking": {
+      "$value": "0.1em",
+      "$extensions": {
+        "com.butshouldwe.cypher": {
+          "css": "0.1em"
+        }
+      }
+    },
+    "node": {
+      "shape": {
+        "$value": "sharp-rect"
+      },
+      "borderWidth": {
+        "$type": "dimension",
+        "$value": {
+          "value": 1.6,
+          "unit": "px"
+        }
+      },
+      "borderColor": {
+        "$value": "{color.line.strong}"
+      },
+      "backgroundColor": {
+        "$value": "{color.surface.paperRaised}"
+      },
+      "fontFamily": {
+        "$value": "{typography.families.mono}"
+      },
+      "fontSize": {
+        "$type": "dimension",
+        "$value": {
+          "value": 11,
+          "unit": "px"
+        }
+      }
+    },
+    "edge": {
+      "style": {
+        "$value": "solid"
+      },
+      "color": {
+        "$value": "{color.accent.default}"
+      },
+      "arrowHead": {
+        "$value": "triangle"
+      },
+      "animation": {
+        "$value": "flow"
+      }
+    },
+    "grid": {
+      "show": {
+        "$value": "bar"
+      },
+      "size": {
+        "$type": "dimension",
+        "$value": {
+          "value": 30,
+          "unit": "px"
+        }
+      },
+      "color": {
+        "$value": "{color.line.grid}"
+      }
+    },
+    "label": {
+      "fontFamily": {
+        "$value": "{typography.families.mono}"
+      },
+      "backgroundColor": {
+        "$value": "{color.surface.pressed}"
+      },
+      "padding": {
+        "$value": "2px 6px",
+        "$extensions": {
+          "com.butshouldwe.cypher": {
+            "css": "2px 6px"
+          }
+        }
+      }
+    },
+    "export": {
+      "format": {
+        "$value": "png"
+      },
+      "resolution": {
+        "$value": "2x"
+      },
+      "background": {
+        "$value": "{color.surface.canvas}"
+      }
+    }
+  },
+  "chart": {
+    "treatment": {
+      "$value": "token bars and eval scorecards — segmented meters, hard edges, tabular numerals"
+    },
+    "series": {
+      "0": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.302, 0.8392, 0.7765],
+          "hex": "#4dd6c6"
+        }
+      },
+      "1": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.8784, 0.698, 0.3608],
+          "hex": "#e0b25c"
+        }
+      },
+      "2": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.3725, 0.7686, 0.5725],
+          "hex": "#5fc492"
+        }
+      },
+      "3": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.898, 0.4471, 0.3961],
+          "hex": "#e57265"
+        }
+      },
+      "4": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.6392, 0.6353, 0.6],
+          "hex": "#a3a299"
+        }
+      }
+    },
+    "track": {
+      "$value": "{color.surface.pressed}"
+    },
+    "barRadius": {
+      "$type": "dimension",
+      "$value": {
+        "value": 1,
+        "unit": "px"
+      }
+    }
+  },
+  "interaction": {
+    "density": {
+      "$value": "dense — data-first, tabular"
+    },
+    "targetMin": {
+      "$type": "dimension",
+      "$value": {
+        "value": 44,
+        "unit": "px"
+      }
+    },
+    "hoverLift": {
+      "$type": "dimension",
+      "$value": {
+        "value": 0,
+        "unit": "px"
+      }
+    },
+    "pressShift": {
+      "$type": "dimension",
+      "$value": {
+        "value": 1,
+        "unit": "px"
+      }
+    },
+    "stateHover": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0.9412, 0.9373, 0.9098],
+        "alpha": 0.05,
+        "hex": "#f0efe8"
+      },
+      "$extensions": {
+        "com.butshouldwe.cypher": {
+          "css": "rgba(240,239,232,0.05)"
+        }
+      }
+    },
+    "statePress": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0.9412, 0.9373, 0.9098],
+        "alpha": 0.1,
+        "hex": "#f0efe8"
+      },
+      "$extensions": {
+        "com.butshouldwe.cypher": {
+          "css": "rgba(240,239,232,0.10)"
+        }
+      }
+    }
+  },
+  "logo": {
+    "wordmark": {
+      "$value": "butshouldwe?"
+    },
+    "case": {
+      "$value": "lowercase"
+    },
+    "qColorRole": {
+      "$value": "accent"
+    },
+    "qStyle": {
+      "$value": "italic"
+    },
+    "behavior": {
+      "$value": "the question as a beat — pulse on activity; stays serif even in the mono theme (stable anchor)"
+    },
+    "font": {
+      "$type": "fontFamily",
+      "$value": ["Literata", "Literata Fallback", "Georgia", "serif"],
+      "$extensions": {
+        "com.butshouldwe.cypher": {
+          "css": "'Literata', 'Literata Fallback', Georgia, serif"
+        }
+      }
+    }
+  }
+}

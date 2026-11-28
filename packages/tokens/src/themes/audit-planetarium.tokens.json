@@ -1,0 +1,1030 @@
+{
+  "$extensions": {
+    "com.butshouldwe.cypher": {
+      "legacyJson": {
+        "escapeNonAscii": true
+      }
+    }
+  },
+  "name": {
+    "$value": "Audit Planetarium — Serious Wonder"
+  },
+  "tier": {
+    "$value": "experimental"
+  },
+  "physics": {
+    "$value": "claims are constellations and evidence has gravity — every decision an observed orbit in a dark instrument room"
+  },
+  "note": {
+    "$value": "Theme Frontier wave 2 (overnight 2026-07-12). Plate: vibe-checks batch-06/10-audit-planetarium-serious-wonder.png. Deep space blue-black, starlight-silver ink, champagne-gold orbital apparatus, steel-blue instrument data, elegant cream serif display ('Serious wonder. Accountable outcomes.'). Nearest shipped neighbor is hermes (dark, serif, gold-adjacent); moved axes: palette (space blue-black/champagne vs hermes bronze), diagram grammar (orbital atlas: circular bodies on gold orbits vs hermes routes), motion metaphor (celestial mechanics, 400ms apoapsis easing), texture (starfield speckle), chart treatment (instrument readouts, steel-blue-led), logo behavior (the orbital dot), idle metaphor (the long exposure)."
+  },
+  "color": {
+    "surface": {
+      "canvas": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.0314, 0.0431, 0.0706],
+          "hex": "#080b12"
+        }
+      },
+      "paper": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.051, 0.0667, 0.098],
+          "hex": "#0d1119"
+        }
+      },
+      "paperRaised": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.0706, 0.0902, 0.1412],
+          "hex": "#121724"
+        }
+      },
+      "pressed": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.0196, 0.0275, 0.0471],
+          "hex": "#05070c"
+        }
+      }
+    },
+    "ink": {
+      "default": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.8471, 0.8588, 0.8863],
+          "hex": "#d8dbe2"
+        }
+      },
+      "soft": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.702, 0.7255, 0.7765],
+          "hex": "#b3b9c6"
+        }
+      },
+      "muted": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.5843, 0.6157, 0.6863],
+          "hex": "#959daf"
+        }
+      },
+      "faint": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.4863, 0.5137, 0.5765],
+          "hex": "#7c8393"
+        }
+      }
+    },
+    "line": {
+      "default": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.851, 0.7255, 0.4157],
+          "alpha": 0.2,
+          "hex": "#d9b96a"
+        }
+      },
+      "strong": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.851, 0.7255, 0.4157],
+          "alpha": 0.49,
+          "hex": "#d9b96a"
+        }
+      },
+      "grid": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.8471, 0.8588, 0.8863],
+          "alpha": 0.05,
+          "hex": "#d8dbe2"
+        }
+      }
+    },
+    "accent": {
+      "default": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.851, 0.7255, 0.4157],
+          "hex": "#d9b96a"
+        }
+      },
+      "deep": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.9098, 0.8118, 0.5569],
+          "hex": "#e8cf8e"
+        }
+      },
+      "soft": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.851, 0.7255, 0.4157],
+          "alpha": 0.13,
+          "hex": "#d9b96a"
+        }
+      },
+      "on": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.0314, 0.0431, 0.0706],
+          "hex": "#080b12"
+        }
+      }
+    },
+    "state": {
+      "flag": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.8784, 0.3608, 0.3608],
+          "hex": "#e05c5c"
+        }
+      },
+      "affirm": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.3882, 0.7255, 0.5412],
+          "hex": "#63b98a"
+        }
+      }
+    },
+    "status": {
+      "accepted": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.3882, 0.7255, 0.5412],
+          "hex": "#63b98a"
+        }
+      },
+      "proposed": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.851, 0.7255, 0.4157],
+          "hex": "#d9b96a"
+        }
+      },
+      "superseded": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.4353, 0.4667, 0.5333],
+          "hex": "#6f7788"
+        }
+      },
+      "rejected": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.8784, 0.3608, 0.3608],
+          "hex": "#e05c5c"
+        }
+      }
+    },
+    "code": {
+      "bg": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.0196, 0.0275, 0.0471],
+          "hex": "#05070c"
+        }
+      },
+      "fg": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.8471, 0.8588, 0.8863],
+          "hex": "#d8dbe2"
+        }
+      },
+      "key": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.498, 0.6588, 0.7882],
+          "hex": "#7fa8c9"
+        }
+      },
+      "string": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.3882, 0.7255, 0.5412],
+          "hex": "#63b98a"
+        }
+      },
+      "comment": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.4471, 0.4824, 0.549],
+          "hex": "#727b8c"
+        }
+      },
+      "keyword": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.851, 0.7255, 0.4157],
+          "hex": "#d9b96a"
+        }
+      },
+      "symbol": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.8471, 0.8588, 0.8863],
+          "hex": "#d8dbe2"
+        }
+      },
+      "constant": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.8784, 0.3608, 0.3608],
+          "hex": "#e05c5c"
+        }
+      },
+      "fn": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.6235, 0.7569, 0.8667],
+          "hex": "#9fc1dd"
+        }
+      }
+    }
+  },
+  "typography": {
+    "families": {
+      "display": {
+        "$type": "fontFamily",
+        "$value": ["Literata", "Literata Fallback", "Georgia", "serif"],
+        "$extensions": {
+          "com.butshouldwe.cypher": {
+            "css": "'Literata', 'Literata Fallback', Georgia, serif"
+          }
+        }
+      },
+      "body": {
+        "$type": "fontFamily",
+        "$value": ["Literata", "Literata Fallback", "Georgia", "serif"],
+        "$extensions": {
+          "com.butshouldwe.cypher": {
+            "css": "'Literata', 'Literata Fallback', Georgia, serif"
+          }
+        }
+      },
+      "mono": {
+        "$type": "fontFamily",
+        "$value": ["Red Hat Mono", "RHM Fallback", "Courier New", "monospace"]
+      }
+    },
+    "webFonts": {
+      "0": {
+        "family": {
+          "$value": "Literata"
+        },
+        "styles": {
+          "0": {
+            "$value": "normal"
+          },
+          "1": {
+            "$value": "italic"
+          }
+        }
+      },
+      "1": {
+        "family": {
+          "$value": "Red Hat Mono"
+        },
+        "styles": {
+          "0": {
+            "$value": "normal"
+          }
+        }
+      }
+    },
+    "scale": {
+      "display": {
+        "size": {
+          "$value": "clamp(2.4rem, 11.5cqi, 5.4rem)",
+          "$extensions": {
+            "com.butshouldwe.cypher": {
+              "css": "clamp(2.4rem, 11.5cqi, 5.4rem)"
+            }
+          }
+        },
+        "leading": {
+          "$type": "number",
+          "$value": 1.08
+        },
+        "tracking": {
+          "$value": "-0.005em",
+          "$extensions": {
+            "com.butshouldwe.cypher": {
+              "css": "-0.005em"
+            }
+          }
+        },
+        "weight": {
+          "$type": "fontWeight",
+          "$value": 400
+        }
+      },
+      "headline": {
+        "size": {
+          "$value": "clamp(1.6rem, 3.4vw, 2.4rem)",
+          "$extensions": {
+            "com.butshouldwe.cypher": {
+              "css": "clamp(1.6rem, 3.4vw, 2.4rem)"
+            }
+          }
+        },
+        "leading": {
+          "$type": "number",
+          "$value": 1.18
+        },
+        "tracking": {
+          "$type": "number",
+          "$value": 0
+        },
+        "weight": {
+          "$type": "fontWeight",
+          "$value": 400
+        }
+      },
+      "title": {
+        "size": {
+          "$type": "dimension",
+          "$value": {
+            "value": 1.3,
+            "unit": "rem"
+          }
+        },
+        "leading": {
+          "$type": "number",
+          "$value": 1.3
+        },
+        "tracking": {
+          "$type": "number",
+          "$value": 0
+        },
+        "weight": {
+          "$type": "fontWeight",
+          "$value": 500
+        }
+      },
+      "body": {
+        "size": {
+          "$type": "dimension",
+          "$value": {
+            "value": 1.0625,
+            "unit": "rem"
+          }
+        },
+        "leading": {
+          "$type": "number",
+          "$value": 1.72
+        },
+        "tracking": {
+          "$type": "number",
+          "$value": 0
+        },
+        "weight": {
+          "$type": "fontWeight",
+          "$value": 400
+        }
+      },
+      "label": {
+        "size": {
+          "$type": "dimension",
+          "$value": {
+            "value": 0.66,
+            "unit": "rem"
+          }
+        },
+        "leading": {
+          "$type": "number",
+          "$value": 1.4
+        },
+        "tracking": {
+          "$value": "0.2em",
+          "$extensions": {
+            "com.butshouldwe.cypher": {
+              "css": "0.2em"
+            }
+          }
+        },
+        "weight": {
+          "$type": "fontWeight",
+          "$value": 500
+        }
+      },
+      "annotation": {
+        "size": {
+          "$type": "dimension",
+          "$value": {
+            "value": 0.76,
+            "unit": "rem"
+          }
+        },
+        "leading": {
+          "$type": "number",
+          "$value": 1.55
+        },
+        "tracking": {
+          "$value": "0.01em",
+          "$extensions": {
+            "com.butshouldwe.cypher": {
+              "css": "0.01em"
+            }
+          }
+        },
+        "weight": {
+          "$type": "fontWeight",
+          "$value": 400
+        }
+      },
+      "meta": {
+        "size": {
+          "$type": "dimension",
+          "$value": {
+            "value": 0.68,
+            "unit": "rem"
+          }
+        },
+        "leading": {
+          "$type": "number",
+          "$value": 1.5
+        },
+        "tracking": {
+          "$value": "0.12em",
+          "$extensions": {
+            "com.butshouldwe.cypher": {
+              "css": "0.12em"
+            }
+          }
+        },
+        "weight": {
+          "$type": "fontWeight",
+          "$value": 400
+        }
+      }
+    }
+  },
+  "space": {
+    "pageInline": {
+      "$value": "clamp(24px, 5vw, 76px)",
+      "$extensions": {
+        "com.butshouldwe.cypher": {
+          "css": "clamp(24px, 5vw, 76px)"
+        }
+      }
+    },
+    "sectionBlock": {
+      "$value": "clamp(64px, 9vw, 128px)",
+      "$extensions": {
+        "com.butshouldwe.cypher": {
+          "css": "clamp(64px, 9vw, 128px)"
+        }
+      }
+    },
+    "pageMax": {
+      "$type": "dimension",
+      "$value": {
+        "value": 1400,
+        "unit": "px"
+      }
+    },
+    "measure": {
+      "$value": "62ch",
+      "$extensions": {
+        "com.butshouldwe.cypher": {
+          "css": "62ch"
+        }
+      }
+    },
+    "measureEssay": {
+      "$value": "66ch",
+      "$extensions": {
+        "com.butshouldwe.cypher": {
+          "css": "66ch"
+        }
+      }
+    },
+    "stackTight": {
+      "$type": "dimension",
+      "$value": {
+        "value": 10,
+        "unit": "px"
+      }
+    },
+    "stack": {
+      "$type": "dimension",
+      "$value": {
+        "value": 18,
+        "unit": "px"
+      }
+    },
+    "stackLoose": {
+      "$type": "dimension",
+      "$value": {
+        "value": 32,
+        "unit": "px"
+      }
+    }
+  },
+  "radius": {
+    "surface": {
+      "$type": "dimension",
+      "$value": {
+        "value": 8,
+        "unit": "px"
+      }
+    },
+    "plate": {
+      "$type": "dimension",
+      "$value": {
+        "value": 4,
+        "unit": "px"
+      }
+    },
+    "control": {
+      "$type": "dimension",
+      "$value": {
+        "value": 6,
+        "unit": "px"
+      }
+    },
+    "focus": {
+      "$type": "dimension",
+      "$value": {
+        "value": 4,
+        "unit": "px"
+      }
+    }
+  },
+  "border": {
+    "hairline": {
+      "$type": "dimension",
+      "$value": {
+        "value": 1,
+        "unit": "px"
+      }
+    },
+    "strong": {
+      "$type": "dimension",
+      "$value": {
+        "value": 1.5,
+        "unit": "px"
+      }
+    },
+    "heavy": {
+      "$type": "dimension",
+      "$value": {
+        "value": 2,
+        "unit": "px"
+      }
+    }
+  },
+  "shadow": {
+    "card": {
+      "$value": "0 0 0 1px rgba(217,185,106,0.1), 0 6px 24px rgba(0,0,0,0.6)",
+      "$extensions": {
+        "com.butshouldwe.cypher": {
+          "css": "0 0 0 1px rgba(217,185,106,0.1), 0 6px 24px rgba(0,0,0,0.6)"
+        }
+      }
+    },
+    "cardHover": {
+      "$value": "0 0 0 1px rgba(217,185,106,0.22), 0 12px 36px rgba(0,0,0,0.65)",
+      "$extensions": {
+        "com.butshouldwe.cypher": {
+          "css": "0 0 0 1px rgba(217,185,106,0.22), 0 12px 36px rgba(0,0,0,0.65)"
+        }
+      }
+    },
+    "rest": {
+      "$value": "0 0 0 1px rgba(217,185,106,0.1), 0 6px 24px rgba(0,0,0,0.6)",
+      "$extensions": {
+        "com.butshouldwe.cypher": {
+          "css": "0 0 0 1px rgba(217,185,106,0.1), 0 6px 24px rgba(0,0,0,0.6)"
+        }
+      }
+    },
+    "raised": {
+      "$value": "0 0 0 1px rgba(217,185,106,0.22), 0 12px 36px rgba(0,0,0,0.65)",
+      "$extensions": {
+        "com.butshouldwe.cypher": {
+          "css": "0 0 0 1px rgba(217,185,106,0.22), 0 12px 36px rgba(0,0,0,0.65)"
+        }
+      }
+    },
+    "overlay": {
+      "$value": "0 0 0 1px rgba(217,185,106,0.28), 0 30px 76px rgba(0,0,0,0.7)",
+      "$extensions": {
+        "com.butshouldwe.cypher": {
+          "css": "0 0 0 1px rgba(217,185,106,0.28), 0 30px 76px rgba(0,0,0,0.7)"
+        }
+      }
+    },
+    "popover": {
+      "$value": "0 0 0 1px rgba(217,185,106,0.22), 0 14px 40px rgba(0,0,0,0.65)",
+      "$extensions": {
+        "com.butshouldwe.cypher": {
+          "css": "0 0 0 1px rgba(217,185,106,0.22), 0 14px 40px rgba(0,0,0,0.65)"
+        }
+      }
+    },
+    "toast": {
+      "$value": "0 0 0 1px rgba(217,185,106,0.26), 0 20px 56px rgba(0,0,0,0.68)",
+      "$extensions": {
+        "com.butshouldwe.cypher": {
+          "css": "0 0 0 1px rgba(217,185,106,0.26), 0 20px 56px rgba(0,0,0,0.68)"
+        }
+      }
+    },
+    "focusRing": {
+      "$value": "0 0 0 2px #080b12, 0 0 0 4px #d9b96a, 0 0 16px 3px color-mix(in srgb, #d9b96a 38%, transparent)",
+      "$extensions": {
+        "com.butshouldwe.cypher": {
+          "css": "0 0 0 2px var(--cy-surface-canvas), 0 0 0 4px var(--cy-accent), 0 0 16px 3px color-mix(in srgb, var(--cy-accent) 38%, transparent)"
+        }
+      }
+    },
+    "color": {
+      "$value": "217,185,106",
+      "$extensions": {
+        "com.butshouldwe.cypher": {
+          "css": "217,185,106"
+        }
+      }
+    }
+  },
+  "texture": {
+    "name": {
+      "$value": "starfield"
+    },
+    "image": {
+      "$value": "radial-gradient(circle at 13% 21%, rgba(216,219,226,0.09) 1px, transparent 1.6px), radial-gradient(circle at 67% 9%, rgba(216,219,226,0.06) 1px, transparent 1.4px), radial-gradient(circle at 41% 74%, rgba(217,185,106,0.07) 1px, transparent 1.6px), radial-gradient(circle at 88% 56%, rgba(216,219,226,0.05) 1px, transparent 1.4px)",
+      "$extensions": {
+        "com.butshouldwe.cypher": {
+          "css": "radial-gradient(circle at 13% 21%, rgba(216,219,226,0.09) 1px, transparent 1.6px), radial-gradient(circle at 67% 9%, rgba(216,219,226,0.06) 1px, transparent 1.4px), radial-gradient(circle at 41% 74%, rgba(217,185,106,0.07) 1px, transparent 1.6px), radial-gradient(circle at 88% 56%, rgba(216,219,226,0.05) 1px, transparent 1.4px)"
+        }
+      }
+    },
+    "size": {
+      "$value": "280px 280px",
+      "$extensions": {
+        "com.butshouldwe.cypher": {
+          "css": "280px 280px"
+        }
+      }
+    }
+  },
+  "motion": {
+    "metaphor": {
+      "$value": "celestial mechanics — everything arrives on an orbit and decelerates like apoapsis; nothing ever bounces"
+    },
+    "ease": {
+      "$type": "cubicBezier",
+      "$value": [0.16, 0.84, 0.24, 1]
+    },
+    "easeSettle": {
+      "$type": "cubicBezier",
+      "$value": [0.12, 0.9, 0.2, 1]
+    },
+    "durFast": {
+      "$type": "duration",
+      "$value": {
+        "value": 160,
+        "unit": "ms"
+      }
+    },
+    "durBase": {
+      "$type": "duration",
+      "$value": {
+        "value": 400,
+        "unit": "ms"
+      }
+    },
+    "durSlow": {
+      "$type": "duration",
+      "$value": {
+        "value": 800,
+        "unit": "ms"
+      }
+    },
+    "easeProductive": {
+      "$type": "cubicBezier",
+      "$value": [0.2, 0.8, 0.3, 1]
+    },
+    "easeExpressive": {
+      "$type": "cubicBezier",
+      "$value": [0.16, 0.84, 0.24, 1]
+    },
+    "durProductive": {
+      "$type": "duration",
+      "$value": {
+        "value": 220,
+        "unit": "ms"
+      }
+    },
+    "durExpressive": {
+      "$type": "duration",
+      "$value": {
+        "value": 640,
+        "unit": "ms"
+      }
+    },
+    "springPop": {
+      "stiffness": {
+        "$type": "number",
+        "$value": 140
+      },
+      "damping": {
+        "$type": "number",
+        "$value": 24
+      }
+    },
+    "springSettle": {
+      "stiffness": {
+        "$type": "number",
+        "$value": 110
+      },
+      "damping": {
+        "$type": "number",
+        "$value": 28
+      }
+    }
+  },
+  "diagram": {
+    "grammar": {
+      "$value": "orbital atlas: claims as circular bodies on gold orbits, dashed challenge routes, observed links in steel blue, the ? at barycenter"
+    },
+    "nodeStroke": {
+      "$type": "dimension",
+      "$value": {
+        "value": 1.25,
+        "unit": "px"
+      }
+    },
+    "edgeStroke": {
+      "$type": "dimension",
+      "$value": {
+        "value": 1.25,
+        "unit": "px"
+      }
+    },
+    "labelSize": {
+      "$type": "dimension",
+      "$value": {
+        "value": 10,
+        "unit": "px"
+      }
+    },
+    "labelTracking": {
+      "$value": "0.12em",
+      "$extensions": {
+        "com.butshouldwe.cypher": {
+          "css": "0.12em"
+        }
+      }
+    },
+    "node": {
+      "shape": {
+        "$value": "circle"
+      },
+      "borderWidth": {
+        "$type": "dimension",
+        "$value": {
+          "value": 1.25,
+          "unit": "px"
+        }
+      },
+      "borderColor": {
+        "$value": "{color.accent.default}"
+      },
+      "backgroundColor": {
+        "$value": "{color.surface.paperRaised}"
+      },
+      "fontFamily": {
+        "$value": "{typography.families.mono}"
+      },
+      "fontSize": {
+        "$type": "dimension",
+        "$value": {
+          "value": 11,
+          "unit": "px"
+        }
+      }
+    },
+    "edge": {
+      "style": {
+        "$value": "curved"
+      },
+      "color": {
+        "$value": "{color.line.strong}"
+      },
+      "arrowHead": {
+        "$value": "dot"
+      },
+      "animation": {
+        "$value": "none"
+      }
+    },
+    "grid": {
+      "show": {
+        "$value": "none"
+      },
+      "size": {
+        "$type": "dimension",
+        "$value": {
+          "value": 24,
+          "unit": "px"
+        }
+      },
+      "color": {
+        "$value": "{color.line.grid}"
+      }
+    },
+    "label": {
+      "fontFamily": {
+        "$value": "{typography.families.mono}"
+      },
+      "backgroundColor": {
+        "$value": "{color.surface.pressed}"
+      },
+      "padding": {
+        "$value": "3px 8px",
+        "$extensions": {
+          "com.butshouldwe.cypher": {
+            "css": "3px 8px"
+          }
+        }
+      }
+    },
+    "export": {
+      "format": {
+        "$value": "png"
+      },
+      "resolution": {
+        "$value": "2x"
+      },
+      "background": {
+        "$value": "{color.surface.canvas}"
+      }
+    }
+  },
+  "chart": {
+    "treatment": {
+      "$value": "instrument readouts — steel-blue traces on near-black, gold annotations, thin confidence bands"
+    },
+    "series": {
+      "0": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.498, 0.6588, 0.7882],
+          "hex": "#7fa8c9"
+        }
+      },
+      "1": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.851, 0.7255, 0.4157],
+          "hex": "#d9b96a"
+        }
+      },
+      "2": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.3882, 0.7255, 0.5412],
+          "hex": "#63b98a"
+        }
+      },
+      "3": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.8784, 0.3608, 0.3608],
+          "hex": "#e05c5c"
+        }
+      },
+      "4": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.5843, 0.6157, 0.6863],
+          "hex": "#959daf"
+        }
+      }
+    },
+    "track": {
+      "$value": "{color.surface.pressed}"
+    },
+    "barRadius": {
+      "$type": "dimension",
+      "$value": {
+        "value": 2,
+        "unit": "px"
+      }
+    }
+  },
+  "interaction": {
+    "density": {
+      "$value": "calm-instrumented — an observatory at working temperature"
+    },
+    "targetMin": {
+      "$type": "dimension",
+      "$value": {
+        "value": 44,
+        "unit": "px"
+      }
+    },
+    "hoverLift": {
+      "$type": "dimension",
+      "$value": {
+        "value": -1,
+        "unit": "px"
+      }
+    },
+    "pressShift": {
+      "$type": "dimension",
+      "$value": {
+        "value": 0,
+        "unit": "px"
+      }
+    },
+    "stateHover": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0.851, 0.7255, 0.4157],
+        "alpha": 0.06,
+        "hex": "#d9b96a"
+      }
+    },
+    "statePress": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0.851, 0.7255, 0.4157],
+        "alpha": 0.12,
+        "hex": "#d9b96a"
+      }
+    }
+  },
+  "logo": {
+    "wordmark": {
+      "$value": "butshouldwe?"
+    },
+    "case": {
+      "$value": "lowercase"
+    },
+    "qColorRole": {
+      "$value": "accent"
+    },
+    "qStyle": {
+      "$value": "italic"
+    },
+    "behavior": {
+      "$value": "the orbital — the dot is a small body in slow orbit around the curl; on reading surfaces it docks home when you reach the page end"
+    },
+    "font": {
+      "$type": "fontFamily",
+      "$value": ["Literata", "Literata Fallback", "Georgia", "serif"],
+      "$extensions": {
+        "com.butshouldwe.cypher": {
+          "css": "'Literata', 'Literata Fallback', Georgia, serif"
+        }
+      }
+    }
+  }
+}

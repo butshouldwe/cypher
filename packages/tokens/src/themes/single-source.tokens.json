@@ -1,0 +1,1034 @@
+{
+  "$extensions": {
+    "com.butshouldwe.cypher": {
+      "legacyJson": {
+        "escapeNonAscii": true
+      }
+    }
+  },
+  "name": {
+    "$value": "Single Source — Tenebrist Swiss"
+  },
+  "tier": {
+    "$value": "experimental"
+  },
+  "physics": {
+    "$value": "one light source, honestly obeyed — surfaces are lit by proximity to the idea, and shadows never lie"
+  },
+  "note": {
+    "$value": "Theme Frontier wave 3 (overnight 2026-07-12). Plate: vibe-checks batch-07/08-single-source-tenebrist-swiss.png. True tenebrist black, warm candle-white ink, one amber accent, active nodes glow white, everything else recedes to outline. Check contrast FIRST on this one (done: body inks 13:1+, amber accent 8.6:1 on canvas). Nearest shipped neighbor is cypher (dark, focused); moved axes: palette (warm candlelight vs cypher green-noir), component material (tenebrist elevation — light rims above, black wells below), motion metaphor (light finds things; shadows arrive late), diagram grammar (active-path tenebrism), chart treatment (one lit series at a time), texture (the single spotlight), idle metaphor (the candle burns down)."
+  },
+  "color": {
+    "surface": {
+      "canvas": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.0196, 0.0196, 0.0196],
+          "hex": "#050505"
+        }
+      },
+      "paper": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.0431, 0.0392, 0.0353],
+          "hex": "#0b0a09"
+        }
+      },
+      "paperRaised": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.0706, 0.0627, 0.051],
+          "hex": "#12100d"
+        }
+      },
+      "pressed": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.0118, 0.0118, 0.0118],
+          "hex": "#030303"
+        }
+      }
+    },
+    "ink": {
+      "default": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.9255, 0.898, 0.8471],
+          "hex": "#ece5d8"
+        }
+      },
+      "soft": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.7882, 0.7608, 0.7059],
+          "hex": "#c9c2b4"
+        }
+      },
+      "muted": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.6392, 0.6118, 0.5529],
+          "hex": "#a39c8d"
+        }
+      },
+      "faint": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.5176, 0.4941, 0.4392],
+          "hex": "#847e70"
+        }
+      }
+    },
+    "line": {
+      "default": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.9255, 0.898, 0.8471],
+          "alpha": 0.14,
+          "hex": "#ece5d8"
+        }
+      },
+      "strong": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.9255, 0.898, 0.8471],
+          "alpha": 0.4,
+          "hex": "#ece5d8"
+        }
+      },
+      "grid": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.9255, 0.898, 0.8471],
+          "alpha": 0.04,
+          "hex": "#ece5d8"
+        }
+      }
+    },
+    "accent": {
+      "default": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.8784, 0.6588, 0.2353],
+          "hex": "#e0a83c"
+        }
+      },
+      "deep": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.9294, 0.749, 0.4078],
+          "hex": "#edbf68"
+        }
+      },
+      "soft": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.8784, 0.6588, 0.2353],
+          "alpha": 0.12,
+          "hex": "#e0a83c"
+        }
+      },
+      "on": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.0196, 0.0196, 0.0196],
+          "hex": "#050505"
+        }
+      }
+    },
+    "state": {
+      "flag": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.8784, 0.3333, 0.2706],
+          "hex": "#e05545"
+        }
+      },
+      "affirm": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.4902, 0.7412, 0.498],
+          "hex": "#7dbd7f"
+        }
+      }
+    },
+    "status": {
+      "accepted": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.4902, 0.7412, 0.498],
+          "hex": "#7dbd7f"
+        }
+      },
+      "proposed": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.8784, 0.6588, 0.2353],
+          "hex": "#e0a83c"
+        }
+      },
+      "superseded": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.4706, 0.4471, 0.3922],
+          "hex": "#787264"
+        }
+      },
+      "rejected": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.8784, 0.3333, 0.2706],
+          "hex": "#e05545"
+        }
+      }
+    },
+    "code": {
+      "bg": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.0118, 0.0118, 0.0118],
+          "hex": "#030303"
+        }
+      },
+      "fg": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.9255, 0.898, 0.8471],
+          "hex": "#ece5d8"
+        }
+      },
+      "key": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.8784, 0.6588, 0.2353],
+          "hex": "#e0a83c"
+        }
+      },
+      "string": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.4902, 0.7412, 0.498],
+          "hex": "#7dbd7f"
+        }
+      },
+      "comment": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.498, 0.4706, 0.4157],
+          "hex": "#7f786a"
+        }
+      },
+      "keyword": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.9294, 0.749, 0.4078],
+          "hex": "#edbf68"
+        }
+      },
+      "symbol": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.9255, 0.898, 0.8471],
+          "hex": "#ece5d8"
+        }
+      },
+      "constant": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.8784, 0.3333, 0.2706],
+          "hex": "#e05545"
+        }
+      },
+      "fn": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.7882, 0.7608, 0.7059],
+          "hex": "#c9c2b4"
+        }
+      }
+    }
+  },
+  "typography": {
+    "families": {
+      "display": {
+        "$type": "fontFamily",
+        "$value": ["Literata", "Literata Fallback", "Georgia", "serif"],
+        "$extensions": {
+          "com.butshouldwe.cypher": {
+            "css": "'Literata', 'Literata Fallback', Georgia, serif"
+          }
+        }
+      },
+      "body": {
+        "$type": "fontFamily",
+        "$value": ["Literata", "Literata Fallback", "Georgia", "serif"],
+        "$extensions": {
+          "com.butshouldwe.cypher": {
+            "css": "'Literata', 'Literata Fallback', Georgia, serif"
+          }
+        }
+      },
+      "mono": {
+        "$type": "fontFamily",
+        "$value": ["Red Hat Mono", "RHM Fallback", "Courier New", "monospace"]
+      }
+    },
+    "webFonts": {
+      "0": {
+        "family": {
+          "$value": "Literata"
+        },
+        "styles": {
+          "0": {
+            "$value": "normal"
+          },
+          "1": {
+            "$value": "italic"
+          }
+        }
+      },
+      "1": {
+        "family": {
+          "$value": "Red Hat Mono"
+        },
+        "styles": {
+          "0": {
+            "$value": "normal"
+          }
+        }
+      }
+    },
+    "scale": {
+      "display": {
+        "size": {
+          "$value": "clamp(2.6rem, 12.5cqi, 5.8rem)",
+          "$extensions": {
+            "com.butshouldwe.cypher": {
+              "css": "clamp(2.6rem, 12.5cqi, 5.8rem)"
+            }
+          }
+        },
+        "leading": {
+          "$type": "number",
+          "$value": 1.06
+        },
+        "tracking": {
+          "$value": "-0.01em",
+          "$extensions": {
+            "com.butshouldwe.cypher": {
+              "css": "-0.01em"
+            }
+          }
+        },
+        "weight": {
+          "$type": "fontWeight",
+          "$value": 400
+        }
+      },
+      "headline": {
+        "size": {
+          "$value": "clamp(1.7rem, 3.6vw, 2.6rem)",
+          "$extensions": {
+            "com.butshouldwe.cypher": {
+              "css": "clamp(1.7rem, 3.6vw, 2.6rem)"
+            }
+          }
+        },
+        "leading": {
+          "$type": "number",
+          "$value": 1.16
+        },
+        "tracking": {
+          "$value": "-0.005em",
+          "$extensions": {
+            "com.butshouldwe.cypher": {
+              "css": "-0.005em"
+            }
+          }
+        },
+        "weight": {
+          "$type": "fontWeight",
+          "$value": 400
+        }
+      },
+      "title": {
+        "size": {
+          "$type": "dimension",
+          "$value": {
+            "value": 1.3,
+            "unit": "rem"
+          }
+        },
+        "leading": {
+          "$type": "number",
+          "$value": 1.28
+        },
+        "tracking": {
+          "$type": "number",
+          "$value": 0
+        },
+        "weight": {
+          "$type": "fontWeight",
+          "$value": 500
+        }
+      },
+      "body": {
+        "size": {
+          "$type": "dimension",
+          "$value": {
+            "value": 1.0625,
+            "unit": "rem"
+          }
+        },
+        "leading": {
+          "$type": "number",
+          "$value": 1.7
+        },
+        "tracking": {
+          "$type": "number",
+          "$value": 0
+        },
+        "weight": {
+          "$type": "fontWeight",
+          "$value": 400
+        }
+      },
+      "label": {
+        "size": {
+          "$type": "dimension",
+          "$value": {
+            "value": 0.66,
+            "unit": "rem"
+          }
+        },
+        "leading": {
+          "$type": "number",
+          "$value": 1.4
+        },
+        "tracking": {
+          "$value": "0.18em",
+          "$extensions": {
+            "com.butshouldwe.cypher": {
+              "css": "0.18em"
+            }
+          }
+        },
+        "weight": {
+          "$type": "fontWeight",
+          "$value": 500
+        }
+      },
+      "annotation": {
+        "size": {
+          "$type": "dimension",
+          "$value": {
+            "value": 0.76,
+            "unit": "rem"
+          }
+        },
+        "leading": {
+          "$type": "number",
+          "$value": 1.55
+        },
+        "tracking": {
+          "$value": "0.01em",
+          "$extensions": {
+            "com.butshouldwe.cypher": {
+              "css": "0.01em"
+            }
+          }
+        },
+        "weight": {
+          "$type": "fontWeight",
+          "$value": 400
+        }
+      },
+      "meta": {
+        "size": {
+          "$type": "dimension",
+          "$value": {
+            "value": 0.68,
+            "unit": "rem"
+          }
+        },
+        "leading": {
+          "$type": "number",
+          "$value": 1.5
+        },
+        "tracking": {
+          "$value": "0.1em",
+          "$extensions": {
+            "com.butshouldwe.cypher": {
+              "css": "0.1em"
+            }
+          }
+        },
+        "weight": {
+          "$type": "fontWeight",
+          "$value": 400
+        }
+      }
+    }
+  },
+  "space": {
+    "pageInline": {
+      "$value": "clamp(22px, 5vw, 72px)",
+      "$extensions": {
+        "com.butshouldwe.cypher": {
+          "css": "clamp(22px, 5vw, 72px)"
+        }
+      }
+    },
+    "sectionBlock": {
+      "$value": "clamp(60px, 8.5vw, 116px)",
+      "$extensions": {
+        "com.butshouldwe.cypher": {
+          "css": "clamp(60px, 8.5vw, 116px)"
+        }
+      }
+    },
+    "pageMax": {
+      "$type": "dimension",
+      "$value": {
+        "value": 1360,
+        "unit": "px"
+      }
+    },
+    "measure": {
+      "$value": "60ch",
+      "$extensions": {
+        "com.butshouldwe.cypher": {
+          "css": "60ch"
+        }
+      }
+    },
+    "measureEssay": {
+      "$value": "64ch",
+      "$extensions": {
+        "com.butshouldwe.cypher": {
+          "css": "64ch"
+        }
+      }
+    },
+    "stackTight": {
+      "$type": "dimension",
+      "$value": {
+        "value": 9,
+        "unit": "px"
+      }
+    },
+    "stack": {
+      "$type": "dimension",
+      "$value": {
+        "value": 16,
+        "unit": "px"
+      }
+    },
+    "stackLoose": {
+      "$type": "dimension",
+      "$value": {
+        "value": 30,
+        "unit": "px"
+      }
+    }
+  },
+  "radius": {
+    "surface": {
+      "$type": "dimension",
+      "$value": {
+        "value": 2,
+        "unit": "px"
+      }
+    },
+    "plate": {
+      "$type": "dimension",
+      "$value": {
+        "value": 2,
+        "unit": "px"
+      }
+    },
+    "control": {
+      "$type": "dimension",
+      "$value": {
+        "value": 2,
+        "unit": "px"
+      }
+    },
+    "focus": {
+      "$type": "dimension",
+      "$value": {
+        "value": 2,
+        "unit": "px"
+      }
+    }
+  },
+  "border": {
+    "hairline": {
+      "$type": "dimension",
+      "$value": {
+        "value": 1,
+        "unit": "px"
+      }
+    },
+    "strong": {
+      "$type": "dimension",
+      "$value": {
+        "value": 1.5,
+        "unit": "px"
+      }
+    },
+    "heavy": {
+      "$type": "dimension",
+      "$value": {
+        "value": 2,
+        "unit": "px"
+      }
+    }
+  },
+  "shadow": {
+    "card": {
+      "$value": "0 -1px 0 rgba(236,229,216,0.06), 0 12px 32px rgba(0,0,0,0.8)",
+      "$extensions": {
+        "com.butshouldwe.cypher": {
+          "css": "0 -1px 0 rgba(236,229,216,0.06), 0 12px 32px rgba(0,0,0,0.8)"
+        }
+      }
+    },
+    "cardHover": {
+      "$value": "0 -1px 0 rgba(236,229,216,0.12), 0 18px 44px rgba(0,0,0,0.85)",
+      "$extensions": {
+        "com.butshouldwe.cypher": {
+          "css": "0 -1px 0 rgba(236,229,216,0.12), 0 18px 44px rgba(0,0,0,0.85)"
+        }
+      }
+    },
+    "rest": {
+      "$value": "0 -1px 0 rgba(236,229,216,0.06), 0 12px 32px rgba(0,0,0,0.8)",
+      "$extensions": {
+        "com.butshouldwe.cypher": {
+          "css": "0 -1px 0 rgba(236,229,216,0.06), 0 12px 32px rgba(0,0,0,0.8)"
+        }
+      }
+    },
+    "raised": {
+      "$value": "0 -1px 0 rgba(236,229,216,0.12), 0 18px 44px rgba(0,0,0,0.85)",
+      "$extensions": {
+        "com.butshouldwe.cypher": {
+          "css": "0 -1px 0 rgba(236,229,216,0.12), 0 18px 44px rgba(0,0,0,0.85)"
+        }
+      }
+    },
+    "overlay": {
+      "$value": "0 -1px 0 rgba(236,229,216,0.16), 0 32px 80px rgba(0,0,0,0.9)",
+      "$extensions": {
+        "com.butshouldwe.cypher": {
+          "css": "0 -1px 0 rgba(236,229,216,0.16), 0 32px 80px rgba(0,0,0,0.9)"
+        }
+      }
+    },
+    "popover": {
+      "$value": "0 -1px 0 rgba(236,229,216,0.12), 0 16px 44px rgba(0,0,0,0.85)",
+      "$extensions": {
+        "com.butshouldwe.cypher": {
+          "css": "0 -1px 0 rgba(236,229,216,0.12), 0 16px 44px rgba(0,0,0,0.85)"
+        }
+      }
+    },
+    "toast": {
+      "$value": "0 -1px 0 rgba(236,229,216,0.14), 0 22px 56px rgba(0,0,0,0.88)",
+      "$extensions": {
+        "com.butshouldwe.cypher": {
+          "css": "0 -1px 0 rgba(236,229,216,0.14), 0 22px 56px rgba(0,0,0,0.88)"
+        }
+      }
+    },
+    "focusRing": {
+      "$value": "0 0 0 2px #050505, 0 0 0 4px #e0a83c, 0 0 16px 3px color-mix(in srgb, #e0a83c 38%, transparent)",
+      "$extensions": {
+        "com.butshouldwe.cypher": {
+          "css": "0 0 0 2px var(--cy-surface-canvas), 0 0 0 4px var(--cy-accent), 0 0 16px 3px color-mix(in srgb, var(--cy-accent) 38%, transparent)"
+        }
+      }
+    },
+    "color": {
+      "$value": "236,229,216",
+      "$extensions": {
+        "com.butshouldwe.cypher": {
+          "css": "236,229,216"
+        }
+      }
+    }
+  },
+  "texture": {
+    "name": {
+      "$value": "single-spotlight"
+    },
+    "image": {
+      "$value": "radial-gradient(90% 60% at 78% -10%, rgba(236, 229, 216, 0.07), transparent 62%)",
+      "$extensions": {
+        "com.butshouldwe.cypher": {
+          "css": "radial-gradient(90% 60% at 78% -10%, rgba(236, 229, 216, 0.07), transparent 62%)"
+        }
+      }
+    },
+    "size": {
+      "$value": "100% 100%",
+      "$extensions": {
+        "com.butshouldwe.cypher": {
+          "css": "100% 100%"
+        }
+      }
+    }
+  },
+  "motion": {
+    "metaphor": {
+      "$value": "light finds things — reveals travel outward from the source; shadows arrive a beat late"
+    },
+    "ease": {
+      "$type": "cubicBezier",
+      "$value": [0.2, 0.8, 0.25, 1]
+    },
+    "easeSettle": {
+      "$type": "cubicBezier",
+      "$value": [0.15, 0.85, 0.2, 1]
+    },
+    "durFast": {
+      "$type": "duration",
+      "$value": {
+        "value": 140,
+        "unit": "ms"
+      }
+    },
+    "durBase": {
+      "$type": "duration",
+      "$value": {
+        "value": 300,
+        "unit": "ms"
+      }
+    },
+    "durSlow": {
+      "$type": "duration",
+      "$value": {
+        "value": 600,
+        "unit": "ms"
+      }
+    },
+    "easeProductive": {
+      "$type": "cubicBezier",
+      "$value": [0.25, 0.75, 0.35, 1]
+    },
+    "easeExpressive": {
+      "$type": "cubicBezier",
+      "$value": [0.2, 0.8, 0.25, 1]
+    },
+    "durProductive": {
+      "$type": "duration",
+      "$value": {
+        "value": 180,
+        "unit": "ms"
+      }
+    },
+    "durExpressive": {
+      "$type": "duration",
+      "$value": {
+        "value": 520,
+        "unit": "ms"
+      }
+    },
+    "springPop": {
+      "stiffness": {
+        "$type": "number",
+        "$value": 115
+      },
+      "damping": {
+        "$type": "number",
+        "$value": 25
+      }
+    },
+    "springSettle": {
+      "stiffness": {
+        "$type": "number",
+        "$value": 95
+      },
+      "damping": {
+        "$type": "number",
+        "$value": 29
+      }
+    }
+  },
+  "diagram": {
+    "grammar": {
+      "$value": "active-path tenebrism: the live route glows white, potential paths are dotted outlines, contradictions dashed red, inactive nodes fade to the dark"
+    },
+    "nodeStroke": {
+      "$type": "dimension",
+      "$value": {
+        "value": 1.25,
+        "unit": "px"
+      }
+    },
+    "edgeStroke": {
+      "$type": "dimension",
+      "$value": {
+        "value": 1.25,
+        "unit": "px"
+      }
+    },
+    "labelSize": {
+      "$type": "dimension",
+      "$value": {
+        "value": 10,
+        "unit": "px"
+      }
+    },
+    "labelTracking": {
+      "$value": "0.1em",
+      "$extensions": {
+        "com.butshouldwe.cypher": {
+          "css": "0.1em"
+        }
+      }
+    },
+    "node": {
+      "shape": {
+        "$value": "rect"
+      },
+      "borderWidth": {
+        "$type": "dimension",
+        "$value": {
+          "value": 1.25,
+          "unit": "px"
+        }
+      },
+      "borderColor": {
+        "$value": "{color.line.strong}"
+      },
+      "backgroundColor": {
+        "$value": "{color.surface.paper}"
+      },
+      "fontFamily": {
+        "$value": "{typography.families.mono}"
+      },
+      "fontSize": {
+        "$type": "dimension",
+        "$value": {
+          "value": 11,
+          "unit": "px"
+        }
+      }
+    },
+    "edge": {
+      "style": {
+        "$value": "orthogonal"
+      },
+      "color": {
+        "$value": "{color.line.strong}"
+      },
+      "arrowHead": {
+        "$value": "dot"
+      },
+      "animation": {
+        "$value": "none"
+      }
+    },
+    "grid": {
+      "show": {
+        "$value": "none"
+      },
+      "size": {
+        "$type": "dimension",
+        "$value": {
+          "value": 24,
+          "unit": "px"
+        }
+      },
+      "color": {
+        "$value": "{color.line.grid}"
+      }
+    },
+    "label": {
+      "fontFamily": {
+        "$value": "{typography.families.mono}"
+      },
+      "backgroundColor": {
+        "$value": "{color.surface.pressed}"
+      },
+      "padding": {
+        "$value": "3px 8px",
+        "$extensions": {
+          "com.butshouldwe.cypher": {
+            "css": "3px 8px"
+          }
+        }
+      }
+    },
+    "export": {
+      "format": {
+        "$value": "png"
+      },
+      "resolution": {
+        "$value": "2x"
+      },
+      "background": {
+        "$value": "{color.surface.canvas}"
+      }
+    }
+  },
+  "chart": {
+    "treatment": {
+      "$value": "one lit series at a time — the amber active trace burns over ghost-gray context lines"
+    },
+    "series": {
+      "0": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.8784, 0.6588, 0.2353],
+          "hex": "#e0a83c"
+        }
+      },
+      "1": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.9255, 0.898, 0.8471],
+          "hex": "#ece5d8"
+        }
+      },
+      "2": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.4902, 0.7412, 0.498],
+          "hex": "#7dbd7f"
+        }
+      },
+      "3": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.8784, 0.3333, 0.2706],
+          "hex": "#e05545"
+        }
+      },
+      "4": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.6392, 0.6118, 0.5529],
+          "hex": "#a39c8d"
+        }
+      }
+    },
+    "track": {
+      "$value": "{color.surface.pressed}"
+    },
+    "barRadius": {
+      "$type": "dimension",
+      "$value": {
+        "value": 0,
+        "unit": "px"
+      }
+    }
+  },
+  "interaction": {
+    "density": {
+      "$value": "spare — the dark carries most of the page; interactions glow rather than lift"
+    },
+    "targetMin": {
+      "$type": "dimension",
+      "$value": {
+        "value": 44,
+        "unit": "px"
+      }
+    },
+    "hoverLift": {
+      "$type": "dimension",
+      "$value": {
+        "value": 0,
+        "unit": "px"
+      }
+    },
+    "pressShift": {
+      "$type": "dimension",
+      "$value": {
+        "value": 1,
+        "unit": "px"
+      }
+    },
+    "stateHover": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0.9255, 0.898, 0.8471],
+        "alpha": 0.05,
+        "hex": "#ece5d8"
+      }
+    },
+    "statePress": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0.9255, 0.898, 0.8471],
+        "alpha": 0.1,
+        "hex": "#ece5d8"
+      }
+    }
+  },
+  "logo": {
+    "wordmark": {
+      "$value": "butshouldwe?"
+    },
+    "case": {
+      "$value": "lowercase"
+    },
+    "qColorRole": {
+      "$value": "accent"
+    },
+    "qStyle": {
+      "$value": "italic"
+    },
+    "behavior": {
+      "$value": "candle caustic — the mark is the light source: a warm halo pools around it and page shadows point away from it"
+    },
+    "font": {
+      "$type": "fontFamily",
+      "$value": ["Literata", "Literata Fallback", "Georgia", "serif"],
+      "$extensions": {
+        "com.butshouldwe.cypher": {
+          "css": "'Literata', 'Literata Fallback', Georgia, serif"
+        }
+      }
+    }
+  }
+}

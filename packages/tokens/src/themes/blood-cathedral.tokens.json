@@ -1,0 +1,1045 @@
+{
+  "$extensions": {
+    "com.butshouldwe.cypher": {
+      "legacyJson": {
+        "escapeNonAscii": false
+      }
+    }
+  },
+  "name": {
+    "$value": "Blood Cathedral — Reliquary of Oaths"
+  },
+  "physics": {
+    "$value": "a blackened cathedral where every alliance is a reliquary, every promise is sealed in wax, and power travels through stained glass like blood-lit scripture"
+  },
+  "note": {
+    "$value": "Hexreign commission 2026-07-28. Plate: artifacts/hexreign-theme-proofs/01-blood-cathedral.png. Retro gothic strategy world: black iron, bone vellum, dried-blood lacquer, antique gold, violet intelligence. Nearest Cypher neighbor is creation-engine; moved axes: palette (blood/bone/gold vs forge orange), typography (liturgical high-contrast serif vs industrial), component material (reliquary frames and wax seals vs furnace steel), motion (candle draw and verdict strike vs forge lift), diagram grammar (occult covenant rose), density (dense triptych command board), idle metaphor (the cathedral begins its midnight office)."
+  },
+  "color": {
+    "surface": {
+      "canvas": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.0353, 0.0275, 0.0275],
+          "hex": "#090707"
+        }
+      },
+      "paper": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.0627, 0.051, 0.051],
+          "hex": "#100d0d"
+        }
+      },
+      "paperRaised": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.0941, 0.0667, 0.0667],
+          "hex": "#181111"
+        }
+      },
+      "pressed": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.0275, 0.0196, 0.0196],
+          "hex": "#070505"
+        }
+      }
+    },
+    "ink": {
+      "default": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.949, 0.9059, 0.8157],
+          "hex": "#f2e7d0"
+        }
+      },
+      "soft": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.8745, 0.8078, 0.6902],
+          "hex": "#dfceb0"
+        }
+      },
+      "muted": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.9176, 0.8745, 0.7882],
+          "hex": "#eadfc9"
+        }
+      },
+      "faint": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.6314, 0.5451, 0.4392],
+          "hex": "#a18b70"
+        }
+      }
+    },
+    "line": {
+      "default": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.8863, 0.7216, 0.4627],
+          "alpha": 0.22,
+          "hex": "#e2b876"
+        }
+      },
+      "strong": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.8863, 0.7216, 0.4627],
+          "alpha": 0.58,
+          "hex": "#e2b876"
+        }
+      },
+      "grid": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.6118, 0.1412, 0.1176],
+          "alpha": 0.12,
+          "hex": "#9c241e"
+        }
+      }
+    },
+    "accent": {
+      "default": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.8471, 0.3569, 0.3059],
+          "hex": "#d85b4e"
+        }
+      },
+      "deep": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.6784, 0.2157, 0.1882],
+          "hex": "#ad3730"
+        }
+      },
+      "soft": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.8471, 0.3569, 0.3059],
+          "alpha": 0.14,
+          "hex": "#d85b4e"
+        }
+      },
+      "on": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.0902, 0.0353, 0.0314],
+          "hex": "#170908"
+        }
+      }
+    },
+    "state": {
+      "flag": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.9294, 0.4157, 0.3647],
+          "hex": "#ed6a5d"
+        }
+      },
+      "affirm": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.851, 0.7137, 0.3725],
+          "hex": "#d9b65f"
+        }
+      }
+    },
+    "status": {
+      "accepted": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.851, 0.7137, 0.3725],
+          "hex": "#d9b65f"
+        }
+      },
+      "proposed": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.7804, 0.5843, 0.8706],
+          "hex": "#c795de"
+        }
+      },
+      "superseded": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.6314, 0.5451, 0.4392],
+          "hex": "#a18b70"
+        }
+      },
+      "rejected": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.9294, 0.4157, 0.3647],
+          "hex": "#ed6a5d"
+        }
+      }
+    },
+    "code": {
+      "bg": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.0431, 0.0314, 0.0314],
+          "hex": "#0b0808"
+        }
+      },
+      "fg": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.949, 0.9059, 0.8157],
+          "hex": "#f2e7d0"
+        }
+      },
+      "key": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.851, 0.7137, 0.3725],
+          "hex": "#d9b65f"
+        }
+      },
+      "string": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.7804, 0.5843, 0.8706],
+          "hex": "#c795de"
+        }
+      },
+      "comment": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.6314, 0.5451, 0.4392],
+          "hex": "#a18b70"
+        }
+      },
+      "keyword": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.9294, 0.4157, 0.3647],
+          "hex": "#ed6a5d"
+        }
+      },
+      "symbol": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.8745, 0.8078, 0.6902],
+          "hex": "#dfceb0"
+        }
+      },
+      "constant": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.9059, 0.7882, 0.4706],
+          "hex": "#e7c978"
+        }
+      },
+      "fn": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.8471, 0.3569, 0.3059],
+          "hex": "#d85b4e"
+        }
+      }
+    }
+  },
+  "typography": {
+    "families": {
+      "display": {
+        "$type": "fontFamily",
+        "$value": ["Literata", "Literata Fallback", "Georgia", "serif"],
+        "$extensions": {
+          "com.butshouldwe.cypher": {
+            "css": "'Literata', 'Literata Fallback', Georgia, serif"
+          }
+        }
+      },
+      "body": {
+        "$type": "fontFamily",
+        "$value": ["Literata", "Literata Fallback", "Georgia", "serif"],
+        "$extensions": {
+          "com.butshouldwe.cypher": {
+            "css": "'Literata', 'Literata Fallback', Georgia, serif"
+          }
+        }
+      },
+      "mono": {
+        "$type": "fontFamily",
+        "$value": ["Red Hat Mono", "RHM Fallback", "Courier New", "monospace"]
+      }
+    },
+    "webFonts": {
+      "0": {
+        "family": {
+          "$value": "Literata"
+        },
+        "styles": {
+          "0": {
+            "$value": "normal"
+          },
+          "1": {
+            "$value": "italic"
+          }
+        }
+      },
+      "1": {
+        "family": {
+          "$value": "Red Hat Mono"
+        },
+        "styles": {
+          "0": {
+            "$value": "normal"
+          },
+          "1": {
+            "$value": "italic"
+          }
+        }
+      }
+    },
+    "scale": {
+      "display": {
+        "size": {
+          "$value": "clamp(3rem, 14cqi, 7.4rem)",
+          "$extensions": {
+            "com.butshouldwe.cypher": {
+              "css": "clamp(3rem, 14cqi, 7.4rem)"
+            }
+          }
+        },
+        "leading": {
+          "$type": "number",
+          "$value": 0.88
+        },
+        "tracking": {
+          "$value": "0.025em",
+          "$extensions": {
+            "com.butshouldwe.cypher": {
+              "css": "0.025em"
+            }
+          }
+        },
+        "weight": {
+          "$type": "fontWeight",
+          "$value": 700
+        }
+      },
+      "headline": {
+        "size": {
+          "$value": "clamp(1.9rem, 4.4vw, 3.25rem)",
+          "$extensions": {
+            "com.butshouldwe.cypher": {
+              "css": "clamp(1.9rem, 4.4vw, 3.25rem)"
+            }
+          }
+        },
+        "leading": {
+          "$type": "number",
+          "$value": 0.98
+        },
+        "tracking": {
+          "$value": "0.018em",
+          "$extensions": {
+            "com.butshouldwe.cypher": {
+              "css": "0.018em"
+            }
+          }
+        },
+        "weight": {
+          "$type": "fontWeight",
+          "$value": 700
+        }
+      },
+      "title": {
+        "size": {
+          "$type": "dimension",
+          "$value": {
+            "value": 1.28,
+            "unit": "rem"
+          }
+        },
+        "leading": {
+          "$type": "number",
+          "$value": 1.18
+        },
+        "tracking": {
+          "$value": "0.015em",
+          "$extensions": {
+            "com.butshouldwe.cypher": {
+              "css": "0.015em"
+            }
+          }
+        },
+        "weight": {
+          "$type": "fontWeight",
+          "$value": 650
+        }
+      },
+      "body": {
+        "size": {
+          "$type": "dimension",
+          "$value": {
+            "value": 1.0625,
+            "unit": "rem"
+          }
+        },
+        "leading": {
+          "$type": "number",
+          "$value": 1.68
+        },
+        "tracking": {
+          "$value": "0.002em",
+          "$extensions": {
+            "com.butshouldwe.cypher": {
+              "css": "0.002em"
+            }
+          }
+        },
+        "weight": {
+          "$type": "fontWeight",
+          "$value": 400
+        }
+      },
+      "label": {
+        "size": {
+          "$type": "dimension",
+          "$value": {
+            "value": 1,
+            "unit": "rem"
+          }
+        },
+        "leading": {
+          "$type": "number",
+          "$value": 1.35
+        },
+        "tracking": {
+          "$value": "0.18em",
+          "$extensions": {
+            "com.butshouldwe.cypher": {
+              "css": "0.18em"
+            }
+          }
+        },
+        "weight": {
+          "$type": "fontWeight",
+          "$value": 700
+        }
+      },
+      "annotation": {
+        "size": {
+          "$type": "dimension",
+          "$value": {
+            "value": 1.0625,
+            "unit": "rem"
+          }
+        },
+        "leading": {
+          "$type": "number",
+          "$value": 1.5
+        },
+        "tracking": {
+          "$value": "0.025em",
+          "$extensions": {
+            "com.butshouldwe.cypher": {
+              "css": "0.025em"
+            }
+          }
+        },
+        "weight": {
+          "$type": "fontWeight",
+          "$value": 500
+        }
+      },
+      "meta": {
+        "size": {
+          "$type": "dimension",
+          "$value": {
+            "value": 1,
+            "unit": "rem"
+          }
+        },
+        "leading": {
+          "$type": "number",
+          "$value": 1.45
+        },
+        "tracking": {
+          "$value": "0.12em",
+          "$extensions": {
+            "com.butshouldwe.cypher": {
+              "css": "0.12em"
+            }
+          }
+        },
+        "weight": {
+          "$type": "fontWeight",
+          "$value": 650
+        }
+      }
+    }
+  },
+  "space": {
+    "pageInline": {
+      "$value": "clamp(18px, 3.6vw, 52px)",
+      "$extensions": {
+        "com.butshouldwe.cypher": {
+          "css": "clamp(18px, 3.6vw, 52px)"
+        }
+      }
+    },
+    "sectionBlock": {
+      "$value": "clamp(48px, 7vw, 92px)",
+      "$extensions": {
+        "com.butshouldwe.cypher": {
+          "css": "clamp(48px, 7vw, 92px)"
+        }
+      }
+    },
+    "pageMax": {
+      "$type": "dimension",
+      "$value": {
+        "value": 1480,
+        "unit": "px"
+      }
+    },
+    "measure": {
+      "$value": "62ch",
+      "$extensions": {
+        "com.butshouldwe.cypher": {
+          "css": "62ch"
+        }
+      }
+    },
+    "measureEssay": {
+      "$value": "66ch",
+      "$extensions": {
+        "com.butshouldwe.cypher": {
+          "css": "66ch"
+        }
+      }
+    },
+    "stackTight": {
+      "$type": "dimension",
+      "$value": {
+        "value": 7,
+        "unit": "px"
+      }
+    },
+    "stack": {
+      "$type": "dimension",
+      "$value": {
+        "value": 13,
+        "unit": "px"
+      }
+    },
+    "stackLoose": {
+      "$type": "dimension",
+      "$value": {
+        "value": 24,
+        "unit": "px"
+      }
+    }
+  },
+  "radius": {
+    "surface": {
+      "$type": "dimension",
+      "$value": {
+        "value": 2,
+        "unit": "px"
+      }
+    },
+    "plate": {
+      "$type": "dimension",
+      "$value": {
+        "value": 1,
+        "unit": "px"
+      }
+    },
+    "control": {
+      "$type": "dimension",
+      "$value": {
+        "value": 2,
+        "unit": "px"
+      }
+    },
+    "focus": {
+      "$type": "dimension",
+      "$value": {
+        "value": 3,
+        "unit": "px"
+      }
+    }
+  },
+  "border": {
+    "hairline": {
+      "$type": "dimension",
+      "$value": {
+        "value": 1,
+        "unit": "px"
+      }
+    },
+    "strong": {
+      "$type": "dimension",
+      "$value": {
+        "value": 2,
+        "unit": "px"
+      }
+    },
+    "heavy": {
+      "$type": "dimension",
+      "$value": {
+        "value": 3,
+        "unit": "px"
+      }
+    }
+  },
+  "shadow": {
+    "card": {
+      "$value": "inset 0 1px 0 rgba(242,231,208,0.04), 0 10px 24px rgba(0,0,0,0.48)",
+      "$extensions": {
+        "com.butshouldwe.cypher": {
+          "css": "inset 0 1px 0 rgba(242,231,208,0.04), 0 10px 24px rgba(0,0,0,0.48)"
+        }
+      }
+    },
+    "cardHover": {
+      "$value": "inset 0 1px 0 rgba(242,231,208,0.06), 0 16px 34px rgba(0,0,0,0.58)",
+      "$extensions": {
+        "com.butshouldwe.cypher": {
+          "css": "inset 0 1px 0 rgba(242,231,208,0.06), 0 16px 34px rgba(0,0,0,0.58)"
+        }
+      }
+    },
+    "rest": {
+      "$value": "0 8px 20px rgba(0,0,0,0.42)",
+      "$extensions": {
+        "com.butshouldwe.cypher": {
+          "css": "0 8px 20px rgba(0,0,0,0.42)"
+        }
+      }
+    },
+    "raised": {
+      "$value": "inset 0 1px 0 rgba(242,231,208,0.05), 0 18px 42px rgba(0,0,0,0.58)",
+      "$extensions": {
+        "com.butshouldwe.cypher": {
+          "css": "inset 0 1px 0 rgba(242,231,208,0.05), 0 18px 42px rgba(0,0,0,0.58)"
+        }
+      }
+    },
+    "overlay": {
+      "$value": "inset 0 1px 0 rgba(242,231,208,0.07), 0 30px 80px rgba(0,0,0,0.76)",
+      "$extensions": {
+        "com.butshouldwe.cypher": {
+          "css": "inset 0 1px 0 rgba(242,231,208,0.07), 0 30px 80px rgba(0,0,0,0.76)"
+        }
+      }
+    },
+    "popover": {
+      "$value": "inset 0 1px 0 rgba(242,231,208,0.05), 0 20px 48px rgba(0,0,0,0.68)",
+      "$extensions": {
+        "com.butshouldwe.cypher": {
+          "css": "inset 0 1px 0 rgba(242,231,208,0.05), 0 20px 48px rgba(0,0,0,0.68)"
+        }
+      }
+    },
+    "toast": {
+      "$value": "inset 0 1px 0 rgba(242,231,208,0.06), 0 24px 58px rgba(0,0,0,0.72)",
+      "$extensions": {
+        "com.butshouldwe.cypher": {
+          "css": "inset 0 1px 0 rgba(242,231,208,0.06), 0 24px 58px rgba(0,0,0,0.72)"
+        }
+      }
+    },
+    "focusRing": {
+      "$value": "0 0 0 2px #090707, 0 0 0 4px #d85b4e, 0 0 18px 3px color-mix(in srgb, #d85b4e 42%, transparent)",
+      "$extensions": {
+        "com.butshouldwe.cypher": {
+          "css": "0 0 0 2px var(--cy-surface-canvas), 0 0 0 4px var(--cy-accent), 0 0 18px 3px color-mix(in srgb, var(--cy-accent) 42%, transparent)"
+        }
+      }
+    },
+    "color": {
+      "$value": "0,0,0",
+      "$extensions": {
+        "com.butshouldwe.cypher": {
+          "css": "0,0,0"
+        }
+      }
+    }
+  },
+  "texture": {
+    "name": {
+      "$value": "charred-reliquary"
+    },
+    "image": {
+      "$value": "radial-gradient(circle at 50% -20%, rgba(216, 91, 78, 0.12), transparent 42%), repeating-linear-gradient(92deg, rgba(226, 184, 118, 0.018) 0 1px, transparent 1px 7px), radial-gradient(rgba(242, 231, 208, 0.025) 0.7px, transparent 0.8px)",
+      "$extensions": {
+        "com.butshouldwe.cypher": {
+          "css": "radial-gradient(circle at 50% -20%, rgba(216, 91, 78, 0.12), transparent 42%), repeating-linear-gradient(92deg, rgba(226, 184, 118, 0.018) 0 1px, transparent 1px 7px), radial-gradient(rgba(242, 231, 208, 0.025) 0.7px, transparent 0.8px)"
+        }
+      }
+    },
+    "size": {
+      "$value": "100% 100%, 29px 100%, 4px 4px",
+      "$extensions": {
+        "com.butshouldwe.cypher": {
+          "css": "100% 100%, 29px 100%, 4px 4px"
+        }
+      }
+    }
+  },
+  "motion": {
+    "metaphor": {
+      "$value": "candle draw then verdict strike — light gathers slowly across a seal, decisions land with iron finality"
+    },
+    "ease": {
+      "$type": "cubicBezier",
+      "$value": [0.22, 0.82, 0.2, 1]
+    },
+    "easeSettle": {
+      "$type": "cubicBezier",
+      "$value": [0.18, 1, 0.28, 1]
+    },
+    "durFast": {
+      "$type": "duration",
+      "$value": {
+        "value": 110,
+        "unit": "ms"
+      }
+    },
+    "durBase": {
+      "$type": "duration",
+      "$value": {
+        "value": 230,
+        "unit": "ms"
+      }
+    },
+    "durSlow": {
+      "$type": "duration",
+      "$value": {
+        "value": 620,
+        "unit": "ms"
+      }
+    },
+    "easeProductive": {
+      "$type": "cubicBezier",
+      "$value": [0.3, 0, 0.25, 1]
+    },
+    "easeExpressive": {
+      "$type": "cubicBezier",
+      "$value": [0.16, 1, 0.3, 1]
+    },
+    "durProductive": {
+      "$type": "duration",
+      "$value": {
+        "value": 170,
+        "unit": "ms"
+      }
+    },
+    "durExpressive": {
+      "$type": "duration",
+      "$value": {
+        "value": 680,
+        "unit": "ms"
+      }
+    },
+    "springPop": {
+      "stiffness": {
+        "$type": "number",
+        "$value": 190
+      },
+      "damping": {
+        "$type": "number",
+        "$value": 25
+      }
+    },
+    "springSettle": {
+      "stiffness": {
+        "$type": "number",
+        "$value": 120
+      },
+      "damping": {
+        "$type": "number",
+        "$value": 28
+      }
+    }
+  },
+  "diagram": {
+    "grammar": {
+      "$value": "covenant rose: reliquary medallion nodes around a crown seat, blood-red oath lines, gold rival routes, violet covert channels"
+    },
+    "nodeStroke": {
+      "$type": "dimension",
+      "$value": {
+        "value": 1.5,
+        "unit": "px"
+      }
+    },
+    "edgeStroke": {
+      "$type": "dimension",
+      "$value": {
+        "value": 1.5,
+        "unit": "px"
+      }
+    },
+    "labelSize": {
+      "$type": "dimension",
+      "$value": {
+        "value": 11,
+        "unit": "px"
+      }
+    },
+    "labelTracking": {
+      "$value": "0.1em",
+      "$extensions": {
+        "com.butshouldwe.cypher": {
+          "css": "0.1em"
+        }
+      }
+    },
+    "node": {
+      "shape": {
+        "$value": "hexagon"
+      },
+      "borderWidth": {
+        "$type": "dimension",
+        "$value": {
+          "value": 2,
+          "unit": "px"
+        }
+      },
+      "borderColor": {
+        "$value": "{color.line.strong}"
+      },
+      "backgroundColor": {
+        "$value": "{color.surface.paperRaised}"
+      },
+      "fontFamily": {
+        "$value": "{typography.families.display}"
+      },
+      "fontSize": {
+        "$type": "dimension",
+        "$value": {
+          "value": 12,
+          "unit": "px"
+        }
+      }
+    },
+    "edge": {
+      "style": {
+        "$value": "curved"
+      },
+      "color": {
+        "$value": "{color.accent.default}"
+      },
+      "arrowHead": {
+        "$value": "diamond"
+      },
+      "animation": {
+        "$value": "flow"
+      }
+    },
+    "grid": {
+      "show": {
+        "$value": "radial"
+      },
+      "size": {
+        "$type": "dimension",
+        "$value": {
+          "value": 28,
+          "unit": "px"
+        }
+      },
+      "color": {
+        "$value": "{color.line.grid}"
+      }
+    },
+    "label": {
+      "fontFamily": {
+        "$value": "{typography.families.mono}"
+      },
+      "backgroundColor": {
+        "$value": "{color.surface.canvas}"
+      },
+      "padding": {
+        "$value": "3px 7px",
+        "$extensions": {
+          "com.butshouldwe.cypher": {
+            "css": "3px 7px"
+          }
+        }
+      }
+    },
+    "export": {
+      "format": {
+        "$value": "png"
+      },
+      "resolution": {
+        "$value": "2x"
+      },
+      "background": {
+        "$value": "{color.surface.canvas}"
+      }
+    }
+  },
+  "chart": {
+    "treatment": {
+      "$value": "illuminated verdict bars — bone tracks, blood commitments, gold leverage, violet intelligence; values read like seals on a ledger"
+    },
+    "series": {
+      "0": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.8471, 0.3569, 0.3059],
+          "hex": "#d85b4e"
+        }
+      },
+      "1": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.851, 0.7137, 0.3725],
+          "hex": "#d9b65f"
+        }
+      },
+      "2": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.7804, 0.5843, 0.8706],
+          "hex": "#c795de"
+        }
+      },
+      "3": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.8745, 0.8078, 0.6902],
+          "hex": "#dfceb0"
+        }
+      },
+      "4": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.6314, 0.5451, 0.4392],
+          "hex": "#a18b70"
+        }
+      }
+    },
+    "track": {
+      "$value": "{color.surface.pressed}"
+    },
+    "barRadius": {
+      "$type": "dimension",
+      "$value": {
+        "value": 1,
+        "unit": "px"
+      }
+    }
+  },
+  "interaction": {
+    "density": {
+      "$value": "dense triptych — missives, covenant graph, and ruler ledger share one command board"
+    },
+    "targetMin": {
+      "$type": "dimension",
+      "$value": {
+        "value": 44,
+        "unit": "px"
+      }
+    },
+    "hoverLift": {
+      "$type": "dimension",
+      "$value": {
+        "value": -1,
+        "unit": "px"
+      }
+    },
+    "pressShift": {
+      "$type": "dimension",
+      "$value": {
+        "value": 2,
+        "unit": "px"
+      }
+    },
+    "stateHover": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0.8471, 0.3569, 0.3059],
+        "alpha": 0.1,
+        "hex": "#d85b4e"
+      }
+    },
+    "statePress": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0.8471, 0.3569, 0.3059],
+        "alpha": 0.18,
+        "hex": "#d85b4e"
+      }
+    }
+  },
+  "logo": {
+    "wordmark": {
+      "$value": "butshouldwe?"
+    },
+    "case": {
+      "$value": "lowercase"
+    },
+    "qColorRole": {
+      "$value": "accent"
+    },
+    "qStyle": {
+      "$value": "italic"
+    },
+    "behavior": {
+      "$value": "the question mark is a wax reliquary seal; its dot holds the coal and begins to glow when the cathedral idles"
+    },
+    "font": {
+      "$type": "fontFamily",
+      "$value": ["Literata", "Literata Fallback", "Georgia", "serif"],
+      "$extensions": {
+        "com.butshouldwe.cypher": {
+          "css": "'Literata', 'Literata Fallback', Georgia, serif"
+        }
+      }
+    }
+  },
+  "tier": {
+    "$value": "experimental"
+  }
+}
