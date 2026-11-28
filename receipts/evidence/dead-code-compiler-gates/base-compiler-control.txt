@@ -1,0 +1,38 @@
+$ pnpm lint
+Scope: all 9 workspace projects
+✓ Lockfile passes supply-chain policies (verified 7m ago)
+Lockfile is up to date, resolution step is skipped
+Already up to date
+. prepare$ effect-tsgo patch --oxlint
+. prepare: typescript skipped because its hash matches the replacement.
+. prepare: oxlint skipped because its hash matches the replacement.
+. prepare: oxlint-dts skipped because its hash matches the replacement.
+. prepare: oxlint-tsgolint skipped because its hash matches the replacement.
+. prepare: Done
+Done in 537ms using pnpm v12.6.0
+$ node scripts/lint-changed.mjs && turbo lint
+packages/cypher/src/components/expressive/compare.tsx:158:24: warning react(refs): Cannot access refs during render
+Lint delta: 0 new error(s), 1 new warning(s), 3133 inherited finding(s).
+
+   • Packages in scope: @butshouldwe/argus, @butshouldwe/argus-base, @butshouldwe/cypher, @cypher/demo, @cypher/docs, @cypher/tokens, argus-base-demo, argus-demo
+   • Running lint in 8 packages
+   • Remote caching disabled
+
+argus-base-demo:lint: cache hit, replaying logs 848bc0333ed505bc
+argus-base-demo:lint: $ oxlint
+argus-base-demo:lint: Found 0 warnings and 0 errors.
+argus-base-demo:lint: Finished in 62ms on 5 files with 96 rules using 16 threads.
+argus-demo:lint: cache hit, replaying logs b52893c24a31949f
+argus-demo:lint: $ oxlint
+argus-demo:lint: Found 0 warnings and 0 errors.
+argus-demo:lint: Finished in 62ms on 5 files with 96 rules using 16 threads.
+@butshouldwe/argus:lint: cache hit, replaying logs 7a3736f7e460669c
+@butshouldwe/argus:lint: $ oxlint
+@butshouldwe/argus:lint: Found 0 warnings and 0 errors.
+@butshouldwe/argus:lint: Finished in 123ms on 38 files with 96 rules using 16 threads.
+
+ Tasks:    3 successful, 3 total
+Cached:    3 cached, 3 total
+  Time:    100ms >>> FULL TURBO
+
+# exit: 0

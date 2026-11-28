@@ -30,9 +30,13 @@ export function useNodeOverrides(persistKey?: string) {
   // within one event handler sees the fresh positions despite state batching.
   const latest = useRef(overrides);
   const activeKey = useRef(persistKey);
+  // eslint-disable-next-line react-hooks/refs -- Detect a key change before children render the old workspace positions.
   if (activeKey.current !== persistKey) {
+    // eslint-disable-next-line react-hooks/refs -- Switch persistence keys atomically with the override reset.
     activeKey.current = persistKey;
+    // eslint-disable-next-line react-hooks/refs -- Keep immediate move-and-commit handlers on the new workspace.
     latest.current = readOverrides(persistKey);
+    // eslint-disable-next-line react-hooks/refs -- Render the same snapshot that immediate move-and-commit handlers read.
     setOverrides(latest.current);
   }
 

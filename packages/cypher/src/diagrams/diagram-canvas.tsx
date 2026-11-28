@@ -4,6 +4,7 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useLayoutEffect,
   useId,
   useMemo,
   useRef,
@@ -110,7 +111,9 @@ export const DiagramCanvas = forwardRef<HTMLDivElement, DiagramCanvasProps>(
       [contentBounds, width, height],
     );
     const contentRef = useRef(content);
-    contentRef.current = content;
+    useLayoutEffect(() => {
+      contentRef.current = content;
+    }, [content]);
     const [viewport, setViewport] = useState<DiagramViewport>(() =>
       frameBounds(content, { width: Math.max(width, 320), height }),
     );

@@ -1,0 +1,20 @@
+$ set -o pipefail; pnpm deadcode 2>&1 | python3 -c 'import os,sys; print(sys.stdin.read().replace(os.getcwd()+"/", ""), end="")'
+[WARN] Failed to replace env in config: ${GITHUB_TOKEN}
+[WARN] Failed to replace env in config: ${GITHUB_TOKEN} in .npmrc key "_authToken"
+$ fallow dead-code --fail-on-issues --fail-on-parse-error
+loaded config: .fallowrc.jsonc
+   0.096722775s  WARN invalid entry pattern 'application/json}': error parsing glob 'application/json}': unopened alternate group; missing '{' (maybe escape '}' with '[}]'?)
+  817 entry points detected (745 package.json, 36 plugin, 35 manual entry, 1 default index)
+
+── Unused Code ─────────────────────────────────────
+
+● Unused exports (1)
+  apps/docs/visual/core.mjs
+    :43 unusedGateSentinel
+  Exported symbols with no known consumers
+  https://fallow.tools/docs/rules/unused-export/
+
+✗ 1 export (0.19s)
+Note: entry patterns matched only files that are entry points anyway: packages/cypher/src/index.ts, packages/cypher/src/entries/ai.ts, packages/cypher/src/entries/brand.ts, packages/cypher/src/entries/charts.ts, packages/cypher/src/entries/diagrams.ts, packages/cypher/src/entries/experimental.ts, packages/cypher/src/entries/expressive.ts, packages/cypher/src/entries/idle.ts, packages/cypher/src/entries/layout.ts, packages/cypher/src/entries/media.ts, packages/cypher/src/entries/providers.ts, packages/cypher/src/entries/reading.ts, packages/cypher/src/entries/stretch.ts, packages/cypher/src/entries/teaching.ts, packages/cypher/src/entries/text.ts, packages/cypher/src/entries/theme.ts, packages/cypher/src/entries/tokens.ts, packages/cypher/src/entries/ui.ts (remove from the config).
+[ELIFECYCLE] Command failed with exit code 1.
+# exit: 1

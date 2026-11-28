@@ -1,0 +1,11 @@
+$ set -o pipefail; node_modules/.bin/fallow --version | python3 -c 'import os,sys; print(sys.stdin.read().replace(os.getcwd()+"/", ""), end="")' && env -u npm_config_globalconfig npm view fallow@3.49.0 version license --json
+fallow 3.49.0
+verified: yes (cache hit at node_modules/.pnpm/@fallow-cli+linux-x64-gnu@3.49.0/node_modules/@fallow-cli/linux-x64-gnu/.fallow-verified); fallow 3.49.0 signed
+npm warn Unknown user config "lockfile-include-tarball-url". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+[
+  {
+    "version": "3.49.0",
+    "license": "MIT"
+  }
+]
+# exit: 0

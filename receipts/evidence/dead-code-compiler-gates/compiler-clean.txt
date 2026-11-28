@@ -1,0 +1,44 @@
+$ set -o pipefail; pnpm lint 2>&1 | python3 -c 'import os,sys; print(sys.stdin.read().replace(os.getcwd()+"/", ""), end="")'
+Scope: all 9 workspace projects
+✓ Lockfile passes supply-chain policies (verified 20m ago)
+Lockfile is up to date, resolution step is skipped
+Already up to date
+. prepare$ effect-tsgo patch --oxlint
+. prepare: typescript skipped because its hash matches the replacement.
+. prepare: oxlint skipped because its hash matches the replacement.
+. prepare: oxlint-dts skipped because its hash matches the replacement.
+. prepare: oxlint-tsgolint skipped because its hash matches the replacement.
+. prepare: Done
+Done in 602ms using pnpm v12.6.0
+$ node scripts/lint-changed.mjs && turbo lint && pnpm lint:compiler && pnpm deadcode
+Lint delta: 0 new error(s), 0 new warning(s), 3118 inherited finding(s).
+
+   • Packages in scope: @butshouldwe/argus, @butshouldwe/argus-base, @butshouldwe/cypher, @cypher/demo, @cypher/docs, @cypher/tokens, argus-base-demo, argus-demo
+   • Running lint in 8 packages
+   • Remote caching disabled
+
+@butshouldwe/argus:lint: cache bypass, force executing 2744399e8ef881ac
+argus-base-demo:lint: cache bypass, force executing f0055839cdd57807
+argus-demo:lint: cache bypass, force executing 6e106b7240af59c7
+argus-demo:lint: $ oxlint
+@butshouldwe/argus:lint: $ oxlint
+argus-base-demo:lint: $ oxlint
+argus-base-demo:lint: Found 0 warnings and 0 errors.
+argus-base-demo:lint: Finished in 166ms on 5 files with 96 rules using 16 threads.
+argus-demo:lint: Found 0 warnings and 0 errors.
+argus-demo:lint: Finished in 126ms on 5 files with 96 rules using 16 threads.
+@butshouldwe/argus:lint: Found 0 warnings and 0 errors.
+@butshouldwe/argus:lint: Finished in 258ms on 38 files with 96 rules using 16 threads.
+
+ Tasks:    3 successful, 3 total
+Cached:    0 cached, 3 total
+  Time:    710ms
+
+$ eslint --config eslint.config.mjs --max-warnings 0 packages/cypher/src
+$ fallow dead-code --fail-on-issues --fail-on-parse-error
+loaded config: .fallowrc.jsonc
+   0.134723926s  WARN invalid entry pattern 'application/json}': error parsing glob 'application/json}': unopened alternate group; missing '{' (maybe escape '}' with '[}]'?)
+  818 entry points detected (764 package.json, 36 plugin, 17 manual entry, 1 default index)
+
+✓ No issues found (0.23s)
+# exit: 0

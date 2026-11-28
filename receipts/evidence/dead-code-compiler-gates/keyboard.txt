@@ -1,0 +1,4 @@
+$ node "$KEYBOARD_PROBE"
+390px: Tab starts at Core and reaches the compact switcher; Enter selects Daydream; no uncaught page errors.
+1200px: Tab starts at Core and reaches the compact switcher; Enter selects Daydream; no uncaught page errors.
+# exit: 0

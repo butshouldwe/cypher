@@ -5,7 +5,8 @@
     "build": "turbo build",
     "dev": "turbo dev",
     "test": "turbo test",
-    "lint": "node scripts/lint-changed.mjs && turbo lint",
+    "lint": "node scripts/lint-changed.mjs && turbo lint && pnpm lint:compiler && pnpm deadcode",
+    "lint:compiler": "eslint --config eslint.config.mjs --max-warnings 0 packages/cypher/src",
     "lint:all": "turbo lint && pnpm -r --no-bail --if-present lint:all",
     "prepare": "effect-tsgo patch --oxlint",
     "typecheck": "turbo typecheck",
@@ -13,12 +14,16 @@
     "format:check": "oxfmt --check",
     "publish:check": "turbo publish:check",
     "visual:check": "node apps/docs/visual/cli.mjs",
-    "deadcode": "fallow",
-    "knip": "knip"
+    "deadcode": "node scripts/check-cypher-entry-roots.mjs && fallow dead-code --config .fallowrc.jsonc --fail-on-issues --fail-on-parse-error"
   },
   "devDependencies": {
+    "@babel/core": "8.1.3",
+    "@babel/eslint-parser": "8.1.2",
     "@butshouldwe/oxlint-config": "0.3.0",
     "@effect/tsgo": "0.70.0",
+    "eslint": "10.15.0",
+    "eslint-plugin-react-hooks": "7.1.1",
+    "fallow": "3.49.0",
     "oxfmt": "0.61.0",
     "oxlint": "1.94.0",
     "oxlint-tsgolint": "7.0.2007",

@@ -1,0 +1,5 @@
+$ python3 "$DIST_PROBE" "$OLD_DIST"
+684 published artifact paths outside source maps are unchanged; npm exports unchanged.
+Only diagrams/index.d.ts differs: four import clauses drop unused types; its export clause is byte-identical.
+The Stretch Carousel, Carousel variants and Masonry shims have no emitted artifact.
+# exit: 0

@@ -44,6 +44,7 @@ export function DataTable<Row>({
   const slots = table({ striped });
   const [globalFilter, setGlobalFilter] = useState('');
 
+  // eslint-disable-next-line react-hooks/incompatible-library -- The table instance is mutable; replacing or memoizing it changes sorting and filter behavior.
   const tanstack = useReactTable({
     data,
     columns,

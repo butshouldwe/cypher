@@ -12,8 +12,6 @@
   },
   "devDependencies": {
     "@butshouldwe/cypher": "workspace:*",
-    "@fontsource-variable/literata": "^5.3.0",
-    "@fontsource-variable/red-hat-mono": "^5.3.0",
     "@github-ui/storybook-addon-performance-panel": "1.3.2",
     "@storybook/addon-a11y": "11.0.0-rc.0",
     "@storybook/addon-docs": "11.0.0-rc.0",
@@ -29,7 +27,6 @@
     "react-dom": "^19.2.8",
     "remark-gfm": "^4.0.1",
     "storybook": "11.0.0-rc.0",
-    "tailwindcss": "^4.3.3",
     "typescript": "7.0.2",
     "typescript-docgen": "npm:typescript@6.0.3",
     "vite": "^8.0.16",

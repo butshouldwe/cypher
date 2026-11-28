@@ -1,5 +1,6 @@
 import {
   useCallback,
+  useLayoutEffect,
   useRef,
   useState,
   type ComponentPropsWithoutRef,
@@ -75,7 +76,9 @@ export function Compare({
   const draggingRef = useRef(false);
   const pointerRef = useRef<number | null>(null);
   const changeRef = useRef(onValueChange);
-  changeRef.current = onValueChange;
+  useLayoutEffect(() => {
+    changeRef.current = onValueChange;
+  }, [onValueChange]);
 
   const commit = useCallback((next: number) => {
     const clamped = clamp(Math.round(next));

@@ -2,6 +2,7 @@
 import {
   useCallback,
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
   type ComponentPropsWithoutRef,
@@ -54,7 +55,9 @@ export function ScratchToReveal({
   const strokesRef = useRef(0);
   const didRevealRef = useRef(false);
   const revealRef = useRef(onReveal);
-  revealRef.current = onReveal;
+  useLayoutEffect(() => {
+    revealRef.current = onReveal;
+  }, [onReveal]);
 
   const reveal = useCallback(() => {
     if (didRevealRef.current) return;
@@ -71,6 +74,7 @@ export function ScratchToReveal({
       matchMedia('(prefers-reduced-motion: reduce)').matches
     ) {
       didRevealRef.current = true;
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- Skip the foil immediately when reduced motion is requested.
       setRevealed(true);
       return;
     }

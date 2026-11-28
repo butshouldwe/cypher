@@ -36,7 +36,6 @@ const intentionalInternalModules = [
   'components/idle/theatres/use-theatre-canvas.ts',
   // Legacy subpath shims; their canonical media modules are public instead.
   'components/stretch/carousel.tsx',
-  'components/stretch/carousel.variants.ts',
   'components/stretch/masonry.tsx',
   // Observer options are private to the teaching components.
   'components/teaching/observer-margins.ts',

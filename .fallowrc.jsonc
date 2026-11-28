@@ -1,0 +1,78 @@
+{
+  // These tools are invoked by CI, config loading or the standalone visual harness.
+  "supportEntry": [
+    "apps/docs/scripts/verify-storybook.mjs",
+    "apps/docs/visual/core.check.mjs",
+    "apps/docs/visual/run.mjs",
+    "eslint.config.mjs",
+    "packages/argus-base/oxlint.config.ts",
+    "packages/cypher/oxlint.config.ts",
+    "packages/cypher/scripts/emit-dashboard-themes.mjs",
+    "packages/cypher/scripts/emit-design-md.mjs",
+    "packages/cypher/scripts/emit-editor-themes.mjs",
+    "packages/cypher/scripts/emit-hermes-skins.mjs",
+    "scripts/check-undeclared-imports.mjs",
+    "scripts/oxlint-library.mts",
+  ],
+  "entry": [
+    // Build roots from packages/cypher/tsdown.config.ts, not the source wildcard.
+    "packages/cypher/src/index.ts",
+    "packages/cypher/src/entries/ai.ts",
+    "packages/cypher/src/entries/brand.ts",
+    "packages/cypher/src/entries/charts.ts",
+    "packages/cypher/src/entries/diagrams.ts",
+    "packages/cypher/src/entries/experimental.ts",
+    "packages/cypher/src/entries/expressive.ts",
+    "packages/cypher/src/entries/idle.ts",
+    "packages/cypher/src/entries/layout.ts",
+    "packages/cypher/src/entries/media.ts",
+    "packages/cypher/src/entries/providers.ts",
+    "packages/cypher/src/entries/reading.ts",
+    "packages/cypher/src/entries/stretch.ts",
+    "packages/cypher/src/entries/teaching.ts",
+    "packages/cypher/src/entries/text.ts",
+    "packages/cypher/src/entries/theme.ts",
+    "packages/cypher/src/entries/tokens.ts",
+    "packages/cypher/src/entries/ui.ts",
+    // Generated editor themes are distributed as standalone stylesheets.
+    "packages/cypher/themes/webui/*.css",
+  ],
+  // Check inferred entries too, but keep the library's external re-export surface.
+  "minimumVersion": "3.49.0",
+  "workspaces": { "settings": { "packages/cypher": { "includeEntryExports": true } } },
+  "publicPackages": ["@butshouldwe/cypher"],
+  "ignoreDependencies": [
+    "@arethetypeswrong/cli", // Resolved by the shared publish-check script.
+    "@butshouldwe/cypher", // Storybook's source imports and its workspace build dependency.
+    "@tailwindcss/postcss", // Loaded by PostCSS config, not a JS import.
+    "typescript-docgen", // Storybook resolves the TypeScript alias by name.
+  ],
+  // Preserve measured ceilings for existing orchestration paths without
+  // relaxing repository defaults. Health is advisory, not part of deadcode.
+  "health": {
+    "thresholdOverrides": [
+      {
+        "files": ["apps/docs/visual/run.mjs"],
+        "functions": ["compareRevisions"],
+        "maxCyclomatic": 24,
+        "maxCognitive": 33,
+        "maxCrap": 601,
+        "reason": "The comparison owns both revision lifecycles and the report on failure.",
+      },
+      {
+        "files": ["scripts/lint-changed.mjs"],
+        "functions": ["collect"],
+        "maxCognitive": 18,
+        "maxCrap": 343,
+        "reason": "The collector validates Oxlint output before comparing diagnostics.",
+      },
+      {
+        "files": ["scripts/lint-changed.mjs"],
+        "functions": ["main"],
+        "maxCognitive": 18,
+        "maxCrap": 183,
+        "reason": "The delta check owns snapshot cleanup and inherited diagnostic matching.",
+      },
+    ],
+  },
+}

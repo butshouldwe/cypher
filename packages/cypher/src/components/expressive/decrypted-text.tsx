@@ -74,6 +74,7 @@ export function DecryptedText({
 
   useEffect(() => {
     if (trigger === 'mount') {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- Start the mount-triggered first frame without delaying the animation by another tick.
       run();
       return () => clearTimeout(frame.current);
     }
@@ -103,7 +104,7 @@ export function DecryptedText({
     setDisplay(text);
     setDone(true);
     return () => clearTimeout(frame.current);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // oxlint-disable-next-line react-hooks/exhaustive-deps
   }, [text, trigger]);
 
   return (

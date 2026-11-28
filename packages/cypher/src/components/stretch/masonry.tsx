@@ -5,4 +5,4 @@
  * surface (columnWidth, gap) is unchanged; stretch.test.tsx exercises it
  * through this path.
  */
-export { Masonry, type MasonryProps } from '../media/masonry';
+export { Masonry } from '../media/masonry';

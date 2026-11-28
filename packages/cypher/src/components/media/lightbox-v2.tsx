@@ -1,6 +1,6 @@
 import * as Argus from '@butshouldwe/argus';
 import type { ArgusItem, FilmstripSide } from '@butshouldwe/argus';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { cn } from '@/lib/cn';
 import { useTextMetrics } from '@/text/use-text-metrics';
 import { lightboxV2 } from './lightbox-v2.variants';
@@ -99,7 +99,9 @@ export const LightboxV2 = ({
   const activeId = controlled ? open : internalId;
 
   const changeRef = useRef(onOpenChange);
-  changeRef.current = onOpenChange;
+  useLayoutEffect(() => {
+    changeRef.current = onOpenChange;
+  }, [onOpenChange]);
 
   const setActive = useCallback(
     (id: string | null) => {

@@ -1,0 +1,6 @@
+$ python3 -c 'import json; from pathlib import Path; expected={("apps/docs/visual/run.mjs","compareRevisions"),("scripts/lint-changed.mjs","collect"),("scripts/lint-changed.mjs","main")}; reports=[json.loads(Path(p).read_text())["findings"] for p in ("fallow-health.json","fallow-health-head.json")]; old,new=({(i["path"],i["name"]) for i in r} for r in reports); assert old-new==expected and not new-old; print("Advisory findings:", *(len(r) for r in reports)); print(*sorted(expected),sep="\n")'
+Advisory findings: 82 79
+('apps/docs/visual/run.mjs', 'compareRevisions')
+('scripts/lint-changed.mjs', 'collect')
+('scripts/lint-changed.mjs', 'main')
+# exit: 0

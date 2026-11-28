@@ -1,0 +1,8 @@
+$ pnpm install --frozen-lockfile
+[WARN] Failed to replace env in config: ${GITHUB_TOKEN}
+[WARN] Failed to replace env in config: ${GITHUB_TOKEN} in .npmrc key "_authToken"
+Scope: all 9 workspace projects
+✓ Lockfile passes supply-chain policies (verified 4m ago)
+Lockfile is up to date, resolution step is skipped
+Done in 35ms using pnpm v12.6.0
+# exit: 0

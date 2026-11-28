@@ -15,7 +15,7 @@ export const Text = forwardRef<HTMLElement, TextProps>(
   ({ as: Tag = 'p', variant, tone, className, ...props }, ref) => {
     return (
       <Tag
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any -- polymorphic ref
+        // oxlint-disable-next-line @typescript-eslint/no-explicit-any -- polymorphic ref
         ref={ref as any}
         className={cn(text({ variant, tone }), className)}
         {...props}

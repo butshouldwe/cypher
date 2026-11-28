@@ -12,7 +12,7 @@ import {
   type FilmstripSide,
 } from '@butshouldwe/argus-base';
 
-export interface GalleryProps {
+interface GalleryProps {
   items: readonly ArgusBaseItem[];
   /** Reference palette — stamped on the wall root as `data-palette`, same custom-property scope
    * the Storybook toolbar decorator uses on `document.documentElement`. Lets a story force a

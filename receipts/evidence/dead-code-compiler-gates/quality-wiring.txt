@@ -1,0 +1,8 @@
+$ set -e; git grep -A2 -n -F "run: pnpm lint" -- .github/workflows/quality.yml; node -e 'const {scripts}=require("./package.json"); for(const k of ["lint","lint:compiler","deadcode"]) console.log(`${k}: ${scripts[k]}`)'
+.github/workflows/quality.yml:39:      - run: pnpm lint
+.github/workflows/quality.yml-40-        env:
+.github/workflows/quality.yml-41-          LINT_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+lint: node scripts/lint-changed.mjs && turbo lint && pnpm lint:compiler && pnpm deadcode
+lint:compiler: eslint --config eslint.config.mjs --max-warnings 0 packages/cypher/src
+deadcode: fallow dead-code --fail-on-issues --fail-on-parse-error
+# exit: 0

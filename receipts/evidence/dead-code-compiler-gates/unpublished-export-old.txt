@@ -1,0 +1,11 @@
+$ set -o pipefail; pnpm deadcode 2>&1 | python3 -c 'import os,sys; print(sys.stdin.read().replace(os.getcwd()+"/", ""), end="")'
+[WARN] Failed to replace env in config: ${GITHUB_TOKEN}
+[WARN] Failed to replace env in config: ${GITHUB_TOKEN} in .npmrc key "_authToken"
+$ fallow dead-code --fail-on-issues --fail-on-parse-error
+loaded config: .fallowrc.jsonc
+   0.258070816s  WARN invalid entry pattern 'application/json}': error parsing glob 'application/json}': unopened alternate group; missing '{' (maybe escape '}' with '[}]'?)
+   0.271056668s  WARN Graph cache decoded but not reused: resolver, entry points, or plugins changed
+  817 entry points detected (763 package.json, 36 plugin, 17 manual entry, 1 default index)
+
+✓ No issues found (0.45s)
+# exit: 0
