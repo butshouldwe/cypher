@@ -1,291 +1,291 @@
-$ node --test --test-reporter=tap --test-name-pattern=\^density-scaled\  packages/cypher/scripts/check-theme-tokens.test.mjs
+$ node --test --test-reporter=tap --test-name-pattern='^density-scaled ' packages/cypher/scripts/check-theme-tokens.test.mjs
 TAP version 13
 # Subtest: density-scaled zero needs a length unit even when used in a shadow
 ok 1 - density-scaled zero needs a length unit even when used in a shadow
   ---
-  duration_ms: 182.874087
+  duration_ms: 186.53468
   type: 'test'
   ...
 # Subtest: density-scaled space.stackTight accepts 0px
 ok 2 - density-scaled space.stackTight accepts 0px
   ---
-  duration_ms: 183.111615
+  duration_ms: 206.355005
   type: 'test'
   ...
 # Subtest: density-scaled space.stackTight accepts 1.5rem
 ok 3 - density-scaled space.stackTight accepts 1.5rem
   ---
-  duration_ms: 403.033198
+  duration_ms: 210.776622
   type: 'test'
   ...
 # Subtest: density-scaled space.stackTight accepts .25em
 ok 4 - density-scaled space.stackTight accepts .25em
   ---
-  duration_ms: 199.543007
+  duration_ms: 181.814663
   type: 'test'
   ...
 # Subtest: density-scaled space.stackTight rejects 0
 ok 5 - density-scaled space.stackTight rejects 0
   ---
-  duration_ms: 236.79096
+  duration_ms: 187.125394
   type: 'test'
   ...
 # Subtest: density-scaled space.stackTight rejects 12
 ok 6 - density-scaled space.stackTight rejects 12
   ---
-  duration_ms: 181.659751
+  duration_ms: 184.552498
   type: 'test'
   ...
 # Subtest: density-scaled space.stackTight rejects -1px
 ok 7 - density-scaled space.stackTight rejects -1px
   ---
-  duration_ms: 260.799182
+  duration_ms: 192.160085
   type: 'test'
   ...
 # Subtest: density-scaled space.stackTight rejects 7vw
 ok 8 - density-scaled space.stackTight rejects 7vw
   ---
-  duration_ms: 188.229113
+  duration_ms: 187.533242
   type: 'test'
   ...
 # Subtest: density-scaled space.stackTight rejects calc(1px)
 ok 9 - density-scaled space.stackTight rejects calc(1px)
   ---
-  duration_ms: 250.030191
+  duration_ms: 214.027274
   type: 'test'
   ...
 # Subtest: density-scaled space.stackTight rejects clamp(1rem, 7vw, 4em)
 ok 10 - density-scaled space.stackTight rejects clamp(1rem, 7vw, 4em)
   ---
-  duration_ms: 299.746885
+  duration_ms: 187.23524
   type: 'test'
   ...
 # Subtest: density-scaled space.stack accepts 0px
 ok 11 - density-scaled space.stack accepts 0px
   ---
-  duration_ms: 186.671168
+  duration_ms: 191.021169
   type: 'test'
   ...
 # Subtest: density-scaled space.stack accepts 1.5rem
 ok 12 - density-scaled space.stack accepts 1.5rem
   ---
-  duration_ms: 185.800829
+  duration_ms: 200.570582
   type: 'test'
   ...
 # Subtest: density-scaled space.stack accepts .25em
 ok 13 - density-scaled space.stack accepts .25em
   ---
-  duration_ms: 199.657112
+  duration_ms: 212.17708
   type: 'test'
   ...
 # Subtest: density-scaled space.stack rejects 0
 ok 14 - density-scaled space.stack rejects 0
   ---
-  duration_ms: 182.946964
+  duration_ms: 171.908097
   type: 'test'
   ...
 # Subtest: density-scaled space.stack rejects 12
 ok 15 - density-scaled space.stack rejects 12
   ---
-  duration_ms: 262.126941
+  duration_ms: 186.111975
   type: 'test'
   ...
 # Subtest: density-scaled space.stack rejects -1px
 ok 16 - density-scaled space.stack rejects -1px
   ---
-  duration_ms: 186.921649
+  duration_ms: 203.860858
   type: 'test'
   ...
 # Subtest: density-scaled space.stack rejects 7vw
 ok 17 - density-scaled space.stack rejects 7vw
   ---
-  duration_ms: 178.591983
+  duration_ms: 223.704557
   type: 'test'
   ...
 # Subtest: density-scaled space.stack rejects calc(1px)
 ok 18 - density-scaled space.stack rejects calc(1px)
   ---
-  duration_ms: 272.363498
+  duration_ms: 222.231262
   type: 'test'
   ...
 # Subtest: density-scaled space.stack rejects clamp(1rem, 7vw, 4em)
 ok 19 - density-scaled space.stack rejects clamp(1rem, 7vw, 4em)
   ---
-  duration_ms: 286.268583
+  duration_ms: 224.153963
   type: 'test'
   ...
 # Subtest: density-scaled space.stackLoose accepts 0px
 ok 20 - density-scaled space.stackLoose accepts 0px
   ---
-  duration_ms: 193.271718
+  duration_ms: 194.926173
   type: 'test'
   ...
 # Subtest: density-scaled space.stackLoose accepts 1.5rem
 ok 21 - density-scaled space.stackLoose accepts 1.5rem
   ---
-  duration_ms: 201.820666
+  duration_ms: 194.222969
   type: 'test'
   ...
 # Subtest: density-scaled space.stackLoose accepts .25em
 ok 22 - density-scaled space.stackLoose accepts .25em
   ---
-  duration_ms: 231.067533
+  duration_ms: 224.166809
   type: 'test'
   ...
 # Subtest: density-scaled space.stackLoose rejects 0
 ok 23 - density-scaled space.stackLoose rejects 0
   ---
-  duration_ms: 225.037557
+  duration_ms: 290.866032
   type: 'test'
   ...
 # Subtest: density-scaled space.stackLoose rejects 12
 ok 24 - density-scaled space.stackLoose rejects 12
   ---
-  duration_ms: 282.149948
+  duration_ms: 225.102079
   type: 'test'
   ...
 # Subtest: density-scaled space.stackLoose rejects -1px
 ok 25 - density-scaled space.stackLoose rejects -1px
   ---
-  duration_ms: 232.694356
+  duration_ms: 224.230736
   type: 'test'
   ...
 # Subtest: density-scaled space.stackLoose rejects 7vw
 ok 26 - density-scaled space.stackLoose rejects 7vw
   ---
-  duration_ms: 361.419864
+  duration_ms: 210.280629
   type: 'test'
   ...
 # Subtest: density-scaled space.stackLoose rejects calc(1px)
 ok 27 - density-scaled space.stackLoose rejects calc(1px)
   ---
-  duration_ms: 501.785181
+  duration_ms: 209.621476
   type: 'test'
   ...
 # Subtest: density-scaled space.stackLoose rejects clamp(1rem, 7vw, 4em)
 ok 28 - density-scaled space.stackLoose rejects clamp(1rem, 7vw, 4em)
   ---
-  duration_ms: 281.148473
+  duration_ms: 175.153297
   type: 'test'
   ...
 # Subtest: density-scaled space.sectionBlock accepts 0px
 ok 29 - density-scaled space.sectionBlock accepts 0px
   ---
-  duration_ms: 191.514389
+  duration_ms: 189.319306
   type: 'test'
   ...
 # Subtest: density-scaled space.sectionBlock accepts 1.5rem
 ok 30 - density-scaled space.sectionBlock accepts 1.5rem
   ---
-  duration_ms: 188.231978
+  duration_ms: 191.949588
   type: 'test'
   ...
 # Subtest: density-scaled space.sectionBlock accepts .25em
 ok 31 - density-scaled space.sectionBlock accepts .25em
   ---
-  duration_ms: 351.138643
+  duration_ms: 194.013103
   type: 'test'
   ...
 # Subtest: density-scaled space.sectionBlock accepts clamp(1rem, 7vw, 4em)
 ok 32 - density-scaled space.sectionBlock accepts clamp(1rem, 7vw, 4em)
   ---
-  duration_ms: 187.506772
+  duration_ms: 222.028129
   type: 'test'
   ...
 # Subtest: density-scaled space.sectionBlock rejects 0
 ok 33 - density-scaled space.sectionBlock rejects 0
   ---
-  duration_ms: 192.406067
+  duration_ms: 212.713589
   type: 'test'
   ...
 # Subtest: density-scaled space.sectionBlock rejects 12
 ok 34 - density-scaled space.sectionBlock rejects 12
   ---
-  duration_ms: 428.86868
+  duration_ms: 180.927311
   type: 'test'
   ...
 # Subtest: density-scaled space.sectionBlock rejects -1px
 ok 35 - density-scaled space.sectionBlock rejects -1px
   ---
-  duration_ms: 186.308604
+  duration_ms: 204.905265
   type: 'test'
   ...
 # Subtest: density-scaled space.sectionBlock rejects 7vw
 ok 36 - density-scaled space.sectionBlock rejects 7vw
   ---
-  duration_ms: 329.515864
+  duration_ms: 193.717607
   type: 'test'
   ...
 # Subtest: density-scaled space.sectionBlock rejects calc(1px)
 ok 37 - density-scaled space.sectionBlock rejects calc(1px)
   ---
-  duration_ms: 552.550911
+  duration_ms: 207.850212
   type: 'test'
   ...
 # Subtest: density-scaled space.sectionBlock rejects clamp(0, 7vw, 88px)
 ok 38 - density-scaled space.sectionBlock rejects clamp(0, 7vw, 88px)
   ---
-  duration_ms: 334.322025
+  duration_ms: 200.336562
   type: 'test'
   ...
 # Subtest: density-scaled space.sectionBlock rejects clamp(48px, 7, 88px)
 ok 39 - density-scaled space.sectionBlock rejects clamp(48px, 7, 88px)
   ---
-  duration_ms: 418.646861
+  duration_ms: 224.535021
   type: 'test'
   ...
 # Subtest: density-scaled space.sectionBlock rejects clamp(48px, 7vw, 0)
 ok 40 - density-scaled space.sectionBlock rejects clamp(48px, 7vw, 0)
   ---
-  duration_ms: 236.194968
+  duration_ms: 221.489616
   type: 'test'
   ...
 # Subtest: density-scaled space.sectionBlock rejects clamp(48px, 7vw)
 ok 41 - density-scaled space.sectionBlock rejects clamp(48px, 7vw)
   ---
-  duration_ms: 244.24184
+  duration_ms: 202.32181
   type: 'test'
   ...
 # Subtest: density-scaled space.sectionBlock rejects clamp(48px, 7vw, 88px, 90px)
 ok 42 - density-scaled space.sectionBlock rejects clamp(48px, 7vw, 88px, 90px)
   ---
-  duration_ms: 268.409283
+  duration_ms: 210.091952
   type: 'test'
   ...
 # Subtest: density-scaled space.sectionBlock rejects clamp(-48px, 7vw, 88px)
 ok 43 - density-scaled space.sectionBlock rejects clamp(-48px, 7vw, 88px)
   ---
-  duration_ms: 287.7378
+  duration_ms: 203.340769
   type: 'test'
   ...
 # Subtest: density-scaled space.sectionBlock rejects clamp(48px, -7vw, 88px)
 ok 44 - density-scaled space.sectionBlock rejects clamp(48px, -7vw, 88px)
   ---
-  duration_ms: 943.87623
+  duration_ms: 184.76592
   type: 'test'
   ...
 # Subtest: density-scaled space.sectionBlock rejects clamp(48px, 7vw, -88px)
 ok 45 - density-scaled space.sectionBlock rejects clamp(48px, 7vw, -88px)
   ---
-  duration_ms: 219.878682
+  duration_ms: 232.028192
   type: 'test'
   ...
 # Subtest: density-scaled space.sectionBlock rejects clamp(48px, 7px, 88px)
 ok 46 - density-scaled space.sectionBlock rejects clamp(48px, 7px, 88px)
   ---
-  duration_ms: 215.850838
+  duration_ms: 208.17887
   type: 'test'
   ...
 # Subtest: density-scaled space.sectionBlock rejects clamp(48px, 7vw, 88px
 ok 47 - density-scaled space.sectionBlock rejects clamp(48px, 7vw, 88px
   ---
-  duration_ms: 282.915358
+  duration_ms: 183.062491
   type: 'test'
   ...
 # Subtest: density-scaled space.sectionBlock rejects min(48px, 88px)
 ok 48 - density-scaled space.sectionBlock rejects min(48px, 88px)
   ---
-  duration_ms: 217.928299
+  duration_ms: 184.529365
   type: 'test'
   ...
 1..48
@@ -296,4 +296,5 @@ ok 48 - density-scaled space.sectionBlock rejects min(48px, 88px)
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 13329.808387
+# duration_ms 9916.610953
+# exit: 0
