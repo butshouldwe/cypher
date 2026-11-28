@@ -32,6 +32,7 @@ const firstField = '| `$schema` | Required | schema link | 24 |';
 const requiredRow = '| mandatory | Required | string | 24 | Required field. |';
 const optionalRow = '| `extra` | Optional | string | 0 | Optional field. |';
 const outsidePipeRule = '`|` outside the Fields table; write it inside inline code';
+const outsideTableRule = 'table row outside the Fields table';
 
 const schemaControls = [
   ['one-pipe final row', '`mandatory` | Required', 'invalid or repeated contract row', 'end'],
@@ -62,7 +63,7 @@ const schemaControls = [
     | \`mandatory\` | Required | string | 24 | Required field. |
 
 See the contract note.[^x]`,
-    outsidePipeRule,
+    outsideTableRule,
     'outside',
   ],
   [
@@ -85,10 +86,35 @@ See the contract note.[^x]`,
     outsidePipeRule,
     'paragraph',
   ],
-  ['schema pipes: fenced code is not inline code', '```text\na|b\n```', outsidePipeRule, 'outside'],
+  [
+    'schema pipes: fenced code is not inline code',
+    '```text\na|b\n```',
+    outsidePipeRule,
+    'outside',
+    1,
+  ],
+  ['single-column table after Fields', 'Key path\n:---:\n`mandatory`', outsideTableRule, 'outside'],
+  [
+    'single-column table with an inline-code pipe in its header',
+    '`a\\|b`\n:---:\n`mandatory`',
+    outsideTableRule,
+    'outside',
+  ],
+  [
+    'single-column table inside a footnote',
+    '[^x]: Key path\n    :---:\n    `mandatory`\n\nSee the contract note.[^x]',
+    outsideTableRule,
+    'outside',
+  ],
+  [
+    'single-column table inside a list item',
+    '- Key path\n  :---:\n  `mandatory`',
+    outsideTableRule,
+    'outside',
+  ],
 ];
 
-for (const [label, fixture, rule, outside] of schemaControls) {
+for (const [label, fixture, rule, outside, rowIndex = 0] of schemaControls) {
   void test(label, () => {
     const root = mkdtempSync(join(tmpdir(), 'cypher-theme-check-'));
     try {
@@ -98,7 +124,7 @@ for (const [label, fixture, rule, outside] of schemaControls) {
       const mutant = outside
         ? `${schema.trimEnd()}${outside === 'end' ? '\n' : outside === 'outside' ? '\n\n## After Fields\n\n' : '\n\n'}${fixture}\n`
         : schema.replace(firstField, `${fixture}\n${firstField}`);
-      const row = fixture.split('\n').find((line) => line.includes('|'));
+      const row = fixture.split('\n')[rowIndex];
       const rowLine = mutant.split('\n').indexOf(row) + 1;
       assert.ok(rowLine > 0);
       writeFileSync(file, mutant);

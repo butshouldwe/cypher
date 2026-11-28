@@ -56,8 +56,14 @@ function fieldsSection(file, children) {
 function checkOutsideTable(tree, table, text, rowError) {
   const allowed = [];
   function collect(node) {
-    if (node === table || node.type === 'inlineCode') allowed.push(node.position);
-    else for (const child of node.children ?? []) collect(child);
+    if (node === table || node.type === 'inlineCode') {
+      allowed.push(node.position);
+      return;
+    }
+    // An aligned single-column GFM table need not contain a pipe.
+    if (node.type === 'table')
+      throw rowError(node.position.start.line, 'table row outside the Fields table');
+    for (const child of node.children ?? []) collect(child);
   }
   collect(tree);
 

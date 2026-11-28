@@ -1,4 +1,4 @@
-$ node --test --test-reporter=tap --test-name-pattern='footnote|schema pipes|piped paragraph|row outside|indented' packages/cypher/scripts/check-theme-tokens.test.mjs
+$ node --test --test-reporter=tap --test-name-pattern='footnote|schema pipes|piped paragraph|row outside|indented|single-column table' packages/cypher/scripts/check-theme-tokens.test.mjs
 TAP version 13
 # red (exit 1): schema.md:272: `|` outside the Fields table; write it inside inline code: `mandatory` | Required
 # restored (exit 0): Checked 24 theme token files against schema.md
@@ -14,7 +14,7 @@ TAP version 13
 # restored (exit 0): Checked 24 theme token files against schema.md
 # red (exit 1): schema.md:274: `|` outside the Fields table; write it inside inline code: [^x]: | `mandatory` | Required | string | 24 | Required field. |
 # restored (exit 0): Checked 24 theme token files against schema.md
-# red (exit 1): schema.md:274: `|` outside the Fields table; write it inside inline code: [^x]: | Key path | Presence | Type | Observed | Meaning |
+# red (exit 1): schema.md:274: table row outside the Fields table: [^x]: | Key path | Presence | Type | Observed | Meaning |
 # restored (exit 0): Checked 24 theme token files against schema.md
 # red (exit 1): schema.md:274: `|` outside the Fields table; write it inside inline code: [^x]: | `extra` | Optional | string | 0 | Optional field. |
 # restored (exit 0): Checked 24 theme token files against schema.md
@@ -28,6 +28,14 @@ TAP version 13
 # restored (exit 0): Checked 24 theme token files against schema.md
 # red (exit 1): schema.md:275: `|` outside the Fields table; write it inside inline code: a|b
 # restored (exit 0): Checked 24 theme token files against schema.md
+# red (exit 1): schema.md:274: table row outside the Fields table: Key path
+# restored (exit 0): Checked 24 theme token files against schema.md
+# red (exit 1): schema.md:274: table row outside the Fields table: `a\\|b`
+# restored (exit 0): Checked 24 theme token files against schema.md
+# red (exit 1): schema.md:274: table row outside the Fields table: [^x]: Key path
+# restored (exit 0): Checked 24 theme token files against schema.md
+# red (exit 1): schema.md:274: table row outside the Fields table: - Key path
+# restored (exit 0): Checked 24 theme token files against schema.md
 # inline code (exit 0): Checked 24 theme token files against schema.md
 # restored (exit 0): Checked 24 theme token files against schema.md
 # LF, without BOM: red (exit 1), restored (exit 0): Checked 24 theme token files against schema.md
@@ -39,106 +47,130 @@ TAP version 13
 # Subtest: piped paragraph in Fields
 ok 1 - piped paragraph in Fields
   ---
-  duration_ms: 1088.99424
+  duration_ms: 643.363606
   type: 'test'
   ...
 # Subtest: indented row (" ") in the Fields table
 ok 2 - indented row (" ") in the Fields table
   ---
-  duration_ms: 899.382064
+  duration_ms: 697.797597
   type: 'test'
   ...
 # Subtest: indented row ("   ") in the Fields table
 ok 3 - indented row ("   ") in the Fields table
   ---
-  duration_ms: 999.748576
+  duration_ms: 717.369304
   type: 'test'
   ...
 # Subtest: indented code row ("    ") outside the Fields table
 ok 4 - indented code row ("    ") outside the Fields table
   ---
-  duration_ms: 2301.115631
+  duration_ms: 706.005881
   type: 'test'
   ...
 # Subtest: indented code row ("\\t") outside the Fields table
 ok 5 - indented code row ("\\t") outside the Fields table
   ---
-  duration_ms: 579.031732
+  duration_ms: 721.732589
   type: 'test'
   ...
 # Subtest: optional row outside the Fields table
 ok 6 - optional row outside the Fields table
   ---
-  duration_ms: 359.279347
+  duration_ms: 890.345222
   type: 'test'
   ...
 # Subtest: contract row in a footnote definition
 ok 7 - contract row in a footnote definition
   ---
-  duration_ms: 547.500276
+  duration_ms: 728.736125
   type: 'test'
   ...
 # Subtest: second table in a referenced footnote
 ok 8 - second table in a referenced footnote
   ---
-  duration_ms: 463.371114
+  duration_ms: 1001.842585
   type: 'test'
   ...
 # Subtest: schema pipes: setext heading in a footnote
 ok 9 - schema pipes: setext heading in a footnote
   ---
-  duration_ms: 613.663705
+  duration_ms: 788.166154
   type: 'test'
   ...
 # Subtest: schema pipes: ATX heading
 ok 10 - schema pipes: ATX heading
   ---
-  duration_ms: 611.668899
+  duration_ms: 724.874967
   type: 'test'
   ...
 # Subtest: schema pipes: top-level setext heading
 ok 11 - schema pipes: top-level setext heading
   ---
-  duration_ms: 1190.357204
+  duration_ms: 1029.266856
   type: 'test'
   ...
 # Subtest: schema pipes: link-reference title
 ok 12 - schema pipes: link-reference title
   ---
-  duration_ms: 714.764772
+  duration_ms: 1028.8329
   type: 'test'
   ...
 # Subtest: schema pipes: inline HTML attributes are rejected by design
 ok 13 - schema pipes: inline HTML attributes are rejected by design
   ---
-  duration_ms: 310.23459
+  duration_ms: 966.864094
   type: 'test'
   ...
 # Subtest: schema pipes: fenced code is not inline code
 ok 14 - schema pipes: fenced code is not inline code
   ---
-  duration_ms: 293.640727
+  duration_ms: 620.568714
+  type: 'test'
+  ...
+# Subtest: single-column table after Fields
+ok 15 - single-column table after Fields
+  ---
+  duration_ms: 414.478947
+  type: 'test'
+  ...
+# Subtest: single-column table with an inline-code pipe in its header
+ok 16 - single-column table with an inline-code pipe in its header
+  ---
+  duration_ms: 355.709243
+  type: 'test'
+  ...
+# Subtest: single-column table inside a footnote
+ok 17 - single-column table inside a footnote
+  ---
+  duration_ms: 337.500011
+  type: 'test'
+  ...
+# Subtest: single-column table inside a list item
+ok 18 - single-column table inside a list item
+  ---
+  duration_ms: 325.850308
   type: 'test'
   ...
 # Subtest: schema pipes: inline code in prose is accepted
-ok 15 - schema pipes: inline code in prose is accepted
+ok 19 - schema pipes: inline code in prose is accepted
   ---
-  duration_ms: 1880.863566
+  duration_ms: 350.368628
   type: 'test'
   ...
 # Subtest: schema pipes: source offsets and line numbers survive BOM and line ending variations
-ok 16 - schema pipes: source offsets and line numbers survive BOM and line ending variations
+ok 20 - schema pipes: source offsets and line numbers survive BOM and line ending variations
   ---
-  duration_ms: 4033.311257
+  duration_ms: 3081.824326
   type: 'test'
   ...
-1..16
-# tests 16
+1..20
+# tests 20
 # suites 0
-# pass 16
+# pass 20
 # fail 0
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 17008.735102
+# duration_ms 16270.702972
 # exit: 0
