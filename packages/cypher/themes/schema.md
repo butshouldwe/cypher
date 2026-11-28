@@ -9,9 +9,10 @@ snapshot, not a fixed theme count.
 
 The Fields table marks CSS-bearing strings as `CSS string`, `color`,
 `color with rgba`, `color or reference`, `CSS string with embedded references`, or
-`font family or reference`. The checker tokenizes and parses these as CSS
-component values, discards whitespace and comment nodes, and uses decoded
-function and identifier names. CSS function names are ASCII case-insensitive;
+`font family or reference`. Outside the composites described below, the
+checker parses these as CSS component values, discards whitespace and comment
+nodes, and uses decoded function and identifier names. Function names are
+ASCII case-insensitive in those fields;
 custom-property names are case-sensitive. It does not rewrite the input.
 Other strings are not CSS: the checker does not interpret CSS syntax in
 prose or metadata, but still rejects a backslash (`\`) or CSS comment
@@ -48,18 +49,46 @@ occurs in `color.line.grid` (24/24), `color.line.default` (19/24),
 Composite values may still contain `rgba()`; it occurs in `shadow.card`,
 `shadow.cardHover`, `shadow.overlay`, `shadow.popover`, `shadow.raised`,
 `shadow.rest` and `shadow.toast` (24/24 each) and `texture.image` (13/24).
-Whether to admit `rgb()`, `hsl()`/`hsla()`, or `oklch()` remains open for the
-J12 theme workshop. This contract does not accept them.
+This contract does not accept `rgb()`, `hsl()`/`hsla()`, or `oklch()`.
+Whether to admit them remains an open decision.
 
-Every shadow layer and `texture.image` gradient is checked in its CSS grammar,
-so directions, size/position keywords, lengths and gradient hints are not
-mistaken for colors. Color positions allow lowercase `#rrggbb`, CSS named
-colors (including `transparent` and `currentcolor`), `rgba()` (including
-comma-separated percentage alpha), and `color-mix()`.
-Quoted color names and misspellings are not colors. Embedded references are
-checked in place against their same-theme values and are not rewritten. The
-`shadow.color` channel list takes three comma-separated numbers or three
-comma-separated percentages, not a standalone color.
+### Composite values
+
+Shadow layers and `texture.image` use the closed grammar below, not the full
+CSS property grammars. They allow lowercase spellings only, with no escapes,
+comments, math functions, vendor keywords, or other unlisted syntax.
+
+- **Color:** lowercase `#rrggbb`, lowercase CSS Color 4 named colors,
+  `transparent`, `currentcolor`, comma-separated `rgba(r, g, b, a)`, or
+  `color-mix(in srgb, color, color)`. RGB channels are all numbers or all
+  percentages; alpha can be either. A mix can nest colors and give each color
+  an optional trailing weight from `0%` to `100%`. Both weights cannot be
+  zero. A quoted name is not a color.
+- **Shadow:** `none`, or a comma-separated list of layers. A layer has optional
+  leading `inset`, then two offsets, optional nonnegative blur and optional
+  spread, then one explicit color. There is no layer count limit.
+- **Texture image:** `none`, or a comma-separated list of `linear-gradient`,
+  `radial-gradient`, `repeating-linear-gradient` or `repeating-radial-gradient`
+  calls. A linear prelude is optional: use a `deg` angle or `to` with one side
+  or a horizontal and vertical side. A radial prelude is optional: use
+  `circle` with an optional nonnegative radius, `ellipse` with an optional
+  pair of nonnegative radii, or an implicit ellipse with that pair. These
+  forms may be followed by `at` and a position; `at` also works without a
+  shape or size. A position uses one or two coordinates: length-percentages
+  or `left`, `right`, `top`, `bottom`, `center` on compatible axes. Each
+  gradient has at least two color stops. A stop can have up to two trailing
+  length-percentages, and adjacent stops can have one length-percentage hint
+  between them.
+- **Numbers and lengths:** numbers must be finite. Lengths are zero or use
+  `px`, `rem`, or `em`. Length-percentages also allow `%`; only ellipse radii
+  may use `%` in the radial size. Angles use `deg`.
+
+Embedded `var(--cy-*)` references are checked in place against their same-theme
+values, without rewriting authored values. In a composite, a reference can
+supply a color, a length, channel components, or a shadow layer where those
+components fit the grammar. The `shadow.color` channel list itself takes
+three comma-separated numbers or three comma-separated percentages, not a
+standalone color.
 
 A **color or reference** also accepts a whole `var(--cy-*)` pointing at another
 CSS token emitted from a field in the same theme. The reference-capable color
@@ -81,9 +110,10 @@ A whole reference is a `var()` call with no other significant component.
 
 This single unindented GFM table is the machine-readable source for field
 paths, presence and types. `check:theme-tokens` parses it as a table and
-requires five well-formed cells per row. It rejects piped paragraphs,
-additional GFM tables, and raw HTML table tags outside the selected table
-rather than silently dropping displaced rows. Dot notation
+requires five well-formed cells per row. It rejects piped paragraphs and
+additional GFM tables rather than silently dropping displaced rows. Raw HTML
+is not allowed anywhere in this document, including in the Fields table.
+Use inline or fenced code for literal HTML examples. Dot notation
 names an object key; `[]` names an array element. A count for an array
 element or its properties counts elements, not files. All 24 themes use five
 chart series colors. Two themes have one web font and 22 have two. Of those

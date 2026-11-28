@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import { checkThemeTokens } from './check-theme-tokens.mjs';
 
-void test('generated theme contracts distinguish actual colors and table tags from lookalikes', async () => {
+void test('generated theme contracts distinguish supported colors and reject raw HTML', async () => {
   const seed = Number(process.env.THEME_PROP_SEED ?? 14741);
   const rounds = Number(process.env.THEME_PROP_CASES ?? 16);
   assert.ok(Number.isInteger(seed) && seed >= 0 && seed <= 0xffffffff);
@@ -30,7 +30,7 @@ void test('generated theme contracts distinguish actual colors and table tags fr
   const colors = ['red', 'transparent', 'currentcolor', '#123456', 'rgba(1, 2, 3, 50%)'];
   const layers = [
     (color, pad) => `inset 0 0 1px${pad}${color}, 0 0 2px red`,
-    (color, pad) => `0 0 2px red,${pad}${color} 0 0 1px`,
+    (color, pad) => `0 0 2px red,${pad}0 0 1px ${color}`,
     (color, pad) => `0 0 2px color-mix(in srgb, red 30%,${pad}${color})`,
   ];
   const images = [
@@ -50,7 +50,7 @@ void test('generated theme contracts distinguish actual colors and table tags fr
     /* eslint-disable no-await-in-loop -- The next case rewrites the same fixture only after verification. */
     for (let i = 0; i < rounds; i += 1) {
       const candidate = JSON.parse(source);
-      const pad = [' ', '\t', ' /* trivia */ ', '\n'][next(4)];
+      const pad = [' ', '\t', '  ', '\n'][next(4)];
       const layer = layers[i % layers.length];
       const image = images[i % images.length];
       const color = colors[next(colors.length)];
@@ -85,11 +85,7 @@ void test('generated theme contracts distinguish actual colors and table tags fr
       );
       await writeFile(tokens, source);
       await writeFile(schemaPath, text(raw));
-      await assert.rejects(
-        checkThemeTokens(root),
-        /raw HTML table markup outside the Fields table/,
-        `raw tag ${i}`,
-      );
+      await assert.rejects(checkThemeTokens(root), /raw HTML is not allowed/, `raw tag ${i}`);
     }
     /* eslint-enable no-await-in-loop */
   } finally {

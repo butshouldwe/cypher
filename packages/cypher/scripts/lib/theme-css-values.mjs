@@ -43,16 +43,11 @@ function readReference(node) {
   return name.startsWith('--cy-') && name.length > '--cy-'.length ? name : undefined;
 }
 
-function checkNodes(nodes, refs, composite) {
+function checkNodes(nodes, refs) {
   for (const node of nodes) {
     if (node.type === 'token') {
       if (!tokenTypes.has(node.value[0])) return `CSS token ${node.value[0]} is not allowed`;
       if (isToken(node, TokenType.Hash) && !lowercaseHex.test(node.value[1])) return hexRule;
-      const numeric = [TokenType.Number, TokenType.Percentage, TokenType.Dimension].includes(
-        node.value[0],
-      );
-      if (composite && numeric && !Number.isFinite(node.value[4].value))
-        return 'expected finite CSS numbers';
     } else if (node.type === 'function') {
       const name = functionName(node);
       if (!functions.has(name)) return `CSS function ${name}() is not allowed`;
@@ -61,7 +56,7 @@ function checkNodes(nodes, refs, composite) {
         if (!ref) return fallbackRule;
         refs.push(ref);
       } else {
-        const error = checkNodes(significant(node.value), refs, composite);
+        const error = checkNodes(significant(node.value), refs);
         if (error) return error;
       }
     } else {
@@ -76,24 +71,45 @@ function commaChannels(args, count, type) {
     args.length !== count * 2 - 1 ||
     !args.every((arg, i) =>
       i % 2 === 0
-        ? isToken(arg, type) && Number.isFinite(arg.value[4].value)
-        : isToken(arg, TokenType.Comma),
+        ? arg?.[0] === type && Number.isFinite(arg[4].value)
+        : arg?.[0] === TokenType.Comma,
     )
   )
     return undefined;
-  return args.filter((_, i) => i % 2 === 0).map(({ value }) => value[4].value);
+  return args.filter((_, i) => i % 2 === 0).map((arg) => arg[4].value);
 }
+
+// Composites also accept percentage alpha and homogeneous percentage RGB
+// channels. Standalone colors stay numeric so emitters can read them directly.
+export function readRgbaChannels(args, composite = false) {
+  const type =
+    composite && args[0]?.[0] === TokenType.Percentage ? TokenType.Percentage : TokenType.Number;
+  // Alpha can be a number regardless of the RGB channel type.
+  const rgb = commaChannels(args.slice(0, 5), 3, type);
+  const alpha = args[6];
+  if (
+    !rgb ||
+    args.length !== 7 ||
+    args[5]?.[0] !== TokenType.Comma ||
+    !(alpha?.[0] === TokenType.Number || (composite && alpha?.[0] === TokenType.Percentage)) ||
+    !Number.isFinite(alpha[4].value)
+  )
+    return undefined;
+  return [...rgb, alpha[4].value];
+}
+
+const onlyTokens = (nodes) => nodes.map((node) => (node.type === 'token' ? node.value : undefined));
 
 export function numericRgba([node, ...rest]) {
   if (rest.length || node?.type !== 'function' || functionName(node) !== 'rgba') return undefined;
   if (node.endToken[0] !== TokenType.CloseParen) return undefined;
-  return commaChannels(significant(node.value), 4, TokenType.Number);
+  return readRgbaChannels(onlyTokens(significant(node.value)));
 }
 
 export function isRgbTriplet(css) {
-  const nodes = parseComponents(css);
+  const tokens = onlyTokens(parseComponents(css));
   return Boolean(
-    commaChannels(nodes, 3, TokenType.Number) ?? commaChannels(nodes, 3, TokenType.Percentage),
+    commaChannels(tokens, 3, TokenType.Number) ?? commaChannels(tokens, 3, TokenType.Percentage),
   );
 }
 
@@ -106,18 +122,10 @@ export const cssTypes = new Set([
   'font family or reference',
 ]);
 
+const parseError = 'expected a non-empty CSS value without parse errors';
+
 // Resolve decoded references against the exact, case-sensitive same-theme token names.
-// A syntactically valid CSS value is never rewritten or used as output by this check.
-export function validateCss(type, css, path, { targets, fail }, composite = false) {
-  let malformed = false;
-  const options = { onParseError: () => (malformed = true) };
-  const nodes = parseComponents(css, options);
-  if (malformed || !nodes.length)
-    return fail(path, 'expected a non-empty CSS value without parse errors');
-  const refs = [];
-  const syntaxError = checkNodes(nodes, refs, composite);
-  if (syntaxError) return fail(path, syntaxError);
-  const whole = nodes.length === 1 && isVar(nodes[0]);
+function checkReferences(type, refs, whole, path, { targets, fail }) {
   const aliases = type === 'color or reference' || type === 'font family or reference';
   if (refs.length && !(whole ? aliases : type === 'CSS string with embedded references')) {
     return fail(path, 'var(--cy-*) is not allowed here');
@@ -132,11 +140,80 @@ export function validateCss(type, css, path, { targets, fail }, composite = fals
       valid = false;
     }
   }
+  return valid;
+}
+
+// Keep shared CSS diagnostics and reference policy without building a recursive
+// CSS component tree for the composites. The closed parser checks positions.
+export function validateCompositeSyntax(type, css, path, context) {
+  const { fail } = context;
+  let malformed = false;
+  const tokens = tokenize({ css }, { onParseError: () => (malformed = true) }).filter(
+    ([kind]) => ![TokenType.Whitespace, TokenType.EOF, TokenType.Comment].includes(kind),
+  );
+  if (malformed || !tokens.length) return fail(path, parseError);
+
+  const refs = [];
+  let depth = 0;
+  for (let i = 0; i < tokens.length; i += 1) {
+    const [kind, spelling, , , data] = tokens[i];
+    if (kind === TokenType.Function) {
+      const name = data.value.replace(/[A-Z]/g, (letter) => letter.toLowerCase());
+      if (!functions.has(name)) return fail(path, `CSS function ${name}() is not allowed`);
+      if (name === 'var') {
+        const argument = tokens[i + 1];
+        const close = tokens[i + 2];
+        if (!close && argument?.[0] === TokenType.Ident) return fail(path, parseError);
+        const ref = argument?.[0] === TokenType.Ident ? argument[4].value : '';
+        if (
+          !ref.startsWith('--cy-') ||
+          ref.length === '--cy-'.length ||
+          close?.[0] !== TokenType.CloseParen
+        )
+          return fail(path, fallbackRule);
+        refs.push(ref);
+        i += 2;
+      } else {
+        depth += 1;
+      }
+    } else if (kind === TokenType.CloseParen) {
+      depth -= 1;
+      if (depth < 0) return fail(path, parseError);
+    } else if ([TokenType.OpenParen, TokenType.OpenSquare, TokenType.OpenCurly].includes(kind)) {
+      return fail(path, 'CSS blocks are not allowed');
+    } else if (!tokenTypes.has(kind)) {
+      return fail(path, `CSS token ${kind} is not allowed`);
+    } else if (kind === TokenType.Hash && !lowercaseHex.test(spelling)) {
+      return fail(path, hexRule);
+    } else if (
+      [TokenType.Number, TokenType.Percentage, TokenType.Dimension].includes(kind) &&
+      !Number.isFinite(data.value)
+    ) {
+      return fail(path, 'expected finite CSS numbers');
+    }
+  }
+  if (depth) return fail(path, parseError);
+  return checkReferences(type, refs, tokens.length === 3 && refs.length === 1, path, context);
+}
+
+// A syntactically valid CSS value is never rewritten or used as output by this check.
+export function validateCss(type, css, path, context) {
+  const { fail } = context;
+  let malformed = false;
+  const options = { onParseError: () => (malformed = true) };
+  const nodes = parseComponents(css, options);
+  if (malformed || !nodes.length) return fail(path, parseError);
+  const refs = [];
+  const syntaxError = checkNodes(nodes, refs);
+  if (syntaxError) return fail(path, syntaxError);
+  const whole = nodes.length === 1 && isVar(nodes[0]);
+  const valid = checkReferences(type, refs, whole, path, context);
+  if (!valid) return valid;
   // Standalone hex is read verbatim by emitters, so trivia is not allowed here.
   if (nodes.length === 1 && isToken(nodes[0], TokenType.Hash) && nodes[0].value[1] === css)
     return true;
   if (type === 'color') return fail(path, hexRule);
   if (type === 'color with rgba' && !numericRgba(nodes)) return fail(path, `${hexRule} or rgba()`);
   if (type === 'color or reference' && !whole) return fail(path, `${hexRule} or var(--cy-*)`);
-  return valid;
+  return true;
 }

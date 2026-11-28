@@ -647,15 +647,9 @@ importers:
       '@vitejs/plugin-react':
         specifier: ^5.2.0
         version: 5.2.0(supports-color@7.2.0)(vite@8.2.0(@types/node@26.1.2)(esbuild@0.28.1)(jiti@2.7.0))
-      css-tree:
-        specifier: 3.2.1
-        version: 3.2.1
       jsdom:
         specifier: ^29.1.1
         version: 29.1.1
-      parse5:
-        specifier: 8.0.1
-        version: 8.0.1
       publint:
         specifier: 0.3.22
         version: 0.3.22
