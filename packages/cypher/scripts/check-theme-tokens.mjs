@@ -298,8 +298,7 @@ function validateString(type, value, path, context) {
         ? 'background-image'
         : undefined;
     const valid = validateCss(type, value, path, context, Boolean(property));
-    if (valid && property && !matchesComposite(property, value, context.targets))
-      fail(path, 'expected valid CSS color positions');
+    if (valid && property) context.composites.push({ property, value, path });
     if (valid && path === 'shadow.color' && !isRgbTriplet(value))
       fail(path, 'expected comma-separated RGB channels');
     return;
@@ -359,7 +358,18 @@ export async function checkThemeTokens(root) {
       fail('$', `expected valid JSON (${error.message})`);
       continue;
     }
-    validate(contract, theme, '', { id: dir.name, targets: referenceTargets(theme), fail });
+    const targets = referenceTargets(theme);
+    const composites = [];
+    const before = diagnostics.length;
+    validate(contract, theme, '', { id: dir.name, targets, fail, composites });
+    // Resolve references only after their source fields pass the contract.
+    // Otherwise the same bad token would also be reported at each consumer.
+    if (diagnostics.length === before) {
+      for (const { property, value, path } of composites) {
+        if (!matchesComposite(property, value, targets))
+          fail(path, 'expected valid CSS color positions');
+      }
+    }
   }
   if (!count) throw new Error(`${root}: no */tokens.json files found`);
   return { count, diagnostics };
