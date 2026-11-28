@@ -1,0 +1,1026 @@
+{
+  "$extensions": {
+    "com.butshouldwe.cypher": {
+      "legacyJson": {
+        "escapeNonAscii": true
+      }
+    }
+  },
+  "name": {
+    "$value": "Living Protocol — Cultivated Intelligence"
+  },
+  "tier": {
+    "$value": "experimental"
+  },
+  "physics": {
+    "$value": "systems are grown, not shipped — a night garden under glass, every route a choice, every choice leaving evidence"
+  },
+  "note": {
+    "$value": "Theme Frontier wave 1 (overnight 2026-07-12). Plate: vibe-checks batch-06/08-living-protocol-cultivated-intelligence.png. Green-black glasshouse dark; silver-sage ink; living-green accent with pollen gold and dew teal supports; glass-blob materials (large radii, inner highlights); thin elegant serif display. Nearest shipped neighbor is daydream (soft/organic); moved axes: palette (night garden vs pastel sky), typography (light serif display vs daydream's), component material (glass blobs + inner highlight vs paper), motion metaphor (unfurling growth vs float), diagram grammar (vine topology), interaction density (calm, leaves lift on hover), idle metaphor (spec: the garden keeps growing)."
+  },
+  "color": {
+    "surface": {
+      "canvas": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.0392, 0.051, 0.0353],
+          "hex": "#0a0d09"
+        }
+      },
+      "paper": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.0588, 0.0745, 0.051],
+          "hex": "#0f130d"
+        }
+      },
+      "paperRaised": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.0784, 0.102, 0.0667],
+          "hex": "#141a11"
+        }
+      },
+      "pressed": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.0275, 0.0353, 0.0235],
+          "hex": "#070906"
+        }
+      }
+    },
+    "ink": {
+      "default": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.8118, 0.8392, 0.7843],
+          "hex": "#cfd6c8"
+        }
+      },
+      "soft": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.698, 0.7373, 0.6627],
+          "hex": "#b2bca9"
+        }
+      },
+      "muted": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.5882, 0.6314, 0.549],
+          "hex": "#96a18c"
+        }
+      },
+      "faint": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.4824, 0.5333, 0.4471],
+          "hex": "#7b8872"
+        }
+      }
+    },
+    "line": {
+      "default": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.5608, 0.7961, 0.3569],
+          "alpha": 0.16,
+          "hex": "#8fcb5b"
+        }
+      },
+      "strong": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.5608, 0.7961, 0.3569],
+          "alpha": 0.5,
+          "hex": "#8fcb5b"
+        }
+      },
+      "grid": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.8118, 0.8392, 0.7843],
+          "alpha": 0.04,
+          "hex": "#cfd6c8"
+        }
+      }
+    },
+    "accent": {
+      "default": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.5608, 0.7961, 0.3569],
+          "hex": "#8fcb5b"
+        }
+      },
+      "deep": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.6627, 0.8667, 0.4588],
+          "hex": "#a9dd75"
+        }
+      },
+      "soft": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.5608, 0.7961, 0.3569],
+          "alpha": 0.14,
+          "hex": "#8fcb5b"
+        }
+      },
+      "on": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.0392, 0.051, 0.0353],
+          "hex": "#0a0d09"
+        }
+      }
+    },
+    "state": {
+      "flag": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.8784, 0.4157, 0.3333],
+          "hex": "#e06a55"
+        }
+      },
+      "affirm": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.5608, 0.7961, 0.3569],
+          "hex": "#8fcb5b"
+        }
+      }
+    },
+    "status": {
+      "accepted": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.5608, 0.7961, 0.3569],
+          "hex": "#8fcb5b"
+        }
+      },
+      "proposed": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.8471, 0.7804, 0.4157],
+          "hex": "#d8c76a"
+        }
+      },
+      "superseded": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.4588, 0.5059, 0.4235],
+          "hex": "#75816c"
+        }
+      },
+      "rejected": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.8784, 0.4157, 0.3333],
+          "hex": "#e06a55"
+        }
+      }
+    },
+    "code": {
+      "bg": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.0275, 0.0353, 0.0235],
+          "hex": "#070906"
+        }
+      },
+      "fg": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.8118, 0.8392, 0.7843],
+          "hex": "#cfd6c8"
+        }
+      },
+      "key": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.5608, 0.7961, 0.3569],
+          "hex": "#8fcb5b"
+        }
+      },
+      "string": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.8471, 0.7804, 0.4157],
+          "hex": "#d8c76a"
+        }
+      },
+      "comment": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.4588, 0.5059, 0.4235],
+          "hex": "#75816c"
+        }
+      },
+      "keyword": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.4353, 0.8392, 0.7216],
+          "hex": "#6fd6b8"
+        }
+      },
+      "symbol": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.8118, 0.8392, 0.7843],
+          "hex": "#cfd6c8"
+        }
+      },
+      "constant": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.8784, 0.4157, 0.3333],
+          "hex": "#e06a55"
+        }
+      },
+      "fn": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.6627, 0.8667, 0.4588],
+          "hex": "#a9dd75"
+        }
+      }
+    }
+  },
+  "typography": {
+    "families": {
+      "display": {
+        "$type": "fontFamily",
+        "$value": ["Literata", "Literata Fallback", "Georgia", "serif"],
+        "$extensions": {
+          "com.butshouldwe.cypher": {
+            "css": "'Literata', 'Literata Fallback', Georgia, serif"
+          }
+        }
+      },
+      "body": {
+        "$type": "fontFamily",
+        "$value": ["Literata", "Literata Fallback", "Georgia", "serif"],
+        "$extensions": {
+          "com.butshouldwe.cypher": {
+            "css": "'Literata', 'Literata Fallback', Georgia, serif"
+          }
+        }
+      },
+      "mono": {
+        "$type": "fontFamily",
+        "$value": ["Red Hat Mono", "RHM Fallback", "Courier New", "monospace"]
+      }
+    },
+    "webFonts": {
+      "0": {
+        "family": {
+          "$value": "Literata"
+        },
+        "styles": {
+          "0": {
+            "$value": "normal"
+          },
+          "1": {
+            "$value": "italic"
+          }
+        }
+      },
+      "1": {
+        "family": {
+          "$value": "Red Hat Mono"
+        },
+        "styles": {
+          "0": {
+            "$value": "normal"
+          }
+        }
+      }
+    },
+    "scale": {
+      "display": {
+        "size": {
+          "$value": "clamp(2.4rem, 12cqi, 6rem)",
+          "$extensions": {
+            "com.butshouldwe.cypher": {
+              "css": "clamp(2.4rem, 12cqi, 6rem)"
+            }
+          }
+        },
+        "leading": {
+          "$type": "number",
+          "$value": 1.02
+        },
+        "tracking": {
+          "$value": "0.01em",
+          "$extensions": {
+            "com.butshouldwe.cypher": {
+              "css": "0.01em"
+            }
+          }
+        },
+        "weight": {
+          "$type": "fontWeight",
+          "$value": 300
+        }
+      },
+      "headline": {
+        "size": {
+          "$value": "clamp(1.6rem, 3.4vw, 2.5rem)",
+          "$extensions": {
+            "com.butshouldwe.cypher": {
+              "css": "clamp(1.6rem, 3.4vw, 2.5rem)"
+            }
+          }
+        },
+        "leading": {
+          "$type": "number",
+          "$value": 1.14
+        },
+        "tracking": {
+          "$type": "number",
+          "$value": 0
+        },
+        "weight": {
+          "$type": "fontWeight",
+          "$value": 400
+        }
+      },
+      "title": {
+        "size": {
+          "$type": "dimension",
+          "$value": {
+            "value": 1.35,
+            "unit": "rem"
+          }
+        },
+        "leading": {
+          "$type": "number",
+          "$value": 1.28
+        },
+        "tracking": {
+          "$type": "number",
+          "$value": 0
+        },
+        "weight": {
+          "$type": "fontWeight",
+          "$value": 400
+        }
+      },
+      "body": {
+        "size": {
+          "$type": "dimension",
+          "$value": {
+            "value": 1.0625,
+            "unit": "rem"
+          }
+        },
+        "leading": {
+          "$type": "number",
+          "$value": 1.8
+        },
+        "tracking": {
+          "$type": "number",
+          "$value": 0
+        },
+        "weight": {
+          "$type": "fontWeight",
+          "$value": 400
+        }
+      },
+      "label": {
+        "size": {
+          "$type": "dimension",
+          "$value": {
+            "value": 0.68,
+            "unit": "rem"
+          }
+        },
+        "leading": {
+          "$type": "number",
+          "$value": 1.4
+        },
+        "tracking": {
+          "$value": "0.18em",
+          "$extensions": {
+            "com.butshouldwe.cypher": {
+              "css": "0.18em"
+            }
+          }
+        },
+        "weight": {
+          "$type": "fontWeight",
+          "$value": 500
+        }
+      },
+      "annotation": {
+        "size": {
+          "$type": "dimension",
+          "$value": {
+            "value": 0.78,
+            "unit": "rem"
+          }
+        },
+        "leading": {
+          "$type": "number",
+          "$value": 1.6
+        },
+        "tracking": {
+          "$type": "number",
+          "$value": 0
+        },
+        "weight": {
+          "$type": "fontWeight",
+          "$value": 400
+        }
+      },
+      "meta": {
+        "size": {
+          "$type": "dimension",
+          "$value": {
+            "value": 0.7,
+            "unit": "rem"
+          }
+        },
+        "leading": {
+          "$type": "number",
+          "$value": 1.5
+        },
+        "tracking": {
+          "$value": "0.1em",
+          "$extensions": {
+            "com.butshouldwe.cypher": {
+              "css": "0.1em"
+            }
+          }
+        },
+        "weight": {
+          "$type": "fontWeight",
+          "$value": 400
+        }
+      }
+    }
+  },
+  "space": {
+    "pageInline": {
+      "$value": "clamp(24px, 5.5vw, 80px)",
+      "$extensions": {
+        "com.butshouldwe.cypher": {
+          "css": "clamp(24px, 5.5vw, 80px)"
+        }
+      }
+    },
+    "sectionBlock": {
+      "$value": "clamp(72px, 10vw, 140px)",
+      "$extensions": {
+        "com.butshouldwe.cypher": {
+          "css": "clamp(72px, 10vw, 140px)"
+        }
+      }
+    },
+    "pageMax": {
+      "$type": "dimension",
+      "$value": {
+        "value": 1320,
+        "unit": "px"
+      }
+    },
+    "measure": {
+      "$value": "60ch",
+      "$extensions": {
+        "com.butshouldwe.cypher": {
+          "css": "60ch"
+        }
+      }
+    },
+    "measureEssay": {
+      "$value": "64ch",
+      "$extensions": {
+        "com.butshouldwe.cypher": {
+          "css": "64ch"
+        }
+      }
+    },
+    "stackTight": {
+      "$type": "dimension",
+      "$value": {
+        "value": 10,
+        "unit": "px"
+      }
+    },
+    "stack": {
+      "$type": "dimension",
+      "$value": {
+        "value": 20,
+        "unit": "px"
+      }
+    },
+    "stackLoose": {
+      "$type": "dimension",
+      "$value": {
+        "value": 36,
+        "unit": "px"
+      }
+    }
+  },
+  "radius": {
+    "surface": {
+      "$type": "dimension",
+      "$value": {
+        "value": 18,
+        "unit": "px"
+      }
+    },
+    "plate": {
+      "$type": "dimension",
+      "$value": {
+        "value": 12,
+        "unit": "px"
+      }
+    },
+    "control": {
+      "$type": "dimension",
+      "$value": {
+        "value": 999,
+        "unit": "px"
+      }
+    },
+    "focus": {
+      "$type": "dimension",
+      "$value": {
+        "value": 6,
+        "unit": "px"
+      }
+    }
+  },
+  "border": {
+    "hairline": {
+      "$type": "dimension",
+      "$value": {
+        "value": 1,
+        "unit": "px"
+      }
+    },
+    "strong": {
+      "$type": "dimension",
+      "$value": {
+        "value": 1.5,
+        "unit": "px"
+      }
+    },
+    "heavy": {
+      "$type": "dimension",
+      "$value": {
+        "value": 2,
+        "unit": "px"
+      }
+    }
+  },
+  "shadow": {
+    "card": {
+      "$value": "inset 0 1px 0 rgba(255,255,255,0.05), 0 4px 16px rgba(0,0,0,0.5)",
+      "$extensions": {
+        "com.butshouldwe.cypher": {
+          "css": "inset 0 1px 0 rgba(255,255,255,0.05), 0 4px 16px rgba(0,0,0,0.5)"
+        }
+      }
+    },
+    "cardHover": {
+      "$value": "inset 0 1px 0 rgba(255,255,255,0.07), 0 12px 40px rgba(0,0,0,0.55)",
+      "$extensions": {
+        "com.butshouldwe.cypher": {
+          "css": "inset 0 1px 0 rgba(255,255,255,0.07), 0 12px 40px rgba(0,0,0,0.55)"
+        }
+      }
+    },
+    "rest": {
+      "$value": "inset 0 1px 0 rgba(255,255,255,0.05), 0 4px 16px rgba(0,0,0,0.5)",
+      "$extensions": {
+        "com.butshouldwe.cypher": {
+          "css": "inset 0 1px 0 rgba(255,255,255,0.05), 0 4px 16px rgba(0,0,0,0.5)"
+        }
+      }
+    },
+    "raised": {
+      "$value": "inset 0 1px 0 rgba(255,255,255,0.07), 0 12px 40px rgba(0,0,0,0.55)",
+      "$extensions": {
+        "com.butshouldwe.cypher": {
+          "css": "inset 0 1px 0 rgba(255,255,255,0.07), 0 12px 40px rgba(0,0,0,0.55)"
+        }
+      }
+    },
+    "overlay": {
+      "$value": "inset 0 1px 0 rgba(255,255,255,0.08), 0 28px 72px rgba(0,0,0,0.65)",
+      "$extensions": {
+        "com.butshouldwe.cypher": {
+          "css": "inset 0 1px 0 rgba(255,255,255,0.08), 0 28px 72px rgba(0,0,0,0.65)"
+        }
+      }
+    },
+    "popover": {
+      "$value": "inset 0 1px 0 rgba(255,255,255,0.07), 0 14px 44px rgba(0,0,0,0.55)",
+      "$extensions": {
+        "com.butshouldwe.cypher": {
+          "css": "inset 0 1px 0 rgba(255,255,255,0.07), 0 14px 44px rgba(0,0,0,0.55)"
+        }
+      }
+    },
+    "toast": {
+      "$value": "inset 0 1px 0 rgba(255,255,255,0.08), 0 20px 56px rgba(0,0,0,0.6)",
+      "$extensions": {
+        "com.butshouldwe.cypher": {
+          "css": "inset 0 1px 0 rgba(255,255,255,0.08), 0 20px 56px rgba(0,0,0,0.6)"
+        }
+      }
+    },
+    "focusRing": {
+      "$value": "0 0 0 2px #0a0d09, 0 0 0 4px #8fcb5b, 0 0 16px 3px color-mix(in srgb, #8fcb5b 38%, transparent)",
+      "$extensions": {
+        "com.butshouldwe.cypher": {
+          "css": "0 0 0 2px var(--cy-surface-canvas), 0 0 0 4px var(--cy-accent), 0 0 16px 3px color-mix(in srgb, var(--cy-accent) 38%, transparent)"
+        }
+      }
+    },
+    "color": {
+      "$value": "255,255,255",
+      "$extensions": {
+        "com.butshouldwe.cypher": {
+          "css": "255,255,255"
+        }
+      }
+    }
+  },
+  "texture": {
+    "name": {
+      "$value": "glasshouse-mist"
+    },
+    "image": {
+      "$value": "radial-gradient(circle at 30% 10%, rgba(143, 203, 91, 0.05), transparent 55%), radial-gradient(circle at 80% 90%, rgba(111, 214, 184, 0.04), transparent 50%)",
+      "$extensions": {
+        "com.butshouldwe.cypher": {
+          "css": "radial-gradient(circle at 30% 10%, rgba(143, 203, 91, 0.05), transparent 55%), radial-gradient(circle at 80% 90%, rgba(111, 214, 184, 0.04), transparent 50%)"
+        }
+      }
+    },
+    "size": {
+      "$value": "100% 100%",
+      "$extensions": {
+        "com.butshouldwe.cypher": {
+          "css": "100% 100%"
+        }
+      }
+    }
+  },
+  "motion": {
+    "metaphor": {
+      "$value": "everything grows — enters by unfurling, settles like dew; nothing snaps"
+    },
+    "ease": {
+      "$type": "cubicBezier",
+      "$value": [0.22, 1, 0.36, 1]
+    },
+    "easeSettle": {
+      "$type": "cubicBezier",
+      "$value": [0.16, 1, 0.3, 1]
+    },
+    "durFast": {
+      "$type": "duration",
+      "$value": {
+        "value": 140,
+        "unit": "ms"
+      }
+    },
+    "durBase": {
+      "$type": "duration",
+      "$value": {
+        "value": 320,
+        "unit": "ms"
+      }
+    },
+    "durSlow": {
+      "$type": "duration",
+      "$value": {
+        "value": 640,
+        "unit": "ms"
+      }
+    },
+    "easeProductive": {
+      "$type": "cubicBezier",
+      "$value": [0.25, 0.8, 0.4, 1]
+    },
+    "easeExpressive": {
+      "$type": "cubicBezier",
+      "$value": [0.22, 1, 0.36, 1]
+    },
+    "durProductive": {
+      "$type": "duration",
+      "$value": {
+        "value": 180,
+        "unit": "ms"
+      }
+    },
+    "durExpressive": {
+      "$type": "duration",
+      "$value": {
+        "value": 560,
+        "unit": "ms"
+      }
+    },
+    "springPop": {
+      "stiffness": {
+        "$type": "number",
+        "$value": 140
+      },
+      "damping": {
+        "$type": "number",
+        "$value": 19
+      }
+    },
+    "springSettle": {
+      "stiffness": {
+        "$type": "number",
+        "$value": 105
+      },
+      "damping": {
+        "$type": "number",
+        "$value": 23
+      }
+    }
+  },
+  "diagram": {
+    "grammar": {
+      "$value": "vine topology: rounded glass nodes, curved tendril edges, dew-drop state dots, roots at the core"
+    },
+    "nodeStroke": {
+      "$type": "dimension",
+      "$value": {
+        "value": 1.25,
+        "unit": "px"
+      }
+    },
+    "edgeStroke": {
+      "$type": "dimension",
+      "$value": {
+        "value": 1.25,
+        "unit": "px"
+      }
+    },
+    "labelSize": {
+      "$type": "dimension",
+      "$value": {
+        "value": 10,
+        "unit": "px"
+      }
+    },
+    "labelTracking": {
+      "$value": "0.08em",
+      "$extensions": {
+        "com.butshouldwe.cypher": {
+          "css": "0.08em"
+        }
+      }
+    },
+    "node": {
+      "shape": {
+        "$value": "rounded"
+      },
+      "borderWidth": {
+        "$type": "dimension",
+        "$value": {
+          "value": 1.25,
+          "unit": "px"
+        }
+      },
+      "borderColor": {
+        "$value": "{color.line.strong}"
+      },
+      "backgroundColor": {
+        "$value": "{color.surface.paperRaised}"
+      },
+      "fontFamily": {
+        "$value": "{typography.families.mono}"
+      },
+      "fontSize": {
+        "$type": "dimension",
+        "$value": {
+          "value": 11,
+          "unit": "px"
+        }
+      }
+    },
+    "edge": {
+      "style": {
+        "$value": "curved"
+      },
+      "color": {
+        "$value": "{color.accent.default}"
+      },
+      "arrowHead": {
+        "$value": "dot"
+      },
+      "animation": {
+        "$value": "flow"
+      }
+    },
+    "grid": {
+      "show": {
+        "$value": "none"
+      },
+      "size": {
+        "$type": "dimension",
+        "$value": {
+          "value": 24,
+          "unit": "px"
+        }
+      },
+      "color": {
+        "$value": "{color.line.grid}"
+      }
+    },
+    "label": {
+      "fontFamily": {
+        "$value": "{typography.families.mono}"
+      },
+      "backgroundColor": {
+        "$value": "{color.surface.pressed}"
+      },
+      "padding": {
+        "$value": "3px 8px",
+        "$extensions": {
+          "com.butshouldwe.cypher": {
+            "css": "3px 8px"
+          }
+        }
+      }
+    },
+    "export": {
+      "format": {
+        "$value": "png"
+      },
+      "resolution": {
+        "$value": "2x"
+      },
+      "background": {
+        "$value": "{color.surface.canvas}"
+      }
+    }
+  },
+  "chart": {
+    "treatment": {
+      "$value": "growth rings and garden vitals — soft rounded fills, no hard gridlines, green-led series"
+    },
+    "series": {
+      "0": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.5608, 0.7961, 0.3569],
+          "hex": "#8fcb5b"
+        }
+      },
+      "1": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.4353, 0.8392, 0.7216],
+          "hex": "#6fd6b8"
+        }
+      },
+      "2": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.8471, 0.7804, 0.4157],
+          "hex": "#d8c76a"
+        }
+      },
+      "3": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.6627, 0.8667, 0.4588],
+          "hex": "#a9dd75"
+        }
+      },
+      "4": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.5882, 0.6314, 0.549],
+          "hex": "#96a18c"
+        }
+      }
+    },
+    "track": {
+      "$value": "{color.surface.pressed}"
+    },
+    "barRadius": {
+      "$type": "dimension",
+      "$value": {
+        "value": 6,
+        "unit": "px"
+      }
+    }
+  },
+  "interaction": {
+    "density": {
+      "$value": "calm — the garden is unhurried; things lift like leaves"
+    },
+    "targetMin": {
+      "$type": "dimension",
+      "$value": {
+        "value": 44,
+        "unit": "px"
+      }
+    },
+    "hoverLift": {
+      "$type": "dimension",
+      "$value": {
+        "value": -2,
+        "unit": "px"
+      }
+    },
+    "pressShift": {
+      "$type": "dimension",
+      "$value": {
+        "value": 0,
+        "unit": "px"
+      }
+    },
+    "stateHover": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0.5608, 0.7961, 0.3569],
+        "alpha": 0.08,
+        "hex": "#8fcb5b"
+      }
+    },
+    "statePress": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0.5608, 0.7961, 0.3569],
+        "alpha": 0.15,
+        "hex": "#8fcb5b"
+      }
+    }
+  },
+  "logo": {
+    "wordmark": {
+      "$value": "butshouldwe?"
+    },
+    "case": {
+      "$value": "lowercase"
+    },
+    "qColorRole": {
+      "$value": "accent"
+    },
+    "qStyle": {
+      "$value": "italic"
+    },
+    "behavior": {
+      "$value": "leaf-buds at rest — the stroke sprouts at idle and sheds on wake; the dot is a dew drop catching the light"
+    },
+    "font": {
+      "$type": "fontFamily",
+      "$value": ["Literata", "Literata Fallback", "Georgia", "serif"],
+      "$extensions": {
+        "com.butshouldwe.cypher": {
+          "css": "'Literata', 'Literata Fallback', Georgia, serif"
+        }
+      }
+    }
+  }
+}

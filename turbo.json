@@ -6,6 +6,14 @@
       "dependsOn": ["^build"],
       "outputs": ["dist/**", ".tsbuildinfo"]
     },
+    "@cypher/tokens#build": {
+      "dependsOn": ["^build"],
+      "cache": false
+    },
+    "@butshouldwe/cypher#build": {
+      "dependsOn": ["^build", "@cypher/tokens#build"],
+      "outputs": ["dist/**", ".tsbuildinfo"]
+    },
     "dev": {
       "cache": false,
       "persistent": true
@@ -13,6 +21,10 @@
     "test": {
       "dependsOn": ["build"],
       "inputs": ["src/**", "test/**", "**/*.test.*", "**/*.spec.*"]
+    },
+    "@cypher/tokens#test": {
+      "dependsOn": ["build"],
+      "cache": false
     },
     "lint": {},
     "typecheck": {

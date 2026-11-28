@@ -1,0 +1,175 @@
+{
+  "name": "cypher",
+  "version": "2025.10",
+  "modifiers": {
+    "theme": {
+      "contexts": {
+        "architect": [
+          {
+            "$ref": "themes/architect.tokens.json"
+          }
+        ],
+        "argument-transit": [
+          {
+            "$ref": "themes/argument-transit.tokens.json"
+          }
+        ],
+        "audit-planetarium": [
+          {
+            "$ref": "themes/audit-planetarium.tokens.json"
+          }
+        ],
+        "blood-cathedral": [
+          {
+            "$ref": "themes/blood-cathedral.tokens.json"
+          }
+        ],
+        "bubblegum": [
+          {
+            "$ref": "themes/bubblegum.tokens.json"
+          }
+        ],
+        "core": [
+          {
+            "$ref": "themes/core.tokens.json"
+          }
+        ],
+        "creation-engine": [
+          {
+            "$ref": "themes/creation-engine.tokens.json"
+          }
+        ],
+        "crt-rain": [
+          {
+            "$ref": "themes/crt-rain.tokens.json"
+          }
+        ],
+        "cypher": [
+          {
+            "$ref": "themes/cypher.tokens.json"
+          }
+        ],
+        "daydream": [
+          {
+            "$ref": "themes/daydream.tokens.json"
+          }
+        ],
+        "deco-pixel-engine": [
+          {
+            "$ref": "themes/deco-pixel-engine.tokens.json"
+          }
+        ],
+        "field-systems": [
+          {
+            "$ref": "themes/field-systems.tokens.json"
+          }
+        ],
+        "frequency-cloister": [
+          {
+            "$ref": "themes/frequency-cloister.tokens.json"
+          }
+        ],
+        "hermes": [
+          {
+            "$ref": "themes/hermes.tokens.json"
+          }
+        ],
+        "living-protocol": [
+          {
+            "$ref": "themes/living-protocol.tokens.json"
+          }
+        ],
+        "marble-circuit": [
+          {
+            "$ref": "themes/marble-circuit.tokens.json"
+          }
+        ],
+        "masque-of-knives": [
+          {
+            "$ref": "themes/masque-of-knives.tokens.json"
+          }
+        ],
+        "pearl-protocol": [
+          {
+            "$ref": "themes/pearl-protocol.tokens.json"
+          }
+        ],
+        "riso-proof": [
+          {
+            "$ref": "themes/riso-proof.tokens.json"
+          }
+        ],
+        "single-source": [
+          {
+            "$ref": "themes/single-source.tokens.json"
+          }
+        ],
+        "tapestry-of-claims": [
+          {
+            "$ref": "themes/tapestry-of-claims.tokens.json"
+          }
+        ],
+        "teaching": [
+          {
+            "$ref": "themes/teaching.tokens.json"
+          }
+        ],
+        "tension-press": [
+          {
+            "$ref": "themes/tension-press.tokens.json"
+          }
+        ],
+        "warchiefs-table": [
+          {
+            "$ref": "themes/warchiefs-table.tokens.json"
+          }
+        ]
+      },
+      "default": "core",
+      "$extensions": {
+        "com.butshouldwe.cypher": {
+          "modes": {
+            "architect": ["default"],
+            "argument-transit": ["default"],
+            "audit-planetarium": ["default"],
+            "blood-cathedral": ["default"],
+            "bubblegum": ["default"],
+            "core": ["default"],
+            "creation-engine": ["default"],
+            "crt-rain": ["default"],
+            "cypher": ["default"],
+            "daydream": ["default"],
+            "deco-pixel-engine": ["default"],
+            "field-systems": ["default"],
+            "frequency-cloister": ["default"],
+            "hermes": ["default"],
+            "living-protocol": ["default"],
+            "marble-circuit": ["default"],
+            "masque-of-knives": ["default"],
+            "pearl-protocol": ["default"],
+            "riso-proof": ["default"],
+            "single-source": ["default"],
+            "tapestry-of-claims": ["default"],
+            "teaching": ["default"],
+            "tension-press": ["default"],
+            "warchiefs-table": ["default"]
+          }
+        }
+      }
+    },
+    "mode": {
+      "contexts": {
+        "default": []
+      },
+      "default": "default"
+    }
+  },
+  "resolutionOrder": [
+    {
+      "$ref": "#/modifiers/theme"
+    },
+    {
+      "$ref": "#/modifiers/mode"
+    }
+  ]
+}

@@ -19,6 +19,7 @@
     ".claude",
     "*.md",
     "**/__fixtures__",
-    "**/*.gen.*"
+    "**/*.gen.*",
+    "packages/cypher/themes/*/tokens.json"
   ]
 }

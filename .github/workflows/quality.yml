@@ -49,6 +49,8 @@ jobs:
         run: pnpm -C packages/cypher check:theme-tokens
       - name: Theme token contract regression tests
         run: node --test packages/cypher/scripts/check-theme-tokens.test.mjs
+      - name: Check generated theme tokens
+        run: node packages/tokens/scripts/check-generated.mjs
       - name: Check generated theme output
         shell: bash
         run: |

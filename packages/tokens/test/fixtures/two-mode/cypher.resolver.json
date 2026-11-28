@@ -1,0 +1,41 @@
+{
+  "name": "two-mode fixture",
+  "version": "2025.10",
+  "modifiers": {
+    "theme": {
+      "contexts": {
+        "core": [
+          {
+            "$ref": "../../../src/themes/core.tokens.json"
+          }
+        ]
+      },
+      "$extensions": {
+        "com.butshouldwe.cypher": {
+          "modes": {
+            "core": ["default", "dark"]
+          }
+        }
+      }
+    },
+    "mode": {
+      "contexts": {
+        "default": [],
+        "dark": [
+          {
+            "$ref": "core.dark.tokens.json"
+          }
+        ]
+      },
+      "default": "default"
+    }
+  },
+  "resolutionOrder": [
+    {
+      "$ref": "#/modifiers/theme"
+    },
+    {
+      "$ref": "#/modifiers/mode"
+    }
+  ]
+}

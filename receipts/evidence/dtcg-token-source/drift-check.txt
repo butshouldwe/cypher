@@ -1,0 +1,3 @@
+$ node packages/tokens/scripts/check-generated.mjs
+24 legacy files match
+# exit: 0

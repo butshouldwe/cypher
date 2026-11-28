@@ -1,0 +1,14 @@
+{
+  "color": {
+    "surface": {
+      "canvas": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.0588, 0.0549, 0.0431],
+          "hex": "#0f0e0b"
+        }
+      }
+    }
+  }
+}
