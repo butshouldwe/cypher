@@ -72,6 +72,12 @@ slots, but a comment cannot turn a whole alias into an embedded one. Non-CSS
 strings retain the round 2 marker check. Literal hex remains unwrapped so
 existing emitters can read the raw string.
 
+Review round 4 narrows the accepted values without changing either parser.
+The Fields table types specify the three array lengths and the six standalone
+slots that can also hold `rgba()`. All CSS hash tokens must use literal
+lowercase `#rrggbb`. Other color slots remain hex-only except for existing
+reference types. Composite `rgba()` and reference rules do not change.
+
 ## Invariants
 
 - All source themes satisfy the checked-in contract without generation or a
@@ -206,13 +212,71 @@ existing emitters can read the raw string.
   kept from the initial implementation. The handoff bundle contains the new
   screenshots and report; the complete visual comparison remains incomplete.
 
+### Review round 4
+
+- The reviewed head `73a7906c713aeb770bc72183a85e018cc104e16f` accepts both
+  reported inputs. In disposable copies, the one-item chart palette makes
+  `emit-tokens.mjs` exit 1 with `missing token: chart.series.1`; the `rgba()`
+  canvas makes `emit-dashboard-themes.mjs` emit `#NaNafNaN` and exit 0.
+  The new checker rejects both with exact file/path/rule diagnostics.
+- The before/after check accepts the same 24 source themes. The revised
+  census found 762 CSS hash tokens, all lowercase `#rrggbb`. The 767
+  lowercase six-digit mentions across JSON include five in `note`; the
+  other 26 hex spellings in `note` are also prose. No source values changed.
+- The implementation at `6d44bee86c4ca147d2dca9ab37d8e7eb6b0cf781` passed
+  all 74 tests. The 12 named controls reject the mutated fixture and check it
+  again after restoration. On the reviewed checker, nine of these mutations
+  were accepted; the three-, four-, and eight-digit forms were already
+  rejected under the old diagnostic. The test for trailing hex trivia still
+  rejects the same value and now expects the more specific hex diagnostic.
+- A clean corpus and 15 accepted Architect variants each run through all six
+  emitters in fresh directories. This includes favicons without `DISPLAY`
+  or `WAYLAND_DISPLAY`, with 24 SVGs per case. Every emitter exits 0. The
+  only malformed output is the exact dashboard-border pin below.
+  Changing the Architect border to valid hex in a disposable copy removes a
+  pinned line and fails the test. Adding an `undefined` marker via the
+  Architect name emits a fourth marker and also fails. Both copies still pass
+  the checker; the unmodified copy passes the parity test before and after.
+- To reproduce the dashboard-border pin without writing to the checkout:
+
+  ```sh
+  work=$(mktemp -d)
+  git archive 73a7906c713aeb770bc72183a85e018cc104e16f packages/cypher | tar -x -C "$work"
+  (cd "$work/packages/cypher" && node scripts/emit-dashboard-themes.mjs &&
+    awk '/NaN|undefined|\[object/ { print FILENAME ":" FNR ":" $0 }' themes/dashboard/*.yaml)
+  ```
+
+  The exact bad line is `--border: 0 NaN% NaN% !important;` at line 98 of
+  `themes/dashboard/architect.yaml`, `themes/dashboard/cypher.yaml`, and
+  `themes/dashboard/hermes.yaml`. The emitter passes `color.line.default`
+  at line 73 into the hex-only converter defined at line 36. The parity
+  test fails if a pinned line goes away, moves, or changes, or if any new
+  marker appears. Remove the pin when the dashboard bug is fixed.
+- Frozen install, lint, format, typecheck, workspace tests, build, size,
+  `publish:check`, contract check, the pinned public-export check and 33
+  npm release controls exited 0. Token generation left no diff. The six
+  emitter scripts, source theme values and lockfile are byte-identical to the
+  reviewed head; `schema.md` still has its terminating newline.
+- A same-build `npm pack --ignore-scripts --dry-run --json` comparison,
+  substituting only the exact schema blobs, lists 1,374 files on both heads.
+  The packed size rises from 1,416,725 to 1,417,017 bytes (292 bytes); the
+  unpacked size rises from 4,461,227 to 4,462,035 bytes (808 bytes). Only
+  `themes/schema.md` changes size.
+- The supplementary visual command against the PR base selected a
+  non-empty scope but exited 1 before capturing: Storybook port 6106 was
+  occupied. No other server was used. There is no new visual result or
+  screenshot for this round; the generated CSS and theme data are unchanged.
+
 ## Accepted risks
 
 This is a source token shape and reference-existence check, not a full CSS
 property or contrast validator. The Markdown contract intentionally consumes
 one Fields table. Earlier tests now expect syntax, slot, or target diagnostics
 where the CSS parser supersedes the raw marker ban; the fixtures still fail.
-`oklch()` remains outside this color contract.
+`oklch()` remains outside this color contract. Round 4 pins the existing
+three-line dashboard output defect (the known dashboard-border bug on main) rather than changing an
+emitter. Parity covers representative values, not all CSS strings that the
+checker accepts. Markdown footnote definitions remain out of scope.
 The known render failure still prevents a full visual comparison. The
 completed captures matched the clean-base controls.
 
@@ -234,3 +298,6 @@ classification, including prose and array elements, and that the corpus check
 shows no existing value needs to change.
 For round 3, check GFM row arity and block boundaries, the closed CSS syntax
 allowlists, and same-theme resolution of decoded identifiers.
+For round 4, check that the table is the source of the six `rgba()` paths and
+array bounds, and that the parity pin compares an exact list rather than
+ignoring any marker or entire output file.

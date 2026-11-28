@@ -372,3 +372,203 @@ restored (exit 0): Checked 24 theme token files against schema.md
 ℹ todo 0
 ℹ duration_ms 15733.27564
 # exit: 0
+
+# Review round 4: narrowed corpus contract and checker/emitter parity
+$ node --test packages/cypher/scripts/check-theme-tokens.test.mjs
+Checked 24 theme token files against schema.md
+red (exit 1): schema.md:271: invalid or repeated contract row: `mandatory` | Required
+restored (exit 0): Checked 24 theme token files against schema.md
+red (exit 1): schema.md:82: invalid or repeated contract row: | `extra` | Optional | string | 0 | Optional field. | Surplus |
+restored (exit 0): Checked 24 theme token files against schema.md
+red (exit 1): schema.md:272: table row outside the Fields table: `mandatory` | Required
+restored (exit 0): Checked 24 theme token files against schema.md
+red (exit 1): schema.md:82: invalid or repeated contract row: | mandatory | Required | string | 24 | Required field. |
+restored (exit 0): Checked 24 theme token files against schema.md
+red (exit 1): schema.md:82: invalid or repeated contract row:  | `extra` | Optional | string | 0 | Optional field. |
+restored (exit 0): Checked 24 theme token files against schema.md
+red (exit 1): schema.md:82: invalid or repeated contract row:    | `extra` | Optional | string | 0 | Optional field. |
+restored (exit 0): Checked 24 theme token files against schema.md
+red (exit 1): schema.md:82: invalid or repeated contract row:     | `extra` | Optional | string | 0 | Optional field. |
+restored (exit 0): Checked 24 theme token files against schema.md
+red (exit 1): schema.md:82: invalid or repeated contract row: 	| `extra` | Optional | string | 0 | Optional field. |
+restored (exit 0): Checked 24 theme token files against schema.md
+red (exit 1): schema.md:274: table row outside the Fields table: | `extra` | Optional | string | 0 | Optional field. |
+restored (exit 0): Checked 24 theme token files against schema.md
+Checked 24 theme token files against schema.md
+red (exit 1): architect/tokens.json: chart.series: expected exactly 5 entries
+restored (exit 0): Checked 24 theme token files against schema.md
+red (exit 1): architect/tokens.json: chart.series: expected exactly 5 entries
+restored (exit 0): Checked 24 theme token files against schema.md
+red (exit 1): architect/tokens.json: color.surface.canvas: expected lowercase #rrggbb
+restored (exit 0): Checked 24 theme token files against schema.md
+red (exit 1): architect/tokens.json: color.surface.canvas: expected lowercase #rrggbb
+restored (exit 0): Checked 24 theme token files against schema.md
+red (exit 1): architect/tokens.json: color.surface.canvas: expected lowercase #rrggbb
+restored (exit 0): Checked 24 theme token files against schema.md
+red (exit 1): architect/tokens.json: color.surface.canvas: expected lowercase #rrggbb
+restored (exit 0): Checked 24 theme token files against schema.md
+red (exit 1): architect/tokens.json: color.surface.canvas: expected lowercase #rrggbb
+restored (exit 0): Checked 24 theme token files against schema.md
+red (exit 1): architect/tokens.json: typography.webFonts: expected 1 or 2 entries
+restored (exit 0): Checked 24 theme token files against schema.md
+red (exit 1): architect/tokens.json: typography.webFonts: expected 1 or 2 entries
+restored (exit 0): Checked 24 theme token files against schema.md
+red (exit 1): architect/tokens.json: typography.webFonts[0].styles: expected 1 or 2 entries
+restored (exit 0): Checked 24 theme token files against schema.md
+red (exit 1): architect/tokens.json: typography.webFonts[0].styles: expected 1 or 2 entries
+restored (exit 0): Checked 24 theme token files against schema.md
+red (exit 1): architect/tokens.json: shadow.card: expected lowercase #rrggbb
+restored (exit 0): Checked 24 theme token files against schema.md
+red (exit 1): architect/tokens.json: color.surface.canvas: expected lowercase #rrggbb
+restored (exit 0): Checked 24 theme token files against schema.md
+red (exit 1): architect/tokens.json: shadow.focusRing: CSS token delim-token is not allowed
+restored (exit 0): Checked 24 theme token files against schema.md
+red (exit 1): architect/tokens.json: shadow.focusRing: CSS token semicolon-token is not allowed
+restored (exit 0): Checked 24 theme token files against schema.md
+red (exit 1): architect/tokens.json: chart.track: expected var(--cy-*) without a fallback
+restored (exit 0): Checked 24 theme token files against schema.md
+red (exit 1): architect/tokens.json: chart.track: expected var(--cy-*) without a fallback
+restored (exit 0): Checked 24 theme token files against schema.md
+red (exit 1): architect/tokens.json: shadow.focusRing: expected var(--cy-*) without a fallback
+restored (exit 0): Checked 24 theme token files against schema.md
+red (exit 1): architect/tokens.json: motion.ease: expected var(--cy-*) without a fallback
+restored (exit 0): Checked 24 theme token files against schema.md
+red (exit 1): architect/tokens.json: color.surface.canvas: CSS function env() is not allowed
+restored (exit 0): Checked 24 theme token files against schema.md
+red (exit 1): architect/tokens.json: color.surface.canvas: CSS function attr() is not allowed
+restored (exit 0): Checked 24 theme token files against schema.md
+red (exit 1): architect/tokens.json: texture.image: CSS token url-token is not allowed
+restored (exit 0): Checked 24 theme token files against schema.md
+red (exit 1): architect/tokens.json: texture.image: expected var(--cy-*) without a fallback
+restored (exit 0): Checked 24 theme token files against schema.md
+red (exit 1): architect/tokens.json: shadow.card: CSS blocks are not allowed
+restored (exit 0): Checked 24 theme token files against schema.md
+red (exit 1): architect/tokens.json: color.surface.canvas: CSS function oklch() is not allowed
+restored (exit 0): Checked 24 theme token files against schema.md
+red (exit 1): architect/tokens.json: physics: required key is missing
+restored (exit 0): Checked 24 theme token files against schema.md
+red (exit 1): architect/tokens.json: unexpected: unknown key
+restored (exit 0): Checked 24 theme token files against schema.md
+red (exit 1): architect/tokens.json: color.surface.canvas: var(--cy-*) is not allowed here
+restored (exit 0): Checked 24 theme token files against schema.md
+red (exit 1): architect/tokens.json: chart.track: unknown token reference --cy-no-such-token
+restored (exit 0): Checked 24 theme token files against schema.md
+red (exit 1): architect/tokens.json: name: expected string
+restored (exit 0): Checked 24 theme token files against schema.md
+red (exit 1): architect/tokens.json: shadow.focusRing: unknown token reference --cy-no-such-token
+restored (exit 0): Checked 24 theme token files against schema.md
+red (exit 1): architect/tokens.json: typography.webFonts[0].styles[0]: expected string
+restored (exit 0): Checked 24 theme token files against schema.md
+red (exit 1): architect/tokens.json: diagram.node.fontFamily: expected var(--cy-*) without a fallback
+restored (exit 0): Checked 24 theme token files against schema.md
+red (exit 1): architect/tokens.json: motion.ease: expected var(--cy-*) without a fallback
+restored (exit 0): Checked 24 theme token files against schema.md
+red (exit 1): architect/tokens.json: shadow.focusRing: expected var(--cy-*) without a fallback
+restored (exit 0): Checked 24 theme token files against schema.md
+red (exit 1): architect/tokens.json: shadow.focusRing: expected var(--cy-*) without a fallback
+restored (exit 0): Checked 24 theme token files against schema.md
+red (exit 1): architect/tokens.json: shadow.focusRing: expected a non-empty CSS value without parse errors
+restored (exit 0): Checked 24 theme token files against schema.md
+red (exit 1): architect/tokens.json: shadow.focusRing: var(--cy-*) is not allowed here
+restored (exit 0): Checked 24 theme token files against schema.md
+red (exit 1): architect/tokens.json: shadow.focusRing: var(--cy-*) is not allowed here
+restored (exit 0): Checked 24 theme token files against schema.md
+red (exit 1): architect/tokens.json: shadow.focusRing: var(--cy-*) is not allowed here
+restored (exit 0): Checked 24 theme token files against schema.md
+red (exit 1): architect/tokens.json: diagram.node.fontFamily: expected var(--cy-*) without a fallback
+restored (exit 0): Checked 24 theme token files against schema.md
+red (exit 1): architect/tokens.json: shadow.focusRing: expected var(--cy-*) without a fallback
+restored (exit 0): Checked 24 theme token files against schema.md
+red (exit 1): architect/tokens.json: diagram.node.fontFamily: reference --cy-diagram-node-font must name another token
+restored (exit 0): Checked 24 theme token files against schema.md
+red (exit 1): architect/tokens.json: note: backslashes and CSS comment delimiters (/* and */) are not allowed
+restored (exit 0): Checked 24 theme token files against schema.md
+red (exit 1): architect/tokens.json: note: backslashes and CSS comment delimiters (/* and */) are not allowed
+restored (exit 0): Checked 24 theme token files against schema.md
+red (exit 1): architect/tokens.json: note: backslashes and CSS comment delimiters (/* and */) are not allowed
+restored (exit 0): Checked 24 theme token files against schema.md
+red (exit 1): architect/tokens.json: typography.webFonts[0].styles[0]: backslashes and CSS comment delimiters (/* and */) are not allowed
+restored (exit 0): Checked 24 theme token files against schema.md
+✔ checks every existing theme file (8175.024469ms)
+✔ one-pipe final row (524.101249ms)
+✔ surplus Fields table cell (361.866302ms)
+✔ piped paragraph in Fields (439.04031ms)
+✔ unquoted key in the Fields table (500.095448ms)
+✔ indented row (" ") in the Fields table (451.712403ms)
+✔ indented row ("   ") in the Fields table (336.413516ms)
+✔ indented row ("    ") in the Fields table (674.110516ms)
+✔ indented row ("\t") in the Fields table (434.012574ms)
+✔ optional row outside the Fields table (956.997662ms)
+✔ accepts escaped function names, CSS trivia, and case folding in a whole color alias (606.460753ms)
+✔ one chart series color (528.792123ms)
+✔ six chart series colors (516.218228ms)
+✔ rgba in the canvas color (414.816448ms)
+✔ three-digit hex (381.994894ms)
+✔ four-digit hex (534.852184ms)
+✔ eight-digit hex (427.864897ms)
+✔ uppercase hex (433.751582ms)
+✔ no web fonts (2434.669645ms)
+✔ three web fonts (1673.331228ms)
+✔ no web font styles (751.285598ms)
+✔ three web font styles (823.77747ms)
+✔ uppercase hex embedded in a CSS string (872.303084ms)
+✔ hex with trailing CSS trivia is not a literal hex value (730.778744ms)
+✔ important declaration suffix (1078.922467ms)
+✔ semicolon declaration suffix (1161.395234ms)
+✔ NBSP inside a color reference (856.621246ms)
+✔ color reference with a fallback (1055.435933ms)
+✔ uppercase non-Cypher reference in a composite (1845.931124ms)
+✔ empty var in a CSS string slot (1923.276936ms)
+✔ env in a color slot (1072.054517ms)
+✔ attr in a color slot (2185.221717ms)
+✔ unquoted URL token in a composite slot (462.951037ms)
+✔ non-Cypher reference nested in an allowed function (484.129295ms)
+✔ simple block in a CSS string slot (417.239902ms)
+✔ OKLCH color (441.501738ms)
+✔ missing required key (1481.835584ms)
+✔ unknown top-level key (2233.461797ms)
+✔ reference outside allowed slots (1261.250143ms)
+✔ dangling color reference (458.171486ms)
+✔ wrong type (566.339486ms)
+✔ dangling embedded reference (734.085572ms)
+✔ wrong nested array item type (554.890508ms)
+✔ non-Cypher font reference (620.455768ms)
+✔ non-Cypher reference in a plain string (425.594615ms)
+✔ whole reference with a fallback (576.443863ms)
+✔ embedded reference with a fallback after a valid reference (455.698701ms)
+✔ unterminated reference (455.445795ms)
+✔ whole reference with surrounding whitespace in an embedded-only slot (443.667617ms)
+✔ comment after a whole reference (382.938884ms)
+✔ comment before a whole reference (401.655457ms)
+✔ escaped function name in a font slot (400.72244ms)
+✔ escaped reference with a fallback (390.426562ms)
+✔ escaped self-reference (369.246041ms)
+✔ backslash in prose (394.438687ms)
+✔ standalone opening comment delimiter in prose (351.081927ms)
+✔ standalone closing comment delimiter in prose (316.003555ms)
+✔ comment delimiter in a nested array item (372.94216ms)
+✔ checker/emitter parity: unchanged corpus (373.736145ms)
+✔ checker/emitter parity: hex canvas (362.940267ms)
+✔ checker/emitter parity: rgba interaction color (346.254728ms)
+✔ checker/emitter parity: color alias (356.603976ms)
+✔ checker/emitter parity: hex in a reference-capable slot (373.882671ms)
+✔ checker/emitter parity: font family alias (430.820755ms)
+✔ checker/emitter parity: CSS length (381.81602ms)
+✔ checker/emitter parity: embedded alias (390.119505ms)
+✔ checker/emitter parity: embedded rgba (392.524745ms)
+✔ checker/emitter parity: embedded lowercase hex (401.302353ms)
+✔ checker/emitter parity: numeric spring setting (387.881982ms)
+✔ checker/emitter parity: prose with non-CSS hex spellings (391.781445ms)
+✔ checker/emitter parity: five-color chart array (380.812651ms)
+✔ checker/emitter parity: one font object with one style (426.786579ms)
+✔ checker/emitter parity: two fonts with a one-style entry (404.234383ms)
+✔ checker/emitter parity: optional tier (403.49455ms)
+ℹ tests 74
+ℹ suites 0
+ℹ pass 74
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 57229.920625
+# exit: 0
