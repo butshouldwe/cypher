@@ -17,6 +17,7 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import './check-theme-tokens.property.test.mjs';
+import { DENSITY_SCALED } from './lib/theme-token-map.mjs';
 
 const checker = fileURLToPath(new URL('./check-theme-tokens.mjs', import.meta.url));
 const themes = fileURLToPath(new URL('../themes/', import.meta.url));
@@ -253,6 +254,75 @@ function green(root) {
   assert.ok(count > 0);
   assert.equal(result.stdout.trim(), `Checked ${count} theme token files against schema.md`);
   return result.stdout.trim();
+}
+
+void test('density-scaled zero needs a length unit even when used in a shadow', () => {
+  withEmitterFixture(
+    (_root, input) => {
+      const result = check(input);
+      assert.equal(result.status, 1, result.stderr || result.stdout);
+      assert.match(result.stderr, /space\.stack: expected a non-negative length/);
+    },
+    (theme) => {
+      theme.space.stack = '0';
+      theme.shadow.focusRing = '0 0 var(--cy-stack) red';
+    },
+  );
+});
+
+for (const path of DENSITY_SCALED.keys()) {
+  const allowsClamp = path === 'space.sectionBlock';
+  const clamp = 'clamp(1rem, 7vw, 4em)';
+  const accepted = ['0px', '1.5rem', '.25em', ...(allowsClamp ? [clamp] : [])];
+  const rejected = [
+    '0',
+    '12',
+    '-1px',
+    '7vw',
+    'calc(1px)',
+    ...(allowsClamp
+      ? [
+          'clamp(0, 7vw, 88px)',
+          'clamp(48px, 7, 88px)',
+          'clamp(48px, 7vw, 0)',
+          'clamp(48px, 7vw)',
+          'clamp(48px, 7vw, 88px, 90px)',
+          'clamp(-48px, 7vw, 88px)',
+          'clamp(48px, -7vw, 88px)',
+          'clamp(48px, 7vw, -88px)',
+          'clamp(48px, 7px, 88px)',
+          'clamp(48px, 7vw, 88px',
+          'min(48px, 88px)',
+        ]
+      : [clamp]),
+  ];
+  for (const [values, status] of [
+    [accepted, 0],
+    [rejected, 1],
+  ]) {
+    for (const value of values) {
+      void test(`density-scaled ${path} ${status ? 'rejects' : 'accepts'} ${value}`, () => {
+        const segments = path.split('.');
+        const key = segments.pop();
+        withEmitterFixture(
+          (_root, input) => {
+            const result = check(input);
+            assert.equal(result.status, status, result.stderr || result.stdout);
+            if (status)
+              assert.ok(
+                result.stderr.includes(`: ${path}: expected a non-negative length`),
+                result.stderr,
+              );
+          },
+          (theme) => {
+            let parent = theme;
+            for (const segment of segments) parent = parent[segment];
+            parent[key] = value;
+          },
+        );
+      });
+    }
+  }
 }
 
 const stringSyntaxRule = 'backslashes and CSS comment delimiters (/* and */) are not allowed';
