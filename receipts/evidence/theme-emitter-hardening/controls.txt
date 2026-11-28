@@ -1,0 +1,750 @@
+$ node --test --test-reporter=tap packages/cypher/scripts/check-theme-tokens.test.mjs
+TAP version 13
+# Checked 24 theme token files against schema.md
+# red (exit 1): schema.md:271: invalid or repeated contract row: `mandatory` | Required
+# restored (exit 0): Checked 24 theme token files against schema.md
+# red (exit 1): schema.md:82: invalid or repeated contract row: | `extra` | Optional | string | 0 | Optional field. | Surplus |
+# restored (exit 0): Checked 24 theme token files against schema.md
+# red (exit 1): schema.md:272: table row outside the Fields table: `mandatory` | Required
+# restored (exit 0): Checked 24 theme token files against schema.md
+# red (exit 1): schema.md:82: invalid or repeated contract row: | mandatory | Required | string | 24 | Required field. |
+# restored (exit 0): Checked 24 theme token files against schema.md
+# red (exit 1): schema.md:82: invalid or repeated contract row:  | `extra` | Optional | string | 0 | Optional field. |
+# restored (exit 0): Checked 24 theme token files against schema.md
+# red (exit 1): schema.md:82: invalid or repeated contract row:    | `extra` | Optional | string | 0 | Optional field. |
+# restored (exit 0): Checked 24 theme token files against schema.md
+# red (exit 1): schema.md:82: invalid or repeated contract row:     | `extra` | Optional | string | 0 | Optional field. |
+# restored (exit 0): Checked 24 theme token files against schema.md
+# red (exit 1): schema.md:82: invalid or repeated contract row: \\t| `extra` | Optional | string | 0 | Optional field. |
+# restored (exit 0): Checked 24 theme token files against schema.md
+# red (exit 1): schema.md:274: table row outside the Fields table: | `extra` | Optional | string | 0 | Optional field. |
+# restored (exit 0): Checked 24 theme token files against schema.md
+# Checked 24 theme token files against schema.md
+# red (exit 1): architect/tokens.json: chart.series: expected exactly 5 entries
+# restored (exit 0): Checked 24 theme token files against schema.md
+# red (exit 1): architect/tokens.json: chart.series: expected exactly 5 entries
+# restored (exit 0): Checked 24 theme token files against schema.md
+# red (exit 1): architect/tokens.json: color.surface.canvas: expected lowercase \#rrggbb
+# restored (exit 0): Checked 24 theme token files against schema.md
+# red (exit 1): architect/tokens.json: color.surface.canvas: expected lowercase \#rrggbb
+# restored (exit 0): Checked 24 theme token files against schema.md
+# red (exit 1): architect/tokens.json: color.surface.canvas: expected lowercase \#rrggbb
+# restored (exit 0): Checked 24 theme token files against schema.md
+# red (exit 1): architect/tokens.json: color.surface.canvas: expected lowercase \#rrggbb
+# restored (exit 0): Checked 24 theme token files against schema.md
+# red (exit 1): architect/tokens.json: color.surface.canvas: expected lowercase \#rrggbb
+# restored (exit 0): Checked 24 theme token files against schema.md
+# red (exit 1): architect/tokens.json: typography.webFonts: expected 1 or 2 entries
+# restored (exit 0): Checked 24 theme token files against schema.md
+# red (exit 1): architect/tokens.json: typography.webFonts: expected 1 or 2 entries
+# restored (exit 0): Checked 24 theme token files against schema.md
+# red (exit 1): architect/tokens.json: typography.webFonts[0].styles: expected 1 or 2 entries
+# restored (exit 0): Checked 24 theme token files against schema.md
+# red (exit 1): architect/tokens.json: typography.webFonts[0].styles: expected 1 or 2 entries
+# restored (exit 0): Checked 24 theme token files against schema.md
+# red (exit 1): architect/tokens.json: shadow.card: expected lowercase \#rrggbb
+# restored (exit 0): Checked 24 theme token files against schema.md
+# red (exit 1): architect/tokens.json: color.surface.canvas: expected lowercase \#rrggbb
+# restored (exit 0): Checked 24 theme token files against schema.md
+# red (exit 1): architect/tokens.json: shadow.focusRing: CSS token delim-token is not allowed
+# restored (exit 0): Checked 24 theme token files against schema.md
+# red (exit 1): architect/tokens.json: shadow.focusRing: CSS token semicolon-token is not allowed
+# restored (exit 0): Checked 24 theme token files against schema.md
+# red (exit 1): architect/tokens.json: chart.track: expected var(--cy-*) without a fallback
+# restored (exit 0): Checked 24 theme token files against schema.md
+# red (exit 1): architect/tokens.json: chart.track: expected var(--cy-*) without a fallback
+# restored (exit 0): Checked 24 theme token files against schema.md
+# red (exit 1): architect/tokens.json: shadow.focusRing: expected var(--cy-*) without a fallback
+# restored (exit 0): Checked 24 theme token files against schema.md
+# red (exit 1): architect/tokens.json: motion.ease: expected var(--cy-*) without a fallback
+# restored (exit 0): Checked 24 theme token files against schema.md
+# red (exit 1): architect/tokens.json: color.surface.canvas: CSS function env() is not allowed
+# restored (exit 0): Checked 24 theme token files against schema.md
+# red (exit 1): architect/tokens.json: color.surface.canvas: CSS function attr() is not allowed
+# restored (exit 0): Checked 24 theme token files against schema.md
+# red (exit 1): architect/tokens.json: texture.image: CSS token url-token is not allowed
+# restored (exit 0): Checked 24 theme token files against schema.md
+# red (exit 1): architect/tokens.json: texture.image: expected var(--cy-*) without a fallback
+# restored (exit 0): Checked 24 theme token files against schema.md
+# red (exit 1): architect/tokens.json: shadow.card: CSS blocks are not allowed
+# restored (exit 0): Checked 24 theme token files against schema.md
+# red (exit 1): architect/tokens.json: color.surface.canvas: CSS function oklch() is not allowed
+# restored (exit 0): Checked 24 theme token files against schema.md
+# red (exit 1): architect/tokens.json: physics: required key is missing
+# restored (exit 0): Checked 24 theme token files against schema.md
+# red (exit 1): architect/tokens.json: unexpected: unknown key
+# restored (exit 0): Checked 24 theme token files against schema.md
+# red (exit 1): architect/tokens.json: color.surface.canvas: var(--cy-*) is not allowed here
+# restored (exit 0): Checked 24 theme token files against schema.md
+# red (exit 1): architect/tokens.json: chart.track: unknown token reference --cy-no-such-token
+# restored (exit 0): Checked 24 theme token files against schema.md
+# red (exit 1): architect/tokens.json: name: expected string
+# restored (exit 0): Checked 24 theme token files against schema.md
+# red (exit 1): architect/tokens.json: shadow.focusRing: unknown token reference --cy-no-such-token
+# restored (exit 0): Checked 24 theme token files against schema.md
+# red (exit 1): architect/tokens.json: typography.webFonts[0].styles[0]: expected string
+# restored (exit 0): Checked 24 theme token files against schema.md
+# red (exit 1): architect/tokens.json: diagram.node.fontFamily: expected var(--cy-*) without a fallback
+# restored (exit 0): Checked 24 theme token files against schema.md
+# red (exit 1): architect/tokens.json: motion.ease: expected var(--cy-*) without a fallback
+# restored (exit 0): Checked 24 theme token files against schema.md
+# red (exit 1): architect/tokens.json: shadow.focusRing: expected var(--cy-*) without a fallback
+# restored (exit 0): Checked 24 theme token files against schema.md
+# red (exit 1): architect/tokens.json: shadow.focusRing: expected var(--cy-*) without a fallback
+# restored (exit 0): Checked 24 theme token files against schema.md
+# red (exit 1): architect/tokens.json: shadow.focusRing: expected a non-empty CSS value without parse errors
+# restored (exit 0): Checked 24 theme token files against schema.md
+# red (exit 1): architect/tokens.json: shadow.focusRing: var(--cy-*) is not allowed here
+# restored (exit 0): Checked 24 theme token files against schema.md
+# red (exit 1): architect/tokens.json: shadow.focusRing: var(--cy-*) is not allowed here
+# restored (exit 0): Checked 24 theme token files against schema.md
+# red (exit 1): architect/tokens.json: shadow.focusRing: var(--cy-*) is not allowed here
+# restored (exit 0): Checked 24 theme token files against schema.md
+# red (exit 1): architect/tokens.json: diagram.node.fontFamily: expected var(--cy-*) without a fallback
+# restored (exit 0): Checked 24 theme token files against schema.md
+# red (exit 1): architect/tokens.json: shadow.focusRing: expected var(--cy-*) without a fallback
+# restored (exit 0): Checked 24 theme token files against schema.md
+# red (exit 1): architect/tokens.json: diagram.node.fontFamily: reference --cy-diagram-node-font must name another token
+# restored (exit 0): Checked 24 theme token files against schema.md
+# red (exit 1): architect/tokens.json: note: backslashes and CSS comment delimiters (/* and */) are not allowed
+# restored (exit 0): Checked 24 theme token files against schema.md
+# red (exit 1): architect/tokens.json: note: backslashes and CSS comment delimiters (/* and */) are not allowed
+# restored (exit 0): Checked 24 theme token files against schema.md
+# red (exit 1): architect/tokens.json: note: backslashes and CSS comment delimiters (/* and */) are not allowed
+# restored (exit 0): Checked 24 theme token files against schema.md
+# red (exit 1): architect/tokens.json: typography.webFonts[0].styles[0]: backslashes and CSS comment delimiters (/* and */) are not allowed
+# restored (exit 0): Checked 24 theme token files against schema.md
+# Subtest: checks every existing theme file
+ok 1 - checks every existing theme file
+  ---
+  duration_ms: 167.106607
+  type: 'test'
+  ...
+# Subtest: one-pipe final row
+ok 2 - one-pipe final row
+  ---
+  duration_ms: 288.254579
+  type: 'test'
+  ...
+# Subtest: surplus Fields table cell
+ok 3 - surplus Fields table cell
+  ---
+  duration_ms: 291.383341
+  type: 'test'
+  ...
+# Subtest: piped paragraph in Fields
+ok 4 - piped paragraph in Fields
+  ---
+  duration_ms: 308.464153
+  type: 'test'
+  ...
+# Subtest: unquoted key in the Fields table
+ok 5 - unquoted key in the Fields table
+  ---
+  duration_ms: 300.95777
+  type: 'test'
+  ...
+# Subtest: indented row (" ") in the Fields table
+ok 6 - indented row (" ") in the Fields table
+  ---
+  duration_ms: 293.631267
+  type: 'test'
+  ...
+# Subtest: indented row ("   ") in the Fields table
+ok 7 - indented row ("   ") in the Fields table
+  ---
+  duration_ms: 281.060975
+  type: 'test'
+  ...
+# Subtest: indented row ("    ") in the Fields table
+ok 8 - indented row ("    ") in the Fields table
+  ---
+  duration_ms: 361.396696
+  type: 'test'
+  ...
+# Subtest: indented row ("\\t") in the Fields table
+ok 9 - indented row ("\\t") in the Fields table
+  ---
+  duration_ms: 268.009136
+  type: 'test'
+  ...
+# Subtest: optional row outside the Fields table
+ok 10 - optional row outside the Fields table
+  ---
+  duration_ms: 469.988321
+  type: 'test'
+  ...
+# Subtest: accepts escaped function names, CSS trivia, and case folding in a whole color alias
+ok 11 - accepts escaped function names, CSS trivia, and case folding in a whole color alias
+  ---
+  duration_ms: 169.180112
+  type: 'test'
+  ...
+# Subtest: one chart series color
+ok 12 - one chart series color
+  ---
+  duration_ms: 311.322858
+  type: 'test'
+  ...
+# Subtest: six chart series colors
+ok 13 - six chart series colors
+  ---
+  duration_ms: 328.657596
+  type: 'test'
+  ...
+# Subtest: rgba in the canvas color
+ok 14 - rgba in the canvas color
+  ---
+  duration_ms: 359.191392
+  type: 'test'
+  ...
+# Subtest: three-digit hex
+ok 15 - three-digit hex
+  ---
+  duration_ms: 340.540544
+  type: 'test'
+  ...
+# Subtest: four-digit hex
+ok 16 - four-digit hex
+  ---
+  duration_ms: 316.422596
+  type: 'test'
+  ...
+# Subtest: eight-digit hex
+ok 17 - eight-digit hex
+  ---
+  duration_ms: 311.511343
+  type: 'test'
+  ...
+# Subtest: uppercase hex
+ok 18 - uppercase hex
+  ---
+  duration_ms: 335.061631
+  type: 'test'
+  ...
+# Subtest: no web fonts
+ok 19 - no web fonts
+  ---
+  duration_ms: 328.08621
+  type: 'test'
+  ...
+# Subtest: three web fonts
+ok 20 - three web fonts
+  ---
+  duration_ms: 333.04331
+  type: 'test'
+  ...
+# Subtest: no web font styles
+ok 21 - no web font styles
+  ---
+  duration_ms: 313.629633
+  type: 'test'
+  ...
+# Subtest: three web font styles
+ok 22 - three web font styles
+  ---
+  duration_ms: 314.125077
+  type: 'test'
+  ...
+# Subtest: uppercase hex embedded in a CSS string
+ok 23 - uppercase hex embedded in a CSS string
+  ---
+  duration_ms: 324.589162
+  type: 'test'
+  ...
+# Subtest: hex with trailing CSS trivia is not a literal hex value
+ok 24 - hex with trailing CSS trivia is not a literal hex value
+  ---
+  duration_ms: 316.640196
+  type: 'test'
+  ...
+# Subtest: important declaration suffix
+ok 25 - important declaration suffix
+  ---
+  duration_ms: 323.475253
+  type: 'test'
+  ...
+# Subtest: semicolon declaration suffix
+ok 26 - semicolon declaration suffix
+  ---
+  duration_ms: 321.149151
+  type: 'test'
+  ...
+# Subtest: NBSP inside a color reference
+ok 27 - NBSP inside a color reference
+  ---
+  duration_ms: 310.016597
+  type: 'test'
+  ...
+# Subtest: color reference with a fallback
+ok 28 - color reference with a fallback
+  ---
+  duration_ms: 325.377456
+  type: 'test'
+  ...
+# Subtest: uppercase non-Cypher reference in a composite
+ok 29 - uppercase non-Cypher reference in a composite
+  ---
+  duration_ms: 320.309338
+  type: 'test'
+  ...
+# Subtest: empty var in a CSS string slot
+ok 30 - empty var in a CSS string slot
+  ---
+  duration_ms: 325.308376
+  type: 'test'
+  ...
+# Subtest: env in a color slot
+ok 31 - env in a color slot
+  ---
+  duration_ms: 327.230819
+  type: 'test'
+  ...
+# Subtest: attr in a color slot
+ok 32 - attr in a color slot
+  ---
+  duration_ms: 321.719055
+  type: 'test'
+  ...
+# Subtest: unquoted URL token in a composite slot
+ok 33 - unquoted URL token in a composite slot
+  ---
+  duration_ms: 337.251266
+  type: 'test'
+  ...
+# Subtest: non-Cypher reference nested in an allowed function
+ok 34 - non-Cypher reference nested in an allowed function
+  ---
+  duration_ms: 304.951113
+  type: 'test'
+  ...
+# Subtest: simple block in a CSS string slot
+ok 35 - simple block in a CSS string slot
+  ---
+  duration_ms: 325.501701
+  type: 'test'
+  ...
+# Subtest: OKLCH color
+ok 36 - OKLCH color
+  ---
+  duration_ms: 320.314248
+  type: 'test'
+  ...
+# Subtest: missing required key
+ok 37 - missing required key
+  ---
+  duration_ms: 322.299538
+  type: 'test'
+  ...
+# Subtest: unknown top-level key
+ok 38 - unknown top-level key
+  ---
+  duration_ms: 325.678934
+  type: 'test'
+  ...
+# Subtest: reference outside allowed slots
+ok 39 - reference outside allowed slots
+  ---
+  duration_ms: 329.151877
+  type: 'test'
+  ...
+# Subtest: dangling color reference
+ok 40 - dangling color reference
+  ---
+  duration_ms: 311.346232
+  type: 'test'
+  ...
+# Subtest: wrong type
+ok 41 - wrong type
+  ---
+  duration_ms: 306.977041
+  type: 'test'
+  ...
+# Subtest: dangling embedded reference
+ok 42 - dangling embedded reference
+  ---
+  duration_ms: 314.934804
+  type: 'test'
+  ...
+# Subtest: wrong nested array item type
+ok 43 - wrong nested array item type
+  ---
+  duration_ms: 318.900385
+  type: 'test'
+  ...
+# Subtest: non-Cypher font reference
+ok 44 - non-Cypher font reference
+  ---
+  duration_ms: 310.083654
+  type: 'test'
+  ...
+# Subtest: non-Cypher reference in a plain string
+ok 45 - non-Cypher reference in a plain string
+  ---
+  duration_ms: 329.139094
+  type: 'test'
+  ...
+# Subtest: whole reference with a fallback
+ok 46 - whole reference with a fallback
+  ---
+  duration_ms: 310.665598
+  type: 'test'
+  ...
+# Subtest: embedded reference with a fallback after a valid reference
+ok 47 - embedded reference with a fallback after a valid reference
+  ---
+  duration_ms: 312.402271
+  type: 'test'
+  ...
+# Subtest: unterminated reference
+ok 48 - unterminated reference
+  ---
+  duration_ms: 302.275473
+  type: 'test'
+  ...
+# Subtest: whole reference with surrounding whitespace in an embedded-only slot
+ok 49 - whole reference with surrounding whitespace in an embedded-only slot
+  ---
+  duration_ms: 447.740838
+  type: 'test'
+  ...
+# Subtest: comment after a whole reference
+ok 50 - comment after a whole reference
+  ---
+  duration_ms: 305.526188
+  type: 'test'
+  ...
+# Subtest: comment before a whole reference
+ok 51 - comment before a whole reference
+  ---
+  duration_ms: 302.78331
+  type: 'test'
+  ...
+# Subtest: escaped function name in a font slot
+ok 52 - escaped function name in a font slot
+  ---
+  duration_ms: 312.078652
+  type: 'test'
+  ...
+# Subtest: escaped reference with a fallback
+ok 53 - escaped reference with a fallback
+  ---
+  duration_ms: 312.128626
+  type: 'test'
+  ...
+# Subtest: escaped self-reference
+ok 54 - escaped self-reference
+  ---
+  duration_ms: 302.879772
+  type: 'test'
+  ...
+# Subtest: backslash in prose
+ok 55 - backslash in prose
+  ---
+  duration_ms: 316.309414
+  type: 'test'
+  ...
+# Subtest: standalone opening comment delimiter in prose
+ok 56 - standalone opening comment delimiter in prose
+  ---
+  duration_ms: 321.167536
+  type: 'test'
+  ...
+# Subtest: standalone closing comment delimiter in prose
+ok 57 - standalone closing comment delimiter in prose
+  ---
+  duration_ms: 314.99693
+  type: 'test'
+  ...
+# Subtest: comment delimiter in a nested array item
+ok 58 - comment delimiter in a nested array item
+  ---
+  duration_ms: 306.767787
+  type: 'test'
+  ...
+# Subtest: round-one control: canonical border from escaped function
+ok 59 - round-one control: canonical border from escaped function
+  ---
+  duration_ms: 665.430793
+  type: 'test'
+  ...
+# Subtest: round-one control: canonical border from multiline arguments
+ok 60 - round-one control: canonical border from multiline arguments
+  ---
+  duration_ms: 654.318297
+  type: 'test'
+  ...
+# Subtest: round-one control: canonical border from quoted CSS comment
+ok 61 - round-one control: canonical border from quoted CSS comment
+  ---
+  duration_ms: 635.38544
+  type: 'test'
+  ...
+# Subtest: round-one control: dashboard YAML preserves DEL
+ok 62 - round-one control: dashboard YAML preserves DEL
+  ---
+  duration_ms: 325.044189
+  type: 'test'
+  ...
+# Subtest: round-one control: dashboard YAML preserves NEL
+ok 63 - round-one control: dashboard YAML preserves NEL
+  ---
+  duration_ms: 325.047075
+  type: 'test'
+  ...
+# Subtest: YAML string scalar round-trips punctuation and Unicode controls
+ok 64 - YAML string scalar round-trips punctuation and Unicode controls
+  ---
+  duration_ms: 44.444042
+  type: 'test'
+  ...
+# Subtest: dashboard border triplet composites over the theme canvas
+ok 65 - dashboard border triplet composites over the theme canvas
+  ---
+  duration_ms: 152.014764
+  type: 'test'
+  ...
+# Subtest: round-two control: dashboard preserves fractional channel precision
+ok 66 - round-two control: dashboard preserves fractional channel precision
+  ---
+  duration_ms: 327.980752
+  type: 'test'
+  ...
+# Subtest: round-two control: Rich preserves fractional channel precision
+ok 67 - round-two control: Rich preserves fractional channel precision
+  ---
+  duration_ms: 320.03959
+  type: 'test'
+  ...
+# Subtest: round-two control: runtime CSS and TypeScript preserves fractional channel precision
+ok 68 - round-two control: runtime CSS and TypeScript preserves fractional channel precision
+  ---
+  duration_ms: 340.202428
+  type: 'test'
+  ...
+# Subtest: finite dashboard border for near-black near-neutral color
+ok 69 - finite dashboard border for near-black near-neutral color
+  ---
+  duration_ms: 166.785501
+  type: 'test'
+  ...
+# Subtest: finite dashboard border for near-white near-neutral color
+ok 70 - finite dashboard border for near-white near-neutral color
+  ---
+  duration_ms: 175.631737
+  type: 'test'
+  ...
+# Subtest: all six emitters accept a shadow with percentage alpha
+ok 71 - all six emitters accept a shadow with percentage alpha
+  ---
+  duration_ms: 1106.636261
+  type: 'test'
+  ...
+# Subtest: all six emitters accept prose mentioning rgba()
+ok 72 - all six emitters accept prose mentioning rgba()
+  ---
+  duration_ms: 1110.844478
+  type: 'test'
+  ...
+# Subtest: VS Code whitespace preserves alpha as hex
+ok 73 - VS Code whitespace preserves alpha as hex
+  ---
+  duration_ms: 162.003973
+  type: 'test'
+  ...
+# Subtest: dashboard YAML description round-trips quoted physics
+ok 74 - dashboard YAML description round-trips quoted physics
+  ---
+  duration_ms: 160.159389
+  type: 'test'
+  ...
+# Subtest: checker/emitter parity: core Rich colors composite over the theme canvas
+ok 75 - checker/emitter parity: core Rich colors composite over the theme canvas
+  ---
+  duration_ms: 1114.60852
+  type: 'test'
+  ...
+# Subtest: checker/emitter parity: teaching Rich colors composite over the theme canvas
+ok 76 - checker/emitter parity: teaching Rich colors composite over the theme canvas
+  ---
+  duration_ms: 1142.813868
+  type: 'test'
+  ...
+# Subtest: emit-dashboard-themes.mjs fails before emission on an unparseable color
+ok 77 - emit-dashboard-themes.mjs fails before emission on an unparseable color
+  ---
+  duration_ms: 154.481021
+  type: 'test'
+  ...
+# Subtest: emit-design-md.mjs fails before emission on an unparseable color
+ok 78 - emit-design-md.mjs fails before emission on an unparseable color
+  ---
+  duration_ms: 157.040672
+  type: 'test'
+  ...
+# Subtest: emit-editor-themes.mjs fails before emission on an unparseable color
+ok 79 - emit-editor-themes.mjs fails before emission on an unparseable color
+  ---
+  duration_ms: 153.843158
+  type: 'test'
+  ...
+# Subtest: emit-favicons.mjs fails before emission on an unparseable color
+ok 80 - emit-favicons.mjs fails before emission on an unparseable color
+  ---
+  duration_ms: 151.755245
+  type: 'test'
+  ...
+# Subtest: emit-hermes-skins.mjs fails before emission on an unparseable color
+ok 81 - emit-hermes-skins.mjs fails before emission on an unparseable color
+  ---
+  duration_ms: 161.207183
+  type: 'test'
+  ...
+# Subtest: emit-tokens.mjs fails before emission on an unparseable color
+ok 82 - emit-tokens.mjs fails before emission on an unparseable color
+  ---
+  duration_ms: 168.101842
+  type: 'test'
+  ...
+# Subtest: rejects generated output containing NaN
+ok 83 - rejects generated output containing NaN
+  ---
+  duration_ms: 159.030431
+  type: 'test'
+  ...
+# Subtest: rejects generated output containing Infinity
+ok 84 - rejects generated output containing Infinity
+  ---
+  duration_ms: 163.227799
+  type: 'test'
+  ...
+# Subtest: rejects generated output containing -Infinity
+ok 85 - rejects generated output containing -Infinity
+  ---
+  duration_ms: 159.515715
+  type: 'test'
+  ...
+# Subtest: rejects generated output containing undefined
+ok 86 - rejects generated output containing undefined
+  ---
+  duration_ms: 155.496995
+  type: 'test'
+  ...
+# Subtest: rejects generated output containing [object
+ok 87 - rejects generated output containing [object
+  ---
+  duration_ms: 154.487733
+  type: 'test'
+  ...
+# Subtest: checker/emitter parity: all source themes pass emission
+ok 88 - checker/emitter parity: all source themes pass emission
+  ---
+  duration_ms: 1164.252079
+  type: 'test'
+  ...
+# Subtest: checker/emitter parity: hex canvas
+ok 89 - checker/emitter parity: hex canvas
+  ---
+  duration_ms: 1109.369239
+  type: 'test'
+  ...
+# Subtest: checker/emitter parity: rgba interaction color
+ok 90 - checker/emitter parity: rgba interaction color
+  ---
+  duration_ms: 1097.28348
+  type: 'test'
+  ...
+# Subtest: checker/emitter parity: color alias
+ok 91 - checker/emitter parity: color alias
+  ---
+  duration_ms: 1076.202284
+  type: 'test'
+  ...
+# Subtest: checker/emitter parity: hex in a reference-capable slot
+ok 92 - checker/emitter parity: hex in a reference-capable slot
+  ---
+  duration_ms: 1083.073328
+  type: 'test'
+  ...
+# Subtest: checker/emitter parity: font family alias
+ok 93 - checker/emitter parity: font family alias
+  ---
+  duration_ms: 1156.06249
+  type: 'test'
+  ...
+# Subtest: checker/emitter parity: CSS length
+ok 94 - checker/emitter parity: CSS length
+  ---
+  duration_ms: 1074.865585
+  type: 'test'
+  ...
+# Subtest: checker/emitter parity: embedded alias
+ok 95 - checker/emitter parity: embedded alias
+  ---
+  duration_ms: 1093.693338
+  type: 'test'
+  ...
+# Subtest: checker/emitter parity: embedded rgba
+ok 96 - checker/emitter parity: embedded rgba
+  ---
+  duration_ms: 1092.460325
+  type: 'test'
+  ...
+# Subtest: checker/emitter parity: embedded lowercase hex
+ok 97 - checker/emitter parity: embedded lowercase hex
+  ---
+  duration_ms: 1133.500934
+  type: 'test'
+  ...
+# Subtest: checker/emitter parity: numeric spring setting
+ok 98 - checker/emitter parity: numeric spring setting
+  ---
+  duration_ms: 1122.441208
+  type: 'test'
+  ...
+# Subtest: checker/emitter parity: prose with non-CSS hex spellings
+ok 99 - checker/emitter parity: prose with non-CSS hex spellings
+  ---
+  duration_ms: 1133.39743
+  type: 'test'
+  ...
+# Subtest: checker/emitter parity: five-color chart array
+ok 100 - checker/emitter parity: five-color chart array
+  ---
+  duration_ms: 1100.54754
+  type: 'test'
+  ...
+# Subtest: checker/emitter parity: one font object with one style
+ok 101 - checker/emitter parity: one font object with one style
+  ---
+  duration_ms: 1115.720596
+  type: 'test'
+  ...
+# Subtest: checker/emitter parity: two fonts with a one-style entry
+ok 102 - checker/emitter parity: two fonts with a one-style entry
+  ---
+  duration_ms: 1157.502053
+  type: 'test'
+  ...
+# Subtest: checker/emitter parity: optional tier
+ok 103 - checker/emitter parity: optional tier
+  ---
+  duration_ms: 1129.127436
+  type: 'test'
+  ...
+# Subtest: checker/emitter parity: dashboard label with a mapping delimiter
+ok 104 - checker/emitter parity: dashboard label with a mapping delimiter
+  ---
+  duration_ms: 1156.287174
+  type: 'test'
+  ...
+1..104
+# tests 104
+# suites 0
+# pass 104
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 48105.987243
+# exit: 0

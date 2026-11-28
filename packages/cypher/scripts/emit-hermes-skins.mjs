@@ -8,9 +8,15 @@
  * become the text, their accent stays the accent. Rich needs hex, so rgba
  * line colors never map directly.
  */
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import {
+  opaqueHex,
+  validateEmitterInputs,
+  writeGenerated,
+  yamlString,
+} from './lib/theme-emitter-output.mjs';
 
 const pkgRoot = join(dirname(fileURLToPath(import.meta.url)), '..');
 const OUT_DIR = join(pkgRoot, 'themes/hermes');
@@ -210,14 +216,15 @@ function colorsFor(tokens, mode) {
     };
   }
   // Light paper themes invert for the terminal: paper tones become the ink.
+  const lineStrong = opaqueHex(c.line.strong, c.surface.canvas);
   return {
     banner_border: c.accent.default,
     banner_title: c.surface.paperRaised,
     banner_accent: c.accent.soft.startsWith('#') ? c.accent.soft : c.surface.paper,
-    banner_dim: c.line.strong,
+    banner_dim: lineStrong,
     banner_text: c.surface.paper,
     ui_accent: c.accent.default,
-    ui_label: c.line.strong,
+    ui_label: lineStrong,
     ui_ok: c.state.affirm,
     ui_error: c.state.flag,
     ui_warn: c.status.proposed,
@@ -227,12 +234,12 @@ function colorsFor(tokens, mode) {
     status_bar_bg: c.ink.default,
     status_bar_text: c.surface.paper,
     status_bar_strong: c.surface.paperRaised,
-    status_bar_dim: c.line.strong,
+    status_bar_dim: lineStrong,
     status_bar_good: c.state.affirm,
     status_bar_warn: c.status.proposed,
     status_bar_bad: c.state.flag,
     status_bar_critical: c.state.flag,
-    session_label: c.line.strong,
+    session_label: lineStrong,
     session_border: c.ink.muted,
     selection_bg: c.ink.soft,
     completion_menu_bg: c.ink.default,
@@ -248,8 +255,8 @@ function toYaml(value, indent = 0) {
     return value
       .map((item) =>
         Array.isArray(item)
-          ? `${pad}- [${item.map((x) => JSON.stringify(x)).join(', ')}]`
-          : `${pad}- ${JSON.stringify(item)}`,
+          ? `${pad}- [${item.map(yamlString).join(', ')}]`
+          : `${pad}- ${yamlString(item)}`,
       )
       .join('\n');
   }
@@ -257,11 +264,12 @@ function toYaml(value, indent = 0) {
     .map(([key, val]) =>
       typeof val === 'object'
         ? `${pad}${key}:\n${toYaml(val, indent + 1)}`
-        : `${pad}${key}: ${JSON.stringify(val)}`,
+        : `${pad}${key}: ${yamlString(val)}`,
     )
     .join('\n');
 }
 
+await validateEmitterInputs(pkgRoot);
 await mkdir(OUT_DIR, { recursive: true });
 for (const entry of SKINS) {
   const tokens = JSON.parse(
@@ -276,6 +284,6 @@ for (const entry of SKINS) {
     tool_prefix: entry.tool_prefix,
   };
   const header = `# Generated from packages/cypher/themes/${entry.theme}/tokens.json — do not edit by hand.\n# Regenerate: node scripts/emit-hermes-skins.mjs · Install: cp themes/hermes/*.yaml ~/.hermes/skins/\n`;
-  await writeFile(join(OUT_DIR, `${entry.skin}.yaml`), `${header}${toYaml(doc)}\n`);
+  await writeGenerated(join(OUT_DIR, `${entry.skin}.yaml`), `${header}${toYaml(doc)}\n`);
   console.log(`emitted ${entry.skin}.yaml ← ${entry.theme}`);
 }

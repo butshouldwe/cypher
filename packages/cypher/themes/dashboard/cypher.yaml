@@ -1,5 +1,5 @@
-name: cypher-cypher
-label: Cypher · Cypher — Battle Ledger
+name: 'cypher-cypher'
+label: 'Cypher · Cypher — Battle Ledger'
 description: 'a scored bout under stage light — dark.'
 
 palette:
@@ -95,7 +95,7 @@ customCSS: |
     --theme-asset-bg: none !important;
     --component-backdrop-filler-opacity: 0 !important;
     --component-backdrop-filler-blend-mode: normal !important;
-    --border: 0 NaN% NaN% !important;
+    --border: 247 1% 21% !important;
   }
 
   .border-border { border-color: rgba(240, 239, 232, 0.16) !important; }

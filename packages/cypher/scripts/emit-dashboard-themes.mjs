@@ -10,21 +10,27 @@
  * Run: node scripts/emit-dashboard-themes.mjs
  * Install: cp themes/dashboard/*.yaml ~/.hermes/dashboard-themes/
  */
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import {
+  canonicalColor,
+  hexToRgb,
+  opaqueRgb,
+  rgbToHex,
+  validateEmitterInputs,
+  writeGenerated,
+  yamlString,
+} from './lib/theme-emitter-output.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const ids = ['core', 'cypher', 'architect', 'hermes', 'teaching'];
+await validateEmitterInputs(root);
 await mkdir(join(root, 'themes/dashboard'), { recursive: true });
 
 const FONT_URL =
   'https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400..700;1,7..72,400..600&family=Red+Hat+Mono:wght@400..700&display=swap';
 
-const hexToRgb = (h) => {
-  const s = h.replace('#', '');
-  return [0, 2, 4].map((i) => parseInt(s.slice(i, i + 2), 16));
-};
 const lum = (h) => {
   const [r, g, b] = hexToRgb(h);
   return 0.299 * r + 0.587 * g + 0.114 * b;
@@ -33,21 +39,26 @@ const rgba = (h, a) => {
   const [r, g, b] = hexToRgb(h);
   return `rgba(${r}, ${g}, ${b}, ${a})`;
 };
-const toHslTriplet = (h) => {
-  let [r, g, b] = hexToRgb(h).map((v) => v / 255);
+const toHslTriplet = (rgb) => {
+  const [r, g, b] = rgb.map((v) => v / 255);
   const max = Math.max(r, g, b),
     min = Math.min(r, g, b),
     d = max - min;
+  const l = (max + min) / 2;
   let hue = 0;
-  if (d) {
+  let s = 0;
+  if (d > Number.EPSILON) {
+    // Keep the denominator away from cancellation near black and white.
+    const denominator = l <= 0.5 ? max + min : 1 - max + (1 - min);
+    s = d / denominator;
     if (max === r) hue = ((g - b) / d) % 6;
     else if (max === g) hue = (b - r) / d + 2;
     else hue = (r - g) / d + 4;
     hue *= 60;
     if (hue < 0) hue += 360;
   }
-  const l = (max + min) / 2;
-  const s = d === 0 ? 0 : d / (1 - Math.abs(2 * l - 1));
+  if (!Number.isFinite(hue) || !Number.isFinite(s) || !Number.isFinite(l))
+    throw new Error('Non-finite dashboard border HSL');
   return `${Math.round(hue)} ${Math.round(s * 100)}% ${Math.round(l * 100)}%`;
 };
 
@@ -59,10 +70,9 @@ for (const id of ids) {
   // Light themes glare when surfaces are near-white. Tone them down a notch
   // (warm + dimmer, capped below pure white) — easier on the eyes, and the
   // dark ink actually gains contrast. Dark themes pass through unchanged.
-  const toHex = ([r, g, b]) => '#' + [r, g, b].map((v) => v.toString(16).padStart(2, '0')).join('');
   const soften = (hex) => {
     if (isDark) return hex;
-    return toHex(hexToRgb(hex).map((v) => Math.min(238, Math.round(v * 0.94))));
+    return rgbToHex(hexToRgb(hex).map((v) => Math.min(238, Math.round(v * 0.94))));
   };
 
   const bg = soften(c.surface.canvas);
@@ -70,7 +80,7 @@ for (const id of ids) {
   const card = soften(c.surface.paperRaised); // capped below pure white by soften()
   const fg = c.ink.default; // main text — dark on light themes, light on dark
   const fgMuted = c.ink.muted;
-  const border = c.line.default;
+  const border = canonicalColor(c.line.default);
   const primary = c.accent.default;
   const primaryFg = c.accent.on;
   const success = c.state.affirm;
@@ -79,32 +89,33 @@ for (const id of ids) {
   // links: on dark themes the accent already pops; on light themes use the deep accent for contrast
   const link = isDark ? primary : c.accent.deep;
 
-  // Double-quoted family names (valid inside YAML single-quoted scalars + valid CSS).
+  // Keep the family names quoted in CSS; yamlString escapes them for YAML.
   const sans = '"Literata", "Literata Fallback", Georgia, serif';
   const mono = '"Red Hat Mono", "RHM Fallback", ui-monospace, "Courier New", monospace';
 
-  const yaml = `name: cypher-${id}
-label: Cypher · ${t.name.replace(/^butshouldwe\s*/i, '')}
-description: "${t.physics} — ${isDark ? 'dark' : 'light'}."
+  const label = `Cypher · ${t.name.replace(/^butshouldwe\s*/i, '')}`;
+  const yaml = `name: ${yamlString(`cypher-${id}`)}
+label: ${yamlString(label)}
+description: ${yamlString(`${t.physics} — ${isDark ? 'dark' : 'light'}.`)}
 
 palette:
   background:
-    hex: "${bg}"
+    hex: ${yamlString(bg)}
     alpha: 1.0
   midground:
-    hex: "${fg}"
+    hex: ${yamlString(fg)}
     alpha: 1.0
   foreground:
-    hex: "${primary}"
+    hex: ${yamlString(primary)}
     alpha: 0.0
-  warmGlow: "${rgba(fg, 0.05)}"
+  warmGlow: ${yamlString(rgba(fg, 0.05))}
   noiseOpacity: 0
 
 typography:
-  fontSans: '${sans}'
-  fontMono: '${mono}'
-  fontDisplay: '${sans}'
-  fontUrl: "${FONT_URL}"
+  fontSans: ${yamlString(sans)}
+  fontMono: ${yamlString(mono)}
+  fontDisplay: ${yamlString(sans)}
+  fontUrl: ${yamlString(FONT_URL)}
   baseSize: "17px"
   lineHeight: "1.55"
   letterSpacing: "0"
@@ -117,35 +128,35 @@ assets:
   bg: "none"
 
 colorOverrides:
-  card: "${card}"
-  cardForeground: "${fg}"
-  popover: "${surface}"
-  popoverForeground: "${fg}"
-  primary: "${primary}"
-  primaryForeground: "${primaryFg}"
-  secondary: "${surface}"
-  secondaryForeground: "${fg}"
-  muted: "${surface}"
-  mutedForeground: "${fgMuted}"
-  accent: "${surface}"
-  accentForeground: "${primary}"
-  destructive: "${destructive}"
-  destructiveForeground: "${primaryFg}"
-  success: "${success}"
-  warning: "${warning}"
-  border: "${border}"
-  input: "${border}"
-  ring: "${primary}"
+  card: ${yamlString(card)}
+  cardForeground: ${yamlString(fg)}
+  popover: ${yamlString(surface)}
+  popoverForeground: ${yamlString(fg)}
+  primary: ${yamlString(primary)}
+  primaryForeground: ${yamlString(primaryFg)}
+  secondary: ${yamlString(surface)}
+  secondaryForeground: ${yamlString(fg)}
+  muted: ${yamlString(surface)}
+  mutedForeground: ${yamlString(fgMuted)}
+  accent: ${yamlString(surface)}
+  accentForeground: ${yamlString(primary)}
+  destructive: ${yamlString(destructive)}
+  destructiveForeground: ${yamlString(primaryFg)}
+  success: ${yamlString(success)}
+  warning: ${yamlString(warning)}
+  border: ${yamlString(border)}
+  input: ${yamlString(border)}
+  ring: ${yamlString(primary)}
 
 componentStyles:
   card:
-    background: "${card}"
-    boxShadow: "0 1px 2px ${rgba(isDark ? '#000000' : '#1c1a15', isDark ? 0.3 : 0.05)}, 0 4px 12px ${rgba(isDark ? '#000000' : '#1c1a15', isDark ? 0.35 : 0.07)}"
+    background: ${yamlString(card)}
+    boxShadow: ${yamlString(`0 1px 2px ${rgba(isDark ? '#000000' : '#1c1a15', isDark ? 0.3 : 0.05)}, 0 4px 12px ${rgba(isDark ? '#000000' : '#1c1a15', isDark ? 0.35 : 0.07)}`)}
   header:
-    background: "${bg}"
-    borderBottom: "1px solid ${border}"
+    background: ${yamlString(bg)}
+    borderBottom: ${yamlString(`1px solid ${border}`)}
   backdrop:
-    background: "${bg}"
+    background: ${yamlString(bg)}
     fillerOpacity: "0"
     fillerBlendMode: "normal"
     backgroundSize: "auto"
@@ -180,7 +191,7 @@ customCSS: |
     --theme-asset-bg: none !important;
     --component-backdrop-filler-opacity: 0 !important;
     --component-backdrop-filler-blend-mode: normal !important;
-    --border: ${toHslTriplet(border)} !important;
+    --border: ${toHslTriplet(opaqueRgb(border, c.surface.canvas))} !important;
   }
 
   .border-border { border-color: ${border} !important; }
@@ -297,6 +308,6 @@ customCSS: |
   .hermes-kanban-column { flex: 1 1 280px !important; min-width: 260px !important; max-width: 420px !important; max-height: none !important; }
   @media (max-width: 720px) { .hermes-kanban-column { flex-basis: 100% !important; max-width: none !important; } }
 `;
-  await writeFile(join(root, 'themes/dashboard', `${id}.yaml`), yaml);
+  await writeGenerated(join(root, 'themes/dashboard', `${id}.yaml`), yaml);
   console.log(`emitted dashboard/${id}.yaml  (${isDark ? 'dark' : 'light'})`);
 }

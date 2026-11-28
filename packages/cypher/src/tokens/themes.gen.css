@@ -157,8 +157,8 @@
   --cy-diagram-label-bg: var(--cy-surface-paper);
   --cy-diagram-label-padding: 2px 6px;
   --cy-target-min: 44px;
-  --cy-state-hover: rgba(28,26,21,0.04);
-  --cy-state-press: rgba(28,26,21,0.08);
+  --cy-state-hover: rgba(28, 26, 21, 0.04);
+  --cy-state-press: rgba(28, 26, 21, 0.08);
   --cy-ease-productive: cubic-bezier(0.2, 0, 0.38, 0.9);
   --cy-ease-expressive: cubic-bezier(0.4, 0.14, 0.3, 1);
   --cy-dur-productive: 140ms;
@@ -294,8 +294,8 @@
   --cy-diagram-label-bg: var(--cy-surface-canvas);
   --cy-diagram-label-padding: 2px 6px;
   --cy-target-min: 44px;
-  --cy-state-hover: rgba(233,231,222,0.05);
-  --cy-state-press: rgba(233,231,222,0.10);
+  --cy-state-hover: rgba(233, 231, 222, 0.05);
+  --cy-state-press: rgba(233, 231, 222, 0.1);
   --cy-ease-productive: cubic-bezier(0.2, 0, 0.38, 0.9);
   --cy-ease-expressive: cubic-bezier(0.4, 0.14, 0.3, 1);
   --cy-dur-productive: 120ms;
@@ -842,8 +842,8 @@
   --cy-diagram-label-bg: var(--cy-surface-paper);
   --cy-diagram-label-padding: 4px 10px;
   --cy-target-min: 48px;
-  --cy-state-hover: rgba(216,27,96,0.06);
-  --cy-state-press: rgba(216,27,96,0.12);
+  --cy-state-hover: rgba(216, 27, 96, 0.06);
+  --cy-state-press: rgba(216, 27, 96, 0.12);
   --cy-ease-productive: cubic-bezier(0.3, 1.3, 0.5, 1);
   --cy-ease-expressive: cubic-bezier(0.5, 1.8, 0.4, 1);
   --cy-dur-productive: 160ms;
@@ -979,8 +979,8 @@
   --cy-diagram-label-bg: var(--cy-surface-pressed);
   --cy-diagram-label-padding: 2px 6px;
   --cy-target-min: 44px;
-  --cy-state-hover: rgba(236,225,203,0.05);
-  --cy-state-press: rgba(236,225,203,0.10);
+  --cy-state-hover: rgba(236, 225, 203, 0.05);
+  --cy-state-press: rgba(236, 225, 203, 0.1);
   --cy-ease-productive: cubic-bezier(0.2, 0, 0.38, 0.9);
   --cy-ease-expressive: cubic-bezier(0.4, 0.14, 0.3, 1);
   --cy-dur-productive: 130ms;
@@ -1009,7 +1009,7 @@
   --cy-ink-muted: #7a8597;
   --cy-ink-faint: #778497;
   --cy-line: rgba(166, 176, 192, 0.14);
-  --cy-line-strong: rgba(166, 176, 192, 0.30);
+  --cy-line-strong: rgba(166, 176, 192, 0.3);
   --cy-line-grid: rgba(166, 176, 192, 0.05);
   --cy-accent: #ff3ea5;
   --cy-accent-deep: #ff73bd;
@@ -1116,8 +1116,8 @@
   --cy-diagram-label-bg: var(--cy-surface-pressed);
   --cy-diagram-label-padding: 2px 6px;
   --cy-target-min: 44px;
-  --cy-state-hover: rgba(166,176,192,0.06);
-  --cy-state-press: rgba(166,176,192,0.12);
+  --cy-state-hover: rgba(166, 176, 192, 0.06);
+  --cy-state-press: rgba(166, 176, 192, 0.12);
   --cy-ease-productive: cubic-bezier(0.2, 0, 0.38, 0.9);
   --cy-ease-expressive: cubic-bezier(0.4, 0.14, 0.3, 1);
   --cy-dur-productive: 90ms;
@@ -1253,8 +1253,8 @@
   --cy-diagram-label-bg: var(--cy-surface-pressed);
   --cy-diagram-label-padding: 2px 6px;
   --cy-target-min: 44px;
-  --cy-state-hover: rgba(240,239,232,0.05);
-  --cy-state-press: rgba(240,239,232,0.10);
+  --cy-state-hover: rgba(240, 239, 232, 0.05);
+  --cy-state-press: rgba(240, 239, 232, 0.1);
   --cy-ease-productive: cubic-bezier(0.2, 0, 0.38, 0.9);
   --cy-ease-expressive: cubic-bezier(0.4, 0.14, 0.3, 1);
   --cy-dur-productive: 100ms;
@@ -1390,8 +1390,8 @@
   --cy-diagram-label-bg: var(--cy-surface-paper);
   --cy-diagram-label-padding: 4px 10px;
   --cy-target-min: 48px;
-  --cy-state-hover: rgba(107,75,232,0.06);
-  --cy-state-press: rgba(107,75,232,0.10);
+  --cy-state-hover: rgba(107, 75, 232, 0.06);
+  --cy-state-press: rgba(107, 75, 232, 0.1);
   --cy-ease-productive: cubic-bezier(0.3, 1.2, 0.5, 1);
   --cy-ease-expressive: cubic-bezier(0.4, 1.5, 0.45, 1);
   --cy-dur-productive: 200ms;
@@ -1938,8 +1938,8 @@
   --cy-diagram-label-bg: var(--cy-surface-paper);
   --cy-diagram-label-padding: 2px 6px;
   --cy-target-min: 44px;
-  --cy-state-hover: rgba(239,234,221,0.05);
-  --cy-state-press: rgba(239,234,221,0.10);
+  --cy-state-hover: rgba(239, 234, 221, 0.05);
+  --cy-state-press: rgba(239, 234, 221, 0.1);
   --cy-ease-productive: cubic-bezier(0.2, 0, 0.38, 0.9);
   --cy-ease-expressive: cubic-bezier(0.4, 0.14, 0.3, 1);
   --cy-dur-productive: 110ms;
@@ -2212,8 +2212,8 @@
   --cy-diagram-label-bg: var(--cy-surface-paper);
   --cy-diagram-label-padding: 2px 6px;
   --cy-target-min: 44px;
-  --cy-state-hover: rgba(8,13,16,0.04);
-  --cy-state-press: rgba(8,13,16,0.08);
+  --cy-state-hover: rgba(8, 13, 16, 0.04);
+  --cy-state-press: rgba(8, 13, 16, 0.08);
   --cy-ease-productive: cubic-bezier(0.2, 0, 0.38, 0.9);
   --cy-ease-expressive: cubic-bezier(0.4, 0.14, 0.3, 1);
   --cy-dur-productive: 140ms;
@@ -3034,8 +3034,8 @@
   --cy-diagram-label-bg: var(--cy-surface-paper);
   --cy-diagram-label-padding: 3px 8px;
   --cy-target-min: 48px;
-  --cy-state-hover: rgba(32,33,28,0.04);
-  --cy-state-press: rgba(32,33,28,0.08);
+  --cy-state-hover: rgba(32, 33, 28, 0.04);
+  --cy-state-press: rgba(32, 33, 28, 0.08);
   --cy-ease-productive: cubic-bezier(0.2, 0, 0.38, 0.9);
   --cy-ease-expressive: cubic-bezier(0.4, 0.14, 0.3, 1);
   --cy-dur-productive: 180ms;

@@ -3,12 +3,14 @@
  * tokens.json files the CSS ships from (PRD §11 deliverable). Regenerate
  * after token edits: node scripts/emit-design-md.mjs
  */
-import { readdir, readFile, writeFile } from 'node:fs/promises';
+import { readdir, readFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { validateEmitterInputs, writeGenerated } from './lib/theme-emitter-output.mjs';
 
 const pkgRoot = join(dirname(fileURLToPath(import.meta.url)), '..');
 const themesDir = join(pkgRoot, 'themes');
+await validateEmitterInputs(pkgRoot);
 
 const ids = (await readdir(themesDir, { withFileTypes: true }))
   .filter((entry) => entry.isDirectory())
@@ -115,5 +117,5 @@ parseMermaidFlowchart parseDrawio exportSVG exportPNG layouts grammarFor.
   pattern (.tsx/.variants.ts/.stories.tsx/.test.tsx) for new components.
 `;
 
-await writeFile(join(pkgRoot, 'DESIGN.md'), md);
+await writeGenerated(join(pkgRoot, 'DESIGN.md'), md);
 console.log('DESIGN.md emitted for', order.join(', '));
