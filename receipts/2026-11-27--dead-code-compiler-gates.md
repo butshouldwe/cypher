@@ -28,11 +28,16 @@ files:
   - packages/cypher/src/components/layout/box.tsx
   - packages/cypher/src/components/media/carousel.tsx
   - packages/cypher/src/components/media/lightbox-v2.tsx
+  - packages/cypher/src/components/stretch/carousel.tsx
+  - packages/cypher/src/components/stretch/carousel.variants.ts
+  - packages/cypher/src/components/stretch/masonry.tsx
   - packages/cypher/src/components/ui/data-table.tsx
   - packages/cypher/src/components/ui/text.tsx
   - packages/cypher/src/components/ui/theme-switcher.tsx
   - packages/cypher/src/diagrams/diagram-canvas.tsx
+  - packages/cypher/src/diagrams/index.ts
   - packages/cypher/src/diagrams/use-node-overrides.ts
+  - packages/cypher/src/index.test.ts
   - packages/cypher/src/lib/live-props.ts
   - pnpm-lock.yaml
   - pnpm-workspace.yaml
@@ -40,6 +45,7 @@ files:
   - receipts/evidence/dead-code-compiler-gates/base-compiler-census.txt
   - receipts/evidence/dead-code-compiler-gates/base-compiler-control.txt
   - receipts/evidence/dead-code-compiler-gates/base-deadcode.txt
+  - receipts/evidence/dead-code-compiler-gates/base-fallow-census-3.49.0.txt
   - receipts/evidence/dead-code-compiler-gates/base-fallow-census.txt
   - receipts/evidence/dead-code-compiler-gates/base-lint.txt
   - receipts/evidence/dead-code-compiler-gates/compiler-clean.txt
@@ -48,12 +54,18 @@ files:
   - receipts/evidence/dead-code-compiler-gates/deadcode-planted-visual.txt
   - receipts/evidence/dead-code-compiler-gates/deadcode-restored.txt
   - receipts/evidence/dead-code-compiler-gates/deadcode-visual-clean.txt
+  - receipts/evidence/dead-code-compiler-gates/frozen-install.txt
   - receipts/evidence/dead-code-compiler-gates/health-thresholds.txt
   - receipts/evidence/dead-code-compiler-gates/keyboard-base.txt
   - receipts/evidence/dead-code-compiler-gates/keyboard-pixels.txt
   - receipts/evidence/dead-code-compiler-gates/keyboard.txt
+  - receipts/evidence/dead-code-compiler-gates/published-dist.txt
+  - receipts/evidence/dead-code-compiler-gates/published-entries.txt
   - receipts/evidence/dead-code-compiler-gates/quality-summary.txt
   - receipts/evidence/dead-code-compiler-gates/quality-wiring.txt
+  - receipts/evidence/dead-code-compiler-gates/unpublished-export-new.txt
+  - receipts/evidence/dead-code-compiler-gates/unpublished-export-old.txt
+  - receipts/evidence/dead-code-compiler-gates/unpublished-export-restored.txt
   - receipts/evidence/dead-code-compiler-gates/version.txt
   - receipts/evidence/dead-code-compiler-gates/visual.txt
 depends_on: []
@@ -61,7 +73,7 @@ supersedes: []
 gate_config: []
 probes:
   - name: version
-    run: "env -u npm_config_globalconfig npm view fallow@latest version license --json"
+    run: "set -o pipefail; node_modules/.bin/fallow --version | python3 -c 'import os,sys; print(sys.stdin.read().replace(os.getcwd()+\"/\", \"\"), end=\"\")' && env -u npm_config_globalconfig npm view fallow@3.49.0 version license --json"
     transcript: receipts/evidence/dead-code-compiler-gates/version.txt
   - name: base-lint
     run: "pnpm lint"
@@ -117,6 +129,27 @@ probes:
   - name: health-thresholds
     run: "python3 -c 'import json; from pathlib import Path; expected={(\"apps/docs/visual/run.mjs\",\"compareRevisions\"),(\"scripts/lint-changed.mjs\",\"collect\"),(\"scripts/lint-changed.mjs\",\"main\")}; reports=[json.loads(Path(p).read_text())[\"findings\"] for p in (\"fallow-health.json\",\"fallow-health-head.json\")]; old,new=({(i[\"path\"],i[\"name\"]) for i in r} for r in reports); assert old-new==expected and not new-old; print(\"Advisory findings:\", *(len(r) for r in reports)); print(*sorted(expected),sep=\"\\n\")'"
     transcript: receipts/evidence/dead-code-compiler-gates/health-thresholds.txt
+  - name: base-fallow-census-3.49.0
+    run: "\"$FALLOW_BIN\" dead-code --no-cache --format compact --fail-on-issues --fail-on-parse-error"
+    transcript: receipts/evidence/dead-code-compiler-gates/base-fallow-census-3.49.0.txt
+  - name: frozen-install
+    run: "pnpm install --frozen-lockfile"
+    transcript: receipts/evidence/dead-code-compiler-gates/frozen-install.txt
+  - name: published-dist
+    run: "python3 \"$DIST_PROBE\" \"$OLD_DIST\""
+    transcript: receipts/evidence/dead-code-compiler-gates/published-dist.txt
+  - name: published-entries
+    run: "set -o pipefail; node_modules/.bin/fallow config --format json 2>/dev/null | node --input-type=module -e 'import assert from \"node:assert/strict\"; import { readFileSync } from \"node:fs\"; import build from \"./packages/cypher/tsdown.config.ts\"; const config = JSON.parse(readFileSync(0, \"utf8\")); const entries = build.entry.map((p) => p.replace(/^\\./, \"packages/cypher\")).sort(); assert.deepEqual(config.entry.filter((p) => p.startsWith(\"packages/cypher/src/\")).sort(), entries); assert.equal(config.workspaces.settings[\"packages/cypher\"].includeEntryExports, true); assert.deepEqual(config.publicPackages, [\"@butshouldwe/cypher\"]); console.log(`${entries.length} exact Fallow roots match tsdown inputs; entry export checking is active for Cypher.`);'"
+    transcript: receipts/evidence/dead-code-compiler-gates/published-entries.txt
+  - name: unpublished-export-new
+    run: "set -o pipefail; pnpm deadcode 2>&1 | python3 -c 'import os,sys; print(sys.stdin.read().replace(os.getcwd()+\"/\", \"\"), end=\"\")'"
+    transcript: receipts/evidence/dead-code-compiler-gates/unpublished-export-new.txt
+  - name: unpublished-export-old
+    run: "set -o pipefail; pnpm deadcode 2>&1 | python3 -c 'import os,sys; print(sys.stdin.read().replace(os.getcwd()+\"/\", \"\"), end=\"\")'"
+    transcript: receipts/evidence/dead-code-compiler-gates/unpublished-export-old.txt
+  - name: unpublished-export-restored
+    run: "set -o pipefail; pnpm deadcode 2>&1 | python3 -c 'import os,sys; print(sys.stdin.read().replace(os.getcwd()+\"/\", \"\"), end=\"\")'"
+    transcript: receipts/evidence/dead-code-compiler-gates/unpublished-export-restored.txt
 ---
 
 ## Interpretation
@@ -127,17 +160,24 @@ not enabling React Compiler transforms or changing any published API.
 
 ## Decision
 
-- Pins Fallow 3.50.0 (MIT), the registry's latest stable release at build time,
-  and its platform packages. The release-age exceptions are exact versions;
-  the lockfile records integrity and the install verifies the native binary.
+- Pins Fallow 3.49.0 (MIT) and its platform packages exactly. The newer 3.50.0
+  was inside the release-age window at review. The pin preserves the existing
+  release-age policy without adding exceptions; the lockfile records integrity.
 - Runs `fallow dead-code --fail-on-issues --fail-on-parse-error` through
   `pnpm deadcode`. There is no count allowance or inherited-findings baseline:
   actual dead files, demo type exports and dependencies were removed. Names
   loaded by configuration are declared as support entry points or exact
-  dependency exceptions. Published entry-point exports are not treated as dead
-  just because there is no in-repo consumer. Drops the broken `knip` script.
+  dependency exceptions. Drops the broken `knip` script.
+- Enables entry-export checks for `packages/cypher` only. The explicit code
+  roots come from tsdown's package entry list; Fallow's `publicPackages` keeps
+  the external re-exports reachable from the package surface. The npm exports
+  map is unchanged. No file-wide or symbol-specific export ignore was added.
+- Removes the unpublished Stretch Carousel variants shim and unused type
+  re-exports from the Stretch Carousel, Stretch Masonry and diagrams shims.
+  The canonical media and Stretch entry points keep the same symbols; the
+  existing runtime shim consumers keep their imports.
 - The visual runner, its logic check, the Oxlint configs, manual theme emitters
-  and publish checker are not dead. Fallow 3.50.0 already recognizes
+  and publish checker are not dead. Fallow 3.49.0 already recognizes
   `@effect/tsgo` and `ultracite`; both remain installed. Keeps the established
   Storybook build dependency even though stories import Cypher source by path.
 - Complexity and duplication are not dead-code findings. They are not gates in
@@ -162,7 +202,8 @@ not enabling React Compiler transforms or changing any published API.
 
 ## Invariants
 
-- Clean checkout lint exits zero; an unused non-entry export blocks Fallow.
+- Clean checkout lint exits zero; an unused export blocks Fallow even in a
+  source-only Cypher module that the manifest wildcard makes it infer as an entry.
   probe: `pnpm deadcode`
 - Compiler checks start from the package source root; no other workspace moves
   to ESLint and a new Compiler diagnostic blocks the root lint command.
@@ -183,10 +224,20 @@ Compiler plant changed the Compare slider's `aria-valuenow` from `value` to
 again after restoring the file, rather than relying on a build or parse error.
 The base lint path did not block the Compiler plant: Oxlint warned and exited
 zero. Its dead-code alias could not start without an installed binary.
-Using the new binary against the untouched base reports 31 raw dead-code
-findings; after resolving real dead code and declaring tool entry points,
-the unplanted candidate reports zero. The visual harness test and runner
-are explicitly reachable under the blocking check.
+Against the untouched base, 3.49.0 reports 29 raw findings and the initial
+3.50.0 census reports 31. The unplanted candidate reports zero. The visual
+harness test and runner are explicitly reachable under the blocking check.
+
+The paired library control adds the same `unusedUnpublishedGateSentinel` to
+the source-only `packages/cypher/src/components/stretch/carousel.tsx`. The
+reviewed configuration exits zero; the new configuration exits one and names
+the export; restoring the file exits zero. Both arms run the same 3.49.0 pin.
+`published-entries.txt` checks that the 18 explicit code roots equal the
+actual tsdown inputs, not the wildcard's inferred source entries.
+`published-dist.txt` compares fresh builds before and after the review fix.
+No emitted path or package export changed. The only non-source-map byte
+change is four import clauses in `diagrams/index.d.ts`; its export clause
+is unchanged. The Stretch shims have no emitted artifacts.
 
 - `pnpm lint`: zero new Oxlint errors or warnings on the clean candidate;
   both added commands exit zero. The planted export and ref read each exit
@@ -196,24 +247,35 @@ are explicitly reachable under the blocking check.
   Storybook builds pass. The release, changed-file lint and theme-contract
   regression suites pass 113 tests. The visual harness logic checks pass.
   `quality-summary.txt` excerpts the recorded commands and their results.
+  The first full test run timed out at the existing 5 s limit in
+  `src/perf/browser-async-source.test.ts`. The unchanged full command passed
+  on retry; no timeouts, tests or assertions were changed to obtain the pass.
 - `pnpm run visual:check --base 3264d2f5be2abf75e1d6717223d58c1310fbb20b`
   compared 57 stories in 10 themes from implementation commit
-  `7f1ae94a879523ecd8d16c4e8ddec74b3c18b99f`: 570 comparisons, zero changed
+  `487b2e117640601aa46b97331be08d42d9eec925`: 570 comparisons, zero changed
   pixels. No visual changes to review. The install and build used the
   revision-specific lockfiles in disposable checkouts.
-- At 390 and 1200 CSS px, Chromium Tab reaches the compact Theme Switcher,
+- The initial keyboard comparison used `7f1ae94a879523ecd8d16c4e8ddec74b3c18b99f`.
+  At 390 and 1200 CSS px, Chromium Tab reaches the compact Theme Switcher,
   the focus ring is visible, and Enter selects Daydream. Head and base
   screenshots are byte-identical at each width. The full picker overflows
-  in the 390 px story on both revisions; it is not changed here.
+  in the 390 px story on both revisions; the export cleanup did not change it.
 - The configured hook is invoked directly, without sending refs to a remote:
   `git hook run --to-stdin=/dev/null pre-push -- github "$PWD"`. Its final-head
   transcript is kept separately so the receipt does not need to contain its
-  own commit hash. The visual and keyboard implementation captures predate
-  this evidence-only commit. Paths in public transcripts are relative or
-  redacted; raw logs and screenshots are retained with the handoff.
+  own commit hash. Paths in public transcripts are relative or redacted; raw
+  logs and screenshots are retained with the handoff.
 
 ## Accepted risks
 
+- Fallow 3.49.0 does not report the unused type exports `GalleryProps` in
+  `apps/argus-base-demo/src/gallery.tsx` and `ArgusDemoGalleryProps` in
+  `apps/argus-demo/src/gallery.tsx` that 3.50.0 reports. Both are removed here.
+  Move to 3.50.0 or later in a normal dependency bump once the release-age
+  window has cleared.
+- Fallow still infers file reachability roots from the npm wildcard; it may
+  miss an unused file that has no unused export. The Cypher entry-export check
+  prevents that inference from blanket-exempting the file's exports.
 - The line-level suppressions preserve behavior on code paths that would need a
   redesign to compile. This does not claim the library compiles with React
   Compiler enabled. Stale suppressions are errors in the lint command.

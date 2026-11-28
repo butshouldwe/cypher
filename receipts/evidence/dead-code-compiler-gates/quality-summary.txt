@@ -5,9 +5,9 @@ $ pnpm format:check
 Recorded exit: 0
 
 $ pnpm publish:check
-argus-demo:build: │  Vite ✓ built in 8.37s
-argus-base-demo:build: │  Vite ✓ built in 7.53s
-@cypher/docs:build: │  Vite ✓ built in 15.99s
+argus-demo:build: │  Vite ✓ built in 8.39s
+argus-base-demo:build: │  Vite ✓ built in 7.36s
+@cypher/docs:build: │  Vite ✓ built in 13.33s
  Tasks:    11 successful, 11 total
 Recorded exit: 0
 
@@ -84,21 +84,21 @@ $ pnpm -C packages/cypher size
 Recorded exit: 0
 
 $ pnpm --filter '@cypher/docs...' build
-│  Vite ✓ built in 3.16s
+│  Vite ✓ built in 3.15s
 Recorded exit: 0
 
 $ pnpm --filter 'argus-base-demo...' build
-│  Vite ✓ built in 1.15s
+│  Vite ✓ built in 937ms
 Recorded exit: 0
 
 $ pnpm test
-@butshouldwe/argus-base:test:  Test Files  18 passed (18)
-@butshouldwe/argus-base:test:       Tests  261 passed (261)
+argus-demo:build: │  Vite ✓ built in 8.39s
 @butshouldwe/argus:test:  Test Files  16 passed (16)
 @butshouldwe/argus:test:       Tests  154 passed (154)
-argus-base-demo:build: │  Vite ✓ built in 7.53s
-argus-demo:build: │  Vite ✓ built in 8.37s
-@cypher/docs:build: │  Vite ✓ built in 15.99s
+argus-base-demo:build: │  Vite ✓ built in 7.36s
+@butshouldwe/argus-base:test:  Test Files  18 passed (18)
+@butshouldwe/argus-base:test:       Tests  261 passed (261)
+@cypher/docs:build: │  Vite ✓ built in 13.33s
 @cypher/docs:test:  Test Files  2 passed (2)
 @cypher/docs:test:       Tests  2 passed (2)
 @butshouldwe/cypher:test:  Test Files  167 passed (167)
@@ -114,7 +114,7 @@ $ pnpm typecheck
 Recorded exit: 0
 
 $ set -euo pipefail; cd packages/cypher; count=$(pnpm exec tsc --noEmit -p tsconfig.app.json --listFiles | wc -l); echo "cypher typecheck resolves $count files"; test "$count" -gt 100
-cypher typecheck resolves 1600 files
+cypher typecheck resolves 1599 files
 Recorded exit: 0
 
 $ node --test apps/docs/visual/core.check.mjs

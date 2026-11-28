@@ -1,14 +1,19 @@
 $ pnpm run visual:check --base 3264d2f5be2abf75e1d6717223d58c1310fbb20b
+[WARN] Failed to replace env in config: ${GITHUB_TOKEN}
+[WARN] Failed to replace env in config: ${GITHUB_TOKEN} in .npmrc key "_authToken"
 $ node apps/docs/visual/cli.mjs --base 3264d2f5be2abf75e1d6717223d58c1310fbb20b
+[WARN] Failed to replace env in config: ${GITHUB_TOKEN} in .npmrc key "_authToken"
 
  RUN  v4.1.10 apps/docs/visual
 
 Visual check report: <visual-cache>/report.json
-Visual scope: 57 eligible stories; 57 affected; 570 compared; 570 base renders.
+[WARN] Failed to replace env in config: ${GITHUB_TOKEN} in .npmrc key "_authToken"
+[WARN] Failed to replace env in config: ${GITHUB_TOKEN} in .npmrc key "_authToken"
+Visual scope: 57 eligible stories; 57 affected; 570 compared; 0 base renders.
 
  Test Files  1 passed (1)
       Tests  1 passed (1)
-   Start at  01:31:07
-   Duration  875.28s (transform 0ms, setup 0ms, import 99ms, tests 870.98s, environment 0ms)
+   Start at  02:16:46
+   Duration  286.67s (transform 0ms, setup 0ms, import 6ms, tests 285.33s, environment 0ms)
 
 # exit: 0
