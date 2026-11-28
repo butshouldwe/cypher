@@ -113,6 +113,47 @@ def stay_card_control(root, base, expect_diff):
             shutil.copyfile(teaching[side], folder / f"stay-card-teaching-{side}.png")
 
 
+def expressive_control(root, base):
+    story = "visual-regression-expressive-interactions--snapshot"
+    fixture = root / "packages/cypher/src/stories/expressive-interactions.stories.tsx"
+    with fixture.open("a") as source:
+        source.write("\n// Render-equivalent scope trigger.\n")
+    run(root, "git", "commit", "--quiet", "-am", "test: selects expressive interactions")
+    for label in ("cold", "warm", "one-pixel shift"):
+        planted = label == "one-pixel shift"
+        if planted:
+            edit(fixture, "render: () => <FamilyMatrix specimens={specimens} />,",
+                 "render: () => (<div style={{ translate: '1px' }}>"
+                 "<FamilyMatrix specimens={specimens} /></div>),")
+            run(root, "git", "commit", "--quiet", "-am", "test: shifts expressive interactions")
+        print(f"Expressive Interactions: {label}")
+        result, report = compare(root, base)
+        rows = report["rows"]
+        if result.returncode != int(planted) or report["status"] != ("diff" if planted else "pass"):
+            raise SystemExit(result.stderr or f"Unexpected Expressive Interactions {label} report")
+        themes = report["themes"]
+        if report["threshold"] != 0 or report["selected"] != [story] or not themes:
+            raise SystemExit("Expected a zero-threshold comparison of Expressive Interactions")
+        if report["misses"] != (len(themes) if label == "cold" else 0):
+            raise SystemExit(f"Unexpected baseline renders for the {label} control")
+        if sorted((row["id"], row["theme"]) for row in rows) != sorted((story, theme) for theme in themes):
+            raise SystemExit("Expected one Expressive Interactions comparison per theme")
+        sides = ("base", "head", "diff") if planted else ("base", "head")
+        for row in rows:
+            pixels = row["pixels"]
+            if type(pixels) is not int or pixels < 0 or bool(pixels) != planted:
+                raise SystemExit(f"Unexpected pixel count for {label} / {row['theme']}: {pixels}")
+            if not all(row[side] and Path(row[side]).is_file() for side in sides):
+                raise SystemExit(f"Missing captures for {label} / {row['theme']}")
+        print(f"{story}: {sum(row['pixels'] for row in rows)} changed pixels across {len(rows)} themes.")
+        if planted and (images := os.environ.get("VISUAL_PROBE_IMAGES")):
+            folder = Path(images)
+            folder.mkdir(parents=True, exist_ok=True)
+            core = next(row for row in rows if row["theme"] == "core")
+            for side in ("base", "head", "diff"):
+                shutil.copyfile(core[side], folder / f"expressive-core-{side}.png")
+
+
 def output_mtimes(root):
     outputs = [root / "packages" / package / "dist" for package in ("argus", "argus-base")]
     for output in outputs:
@@ -228,7 +269,8 @@ def interrupt(root, base, signum, log):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("mode", choices=["removed", "isolation", "SIGINT", "SIGTERM", "pixels", "stay"])
+    parser.add_argument("mode", choices=["removed", "isolation", "SIGINT", "SIGTERM", "pixels", "stay",
+                                         "expressive"])
     parser.add_argument("--revision", help="Exact source commit for a historical control")
     parser.add_argument("--against", help="Historical comparison base for the Stay Card pixel diff")
     args = parser.parse_args()
@@ -253,6 +295,9 @@ def main():
             return
         if mode == "stay":
             stay_card_control(root, args.against or base, expect_diff=bool(args.against))
+            return
+        if mode == "expressive":
+            expressive_control(root, base)
             return
         removed(root)
         run(root, "git", "commit", "--quiet", "-am", "test: plants the visual control")

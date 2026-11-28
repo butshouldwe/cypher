@@ -301,9 +301,10 @@ export async function compareRevisions({ context }) {
   const base = process.env.CYPHER_VISUAL_BASE;
   const head = process.env.CYPHER_VISUAL_HEAD;
   const tools = process.env.CYPHER_VISUAL_TOOLS;
+  const all = process.env.CYPHER_VISUAL_ALL === '1';
   const changed = JSON.parse(process.env.CYPHER_VISUAL_PATHS || '[]');
-  if (!base || !head || !tools || !changed.length)
-    throw new Error('Use pnpm visual:check --base <sha>.');
+  if (!base || !head || !tools || (!all && !changed.length))
+    throw new Error('Use pnpm visual:check --base <sha> [--all].');
   await assertPortFree();
   const cache = dirname(tools);
   const output = await mkdtemp(join(cache, 'run-'));
@@ -388,7 +389,7 @@ export async function compareRevisions({ context }) {
     run(headTree, 'pnpm', 'install', '--frozen-lockfile');
     buildDependencies(headTree);
     await withPreview(headTree, 'storybook-head.log', async (page, cwd) => {
-      affected = affectedStories(cwd, base, changed);
+      affected = all ? null : affectedStories(cwd, base, changed);
       headInventory = await inventory(page);
       baseInventory = existsSync(capturesPath)
         ? JSON.parse(await readFile(capturesPath, 'utf8'))

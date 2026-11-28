@@ -77,9 +77,9 @@ async function runVitest(env) {
 
 let tools;
 try {
-  const [flag, ref, ...extra] = process.argv.slice(2);
-  if (flag !== '--base' || !ref || extra.length)
-    throw new Error('Usage: pnpm visual:check --base <sha>');
+  const [flag, ref, scope, ...extra] = process.argv.slice(2);
+  if (flag !== '--base' || !ref || (scope !== undefined && scope !== '--all') || extra.length)
+    throw new Error('Usage: pnpm visual:check --base <sha> [--all]');
   const base = git('rev-parse', '--verify', '--end-of-options', `${ref}^{commit}`);
   const head = git('rev-parse', 'HEAD');
   if (git('status', '--porcelain'))
@@ -91,7 +91,8 @@ try {
     JSON.parse(git('show', `${base}:package.json`)),
     JSON.parse(git('show', `${head}:package.json`)),
   );
-  if (!changed.length) {
+  const all = scope === '--all';
+  if (!changed.length && !all) {
     console.log('Visual check passed: empty scope (0 captures; no render inputs changed).');
   } else {
     const cache = resolveCache(
@@ -107,6 +108,7 @@ try {
       CYPHER_VISUAL_BASE: base,
       CYPHER_VISUAL_HEAD: head,
       CYPHER_VISUAL_PATHS: JSON.stringify(changed),
+      CYPHER_VISUAL_ALL: all ? '1' : '0',
       CYPHER_VISUAL_TOOLS: tools,
     });
   }
