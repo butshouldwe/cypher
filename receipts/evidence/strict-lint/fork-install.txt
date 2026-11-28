@@ -1,0 +1,108 @@
+$ set -euo pipefail; temp=$(mktemp -d); trap 'rm -rf "$temp"' EXIT; git clone --quiet --shared --no-tags . "$temp/clone"; mkdir "$temp/home"; cd "$temp/clone"; env -i PATH="$PATH" HOME="$temp/home" TERM=dumb CI=true TURBO_TELEMETRY_DISABLED=1 npm_config_userconfig=/dev/null npm_config_globalconfig=/dev/null npm_config_registry=https://registry.npmjs.org/ LINT_BASE=de5a51a0b1f31e53d4ff4744b323e32914c389ee bash -ec 'pnpm config get registry; pnpm install --frozen-lockfile; git diff --exit-code -- pnpm-lock.yaml; node --test scripts/lint-changed.test.mjs; pnpm lint; pnpm format:check' 2>&1 | sed "s|$temp|<temporary-directory>|g"
+https://registry.npmjs.org/
+Scope: all 9 workspace projects
+? Verifying lockfile against supply-chain policies (829 entries)...
+Packages are hard linked from the content-addressable store to the virtual store.
+  Content-addressable store is at: <clean-home>/.local/share/pnpm/store/v11
+  Virtual store is at:             node_modules/.pnpm
+Downloading @typescript/typescript-linux-x64@7.0.2: 0.00 B/9.66 MB
+Downloading @rolldown/binding-linux-x64-gnu@1.2.1: 0.00 B/7.93 MB
+Downloading @effect/tsgo-linux-x64@0.70.0: 0.00 B/109.17 MB
+Downloading @turbo/linux-64@2.10.8: 0.00 B/19.18 MB
+Downloading @oxlint-tsgolint/linux-x64@7.0.2007: 0.00 B/7.83 MB
+Downloading @oxlint/binding-linux-x64-gnu@1.94.0: 0.00 B/6.76 MB
+Downloading @oxlint/binding-linux-x64-gnu@1.82.0: 0.00 B/6.51 MB
+✓ Lockfile passes supply-chain policies (829 entries in 2.6s)
+Lockfile is up to date, resolution step is skipped
+Packages: +588
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+Progress: resolved 588, reused 0, downloaded 588, added 588, done
+.../esbuild@0.28.1/node_modules/esbuild postinstall$ node install.js
+.../esbuild@0.28.1/node_modules/esbuild postinstall: Done
+. prepare$ effect-tsgo patch --oxlint
+. prepare: Patched typescript at <temporary-directory>/clone/node_modules/.pnpm/@typescript+typescript-linux-x64@7.0.2/node_modules/@typescript/typescript-linux-x64/lib/tsc
+. prepare: Patched oxlint at <temporary-directory>/clone/node_modules/.pnpm/@oxlint+binding-linux-x64-gnu@1.94.0/node_modules/@oxlint/binding-linux-x64-gnu/oxlint.linux-x64-gnu.node
+. prepare: Patched oxlint-dts at <temporary-directory>/clone/node_modules/.pnpm/oxlint@1.94.0_oxlint-tsgolint@7.0.2007/node_modules/oxlint/dist/index.d.ts
+. prepare: Patched oxlint-tsgolint at <temporary-directory>/clone/node_modules/.pnpm/@oxlint-tsgolint+linux-x64@7.0.2007/node_modules/@oxlint-tsgolint/linux-x64/tsgolint
+. prepare: Done
+
+devDependencies:
++ @butshouldwe/oxlint-config 0.3.0
++ @effect/tsgo 0.70.0
++ oxfmt 0.61.0
++ oxlint 1.94.0
++ oxlint-tsgolint 7.0.2007
++ turbo 2.10.8
++ typescript 7.0.2
++ ultracite 8.0.1
+
+Done in 4.3s using pnpm v12.6.0
+✔ the changed-file gate reports new diagnostics but not inherited debt (9644.513472ms)
+✔ making an export async reports a finding in its unchanged caller (1348.873763ms)
+ℹ caller.ts:2:1: error typescript(no-floating-promises): Promises must be awaited, add void operator to ignore.
+✔ deleting an imported module reports a finding in its unchanged importer (1591.147783ms)
+ℹ caller.ts:1:23: error typescript(TS2307): Cannot find module './service' or its corresponding type declarations.
+✔ a TypeScript config change reports a finding without source edits (1333.732609ms)
+ℹ caller.ts:2:1: error typescript(no-floating-promises): Promises must be awaited, add void operator to ignore.
+✔ a lint policy change uses each tree’s own config when both have one (1451.003915ms)
+✔ base resolves explicitly or from the newest common ancestor of remote mains (6094.214394ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 21510.629784
+Scope: all 9 workspace projects
+✓ Lockfile passes supply-chain policies (verified 23s ago)
+Lockfile is up to date, resolution step is skipped
+Already up to date
+. prepare$ effect-tsgo patch --oxlint
+. prepare: typescript skipped because its hash matches the replacement.
+. prepare: oxlint skipped because its hash matches the replacement.
+. prepare: oxlint-dts skipped because its hash matches the replacement.
+. prepare: oxlint-tsgolint skipped because its hash matches the replacement.
+. prepare: Done
+Done in 449ms using pnpm v12.6.0
+$ node scripts/lint-changed.mjs && turbo lint
+Lint delta: 0 new error(s), 0 new warning(s), 3133 inherited finding(s).
+
+   • Packages in scope: @butshouldwe/argus, @butshouldwe/argus-base, @butshouldwe/cypher, @cypher/demo, @cypher/docs, @cypher/tokens, argus-base-demo, argus-demo
+   • Running lint in 8 packages
+   • Remote caching disabled
+
+argus-demo:lint: cache miss, executing b52893c24a31949f
+@butshouldwe/argus:lint: cache miss, executing 7a3736f7e460669c
+argus-base-demo:lint: cache miss, executing 848bc0333ed505bc
+@butshouldwe/argus:lint: $ oxlint
+argus-demo:lint: $ oxlint
+argus-base-demo:lint: $ oxlint
+argus-demo:lint: Found 0 warnings and 0 errors.
+argus-demo:lint: Finished in 35ms on 5 files with 96 rules using 16 threads.
+argus-base-demo:lint: Found 0 warnings and 0 errors.
+argus-base-demo:lint: Finished in 43ms on 5 files with 96 rules using 16 threads.
+@butshouldwe/argus:lint: Found 0 warnings and 0 errors.
+@butshouldwe/argus:lint: Finished in 97ms on 38 files with 96 rules using 16 threads.
+
+ Tasks:    3 successful, 3 total
+Cached:    0 cached, 3 total
+  Time:    264ms
+
+Scope: all 9 workspace projects
+✓ Lockfile passes supply-chain policies (verified 35s ago)
+Lockfile is up to date, resolution step is skipped
+Already up to date
+. prepare$ effect-tsgo patch --oxlint
+. prepare: typescript skipped because its hash matches the replacement.
+. prepare: oxlint skipped because its hash matches the replacement.
+. prepare: oxlint-dts skipped because its hash matches the replacement.
+. prepare: oxlint-tsgolint skipped because its hash matches the replacement.
+. prepare: Done
+Done in 507ms using pnpm v12.6.0
+$ oxfmt --check
+Checking formatting...
+
+All matched files use the correct format.
+Finished in 343ms on 914 files using 16 threads.
+# exit: 0

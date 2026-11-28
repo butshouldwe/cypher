@@ -5,6 +5,8 @@ import { join, resolve } from 'node:path';
 
 const packages = ['packages/cypher', 'packages/argus-base'];
 const source = /\.(?:[cm]?[jt]s|[jt]sx)$/u;
+const configInput =
+  /(?:^|\/)(?:tsconfig[^/]*\.jsonc?|jsconfig[^/]*\.jsonc?|package\.json|pnpm-(?:lock|workspace)\.yaml|\.oxlint(?:rc(?:\.[^/]+)?|ignore)|oxlint[.-][^/]+|\.gitignore)$/u;
 const maxBuffer = 64 * 1024 * 1024;
 const root = resolve('.');
 const git = (...args) => execFileSync('git', args, { cwd: root, encoding: 'utf8', maxBuffer });
@@ -15,27 +17,35 @@ const archiveEnv = Object.fromEntries(
 );
 const fields = (output) => output.split('\0').slice(0, -1);
 
-function changedPaths(base) {
-  const paths = new Map();
+function changedFiles(base) {
+  const changes = [];
   const diff = fields(git('diff', '--name-status', '-z', '--find-renames', base, '--'));
   for (let index = 0; index < diff.length;) {
     const status = diff[index++];
     const path = diff[index++];
-    if (status.startsWith('R')) paths.set(diff[index++], path);
-    else if (status !== 'D') paths.set(path, status === 'A' ? null : path);
+    if (status.startsWith('R')) changes.push({ path: diff[index++], before: path });
+    else if (status === 'D') changes.push({ path: null, before: path });
+    else changes.push({ path, before: status === 'A' ? null : path });
   }
   for (const path of fields(git('ls-files', '--others', '--exclude-standard', '-z'))) {
-    paths.set(path, null);
+    changes.push({ path, before: null });
   }
-  return paths;
+  return changes;
 }
 
-function collect(tree, pkg, targets) {
+function lintInput(path) {
+  return path && (configInput.test(path) || (path.startsWith('packages/') && source.test(path)));
+}
+
+function collect(tree, pkg) {
   const cwd = join(tree, pkg);
+  if (!existsSync(cwd)) return [];
   const cli = join(root, 'node_modules/oxlint/bin/oxlint');
-  // Use the same policy and analyzer on both trees. Lint the package so
-  // import-graph and type-aware rules have project context on each side.
-  const config = join(root, pkg, 'oxlint.config.ts');
+  const ownConfig = join(cwd, 'oxlint.config.ts');
+  // Before adoption the base has no strict config. Apply the current policy
+  // there too so the initial rollout is not counted as new source debt.
+  const config =
+    tree === root || existsSync(ownConfig) ? ownConfig : join(root, pkg, 'oxlint.config.ts');
   const result = spawnSync(process.execPath, [cli, '-c', config, '--format', 'json'], {
     cwd,
     maxBuffer,
@@ -69,7 +79,7 @@ function collect(tree, pkg, targets) {
       throw new Error(`Oxlint returned an unlocated diagnostic in ${pkg}: ${diagnostic.message}`);
     }
     const path = `${pkg}/${diagnostic.filename}`;
-    if (!targets.has(path)) continue;
+
     if (!files.has(path)) files.set(path, readFileSync(join(tree, path)));
     const bytes = files.get(path);
     const spans = diagnostic.labels.map(({ span: { offset, length } }) =>
@@ -103,12 +113,17 @@ function archiveBase(base, tree) {
 }
 
 function lintBase() {
-  const { LINT_BASE: explicit, LINT_PUSH_REMOTE: remote } = process.env;
+  const { LINT_BASE: explicit } = process.env;
   const candidates =
     explicit !== undefined
       ? [explicit]
-      : [remote, 'upstream', 'origin'].filter(Boolean).map((name) => `refs/remotes/${name}/main`);
-  for (const ref of new Set(candidates)) {
+      : git('remote')
+          .trim()
+          .split('\n')
+          .filter(Boolean)
+          .map((name) => `refs/remotes/${name}/main`);
+  const bases = new Set();
+  for (const ref of candidates) {
     if (!ref.trim()) continue;
     const commit = spawnSync(
       'git',
@@ -120,7 +135,23 @@ function lintBase() {
       cwd: root,
       encoding: 'utf8',
     });
-    if (base.status === 0) return base.stdout.trim();
+    if (base.status === 0) bases.add(base.stdout.trim());
+  }
+  for (const base of bases) {
+    if (
+      [...bases].every(
+        (other) =>
+          other === base ||
+          spawnSync('git', ['merge-base', '--is-ancestor', other, base], { cwd: root }).status ===
+            0,
+      )
+    )
+      return base;
+  }
+  if (bases.size > 1) {
+    throw new Error(
+      'Remote main branches have incomparable lint bases. Set LINT_BASE=<ref> and run pnpm lint.',
+    );
   }
   throw new Error(
     'No lint base shares history with HEAD. Fetch the target branch, then run LINT_BASE=<ref> pnpm lint with its ref or SHA.',
@@ -129,20 +160,23 @@ function lintBase() {
 
 function main() {
   const base = lintBase();
-  const changed = new Map([...changedPaths(base)].filter(([path]) => source.test(path)));
-  const current = packages.flatMap((pkg) => {
-    const paths = new Set([...changed.keys()].filter((path) => path.startsWith(`${pkg}/`)));
-    return paths.size ? collect(root, pkg, paths) : [];
-  });
-  const oldPaths = new Set(current.map(({ path }) => changed.get(path)).filter(Boolean));
+  const changes = changedFiles(base);
+  // Include both strict-lint packages: a shared config or dependency can
+  // introduce a diagnostic even outside the package containing the change.
+  const affected = changes.some(({ path, before }) => !path || lintInput(path) || lintInput(before))
+    ? packages
+    : [];
+  const previousPaths = new Map(
+    changes.filter(({ path }) => path).map(({ path, before }) => [path, before]),
+  );
+  const current = affected.flatMap((pkg) => collect(root, pkg));
   const remaining = new Map();
-  if (oldPaths.size) {
+  if (current.length) {
     const tree = mkdtempSync(join(tmpdir(), 'cypher-lint-'));
     try {
       archiveBase(base, tree);
-      for (const pkg of packages) {
-        if (![...oldPaths].some((path) => path.startsWith(`${pkg}/`))) continue;
-        for (const { path, key } of collect(tree, pkg, oldPaths)) {
+      for (const pkg of affected) {
+        for (const { path, key } of collect(tree, pkg)) {
           const id = JSON.stringify([path, key]);
           remaining.set(id, (remaining.get(id) ?? 0) + 1);
         }
@@ -155,7 +189,7 @@ function main() {
   let errors = 0;
   let warnings = 0;
   for (const { path, key, diagnostic } of current) {
-    const id = JSON.stringify([changed.get(path), key]);
+    const id = JSON.stringify([previousPaths.has(path) ? previousPaths.get(path) : path, key]);
     const count = remaining.get(id) ?? 0;
     if (count > 0) {
       remaining.set(id, count - 1);

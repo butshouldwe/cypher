@@ -1,0 +1,36 @@
+$ set -eu; unset LINT_BASE; export npm_config_userconfig=/dev/null npm_config_globalconfig=/dev/null TURBO_FORCE=true TURBO_TELEMETRY_DISABLED=1 TERM=dumb NO_COLOR=1; file=packages/cypher/src/lint-probe.ts; test ! -e "$file"; trap 'rm -f "$file"' EXIT; printf "export const isText = (input: unknown) => typeof input === 'string';\n" > "$file"; rc=0; pnpm lint || rc=$?; printf "Planted file exit: %s\n" "$rc"; test "$rc" -eq 1; rm "$file"; pnpm lint
+$ node scripts/lint-changed.mjs && turbo lint
+packages/cypher/src/lint-probe.ts:1:31: error anti-slop(no-unknown-parameters): Parameter `input` leaves input unparsed. Accept a named domain type; run the expected schema or parser at the I/O boundary before calling this function.
+packages/cypher/src/lint-probe.ts:1:43: error anti-slop(no-runtime-typeof): A `typeof` check narrows a representation without establishing its contract. Parse input at its I/O boundary, then branch on the domain value.
+Lint delta: 2 new error(s), 0 new warning(s), 3129 inherited finding(s).
+[ELIFECYCLE] Command failed with exit code 1.
+Planted file exit: 1
+$ node scripts/lint-changed.mjs && turbo lint
+Lint delta: 0 new error(s), 0 new warning(s), 3129 inherited finding(s).
+• turbo 2.10.8
+
+   • Packages in scope: @butshouldwe/argus, @butshouldwe/argus-base, @butshouldwe/cypher, @cypher/demo, @cypher/docs, @cypher/tokens, argus-base-demo, argus-demo
+   • Running lint in 8 packages
+   • Remote caching disabled, using shared worktree cache
+
+argus-base-demo:lint: cache bypass, force executing 848bc0333ed505bc
+argus-demo:lint: cache bypass, force executing b52893c24a31949f
+@butshouldwe/argus:lint: cache bypass, force executing 7a3736f7e460669c
+argus-base-demo:lint: [WARN] Failed to replace env in config: ${GITHUB_TOKEN} in .npmrc key "_authToken"
+argus-demo:lint: [WARN] Failed to replace env in config: ${GITHUB_TOKEN} in .npmrc key "_authToken"
+@butshouldwe/argus:lint: [WARN] Failed to replace env in config: ${GITHUB_TOKEN} in .npmrc key "_authToken"
+argus-base-demo:lint: $ oxlint
+argus-demo:lint: $ oxlint
+@butshouldwe/argus:lint: $ oxlint
+argus-base-demo:lint: Found 0 warnings and 0 errors.
+argus-base-demo:lint: Finished in 60ms on 5 files with 96 rules using 16 threads.
+argus-demo:lint: Found 0 warnings and 0 errors.
+argus-demo:lint: Finished in 121ms on 5 files with 96 rules using 16 threads.
+@butshouldwe/argus:lint: Found 0 warnings and 0 errors.
+@butshouldwe/argus:lint: Finished in 189ms on 38 files with 96 rules using 16 threads.
+
+ Tasks:    3 successful, 3 total
+Cached:    0 cached, 3 total
+  Time:    1.192s
+
+# exit: 0

@@ -15,7 +15,7 @@ function fixture(t) {
   t.after(() => rmSync(cwd, { recursive: true, force: true }));
   const env = Object.fromEntries(
     Object.entries(process.env).filter(
-      ([name]) => !name.startsWith('GIT_') && name !== 'LINT_BASE' && name !== 'LINT_PUSH_REMOTE',
+      ([name]) => !name.startsWith('GIT_') && name !== 'LINT_BASE',
     ),
   );
   const git = (...args) =>
@@ -41,6 +41,7 @@ function fixture(t) {
     const dir = `packages/${pkg}`;
     write(`${dir}/tsconfig.json`, '{"compilerOptions":{"strict":true,"types":[]}}');
   }
+  write('packages/argus-base/src.ts', 'export const value = 1;\n');
   write('packages/cypher/src.ts', 'export const value = 1;\n');
   const old = 'packages/cypher/old.ts';
   const prefix = '// This fixture keeps enough unchanged context to identify a rename.\n'.repeat(4);
@@ -65,11 +66,13 @@ function fixture(t) {
 
 test('the changed-file gate reports new diagnostics but not inherited debt', (t) => {
   const { cwd, git, write, old, prefix, lint } = fixture(t);
-  lint(0);
-  write('packages/cypher/src.ts', 'export const value = 2;\n');
-  lint(0);
+  const skipped = /0 new error\(s\), 0 new warning\(s\), 0 inherited/u;
+  lint(0, skipped);
   write('README.md', 'Not lint input.\n');
   git('add', 'README.md');
+  lint(0, skipped);
+  write('packages/cypher/src.ts', 'export const value = 2;\n');
+  lint(0);
   rmSync(join(cwd, 'packages/cypher/delete.ts'));
   lint(0);
   renameSync(join(cwd, old), join(cwd, 'packages/cypher/renamed file.ts'));
@@ -91,7 +94,71 @@ test('the changed-file gate reports new diagnostics but not inherited debt', (t)
   lint(2);
 });
 
-test('base resolves in explicit, push remote, upstream, origin order', (t) => {
+function commitFixture(git) {
+  git('add', '.');
+  git('commit', '-qm', 'fixture');
+  return git('rev-parse', 'HEAD');
+}
+
+test('making an export async reports a finding in its unchanged caller', (t) => {
+  const { git, write, lint } = fixture(t);
+  write('packages/cypher/service.ts', 'export function start() { return 1; }\n');
+  write('packages/cypher/caller.ts', 'import { start } from "./service";\nstart();\n');
+  const base = commitFixture(git);
+  lint(0, undefined, { LINT_BASE: base });
+  write('packages/cypher/service.ts', 'export async function start() { return 1; }\n');
+  assert.equal(git('diff', '--name-only', base), 'packages/cypher/service.ts');
+  const diagnostic = /caller\.ts:.*typescript\(no-floating-promises\).*/u;
+  t.diagnostic(lint(1, diagnostic, { LINT_BASE: base }).match(diagnostic)[0]);
+});
+
+test('deleting an imported module reports a finding in its unchanged importer', (t) => {
+  const { cwd, git, write, lint } = fixture(t);
+  const path = 'packages/cypher/service.ts';
+  write(path, 'export const value = 1;\n');
+  write('packages/cypher/caller.ts', 'import { value } from "./service";\nexport { value };\n');
+  const base = commitFixture(git);
+  lint(0, undefined, { LINT_BASE: base });
+  rmSync(join(cwd, path));
+  assert.equal(git('diff', '--name-status', base), `D\t${path}`);
+  const diagnostic = /caller\.ts:.*TS2307.*/u;
+  t.diagnostic(lint(1, diagnostic, { LINT_BASE: base }).match(diagnostic)[0]);
+});
+
+test('a TypeScript config change reports a finding without source edits', (t) => {
+  const { git, write, lint } = fixture(t);
+  const path = 'packages/cypher/tsconfig.json';
+  const config = (target) =>
+    JSON.stringify({
+      compilerOptions: { strict: true, types: [], paths: { service: [`./${target}.ts`] } },
+    });
+  write('packages/cypher/sync.ts', 'export function start() { return 1; }\n');
+  write('packages/cypher/async.ts', 'export async function start() { return 1; }\n');
+  write('packages/cypher/caller.ts', 'import { start } from "service";\nstart();\n');
+  write(path, config('sync'));
+  const base = commitFixture(git);
+  lint(0, undefined, { LINT_BASE: base });
+  write(path, config('async'));
+  assert.equal(git('diff', '--name-only', base), path);
+  const diagnostic = /caller\.ts:.*typescript\(no-floating-promises\).*/u;
+  t.diagnostic(lint(1, diagnostic, { LINT_BASE: base }).match(diagnostic)[0]);
+});
+
+test('a lint policy change uses each tree’s own config when both have one', (t) => {
+  const { git, write, lint } = fixture(t);
+  const path = 'packages/cypher/oxlint.config.ts';
+  const config = (severity) => `import shared from '../../scripts/oxlint-library.mts';
+export default { extends: [shared], rules: { 'no-debugger': '${severity}' } };\n`;
+  write(path, config('off'));
+  write('packages/cypher/debug.ts', 'debugger;\n');
+  const base = commitFixture(git);
+  lint(0, undefined, { LINT_BASE: base });
+  write(path, config('error'));
+  assert.equal(git('diff', '--name-only', base), path);
+  lint(1, /debug\.ts:.*no-debugger/u, { LINT_BASE: base });
+});
+
+test('base resolves explicitly or from the newest common ancestor of remote mains', (t) => {
   const { git, write, base, lint } = fixture(t);
   const path = 'packages/cypher/new.ts';
   write(path, debt);
@@ -103,20 +170,19 @@ test('base resolves in explicit, push remote, upstream, origin order', (t) => {
   const setMain = (remote, commit) => git('update-ref', `refs/remotes/${remote}/main`, commit);
   const newError = /new\.ts:.*anti-slop\(no-runtime-typeof\)/u;
 
+  for (const remote of ['github', 'origin']) git('remote', 'add', remote, `../${remote}.git`);
+  setMain('origin', unrelated);
+  setMain('github', newer);
+  lint(0, /0 new error\(s\), 0 new warning\(s\), [1-9]\d* inherited/u, {});
   setMain('origin', base);
-  setMain('upstream', newer);
-  setMain('publish', base);
-  lint(0, undefined, { LINT_BASE: newer, LINT_PUSH_REMOTE: 'publish' });
-  lint(1, newError, { LINT_PUSH_REMOTE: 'publish' });
   lint(0, undefined, {});
-  setMain('publish', unrelated);
-  lint(0, undefined, { LINT_PUSH_REMOTE: 'publish' });
-  setMain('upstream', unrelated);
-  lint(1, newError, { LINT_PUSH_REMOTE: 'publish' });
+  lint(1, newError, { LINT_BASE: base });
+  setMain('github', unrelated);
+  lint(1, newError, {});
   const hint = /^Changed-file lint: .*LINT_BASE=<ref> pnpm lint[^\n]*\n$/u;
   lint(2, hint, { LINT_BASE: unrelated });
   lint(2, hint, { LINT_BASE: '' });
   lint(2, hint, { LINT_BASE: 'no-such-ref' });
   setMain('origin', unrelated);
-  lint(2, hint, { LINT_PUSH_REMOTE: 'publish' });
+  lint(2, hint, {});
 });

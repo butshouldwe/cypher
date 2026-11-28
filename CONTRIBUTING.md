@@ -37,22 +37,23 @@ Commit messages: conventional prefixes (`feat:`, `fix:`, `docs:`, `ci:`,
 
 ## Linting changed files
 
-`pnpm lint` compares Cypher and Argus Base changes against the merge base
-with `HEAD`. It uses `LINT_BASE` when set (CI supplies the PR base SHA).
-Otherwise it tries `<remote>/main` if a hook supplies `LINT_PUSH_REMOTE`,
-then `upstream/main`, then `origin/main`, skipping missing or unrelated
-remote-tracking refs. For a fork, fetch `main` from the canonical repository
-under `upstream`. To select another base, fetch it and run, for example,
-`LINT_BASE=upstream/main pnpm lint`. An unusable explicit base never falls
-back silently.
+`pnpm lint` uses `LINT_BASE` when set (CI supplies the PR base SHA).
+Otherwise it considers the tracked `main` branch of every configured remote.
+It ignores missing and unrelated refs and chooses the merge base that descends
+from all other candidates. For a fork, fetch the canonical repository's
+`main` under any remote name. If there is no single newest base, specify one,
+for example `LINT_BASE=upstream/main pnpm lint`. An unusable explicit base
+never falls back silently.
 
-The command reports new errors and warnings in changed source files,
-including local untracked source files. Existing diagnostics do not block a
-change; new errors do. Other workspaces keep their existing lint checks.
+A package source edit (including an untracked file), lint or project config
+edit, or deletion triggers a comparison of the full Cypher and Argus Base
+lint reports at the merge base and in the working tree. The command reports
+new errors and warnings even in files that did not change. Existing findings
+do not block; new errors do. Other workspaces keep their existing lint checks.
 
-`pnpm lint:all` runs the full checks, including existing debt. Both sides of
-the changed-file comparison use the installed toolchain and current lint
-config, so the comparison measures source changes, not a change of policy.
+`pnpm lint:all` runs the full checks, including existing debt. The comparison
+uses one installed toolchain and each tree's strict lint config. When the base
+predates adoption, it uses the current strict config for both trees.
 
 ## Adding a component
 

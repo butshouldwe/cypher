@@ -1,0 +1,35 @@
+$ set -eu; root=$PWD; base=de5a51a0b1f31e53d4ff4744b323e32914c389ee; temp=$(mktemp -d); tree=$temp/tree; trap 'if [ -d "$tree" ]; then git worktree remove --force "$tree"; fi; rm -rf "$temp"' EXIT; for sha in $(git rev-list --first-parent -n 10 "$base"); do git worktree add --quiet --detach "$tree" "$sha"; ln -s "$root/node_modules" "$tree/node_modules"; for pkg in cypher argus argus-base tokens; do ln -s "$root/packages/$pkg/node_modules" "$tree/packages/$pkg/node_modules"; done; cp packages/cypher/oxlint.config.ts "$tree/packages/cypher/"; cp packages/argus-base/oxlint.config.ts "$tree/packages/argus-base/"; cp scripts/oxlint-library.mts "$tree/scripts/"; printf '%s\n' '*' > "$temp/excludes"; export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=core.excludesFile GIT_CONFIG_VALUE_0="$temp/excludes"; git -C "$tree" diff --exit-code HEAD --; test -z "$(git -C "$tree" ls-files --others --exclude-standard)"; git show -s --format="%h %s" "$sha"; rc=0; (cd "$tree" && LINT_BASE="$sha^" node "$root/scripts/lint-changed.mjs") >"$temp/run.log" 2>&1 || rc=$?; if [ "$rc" -gt 1 ]; then cat "$temp/run.log"; exit "$rc"; fi; awk '/^Lint delta:/ { print; seen++ } /: error / { split($0, fields, ":"); errors[fields[1]]++ } END { for (path in errors) print errors[path], path; if (seen != 1) exit 2 }' "$temp/run.log"; printf "Gate exit: %s\n" "$rc"; git worktree remove --force "$tree"; done
+de5a51a0 Scrubs private attribution from the public tree (#24)
+Lint delta: 0 new error(s), 0 new warning(s), 3129 inherited finding(s).
+Gate exit: 0
+5d2069b9 test(perf): blocks render-count and import-size regressions in hot components (#23)
+Lint delta: 0 new error(s), 63 new warning(s), 3066 inherited finding(s).
+Gate exit: 0
+9d60f567 feat(themes): add the theme token contract and its blocking check (#21)
+Lint delta: 23 new error(s), 54 new warning(s), 2990 inherited finding(s).
+1 packages/cypher/scripts/lib/theme-css-values.mjs
+13 packages/cypher/scripts/check-theme-tokens.test.mjs
+9 packages/cypher/scripts/check-theme-tokens.mjs
+Gate exit: 1
+85e95e92 fix(storybook): stabilizes local visual capture rasterization (#22)
+Lint delta: 0 new error(s), 0 new warning(s), 0 inherited finding(s).
+Gate exit: 0
+1e4e3cc2 fix(storybook): catches removed captures and isolates the local visual check (#20)
+Lint delta: 0 new error(s), 0 new warning(s), 2992 inherited finding(s).
+Gate exit: 0
+c1f1a861 feat(storybook): adds a local visual check before automated pushes (#18)
+Lint delta: 0 new error(s), 0 new warning(s), 2992 inherited finding(s).
+Gate exit: 0
+4b102fa5 feat(entries): add a narrow reading entry (#17)
+Lint delta: 0 new error(s), 5 new warning(s), 2987 inherited finding(s).
+Gate exit: 0
+a2b248ae fix(ci): serialize privacy text status publication (#16)
+Lint delta: 0 new error(s), 0 new warning(s), 0 inherited finding(s).
+Gate exit: 0
+fa6bba67 fix(ci): publish thread privacy as a commit status (#15)
+Lint delta: 0 new error(s), 0 new warning(s), 0 inherited finding(s).
+Gate exit: 0
+f397a555 chore(storybook): upgrades to Storybook 11.0.0-rc.0 via 10.6.9, and Chromatic 18.15.3 (#13)
+Lint delta: 0 new error(s), 0 new warning(s), 2987 inherited finding(s).
+Gate exit: 0
+# exit: 0

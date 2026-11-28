@@ -1,0 +1,51 @@
+$ node --test --test-reporter=tap scripts/lint-changed.test.mjs
+TAP version 13
+# Subtest: the changed-file gate reports new diagnostics but not inherited debt
+ok 1 - the changed-file gate reports new diagnostics but not inherited debt
+  ---
+  duration_ms: 8761.695151
+  type: 'test'
+  ...
+# Subtest: making an export async reports a finding in its unchanged caller
+ok 2 - making an export async reports a finding in its unchanged caller
+  ---
+  duration_ms: 1341.134107
+  type: 'test'
+  ...
+# caller.ts:2:1: error typescript(no-floating-promises): Promises must be awaited, add void operator to ignore.
+# Subtest: deleting an imported module reports a finding in its unchanged importer
+ok 3 - deleting an imported module reports a finding in its unchanged importer
+  ---
+  duration_ms: 1217.313753
+  type: 'test'
+  ...
+# caller.ts:1:23: error typescript(TS2307): Cannot find module './service' or its corresponding type declarations.
+# Subtest: a TypeScript config change reports a finding without source edits
+ok 4 - a TypeScript config change reports a finding without source edits
+  ---
+  duration_ms: 1500.884753
+  type: 'test'
+  ...
+# caller.ts:2:1: error typescript(no-floating-promises): Promises must be awaited, add void operator to ignore.
+# Subtest: a lint policy change uses each tree’s own config when both have one
+ok 5 - a lint policy change uses each tree’s own config when both have one
+  ---
+  duration_ms: 1591.246498
+  type: 'test'
+  ...
+# Subtest: base resolves explicitly or from the newest common ancestor of remote mains
+ok 6 - base resolves explicitly or from the newest common ancestor of remote mains
+  ---
+  duration_ms: 5722.85489
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 20178.751068
+# exit: 0
