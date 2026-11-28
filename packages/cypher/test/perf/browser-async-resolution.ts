@@ -25,8 +25,8 @@ function readMetadata(root: string) {
   const name = fields.get('name');
   if (!name || !ts.isStringLiteral(name)) throw new Error('Cannot read the package name');
   const external = new Set(
-    ['dependencies', 'peerDependencies', 'optionalDependencies', 'devDependencies'].flatMap(
-      (key) => [...members(fields.get(key)).keys()],
+    ['dependencies', 'peerDependencies', 'optionalDependencies', 'devDependencies'].flatMap((key) =>
+      Array.from(members(fields.get(key)).keys()),
     ),
   );
   return { name: name.text, exports: members(fields.get('exports')), external };
@@ -119,8 +119,9 @@ export function createSourceResolver(root: string) {
     const file = resolveType(specifier, importer)?.resolvedFileName;
     if (file && isLocal(root, file)) {
       const runtime = runtimeFile(file, host);
-      if (runtime) return { file: runtime };
-      return { issue: `Cannot find local runtime implementation for ${specifier}` };
+      if (!runtime) return { issue: `Cannot find local runtime implementation for ${specifier}` };
+      if (isAsset(runtime)) return {};
+      return { file: runtime };
     }
     const target = targetFor(specifier);
     if (target && isAsset(target)) {

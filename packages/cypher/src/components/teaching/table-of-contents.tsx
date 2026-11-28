@@ -73,7 +73,6 @@ export const TableOfContents = forwardRef<HTMLElement, TableOfContentsProps>(
         window.removeEventListener('scroll', onScroll);
       };
     }, [items]);
-
     return (
       <nav ref={ref} aria-label={label} className={cn('text-[0.82rem]', className)} {...props}>
         <p className="m-0 mb-2.5 font-mono text-[0.6rem] font-medium tracking-[0.16em] text-ink-faint uppercase">

@@ -6,5 +6,11 @@
     "rootDir": ".",
     "types": ["node", "vitest/globals"]
   },
-  "include": ["src", "test/perf/**/*.ts", "test/perf/manifest.json", "vitest.config.ts"]
+  "include": [
+    "src",
+    "scripts/families.ts",
+    "test/perf/**/*.ts",
+    "test/perf/manifest.json",
+    "vitest.config.ts"
+  ]
 }

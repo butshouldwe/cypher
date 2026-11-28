@@ -63,7 +63,6 @@ function collectSources(
 ) {
   const paths = new Set(roots);
   for (const path of paths) {
-    if (/\.(?:css|json|svg)$/.test(path)) continue;
     const file = parseSource(path);
     walk(file, (node) => {
       const argument = dependencyArgument(node);
@@ -73,7 +72,7 @@ function collectSources(
       if (issue) report(file, node, issue);
     });
   }
-  return [...paths].filter((path) => !/\.(?:css|svg)$/.test(path));
+  return [...paths];
 }
 
 function inspectApis(file: ts.SourceFile, checker: ts.TypeChecker, issues: string[], root: string) {

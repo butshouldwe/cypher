@@ -79,10 +79,11 @@ function Palette() {
 
 const nameInput = ({ id }: { id: string }) => <input id={id} />;
 
+const skeletonVariantProp = 'shape';
 const skeletonPresentation = {
-  text: { shape: 'text' },
-  circle: { shape: 'circle' },
-} satisfies Record<string, Pick<ComponentProps<typeof Skeleton>, 'shape'>>;
+  text: { [skeletonVariantProp]: 'text' },
+  circle: { [skeletonVariantProp]: 'circle' },
+} satisfies Record<string, Pick<ComponentProps<typeof Skeleton>, typeof skeletonVariantProp>>;
 
 const scenarios = {
   Badge: async () => {
