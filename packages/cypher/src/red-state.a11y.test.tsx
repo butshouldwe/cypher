@@ -13,7 +13,7 @@ import { axe } from 'vitest-axe';
 import { A11Y_AUDIT_OPTIONS } from './a11y-audit-options';
 
 // The SAME object the story suite audits with — shared module, no mirror
-// to drift (Lyra review of #142, P3).
+// to drift.
 const OPTIONS = A11Y_AUDIT_OPTIONS;
 
 describe('the a11y checker can fail (red-state proof)', () => {

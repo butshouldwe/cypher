@@ -94,7 +94,6 @@ const composite = (fg: RGBA, bg: RGBA): RGBA => ({
 // 0.03928 (an obsolete sRGB draft value the W3C errata acknowledges). The
 // branch divergence only exists for fractional composited channels and is
 // ~1e-4 in luminance — it cannot flip a verdict against 3:1 margins.
-// Deliberate choice, noted per Lyra review of #142.
 function wcagLuminance({ r, g, b }: RGBA): number {
   const lin = (c: number) => {
     const s = c / 255;
@@ -139,11 +138,11 @@ function requiredLc(px: number, weight: number): number {
   const table: Array<[number, number]> = [
     // [minPx, required Lc] at weight 400 — exact inversions of apca-w3's
     // fontMatrixAscend rows (Lc60→24px, 75→18, 85→16.5, 90→16, 100→15,
-    // 105→14.5, 110→14); flat between anchors = conservative
-    // (Lyra review of #142: the previous sparse table over-demanded at 17px
-    // and under-demanded at 14px vs the published matrix). Not an inversion:
+    // 105→14.5, 110→14); flat between anchors = conservative. The sparse
+    // table it replaces over-demanded at 17px and under-demanded at 14px
+    // versus the published matrix. Not an inversion:
     // published Lc120→11px with an Lc115→12.5px row between — [12, 120] is
-    // deliberately conservative for the 12–12.5px band (Lyra #158 P3).
+    // deliberately conservative for the 12–12.5px band.
     [24, 60],
     [18, 75],
     [16.5, 85],
@@ -443,9 +442,8 @@ describe('the transparency gate', () => {
   });
 
   // The checker's own red-states: every form the gate claims to cover must
-  // be caught, and gated/exempt forms must pass (Lyra review of #142 P2-2 —
-  // the previous regex was blind to four of these forms and carried a dead
-  // alternative).
+  // be caught, and gated/exempt forms must pass. The previous regex missed
+  // four of these forms.
   it('the blur detector catches every claimed form (checker self-test)', () => {
     const caught = [
       'backdrop-blur-[6px]',
@@ -457,8 +455,7 @@ describe('the transparency gate', () => {
       'backdropFilter: `blur(${r}px)`',
       "WebkitBackdropFilter: 'blur(4px)'",
       'backdrop-filter: saturate(0.8) blur(3px);',
-      // prettier-wrapped JS form — the previous detector was execution-proven
-      // blind to this exact layout (Lyra review of #158, P2-A)
+      // prettier-wrapped JS form — the previous detector missed this layout.
       "backdropFilter:\n            'blur(4px) saturate(0.8)',",
       "WebkitBackdropFilter:\n  'blur(4px)',",
       "el.style.backdropFilter = 'blur(4px)'",
@@ -727,7 +724,7 @@ describe('generated facts stay true in canonical prose', () => {
     expect(skill).toContain(`one of ${word} ids`);
     // Presence of the new fact is not enough — a partially-updated file
     // could still carry the old count elsewhere. Assert absence of every
-    // OTHER count word in the counted phrasings (Lyra review of #142 P3).
+    // OTHER count word in the counted phrasings.
     for (const [n, w] of Object.entries(WORDS)) {
       if (Number(n) === themeIds.length) continue;
       for (const phrase of [`${w} complete themes`, `${w} themes`, `one of ${w} ids`]) {
@@ -803,9 +800,8 @@ describe('generated facts stay true in canonical prose', () => {
 
 describe('verify the verifier — the a11y suite itself', () => {
   it('the shared audit options exclude exactly the five documented rules, all hard-disabled', async () => {
-    // Structural, not regex-scraped (Lyra review of #142 P3: the old regex
-    // missed array-form disables and any entry with extra keys), and over
-    // the ONE shared module both audits import — no mirror to drift.
+    // Inspect the shared module directly: the old regex missed array-form
+    // disables and entries with extra keys. Both audits use this one module.
     const { A11Y_AUDIT_OPTIONS, EXCLUDED_A11Y_RULES } = await import('../a11y-audit-options');
     expect(EXCLUDED_A11Y_RULES).toEqual(
       ['bypass', 'color-contrast', 'landmark-one-main', 'page-has-heading-one', 'region'].sort(),

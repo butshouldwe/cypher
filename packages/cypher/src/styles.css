@@ -265,8 +265,7 @@
 .cy-lightbox,
 .cy-lightbox-backdrop {
   /* Scrim alpha rides the transparency gate: 0.88 normally, fully opaque
-     when the gate reads 0 — a zeroed blur must not leave page bleed-through
-     (Lyra review of #142, P2-1). */
+     when the gate reads 0 — a zeroed blur must not leave page bleed-through. */
   --cy-lb-scrim: oklch(14.5% 0.01 260 / calc(1 - 0.12 * var(--cy-transparency)));
   --cy-lb-chrome: oklch(93% 0.005 260);
   --cy-lb-chrome-soft: oklch(74% 0.01 260);
