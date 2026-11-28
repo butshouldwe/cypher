@@ -13,11 +13,16 @@ files:
   - packages/cypher/themes/schema.md
   - pnpm-lock.yaml
   - receipts/2026-11-28--theme-checker-composites.md
+  - receipts/evidence/theme-checker-composites/controls.txt
 depends_on:
   - receipts/2026-11-28--theme-contract-footnotes.md
   - receipts/2026-11-28--theme-emitter-hardening.md
 supersedes: []
 gate_config: []
+probes:
+  - name: composite-controls
+    run: node --test --test-reporter=tap packages/cypher/scripts/check-theme-tokens.test.mjs
+    transcript: receipts/evidence/theme-checker-composites/controls.txt
 ---
 
 ## Interpretation
