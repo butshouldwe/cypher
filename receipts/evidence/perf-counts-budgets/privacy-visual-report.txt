@@ -1,0 +1,3 @@
+$ jq -ce '{status, compared: (.rows | length), changed: ([.rows[] | select(.pixels != 0)] | length)} | select(.status == "pass" and .compared == 570 and .changed == 0)' "$VISUAL_REPORT"
+{"status":"pass","compared":570,"changed":0}
+# exit: 0

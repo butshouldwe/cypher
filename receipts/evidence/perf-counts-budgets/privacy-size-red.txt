@@ -1,0 +1,8 @@
+$ git rev-parse HEAD || exit 2; out=$(mktemp); trap 'rm -f "$out"' EXIT; pnpm --filter @butshouldwe/cypher... build >"$out" 2>&1 || { rg "Error|ERROR" "$out"; exit 2; }; pnpm -C packages/cypher size --json >"$out"; rc=$?; jq -ce '.[] | select(.name == "ScrollProgress via /reading" and .passed == false and .size > .sizeLimit)' "$out" || exit 2; exit "$rc"
+def116c8908afa2948901f6836344ca7c3a2ea74
+[WARN] Failed to replace env in config: ${GITHUB_TOKEN}
+[WARN] Failed to replace env in config: ${GITHUB_TOKEN} in .npmrc key "_authToken"
+$ size-limit --json
+[ELIFECYCLE] Command failed with exit code 1.
+{"name":"ScrollProgress via /reading","passed":false,"size":38733,"sizeLimit":8828}
+# exit: 1

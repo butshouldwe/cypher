@@ -22,6 +22,14 @@ files:
   - receipts/2026-11-27--perf-counts-budgets.md
   - receipts/evidence/perf-counts-budgets/full-tests.txt
   - receipts/evidence/perf-counts-budgets/preview-parity.txt
+  - receipts/evidence/perf-counts-budgets/privacy-history.txt
+  - receipts/evidence/perf-counts-budgets/privacy-quality.txt
+  - receipts/evidence/perf-counts-budgets/privacy-render-red.txt
+  - receipts/evidence/perf-counts-budgets/privacy-render-repeat.txt
+  - receipts/evidence/perf-counts-budgets/privacy-size-green.txt
+  - receipts/evidence/perf-counts-budgets/privacy-size-red.txt
+  - receipts/evidence/perf-counts-budgets/privacy-visual-report.txt
+  - receipts/evidence/perf-counts-budgets/privacy-visual.txt
   - receipts/evidence/perf-counts-budgets/quality.txt
   - receipts/evidence/perf-counts-budgets/render-red.txt
   - receipts/evidence/perf-counts-budgets/render-repeat.txt
@@ -143,7 +151,8 @@ D15 calls for render-count and bundle-size regressions to fail the Cypher PR
 quality job. This slice adds those two checks only. Timing, CodSpeed, fallow,
 and React Compiler rules are outside the slice. GitHub `main` at start:
 `c1f1a8613a0a0af7188a8726ed905b9ccdcd9cc1`. Round-four verification rebased
-onto `main` at `1e4e3cc2bd4bbf400412f19d4b865f20d0d99071`.
+onto `main` at `1e4e3cc2bd4bbf400412f19d4b865f20d0d99071`. The final
+verification base is `main` at `85e95e923cc82f5d33ebb8061c183011612de3c8`.
 
 ## Decision
 
@@ -153,7 +162,8 @@ is not part of the published package. Include interactive controls, feedback
 states and agent surfaces with at least seven static package call sites, plus
 site-wide command and article-wide reading controls. The 11 selected entries
 record 103 call sites across 72 component/file pairs. The adjacent README
-records the source-search recipe and exclusions. Consumer provenance is published only in aggregate.
+records the source-search recipe and exclusions. Consumer provenance is
+recorded only in aggregate.
 
 Use React Profiler commit counts (mount included) with no headroom and
 minified Brotli JavaScript bytes with 3% headroom rounded up to a whole byte.
@@ -179,7 +189,7 @@ CommandPalette's Ctrl+K keydown and TableOfContents' scroll. This replaces
 runtime refusals; the observer and media-query delivery shims remain. The
 checker uses a pinned TypeScript 6 AST and symbol API as a dev dependency;
 TypeScript 7 remains the workspace typechecker. No published dependency,
-size budget, manifest or workflow changes in this round. The existing GitHub
+size budget or workflow changes. The final manifest differs only in provenance. The existing GitHub
 Quality job runs `pnpm test` and `pnpm -C packages/cypher size` on pull requests.
 
 ## Invariants
@@ -415,6 +425,31 @@ The repo lint config and Fallow thresholds were unchanged.
   (`round5-visual.txt`). The separate base-only control remains the evidence
   that Expressive Interactions drift is not unique to the performance branch.
 
+### Privacy rewrite and final visual check
+
+- The public manifest retains only aggregate counts for the 11 components.
+  Its README explains how to resample without publishing private checkout
+  details. The original local commits were amended during the rebase, not
+  redacted in a later commit. Historical transcripts below the earlier
+  verification headings describe the local revisions on which they ran.
+- `privacy-history.txt` applies six case-insensitive literal patterns from
+  the pre-rewrite inventory to `git log -p 85e95e923cc82f5d33ebb8061c183011612de3c8..HEAD`.
+  The original history matches all six; the rewritten history matches none.
+  It also checks private source paths and revisions, equality of the original
+  and aggregate counts, and the exact scope of the tree delta against the
+  reviewed implementation. Replay requires access to the private pre-rewrite
+  object; the patterns themselves are not included in this evidence.
+- At `def116c8908afa2948901f6836344ca7c3a2ea74`, ten independent jsdom runs matched
+  all 11 unchanged ceilings (`privacy-render-repeat.txt`). The same planted
+  Badge render and oversized family import still failed at their named
+  checks (`privacy-render-red.txt`, `privacy-size-red.txt`); the clean build
+  passed all 31 size limits (`privacy-size-green.txt`). Lint, format, typecheck,
+  publish check and Storybook build passed (`privacy-quality.txt`).
+- `pnpm run visual:check --base 85e95e923cc82f5d33ebb8061c183011612de3c8` passed:
+  all 570 captures from 57 stories were compared, with zero pixel differences
+  (`privacy-visual.txt`, `privacy-visual-report.txt`). No capture scope or
+  threshold was changed.
+
 ## Accepted risks
 
 - Maintainer: Profiler counts committed work in each scenario's subtree, not
@@ -438,9 +473,6 @@ The repo lint config and Fallow thresholds were unchanged.
 - Maintainer: Navigator promises are not modeled; the measured components do
   not use those APIs. For all these cases, real-browser render counting in
   Storybook with the React Profiler is the later fix.
-- Maintainer: Expressive Interactions fails the zero-pixel gate even on a
-  base-only control. The visual result is red; investigate capture stability
-  or the cached baseline separately rather than weakening the gate.
 - Maintainer: Static JSX counts measure source frequency, not production
   traffic. Repeat the documented search before revising the cut rule.
 
@@ -449,8 +481,8 @@ The repo lint config and Fallow thresholds were unchanged.
 Paired controls show that timer, observer and media-query references cached at
 import still deliver callbacks. The static gate follows configured aliases,
 checks executable modules behind declarations, and names unresolved imports. The oversized import still fails its
-named limit. The full local Chromium run completed, but remains red on
-Expressive Interactions, whose drift also reproduces without the perf changes.
+named limit. The final Chromium run against the rebased main passed all
+570 captures with zero pixel differences.
 No remote CI run was triggered.
 
 ## Reviewer Guidance
@@ -459,4 +491,5 @@ Replay the paired Badge mutations on their pinned revisions, including the
 helper reached through configured `~/*` and JavaScript behind a declaration.
 The import-order fix changes no measured ceiling.
 Check that the manifest remains in Turbo's test inputs and its call-site
-records and size limits are unchanged.
+aggregates match the sampled totals without identifying any consumer, and
+that size limits are unchanged.
