@@ -4,7 +4,13 @@ import { fileURLToPath } from 'node:url';
 import remarkGfm from 'remark-gfm';
 import remarkParse from 'remark-parse';
 import { unified } from 'unified';
-import { cssTypes, validateCss } from './lib/theme-css-values.mjs';
+import { matchesComposite } from './lib/theme-composites.mjs';
+import {
+  cssTypes,
+  isRgbTriplet,
+  validateCompositeSyntax,
+  validateCss,
+} from './lib/theme-css-values.mjs';
 import { chartSeriesProperty, TOKEN_MAP } from './lib/theme-token-map.mjs';
 
 const arrayLengths = new Map([
@@ -53,15 +59,16 @@ function fieldsSection(file, children) {
 // inline code. Scan the source so pipes without their own AST node are checked too.
 function checkOutsideTable(tree, table, text, rowError) {
   const allowed = [];
-  function collect(node) {
+  function collect(node, insideTable = false) {
     if (node === table || node.type === 'inlineCode') {
-      allowed.push(node.position);
-      return;
-    }
-    // An aligned single-column GFM table need not contain a pipe.
-    if (node.type === 'table')
+      if (!insideTable) allowed.push(node.position);
+    } else if (node.type === 'table') {
+      // An aligned single-column GFM table need not contain a pipe.
       throw rowError(node.position.start.line, 'table row outside the Fields table');
-    for (const child of node.children ?? []) collect(child);
+    } else if (node.type === 'html') {
+      throw rowError(node.position.start.line, 'raw HTML is not allowed');
+    }
+    for (const child of node.children ?? []) collect(child, insideTable || node === table);
   }
   collect(tree);
 
@@ -166,12 +173,12 @@ function referenceTargets(theme) {
   const targets = new Map();
   for (const [path, property] of TOKEN_MAP) {
     const value = path.split('.').reduce((node, key) => node?.[key], theme);
-    if (typeof value === 'string') targets.set(property, path);
+    if (typeof value === 'string') targets.set(property, { path, value });
   }
   if (Array.isArray(theme?.chart?.series)) {
     theme.chart.series.forEach((value, index) => {
       if (typeof value === 'string')
-        targets.set(chartSeriesProperty(index), `chart.series[${index}]`);
+        targets.set(chartSeriesProperty(index), { path: `chart.series[${index}]`, value });
     });
   }
   return targets;
@@ -198,13 +205,40 @@ const stringRules = new Map([
   ['experimental tier', [(value) => value === 'experimental', 'expected experimental']],
 ]);
 const forbiddenStringParts = ['\\', '/*', '*/'];
+const shadowFields = new Set([
+  'shadow.card',
+  'shadow.cardHover',
+  'shadow.rest',
+  'shadow.raised',
+  'shadow.overlay',
+  'shadow.popover',
+  'shadow.toast',
+  'shadow.focusRing',
+]);
 
 function validateString(type, value, path, context) {
   const { id, fail } = context;
-  if (typeof value !== 'string') return fail(path, 'expected string');
-  if (cssTypes.has(type)) return validateCss(type, value, path, context);
+  if (typeof value !== 'string') {
+    fail(path, 'expected string');
+    return;
+  }
+  if (cssTypes.has(type)) {
+    const property = shadowFields.has(path)
+      ? 'box-shadow'
+      : path === 'texture.image'
+        ? 'background-image'
+        : undefined;
+    const valid = property
+      ? validateCompositeSyntax(type, value, path, context)
+      : validateCss(type, value, path, context);
+    if (valid && property) context.composites.push({ property, value, path });
+    if (valid && path === 'shadow.color' && !isRgbTriplet(value))
+      fail(path, 'expected comma-separated RGB channels');
+    return;
+  }
   if (forbiddenStringParts.some((part) => value.includes(part))) {
-    return fail(path, 'backslashes and CSS comment delimiters (/* and */) are not allowed');
+    fail(path, 'backslashes and CSS comment delimiters (/* and */) are not allowed');
+    return;
   }
   const [accept, message] = stringRules.get(type) ?? [];
   if (accept && !accept(value, id)) fail(path, message);
@@ -257,7 +291,18 @@ export async function checkThemeTokens(root) {
       fail('$', `expected valid JSON (${error.message})`);
       continue;
     }
-    validate(contract, theme, '', { id: dir.name, targets: referenceTargets(theme), fail });
+    const targets = referenceTargets(theme);
+    const composites = [];
+    const before = diagnostics.length;
+    validate(contract, theme, '', { id: dir.name, targets, fail, composites });
+    // Resolve references only after their source fields pass the contract.
+    // Otherwise the same bad token would also be reported at each consumer.
+    if (diagnostics.length === before) {
+      for (const { property, value, path } of composites) {
+        if (!matchesComposite(property, value, targets))
+          fail(path, 'expected valid CSS color positions');
+      }
+    }
   }
   if (!count) throw new Error(`${root}: no */tokens.json files found`);
   return { count, diagnostics };

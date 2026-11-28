@@ -1,13 +1,7 @@
 import { writeFile } from 'node:fs/promises';
 import { basename, join } from 'node:path';
-import { parseListOfComponentValues } from '@csstools/css-parser-algorithms';
-import { TokenType, tokenize } from '@csstools/css-tokenizer';
 import { checkThemeTokens } from '../check-theme-tokens.mjs';
-
-const significant = (nodes) =>
-  nodes.filter(({ type }) => type !== 'whitespace' && type !== 'comment');
-const functionName = (node) => node.name[4].value.toLowerCase();
-const components = (css) => parseListOfComponentValues(tokenize({ css }));
+import { lowercaseHex, numericRgba, parseComponents } from './theme-css-values.mjs';
 
 export async function validateEmitterInputs(packageRoot) {
   const { diagnostics } = await checkThemeTokens(join(packageRoot, 'themes'));
@@ -25,41 +19,21 @@ export const rgbToHex = (channels) =>
   `#${channels.map((n) => Math.round(n).toString(16).padStart(2, '0')).join('')}`;
 export const hexToRgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
 
-function parseRgbaFunction(node) {
-  if (node.endToken[0] !== TokenType.CloseParen) throw new Error('Unclosed rgba()');
-
-  const args = significant(node.value);
-  if (
-    args.length !== 7 ||
-    !args.every(
-      ({ type, value }, i) =>
-        type === 'token' &&
-        (i % 2 === 0
-          ? value[0] === TokenType.Number && Number.isFinite(value[4].value)
-          : value[0] === TokenType.Comma),
-    )
-  )
-    throw new Error('Invalid rgba() channels');
-  return args.filter((_, i) => i % 2 === 0).map(({ value }) => value[4].value);
-}
-
 function rgbaChannels(color) {
-  const [node, ...rest] = significant(components(color));
-  if (rest.length || node?.type !== 'function' || functionName(node) !== 'rgba') {
-    throw new Error('Expected rgba()');
-  }
-  const [r, g, b, a] = parseRgbaFunction(node);
+  const channels = numericRgba(parseComponents(color));
+  if (!channels) throw new Error('Expected numeric rgba()');
+  const [r, g, b, a] = channels;
   return [[r, g, b].map((n) => clamp(n, 255)), clamp(a, 1)];
 }
 
 export function alphaHex(color) {
-  if (/^#[0-9a-f]{6}$/.test(color)) return color;
+  if (lowercaseHex.test(color)) return color;
   const [rgb, alpha] = rgbaChannels(color);
   return rgbToHex([...rgb, alpha * 255]);
 }
 
 export function opaqueRgb(color, canvas) {
-  if (/^#[0-9a-f]{6}$/.test(color)) return hexToRgb(color);
+  if (lowercaseHex.test(color)) return hexToRgb(color);
   const [rgb, alpha] = rgbaChannels(color);
   const background = hexToRgb(canvas);
   return rgb.map((channel, i) => channel * alpha + background[i] * (1 - alpha));
@@ -70,7 +44,7 @@ export function opaqueHex(color, canvas) {
 }
 
 export function canonicalColor(color) {
-  if (/^#[0-9a-f]{6}$/.test(color)) return color;
+  if (lowercaseHex.test(color)) return color;
   const [channels, alpha] = rgbaChannels(color);
   return `rgba(${[...channels, alpha].join(', ')})`;
 }

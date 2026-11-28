@@ -16,6 +16,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
+import './check-theme-tokens.property.test.mjs';
 
 const checker = fileURLToPath(new URL('./check-theme-tokens.mjs', import.meta.url));
 const themes = fileURLToPath(new URL('../themes/', import.meta.url));
@@ -85,7 +86,7 @@ See the contract note.[^x]`,
   [
     'schema pipes: inline HTML attributes are rejected by design',
     '### <span title="a|b">Notation</span>',
-    outsidePipeRule,
+    'raw HTML is not allowed',
     'paragraph',
   ],
   [
@@ -113,6 +114,42 @@ See the contract note.[^x]`,
     '- Key path\n  :---:\n  `mandatory`',
     outsideTableRule,
     'outside',
+  ],
+  ...[
+    ['after Fields', '<table><tr><td>mandatory</td></tr></table>'],
+    ['in a footnote', '[^x]: <TaBlE class="contract"><tr><td>mandatory</td></tr></TaBlE>'],
+    ['in a list', '- <table><tr><td>mandatory</td></tr></table>'],
+    ['in a blockquote', '> A hidden row: <tr><td>mandatory</td></tr>'],
+    [
+      'later in an HTML block',
+      '<div>\n<table\n  class="contract"><tr><td>mandatory</td></tr></table>\n</div>',
+    ],
+  ].map(([label, fixture]) => [
+    `raw HTML table ${label}`,
+    fixture,
+    'raw HTML is not allowed',
+    'outside',
+  ]),
+  ...[
+    ...['xmp', 'plaintext', 'textarea', 'style', 'title'].map((tag) => [
+      `${tag} wrapper`,
+      `<${tag}>\n<table></table>\n</${tag}>`,
+    ]),
+    ['unterminated blockquote opener', '> <table'],
+    ['unterminated blockquote closer', '> </th'],
+    ['SVG CDATA', '<svg><![CDATA[<table></table>]]></svg>'],
+    ['HTML comment', '<!-- <table> is an example -->'],
+    ['inline HTML', 'Example with <span title="<table>">markup</span>.'],
+  ].map(([label, fixture]) => [
+    `closed schema rejects ${label}`,
+    fixture,
+    'raw HTML is not allowed',
+    'outside',
+  ]),
+  [
+    'closed schema rejects HTML inside the Fields table',
+    '| `extra` | Optional | string | 0 | Meaning with <br>. |',
+    'raw HTML is not allowed',
   ],
 ];
 
@@ -151,6 +188,20 @@ void test('schema pipes: inline code in prose is accepted', () => {
     console.log(`inline code (exit 0): ${green(root)}`);
     writeFileSync(file, schema);
     console.log(`restored (exit 0): ${green(root)}`);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+void test('raw HTML table notation is permitted when it is not markup', () => {
+  const root = mkdtempSync(join(tmpdir(), 'cypher-theme-check-'));
+  try {
+    cpSync(themes, root, { recursive: true });
+    writeFileSync(
+      join(root, 'schema.md'),
+      `${schema.trimEnd()}\n\nNotation: \`<table>\` and &lt;table&gt;.\n\n\`\`\`html\n<table></table>\n<!-- <table> is an example -->\n<span title="<table>">Example</span>\n\`\`\`\n`,
+    );
+    green(root);
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
@@ -775,6 +826,227 @@ const acceptanceCases = /** @type {const} */ ([
   ['a shadow with percentage alpha', (t) => (t.shadow.card = '0 1px 2px rgba(1, 2, 3, 50%)')],
   ['prose mentioning rgba()', (t) => (t.note = 'Use rgba() for translucent borders.')],
 ]);
+
+const colorError = 'expected valid CSS color positions';
+for (const [label, value] of [
+  ['math in alpha', '0 1px 2px rgba(1,2,3,clamp(0,charteuse,1))'],
+  ['empty math in alpha', '0 1px 2px rgba(1,2,3,clamp())'],
+  ['a dimension channel', '0 1px 2px rgba(1px,2,3,.5)'],
+  ['zero mix weight', '0 1px 2px color-mix(in srgb,red 0%,blue 0%)'],
+  ['a vendor color', '0 1px 2px -webkit-focus-ring-color'],
+  ['an escaped unit', String.raw`0 1px 2\70x red`],
+  ['an escaped color', String.raw`0 1px 2px r\65 d`],
+  ['uppercase', '0 1px 2px RED'],
+  ['a comment', '0 1px /* comment */ 2px red'],
+  ['leading color', 'red 0 1px 2px'],
+  ['implicit color', '0 1px 2px'],
+  ['a second length axis as direction', '0 1px 2deg blue'],
+  ['negative blur', '0 1px -2px blue'],
+  ['non-srgb mixing', '0 1px 2px color-mix(in oklab, red, blue)'],
+  ['a mix weight over 100%', '0 1px 2px color-mix(in srgb, red 101%, blue)'],
+  ['a negative mix weight', '0 1px 2px color-mix(in srgb, red -1%, blue)'],
+]) {
+  void test(`closed composite rejects ${label}`, () => {
+    withEmitterFixture(
+      (_root, input) => {
+        const result = check(input);
+        assert.equal(result.status, 1, result.stderr || result.stdout);
+        assert.match(result.stderr, /shadow\.card:/);
+      },
+      (theme) => (theme.shadow.card = value),
+    );
+  });
+}
+
+void test('closed composite accepts 70 explicit shadow layers', () => {
+  withEmitterFixture(
+    (_root, input) => {
+      const result = check(input);
+      assert.equal(result.status, 0, result.stderr || result.stdout);
+    },
+    (theme) => (theme.shadow.card = Array(70).fill('0 0 1px red').join(', ')),
+  );
+});
+
+void test('closed composite accepts nested mixes without a call-stack limit', () => {
+  withEmitterFixture(
+    (_root, input) => {
+      const result = check(input);
+      assert.equal(result.status, 0, result.stderr || result.stdout);
+    },
+    (theme) => {
+      const depth = 10_000;
+      theme.shadow.card = `0 0 ${'color-mix(in srgb, red 0%, '.repeat(depth)}blue${')'.repeat(depth)}`;
+      theme.texture.image = 'none';
+    },
+  );
+});
+
+for (const [label, value] of [
+  ['same-axis direction', 'linear-gradient(to top bottom, red, blue)'],
+  ['same-axis position', 'radial-gradient(at left right, red, blue)'],
+  ['percentage circle radius', 'radial-gradient(circle 30%, red, blue)'],
+  ['one ellipse radius', 'radial-gradient(ellipse 20px, red, blue)'],
+  ['trailing hint', 'linear-gradient(red, blue, 25%)'],
+  ['adjacent hints', 'linear-gradient(red, 25%, 30%, blue)'],
+  ['a single stop', 'linear-gradient(red)'],
+  ['a third stop length', 'linear-gradient(red 5% 10% 20%, blue)'],
+]) {
+  void test(`closed composite rejects ${label}`, () => {
+    withEmitterFixture(
+      (_root, input) => {
+        const result = check(input);
+        assert.equal(result.status, 1, result.stderr || result.stdout);
+        assert.match(result.stderr, /texture\.image: expected valid CSS color positions/);
+      },
+      (theme) => (theme.texture.image = value),
+    );
+  });
+}
+
+void test('closed composite applies the same spelling rules after reference substitution', () => {
+  withEmitterFixture(
+    (_root, input) => {
+      const result = check(input);
+      assert.equal(result.status, 1, result.stderr || result.stdout);
+      assert.match(result.stderr, /texture\.image: expected valid CSS color positions/);
+    },
+    (theme) => {
+      theme.space.stack = String.raw`2\70x`;
+      theme.texture.image = 'linear-gradient(red var(--cy-stack), blue)';
+    },
+  );
+});
+
+void test('closed composite rejects a cycle in same-theme references', () => {
+  withEmitterFixture(
+    (_root, input) => {
+      const result = check(input);
+      assert.equal(result.status, 1, result.stderr || result.stdout);
+      for (const path of ['shadow.focusRing', 'texture.image']) {
+        assert.ok(result.stderr.includes(`${path}: ${colorError}`), result.stderr);
+      }
+    },
+    (theme) => {
+      theme.shadow.focusRing = 'var(--cy-texture-image), 0 0 red';
+      theme.texture.image = 'linear-gradient(var(--cy-focus-ring), blue)';
+    },
+  );
+});
+
+for (const [path, value] of [
+  ...['card', 'cardHover', 'rest', 'raised', 'overlay', 'popover', 'toast', 'focusRing'].map(
+    (key) => [`shadow.${key}`, '0 1px 2px charteuse'],
+  ),
+  ['texture.image', 'linear-gradient(#123456, charteuse)'],
+  ['texture.image', 'linear-gradient(#123456, "red")'],
+  ['texture.image', 'radial-gradient(circle at center, rgba(1, 2, 3, nope), red)'],
+  ['shadow.focusRing', '0 0 0 1px color-mix(in srgb, var(--cy-ink), charteuse)'],
+  ['shadow.card', '0 1px 2px red, inset 0 0 2px "blue"'],
+  ['texture.image', 'linear-gradient(red, 30%, charteuse 50% 70%, blue)'],
+  ['texture.image', 'linear-gradient(to right, red, color-mix(in srgb, blue, "red"))'],
+  ['texture.image', 'linear-gradient(var(--cy-stack), transparent)'],
+]) {
+  void test(`composite rejects ${path}: ${value}`, () => {
+    const [group, key] = path.split('.');
+    withEmitterFixture(
+      (_root, input) => {
+        const result = check(input);
+        assert.equal(result.status, 1, result.stderr || result.stdout);
+        assert.equal(result.stderr.trim(), `${join(input, relative)}: ${path}: ${colorError}`);
+      },
+      (theme) => (theme[group][key] = value),
+    );
+  });
+}
+
+void test('composite accepts supported colors, gradient stops and shadow layers without reading prose', () => {
+  withEmitterFixture(
+    (_root, input) => green(input),
+    (theme) => {
+      theme.shadow.card = 'inset 0 0 1px rebeccapurple, 0 0 2px currentcolor';
+      theme.shadow.raised = '0 0 2px rgba(1, 2, 3, .5), 0 0 3px red';
+      theme.shadow.overlay = '0 0 2px rgba(1, 2, 3, 50%)';
+      theme.shadow.popover = '0 1px 2px #123456';
+      theme.shadow.rest = 'none';
+      theme.shadow.toast = '1em -.1rem 2px -1px red';
+      theme.texture.image =
+        'linear-gradient(to right bottom, #123456, 40%, red 50% 70%, transparent), radial-gradient(circle 5px at center, color-mix(in srgb, var(--cy-ink) 30%, currentcolor), blue), repeating-radial-gradient(ellipse 2em 60% at top left, red 0 2px, blue 3px 5px)';
+      theme.note = theme.physics = theme.name = 'charteuse and "red" are prose here';
+    },
+  );
+});
+
+for (const [group, key, fn, value] of [
+  ['shadow', 'card', 'rgb', '0 1px 2px rgb(1 2 3 / 0.5)'],
+  ['shadow', 'card', 'hsl', '0 1px 2px hsl(10 20% 30%)'],
+  ['texture', 'image', 'hsl', 'linear-gradient(#123456, hsl(10 20% 30%))'],
+  ['shadow', 'raised', 'rgb', 'rgb(1, 2, 3) 0 0 2px'],
+  ['shadow', 'raised', 'hsl', 'hsl(120deg 20% 30% / 50%) 0 0 3px'],
+  ['shadow', 'overlay', 'hsla', '0 0 2px hsla(0, 20%, 30%, .5)'],
+  ['shadow', 'card', 'rgb', '0 1px 2px rgb(1, 2)'],
+  ['shadow', 'card', 'hsl', '0 1px 2px hsl(0, 20, 30)'],
+  ['shadow', 'card', 'hsla', '0 1px 2px hsla(0, 20%, 30%, oops)'],
+  ['shadow', 'card', 'oklch', '0 1px 2px oklch(0.5 0.1 125)'],
+]) {
+  void test(`composite keeps ${value} out of the contract`, () => {
+    withEmitterFixture(
+      (_root, input) => {
+        const result = check(input);
+        assert.equal(result.status, 1, result.stderr || result.stdout);
+        assert.equal(
+          result.stderr.trim(),
+          `${join(input, relative)}: ${group}.${key}: CSS function ${fn}() is not allowed`,
+        );
+      },
+      (theme) => (theme[group][key] = value),
+    );
+  });
+}
+
+void test('composite accepts references to channel lists, positions and shadow layers', () => {
+  withEmitterFixture(
+    (_root, input) => green(input),
+    (theme) => {
+      theme.shadow.focusRing = 'var(--cy-shadow-card), 0 0 1px rgba(var(--cy-shadow-color), .5)';
+      theme.shadow.color = '10%, 20%, 30%';
+      theme.texture.image = 'linear-gradient(var(--cy-ink) var(--cy-stack), transparent)';
+    },
+  );
+});
+
+void test('composite rejects invalid comma-separated RGB channels in shadow.color', () => {
+  withEmitterFixture(
+    (_root, input) => {
+      const result = check(input);
+      assert.equal(result.status, 1, result.stderr || result.stdout);
+      assert.match(result.stderr, /shadow\.color: expected comma-separated RGB channels/);
+    },
+    (theme) => (theme.shadow.color = '28, charteuse, 21'),
+  );
+});
+
+void test('composite validation stops each existing export before any output changes', () => {
+  withEmitterFixture(
+    (root) => {
+      const snapshot = () =>
+        readdirSync(root, { recursive: true, withFileTypes: true })
+          .map((entry) => [join(entry.parentPath, entry.name), entry.isFile()])
+          .toSorted(([a], [b]) => a.localeCompare(b))
+          .map(([file, isFile]) => [file, isFile ? readFileSync(file) : null]);
+      const before = snapshot();
+      for (const [emitter] of emitterOutputs) {
+        const result = runEmitter(root, emitter);
+        assert.equal(result.status, 1, `${emitter}: ${result.stderr || result.stdout}`);
+        assert.match(result.stderr, /shadow\.card: expected valid CSS color positions/);
+        assert.equal(result.stdout, '');
+        assert.deepEqual(snapshot(), before, emitter);
+      }
+    },
+    (theme) => (theme.shadow.card = '0 1px 2px charteuse'),
+  );
+});
+
 for (const [label, mutate] of acceptanceCases) {
   void test(`all six emitters accept ${label}`, () => {
     withEmitterFixture((root, input) => {
@@ -796,7 +1068,11 @@ void test('VS Code whitespace preserves alpha as hex', () => {
       const doc = JSON.parse(readOutput(root, file));
       assert.equal(doc.colors['editorWhitespace.foreground'], '#1c1a150b', file);
     },
-    (t) => (t.color.line.grid = 'RGBA(28, /* ink */ 26, 21, 4.5e-2)'),
+    (t) => {
+      // Exercise standalone color parsing without also making it a gradient stop.
+      t.texture.image = 'none';
+      t.color.line.grid = 'RGBA(28, /* ink */ 26, 21, 4.5e-2)';
+    },
   );
 });
 
