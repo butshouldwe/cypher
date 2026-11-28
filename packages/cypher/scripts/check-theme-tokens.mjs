@@ -65,9 +65,8 @@ function checkOutsideTable(node, table, text, rowError, inFields) {
   if (inFields && node.type === 'html' && hasPipe) {
     throw rowError(node, 'table row outside the Fields table');
   }
-  if (['list', 'listItem', 'blockquote'].includes(node.type)) {
-    for (const child of node.children) checkOutsideTable(child, table, text, rowError, inFields);
-  }
+  for (const child of node.children ?? [])
+    checkOutsideTable(child, table, text, rowError, inFields);
 }
 
 function contractRows(file, text, rowError) {

@@ -53,18 +53,35 @@ const schemaControls = [
     'table row outside the Fields table',
     'outside',
   ],
+  [
+    'contract row in a footnote definition',
+    '[^x]: | `mandatory` | Required | string | 24 | Required field. |',
+    'table row outside the Fields table',
+    'outside',
+  ],
+  [
+    'second table in a referenced footnote',
+    `[^x]: | Key path | Presence | Type | Observed | Meaning |
+    | --- | --- | --- | --- | --- |
+    | \`mandatory\` | Required | string | 24 | Required field. |
+
+See the contract note.[^x]`,
+    'table row outside the Fields table',
+    'outside',
+  ],
 ];
 
-for (const [label, row, rule, outside] of schemaControls) {
-  test(label, () => {
+for (const [label, fixture, rule, outside] of schemaControls) {
+  void test(label, () => {
     const root = mkdtempSync(join(tmpdir(), 'cypher-theme-check-'));
     try {
       cpSync(themes, root, { recursive: true });
       const file = join(root, 'schema.md');
       assert.ok(schema.includes(firstField));
       const mutant = outside
-        ? `${schema.trimEnd()}${outside === 'end' ? '\n' : outside === 'outside' ? '\n\n## After Fields\n\n' : '\n\n'}${row}\n`
-        : schema.replace(firstField, `${row}\n${firstField}`);
+        ? `${schema.trimEnd()}${outside === 'end' ? '\n' : outside === 'outside' ? '\n\n## After Fields\n\n' : '\n\n'}${fixture}\n`
+        : schema.replace(firstField, `${fixture}\n${firstField}`);
+      const [row] = fixture.split('\n', 1);
       const rowLine = mutant.split('\n').indexOf(row) + 1;
       assert.ok(rowLine > 0);
       writeFileSync(file, mutant);
