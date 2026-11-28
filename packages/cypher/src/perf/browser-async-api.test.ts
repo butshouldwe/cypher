@@ -31,7 +31,7 @@ test('R2 normalizes static member and binding references without guessing comput
       if (!ref || ref.kind === 'identifier') return undefined;
       return `${ref.kind}:${ref.name}`;
     });
-    expect(actual, code).toEqual(expected);
+    expect({ code, references: actual }).toEqual({ code, references: expected });
   }
 });
 
