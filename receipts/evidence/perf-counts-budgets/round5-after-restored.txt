@@ -1,0 +1,5 @@
+$ git rev-parse HEAD && git diff -- packages/cypher && out=$(mktemp) && REPORT_RENDER_COUNTS=1 NO_COLOR=1 pnpm -C packages/cypher test src/perf/browser-async-source.test.ts -t 'hot component sources' --reporter=verbose >"$out" 2>&1; rc=$?; rg "Badge:|R2 (Badge|hot component sources)|AssertionError:|Unsettled browser API:|Cannot resolve executable import|Cannot find local runtime implementation|Tests +[0-9]" "$out" || exit 2; exit "$rc"
+8798d7dfa9ac9f47fabf0f87cddbf6c331402041
+ ✓ src/perf/browser-async-source.test.ts > R2 hot component sources use only modeled browser callbacks 529ms
+      Tests  1 passed (1)
+# exit: 0

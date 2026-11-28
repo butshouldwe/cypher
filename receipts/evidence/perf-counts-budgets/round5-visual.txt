@@ -1,0 +1,12 @@
+$ git rev-parse HEAD || exit 2; pnpm run visual:check --base 1e4e3cc2bd4bbf400412f19d4b865f20d0d99071 >"$VISUAL_RAW_LOG" 2>&1; rc=$?; rg "^Visual scope:|^Visual check passed|^[a-z0-9-]+ / [a-z0-9-]+: ([0-9]+ diff pixels|added|removed)$" "$VISUAL_RAW_LOG" || exit 2; exit "$rc"
+80c471790d57b0a539b97dff1bc309fa2fdd47e4
+Visual scope: 57 eligible stories; 57 affected; 570 compared; 0 base renders.
+visual-regression-expressive-interactions--snapshot / core: 89 diff pixels
+visual-regression-expressive-interactions--snapshot / cypher: 28 diff pixels
+visual-regression-expressive-interactions--snapshot / hermes: 15 diff pixels
+visual-regression-expressive-interactions--snapshot / teaching: 67 diff pixels
+visual-regression-expressive-interactions--snapshot / creation-engine: 29 diff pixels
+visual-regression-expressive-interactions--snapshot / crt-rain: 69 diff pixels
+visual-regression-expressive-interactions--snapshot / marble-circuit: 33 diff pixels
+visual-regression-expressive-interactions--snapshot / daydream: 12 diff pixels
+# exit: 1

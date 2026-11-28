@@ -39,20 +39,28 @@ manifest; do not commit checkout names, source paths or revisions.
   dynamic imports and browser callback deliveries before reading the count.
   Resize and intersection observers receive an initial entry per target;
   media query subscribers receive one synthetic change per query object.
-  The fixture is installed before importing the components, so module-level
-  references use the controllable versions. It supplies no layout changes.
+  The fake clock and observer/media fixtures are installed before importing
+  the components; references cached at module evaluation stay controllable
+  across tests. The fixtures supply no layout changes.
   A scenario that never settles fails instead of reporting a partial count.
   The ceiling is the observed baseline with no extra commits allowed. Counts
   cover the measured subtree, not React render attempts that never commit.
 - A source check in the same `pnpm test` job rejects named, unmodeled browser
-  async APIs in the manifest components and their statically imported package
-  modules. The modeled sources are timers, promises and microtasks, animation
+  async APIs in the manifest components and their statically reachable package
+  modules. It follows the build tsconfig's paths and the package's own entry
+  mappings, traverses literal `require()` and `import()` calls, and checks the
+  runtime sibling of local declarations. Unresolved runtime imports must name
+  a declared external dependency or the check fails. The modeled sources are
+  timers, promises and microtasks, animation
   frames, resize/intersection observers, media-query changes, and literal
   dynamic imports. React synthetic events are exercised by the scenarios.
   A native-event exception needs `// perf-source: allow <API> — <reason>` on
   the line above the reference. The reason must explain how the scenario
   delivers the event before counting or why it cannot cause a late commit.
-  Computed API names and external dependency implementations are not checked.
+  This gate covers ordinary source changes, not every possible browser async
+  path. It does not trace computed names, aliased or qualified timeout signals,
+  handler literals applied with `Object.assign`, or external packages. Font
+  readiness, animation completion and navigator promises are not modeled.
   If a scenario needs another callback source, model its delivery or move the
   scenario to browser mode; do not silence the check.
 - `pnpm -C packages/cypher size` measures the compressed JavaScript needed for

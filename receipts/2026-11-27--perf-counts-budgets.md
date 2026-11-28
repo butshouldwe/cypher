@@ -8,9 +8,12 @@ files:
   - packages/cypher/package.json
   - packages/cypher/src/components/teaching/table-of-contents.tsx
   - packages/cypher/src/components/ui/command-palette.tsx
+  - packages/cypher/src/perf/browser-async-api.test.ts
   - packages/cypher/src/perf/browser-async-source.test.ts
   - packages/cypher/src/perf/hot-components.test.tsx
   - packages/cypher/test/perf/README.md
+  - packages/cypher/test/perf/browser-async-api.ts
+  - packages/cypher/test/perf/browser-async-resolution.ts
   - packages/cypher/test/perf/browser-async-source.ts
   - packages/cypher/test/perf/browser-callbacks.ts
   - packages/cypher/test/perf/manifest.json
@@ -89,6 +92,38 @@ files:
   - receipts/evidence/perf-counts-budgets/round4-visual-base-control.txt
   - receipts/evidence/perf-counts-budgets/round4-visual-control-parity.txt
   - receipts/evidence/perf-counts-budgets/round4-visual-safe.txt
+  - receipts/evidence/perf-counts-budgets/round5-after-alias.txt
+  - receipts/evidence/perf-counts-budgets/round5-after-bare.txt
+  - receipts/evidence/perf-counts-budgets/round5-after-cached-timer.txt
+  - receipts/evidence/perf-counts-budgets/round5-after-clean.txt
+  - receipts/evidence/perf-counts-budgets/round5-after-declaration.txt
+  - receipts/evidence/perf-counts-budgets/round5-after-missing-runtime.txt
+  - receipts/evidence/perf-counts-budgets/round5-after-require.txt
+  - receipts/evidence/perf-counts-budgets/round5-after-restored.txt
+  - receipts/evidence/perf-counts-budgets/round5-before-alias.txt
+  - receipts/evidence/perf-counts-budgets/round5-before-bare.txt
+  - receipts/evidence/perf-counts-budgets/round5-before-cached-timer.txt
+  - receipts/evidence/perf-counts-budgets/round5-before-clean.txt
+  - receipts/evidence/perf-counts-budgets/round5-before-declaration.txt
+  - receipts/evidence/perf-counts-budgets/round5-before-missing-runtime.txt
+  - receipts/evidence/perf-counts-budgets/round5-before-require.txt
+  - receipts/evidence/perf-counts-budgets/round5-before-restored.txt
+  - receipts/evidence/perf-counts-budgets/round5-implementation-final-full-tests.txt
+  - receipts/evidence/perf-counts-budgets/round5-implementation-final-quality.txt
+  - receipts/evidence/perf-counts-budgets/round5-implementation-final-size-green.txt
+  - receipts/evidence/perf-counts-budgets/round5-preset.txt
+  - receipts/evidence/perf-counts-budgets/round5-prior-after-abort-timeout.txt
+  - receipts/evidence/perf-counts-budgets/round5-prior-after-body-online.txt
+  - receipts/evidence/perf-counts-budgets/round5-prior-after-cached-intersection.txt
+  - receipts/evidence/perf-counts-budgets/round5-prior-after-cached-media.txt
+  - receipts/evidence/perf-counts-budgets/round5-prior-after-cached-resize.txt
+  - receipts/evidence/perf-counts-budgets/round5-prior-after-clean.txt
+  - receipts/evidence/perf-counts-budgets/round5-prior-after-transitive.txt
+  - receipts/evidence/perf-counts-budgets/round5-prior-after-window-resize.txt
+  - receipts/evidence/perf-counts-budgets/round5-render-red.txt
+  - receipts/evidence/perf-counts-budgets/round5-render-repeat.txt
+  - receipts/evidence/perf-counts-budgets/round5-size-red.txt
+  - receipts/evidence/perf-counts-budgets/round5-visual.txt
   - receipts/evidence/perf-counts-budgets/size-green.txt
   - receipts/evidence/perf-counts-budgets/size-red.txt
   - receipts/evidence/perf-counts-budgets/visual-base-control.txt
@@ -126,14 +161,20 @@ Settle mount and each interaction separately before reading the live count:
 async `act` drains pending timers, Vitest-tracked dynamic imports, and browser
 callbacks until a round is quiet. Resize and intersection observers deliver an
 initial entry per target; `matchMedia` emits one synthetic preference change
-per subscribed query object. Install the perf fixture before evaluating the
-scenario imports and keep its implementations stable across tests. Continuously
-rescheduled work fails instead of yielding a partial count.
+per subscribed query object. Install the fake clock alongside the observer and
+media fixtures before evaluating scenario imports. Clear queued timers between
+tests without replacing their functions, and restore real timers after the
+file. Continuously rescheduled work fails instead of yielding a partial count.
 
 A separate AST source check walks the 11 component roots from their family
-exports and follows package-local imports, re-exports and literal dynamic
-imports. Named unmodeled browser API references fail with file, line and
-API. Only the two scenario-driven native listeners have inline exceptions:
+exports and follows executable package-local imports, re-exports, literal
+`import()` and `require()` calls. TypeScript reads the build project's resolution
+configuration; the checker maps the package's own exports back to source.
+Unresolved executable imports must be declared external dependencies or fail
+by specifier. A local declaration file is not executable evidence: inspect
+its adjacent runtime implementation or fail. Syntax normalization, API
+classification and graph traversal are separate. Named unmodeled browser API
+references fail with file, line and API. Only the two scenario-driven native listeners have inline exceptions:
 CommandPalette's Ctrl+K keydown and TableOfContents' scroll. This replaces
 runtime refusals; the observer and media-query delivery shims remain. The
 checker uses a pinned TypeScript 6 AST and symbol API as a dev dependency;
@@ -281,19 +322,19 @@ The clean candidate passed all 12 focused checks.
 Ten new jsdom runs matched the manifest exactly (`round4-render-repeat.txt`).
 No render ceiling moved; no scenario went to browser mode.
 
-| Component | Prior settled count | After import-order fix |
-| --- | ---: | ---: |
-| Badge | 2 | 2 |
-| Button | 2 | 2 |
-| CommandPalette | 11 | 11 |
-| ErrorState | 2 | 2 |
-| Field | 2 | 2 |
-| PromptInput | 2 | 2 |
-| ScrollProgress | 1 | 1 |
-| Skeleton | 2 | 2 |
-| StreamingText | 2 | 2 |
-| TableOfContents | 2 | 2 |
-| ThinkingIndicator | 2 | 2 |
+| Component | Prior settled count | After observer import-order fix | After timer import-order fix |
+| --- | ---: | ---: | ---: |
+| Badge | 2 | 2 | 2 |
+| Button | 2 | 2 | 2 |
+| CommandPalette | 11 | 11 | 11 |
+| ErrorState | 2 | 2 | 2 |
+| Field | 2 | 2 | 2 |
+| PromptInput | 2 | 2 | 2 |
+| ScrollProgress | 1 | 1 | 1 |
+| Skeleton | 2 | 2 | 2 |
+| StreamingText | 2 | 2 | 2 |
+| TableOfContents | 2 | 2 | 2 |
+| ThinkingIndicator | 2 | 2 | 2 |
 
 On the rebased implementation, `pnpm test --force --concurrency=1` passed
 2,826 workspace tests (2,409 Cypher, including 11 scenarios and one source check).
@@ -301,6 +342,42 @@ Lint, format, typecheck, publish check, Storybook build and all 31 size checks
 passed (`round4-full-tests.txt`, `round4-quality.txt`, `round4-size-green.txt`).
 The synchronous Badge and oversized import controls still fail their named
 checks (`round4-render-red.txt`, `round4-size-red.txt`).
+
+### Cached clock and runtime import resolution
+
+At `e904efd837e8e7e93e2e41591b4dc09e2c083839` every planted case below
+passed. The fix reports the listed failure; the clean and restored copies
+pass. See `round5-before-*.txt` and `round5-after-*.txt` for the exact
+revisions, diffs and test exits.
+
+| Control suffix | Failure on the fix |
+| --- | --- |
+| `cached-timer` | Badge commits 3 times against a ceiling of 2 |
+| `bare` | Cannot resolve executable import `perf-missing-dependency` |
+| `alias` | Forbidden resize listener in the helper reached through configured `~/*` |
+| `declaration` | Forbidden resize listener in `perf-sidecar.js`, not its adjacent declaration |
+| `require` | Forbidden resize listener in the required `perf-sidecar.cjs` |
+| `missing-runtime` | No local runtime implementation for `./perf-sidecar.js` |
+
+Ten independent jsdom runs recorded all 11 manifest ceilings exactly, as
+shown in the table above (`round5-render-repeat.txt`). No browser-mode move
+or ceiling adjustment was needed. Seven earlier observer and source mutants
+still fail as intended (`round5-prior-after-*.txt`); the original synchronous
+Badge and oversized family import also fail (`round5-render-red.txt`,
+`round5-size-red.txt`). Two fixture tests exercise source normalization and
+API classification, including the distinction between native subscriptions
+and modeled media-query changes.
+
+On implementation revision `80c471790d57b0a539b97dff1bc309fa2fdd47e4`,
+2,828 workspace tests passed, including 2,411 Cypher tests (11 scenarios,
+one source gate, two fixture tests). Lint, format, typecheck, publish check,
+Storybook build and all 31 size checks passed
+(`round5-implementation-final-full-tests.txt`,
+`round5-implementation-final-quality.txt`,
+`round5-implementation-final-size-green.txt`). The scratch run of
+`@butshouldwe/oxlint-config` 0.3.0 reported zero errors on added lines;
+its three errors in touched files were on existing lines (`round5-preset.txt`).
+The repo lint config and Fallow thresholds were unchanged.
 
 ### Visual checks
 
@@ -333,6 +410,11 @@ checks (`round4-render-red.txt`, `round4-size-red.txt`).
   in both runs (`round4-visual-base-control.txt`,
   `round4-visual-control-parity.txt`). No zero-pixel pass is claimed.
 
+- The same full command on `80c471790d57b0a539b97dff1bc309fa2fdd47e4` compared
+  570 captures and exited 1 on 8 Expressive Interactions captures
+  (`round5-visual.txt`). The separate base-only control remains the evidence
+  that Expressive Interactions drift is not unique to the performance branch.
+
 ## Accepted risks
 
 - Maintainer: Profiler counts committed work in each scenario's subtree, not
@@ -341,10 +423,21 @@ checks (`round4-render-red.txt`, `round4-size-red.txt`).
 - Maintainer: The jsdom fixture does not simulate layout or a stream of
   viewport changes. When adding a new browser callback source, provide
   deterministic delivery for it or move that scenario to browser mode.
-- Maintainer: The source check does not see computed API names or inside
-  external packages. The bounded jsdom fixtures prove only the modeled paths;
-  real-browser render counting in Storybook with the React Profiler is the
-  later way to cover real browser delivery, outside this change.
+- Maintainer: Computed API names escape the source check; tracing computed
+  expressions is outside an ordinary-change gate.
+- Maintainer: External package implementations are not inspected; their
+  behavior is covered only as exercised within each scenario.
+- Maintainer: Aliased or qualified `AbortSignal.timeout` can escape. The
+  check does not trace aliases or qualified constructor references.
+- Maintainer: `Object.assign` of handler literals onto DOM targets can escape.
+  Indirect handler installation is outside the ordinary component patterns.
+- Maintainer: `document.fonts.ready` is not modeled; font readiness is not
+  used by the measured components.
+- Maintainer: `animation.finished` is not modeled; awaiting browser animation
+  completion is not part of the measured paths.
+- Maintainer: Navigator promises are not modeled; the measured components do
+  not use those APIs. For all these cases, real-browser render counting in
+  Storybook with the React Profiler is the later fix.
 - Maintainer: Expressive Interactions fails the zero-pixel gate even on a
   base-only control. The visual result is red; investigate capture stability
   or the cached baseline separately rather than weakening the gate.
@@ -353,9 +446,9 @@ checks (`round4-render-red.txt`, `round4-size-red.txt`).
 
 ## Confidence
 
-Paired controls show that observer and media-query references cached at import
-still deliver callbacks, and that named unmodeled sources fail the static gate
-in a component or an imported helper. The oversized import still fails its
+Paired controls show that timer, observer and media-query references cached at
+import still deliver callbacks. The static gate follows configured aliases,
+checks executable modules behind declarations, and names unresolved imports. The oversized import still fails its
 named limit. The full local Chromium run completed, but remains red on
 Expressive Interactions, whose drift also reproduces without the perf changes.
 No remote CI run was triggered.
@@ -363,6 +456,7 @@ No remote CI run was triggered.
 ## Reviewer Guidance
 
 Replay the paired Badge mutations on their pinned revisions, including the
-helper reached through `@/`. The import-order fix changes no measured ceiling.
+helper reached through configured `~/*` and JavaScript behind a declaration.
+The import-order fix changes no measured ceiling.
 Check that the manifest remains in Turbo's test inputs and its call-site
 records and size limits are unchanged.

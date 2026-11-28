@@ -1,0 +1,15 @@
+$ git rev-parse HEAD || exit 2; out=$(mktemp); trap 'rm -f "$out"' EXIT; pnpm -C packages/cypher size --json >"$out"; rc=$?; if test "$rc" -ne 0; then rg -n "false|error" "$out"; exit "$rc"; fi; jq -e 'select(length == 31 and all(.[]; .passed)) | {passing: length, reading: (.[] | select(.name == "ScrollProgress via /reading"))}' "$out"
+80c471790d57b0a539b97dff1bc309fa2fdd47e4
+[WARN] Failed to replace env in config: ${GITHUB_TOKEN}
+[WARN] Failed to replace env in config: ${GITHUB_TOKEN} in .npmrc key "_authToken"
+$ size-limit --json
+{
+  "passing": 31,
+  "reading": {
+    "name": "ScrollProgress via /reading",
+    "passed": true,
+    "size": 8570,
+    "sizeLimit": 8828
+  }
+}
+# exit: 0
