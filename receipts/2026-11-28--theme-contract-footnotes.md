@@ -1,6 +1,6 @@
 ---
 slice: theme-contract-footnotes
-pr: 0
+pr: 27
 repository: butshouldwe/cypher
 created: 2026-11-28
 files:
