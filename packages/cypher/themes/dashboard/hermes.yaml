@@ -95,7 +95,7 @@ customCSS: |
     --theme-asset-bg: none !important;
     --component-backdrop-filler-opacity: 0 !important;
     --component-backdrop-filler-blend-mode: normal !important;
-    --border: 240 6% 21% !important;
+    --border: 239 7% 21% !important;
   }
 
   .border-border { border-color: rgba(239, 234, 221, 0.14) !important; }

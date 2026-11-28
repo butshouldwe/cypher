@@ -50,11 +50,13 @@ Fix four theme export defects and make regeneration a blocking part of the exist
 
 The emitters call the existing theme checker before rendering, then reject invalid output markers before writing a file. They reuse CSS tokenization for accepted RGBA spellings. VS Code whitespace keeps alpha as hex. Dashboard HSL and Rich colors composite over the source canvas. CSS fields that retain transparency use canonical `rgba(R, G, B, A)` rather than token spelling. Both YAML emitters share a scalar encoder that escapes control characters and Unicode line separators before writing. The dashboard block scalar interpolates only normalized colors and fixed CSS. The parity test uses the YAML parser already locked through the build tool.
 
+Keep fractional channels through compositing, and round only for the target representation. Dashboard HSL is calculated directly from the blended channels, not from a rounded intermediate hex value. Before any emitter writes, walk the source strings for color function nodes, including nested ones. Standalone and embedded RGBA share the same numeric-argument parser; other recognized color functions use the existing CSSOM parser for syntax. Composite strings are checked, not rewritten.
+
 ## Invariants
 
 - The checker and all six emitters agree on the theme corpus and accepted mutants. Every emitted YAML and JSON file parses; no generated output contains an invalid marker.
   probe: `node --test packages/cypher/scripts/check-theme-tokens.test.mjs`
-- Each emitter rejects invalid token colors before emission. The output writer never writes `NaN`, `undefined`, or `[object`.
+- Each emitter rejects invalid token colors before emission, including malformed color functions nested in shadows and textures. The output writer never writes `NaN`, `undefined`, or `[object`.
 - The Quality step regenerates all six output families, formats them, and rejects tracked or untracked drift.
 
 ## Verification
@@ -69,7 +71,7 @@ The focused regression controls were run against the original emitters at `3264d
 | Rich line color | raw `rgba(21, 24, 30, 0.4)` in both mutants | four opaque roles, `#a1a3a5` over the core fixture canvas and `#080a0c` over the teaching fixture canvas |
 | Invalid output guards | six emitters returned 0 for invalid ink; three bad text markers were written | six emitters return 1 before emission for invalid ink; marker cases return 1 without writing the invalid file |
 
-On the first review head (`e7b64543621c87ebea59e75bfb580938985b8d2d`), the five new named controls exited 1. The corrected branch passes all five and the scalar round-trip test; the recorded `emitter-controls` probe passes 95 tests.
+On the first review head (`e7b64543621c87ebea59e75bfb580938985b8d2d`), the five new named controls exited 1. The first corrected suite passed 95 tests, including all five controls and the scalar round-trip test.
 
 | Review control | Red at the review head | Restored behavior |
 | --- | --- | --- |
@@ -80,6 +82,21 @@ On the first review head (`e7b64543621c87ebea59e75bfb580938985b8d2d`), the five 
 | Literal NEL | printable-stream assertion fails | preserved in label and description, escaped on disk |
 
 An independent PyYAML 6.0.3 check found identical parsed values in all ten generated YAML documents before and after this review round. It also round-tripped all 73 scalar probes exactly, covering the C0 and C1 controls, DEL, NEL, line/paragraph separators, BOM, punctuation and a supplementary code point. No token values, schema rules, package manifests, or lockfile bytes changed.
+
+The six `round-two control` tests exit 1 with the current tests overlaid on `f0c1895acb9d38bc3bac3ba9033d737049944c68` and pass with the fix. The current recorded `emitter-controls` probe passes 101 tests, including an acceptance control that runs all six emitters against all 24 source themes.
+
+| Review control | Red at the review head | Restored behavior |
+| --- | --- | --- |
+| Fractional dashboard border | 50% gray `247.3` over black gives `0 0% 49%` | `0 0% 48%` from the unrounded blend `123.65` |
+| Fractional Rich color | 50% gray `252.6` over black gives `#7f7f7f` | `#7e7e7e` from the unrounded blend `126.3` |
+| Fractional runtime colors | `252.6` lost during serialization | Both runtime CSS and TypeScript preserve `252.6` |
+| Malformed shadow `rgba()` | Checker and all six emitters exit 0 | Checker still exits 0; all six emitters exit 1 before writing and name the theme, field, and value |
+| Malformed escaped `rgba()` inside a texture gradient | Checker and all six emitters exit 0 | Same preflight refusal after the tokenizer decodes the function name |
+| Malformed `color-mix()` inside a texture gradient | Checker and all six emitters exit 0 | Same preflight refusal for the missing color argument |
+
+The review's `252.6` gray is a discriminating Rich fixture, not a dashboard fixture: its HSL lightness is about 49.5294%, which rounds to 50%. The `247.3` fixture distinguishes direct HSL rounding from RGB byte quantization before or after compositing.
+
+An independent replay parsed all ten YAML documents with PyYAML 6.0.3 and compared them with the prior head. Only the three listed `--border` values changed. Python's `colorsys.rgb_to_hls` agreed with all three new triplets using independently blended source colors.
 
 The Quality step body was also replayed in a disposable Git fixture with the pinned formatter binary. A committed `#ff0000ff` in the core whitespace slot returned 1 with the regenerated diff; restoring the expected commit returned 0. An untracked JSON output returned 1 and named the file.
 
@@ -117,10 +134,21 @@ Relative to `packages/cypher/`, compared with the first review head. The 42 runt
 | `themes/dashboard/hermes.yaml` | 1–2: quote `name` and `label` through the common scalar writer |
 | `themes/dashboard/teaching.yaml` | 1–2: quote `name` and `label` through the common scalar writer |
 
+### Generated lines in the second review round
+
+Compared with `f0c1895a`, the only generated delta is `--border` in three dashboard files. The 42 prior runtime spelling changes did not change again.
+
+| File | HSL triplet before → after |
+| --- | --- |
+| `themes/dashboard/architect.yaml:98` | `220 6% 21%` → `218 6% 21%` |
+| `themes/dashboard/cypher.yaml:98` | `240 1% 21%` → `247 1% 21%` |
+| `themes/dashboard/hermes.yaml:98` | `240 6% 21%` → `239 7% 21%` |
+
 ## Accepted risks
 
 - `packages/cypher/scripts/check-theme-tokens.test.mjs` removes the assertion that pinned three known dashboard failures. The replacement rejects the marker everywhere and separately checks the dashboard triplet value. No failure is allowlisted.
 - The YAML parity probe uses the build tool's locked `yaml` dependency. If that dependency disappears in a tool upgrade, the parity suite fails at import instead of skipping parsing.
+- Color-function preflight checks syntax, not every CSS property grammar or resolved custom-property value. For `color-mix()`, a parser-only placeholder lets the existing CSSOM validator check syntax without deferring parsing to variable substitution. The checker still owns reference validity.
 - Native dashboard, VS Code, and terminal rendering were not exercised. The tests cover output bytes, YAML/JSON parsing, and the required color formats, not client screenshots.
 
 ## Confidence
@@ -129,4 +157,4 @@ The regressions distinguish the old and corrected generators. The hosted Quality
 
 ## Reviewer Guidance
 
-Check the distinction between CSS fields that retain transparency and opaque target fields, the per-theme canvas used in the blend, and the generated paths covered by Quality. The first commit contains only previously stale generated output. The original fix adds the gate; the review round normalizes color spelling and hardens YAML scalar output.
+Check the distinction between CSS fields that retain transparency and opaque target fields, the per-theme canvas used in the blend, and the generated paths covered by Quality. The first commit contains only previously stale generated output. The original fix adds the gate, the first review round normalizes color spelling and hardens YAML scalar output, and the second delays rounding and checks nested colors before emission.

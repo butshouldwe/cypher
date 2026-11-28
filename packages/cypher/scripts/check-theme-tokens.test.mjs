@@ -367,8 +367,8 @@ const { parse: parseYaml } = createRequire(import.meta.resolve('tsdown/package.j
 
 // Architect is in the auxiliary emitters' five-theme set. The schema link and
 // directory-matching ID have no alternate accepted value within this fixture.
-const parityCases = [
-  ['unchanged corpus'],
+const parityCases = /** @type {const} */ ([
+  ['all source themes pass emitter preflight'],
   ['hex canvas', (t) => (t.color.surface.canvas = '#151921')],
   ['rgba interaction color', (t) => (t.interaction.stateHover = 'rgba(233,231,222,0.06)')],
   ['color alias', (t) => (t.chart.track = 'var(--cy-line-grid)')],
@@ -393,7 +393,7 @@ const parityCases = [
   ['two fonts with a one-style entry', (t) => (t.typography.webFonts[0].styles = ['normal'])],
   ['optional tier', (t) => (t.tier = 'experimental')],
   ['dashboard label with a mapping delimiter', (t) => (t.name = 'Signal: room')],
-];
+]);
 
 function copyEmitterInputs(root) {
   mkdirSync(join(root, 'src/tokens'), { recursive: true });
@@ -597,6 +597,107 @@ void test('dashboard border triplet composites over the theme canvas', () => {
     },
   );
 });
+
+const fractionalGray = 'rgba(252.6, 252.6, 252.6, 0.5)';
+
+for (const [label, theme, emitter, verify] of [
+  [
+    'dashboard',
+    'architect',
+    'emit-dashboard-themes.mjs',
+    (root) => {
+      const doc = parseYaml(readOutput(root, 'themes/dashboard/architect.yaml'));
+      assert.equal(doc.customCSS.match(/--border: (.*?) !important;/)?.[1], '0 0% 48%');
+    },
+  ],
+  [
+    'Rich',
+    'core',
+    'emit-hermes-skins.mjs',
+    (root) => {
+      const { colors } = parseYaml(readOutput(root, 'themes/hermes/butshouldwe.yaml'));
+      assert.equal(colors.ui_label, '#7e7e7e');
+    },
+  ],
+  [
+    'runtime CSS and TypeScript',
+    'architect',
+    'emit-tokens.mjs',
+    (root) => {
+      for (const file of ['themes.gen.css', 'tokens.gen.ts']) {
+        assert.ok(readOutput(root, `src/tokens/${file}`).includes(fractionalGray), file);
+      }
+    },
+  ],
+]) {
+  void test(`round-two control: ${label} preserves fractional channel precision`, () => {
+    withEmitterFixture(
+      (root, input) => {
+        green(input);
+        checkEmitter(root, emitter, emitterOutputs.get(emitter));
+        verify(root);
+      },
+      (t) => {
+        t.color.surface.canvas = '#000000';
+        // The dashboard sample crosses an HSL rounding threshold even if
+        // an implementation rounds to RGB bytes after the blend, not before.
+        t.color.line.default =
+          label === 'dashboard' ? 'rgba(247.3, 247.3, 247.3, 0.5)' : fractionalGray;
+        t.color.line.strong = fractionalGray;
+      },
+      theme,
+    );
+  });
+}
+
+for (const [label, group, key, value] of [
+  ['shadow', 'shadow', 'card', '0 1px 2px rgba(1, 2, 3, )'],
+  [
+    'nested escaped gradient color',
+    'texture',
+    'image',
+    String.raw`linear-gradient(#123456, R\47 BA(1, 2, 3, ))`,
+  ],
+  [
+    'malformed color mix',
+    'texture',
+    'image',
+    'linear-gradient(#123456, color-mix(in srgb, #123456, ))',
+  ],
+]) {
+  void test(`round-two control: every emitter rejects ${label} before writing`, () => {
+    withEmitterFixture(
+      (root, input) => {
+        green(input);
+        const statuses = Array.from(emitterOutputs, ([emitter, outputs]) => ({
+          emitter,
+          outputs,
+          result: runEmitter(root, emitter),
+        }));
+        assert.deepEqual(
+          statuses.map(({ result }) => result.status),
+          Array(emitterOutputs.size).fill(1),
+        );
+        for (const { emitter, result, outputs } of statuses) {
+          assert.ok(
+            result.stderr.includes(`architect: ${group}.${key}:`),
+            `${emitter}: ${result.stderr}`,
+          );
+          assert.ok(result.stderr.includes(JSON.stringify(value)), emitter);
+          assert.equal(result.stdout, '', emitter);
+          for (const output of outputs) {
+            if (output === 'themes/hermes') {
+              assert.deepEqual(readdirSync(join(root, output)), ['tokens.json']);
+            } else {
+              assert.equal(existsSync(join(root, output)), false, `${emitter}: ${output}`);
+            }
+          }
+        }
+      },
+      (t) => (t[group][key] = value),
+    );
+  });
+}
 
 void test('VS Code whitespace preserves alpha as hex', () => {
   withEmitterFixture(

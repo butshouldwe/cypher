@@ -117,580 +117,616 @@ TAP version 13
 # Subtest: checks every existing theme file
 ok 1 - checks every existing theme file
   ---
-  duration_ms: 401.736152
+  duration_ms: 157.459612
   type: 'test'
   ...
 # Subtest: one-pipe final row
 ok 2 - one-pipe final row
   ---
-  duration_ms: 640.06731
+  duration_ms: 390.254806
   type: 'test'
   ...
 # Subtest: surplus Fields table cell
 ok 3 - surplus Fields table cell
   ---
-  duration_ms: 640.531524
+  duration_ms: 319.531257
   type: 'test'
   ...
 # Subtest: piped paragraph in Fields
 ok 4 - piped paragraph in Fields
   ---
-  duration_ms: 571.78001
+  duration_ms: 336.3674
   type: 'test'
   ...
 # Subtest: unquoted key in the Fields table
 ok 5 - unquoted key in the Fields table
   ---
-  duration_ms: 462.342778
+  duration_ms: 266.174832
   type: 'test'
   ...
 # Subtest: indented row (" ") in the Fields table
 ok 6 - indented row (" ") in the Fields table
   ---
-  duration_ms: 402.233696
+  duration_ms: 273.90536
   type: 'test'
   ...
 # Subtest: indented row ("   ") in the Fields table
 ok 7 - indented row ("   ") in the Fields table
   ---
-  duration_ms: 327.918207
+  duration_ms: 278.946882
   type: 'test'
   ...
 # Subtest: indented row ("    ") in the Fields table
 ok 8 - indented row ("    ") in the Fields table
   ---
-  duration_ms: 533.515191
+  duration_ms: 247.449545
   type: 'test'
   ...
 # Subtest: indented row ("\\t") in the Fields table
 ok 9 - indented row ("\\t") in the Fields table
   ---
-  duration_ms: 365.222659
+  duration_ms: 635.777392
   type: 'test'
   ...
 # Subtest: optional row outside the Fields table
 ok 10 - optional row outside the Fields table
   ---
-  duration_ms: 581.107654
+  duration_ms: 283.529641
   type: 'test'
   ...
 # Subtest: accepts escaped function names, CSS trivia, and case folding in a whole color alias
 ok 11 - accepts escaped function names, CSS trivia, and case folding in a whole color alias
   ---
-  duration_ms: 278.038406
+  duration_ms: 151.486696
   type: 'test'
   ...
 # Subtest: one chart series color
 ok 12 - one chart series color
   ---
-  duration_ms: 592.546122
+  duration_ms: 312.821715
   type: 'test'
   ...
 # Subtest: six chart series colors
 ok 13 - six chart series colors
   ---
-  duration_ms: 545.222134
+  duration_ms: 302.094257
   type: 'test'
   ...
 # Subtest: rgba in the canvas color
 ok 14 - rgba in the canvas color
   ---
-  duration_ms: 543.026058
+  duration_ms: 307.506458
   type: 'test'
   ...
 # Subtest: three-digit hex
 ok 15 - three-digit hex
   ---
-  duration_ms: 437.58884
+  duration_ms: 289.171053
   type: 'test'
   ...
 # Subtest: four-digit hex
 ok 16 - four-digit hex
   ---
-  duration_ms: 477.08674
+  duration_ms: 295.015579
   type: 'test'
   ...
 # Subtest: eight-digit hex
 ok 17 - eight-digit hex
   ---
-  duration_ms: 422.077361
+  duration_ms: 307.394928
   type: 'test'
   ...
 # Subtest: uppercase hex
 ok 18 - uppercase hex
   ---
-  duration_ms: 409.446108
+  duration_ms: 297.839976
   type: 'test'
   ...
 # Subtest: no web fonts
 ok 19 - no web fonts
   ---
-  duration_ms: 535.808479
+  duration_ms: 288.701979
   type: 'test'
   ...
 # Subtest: three web fonts
 ok 20 - three web fonts
   ---
-  duration_ms: 438.752509
+  duration_ms: 311.842882
   type: 'test'
   ...
 # Subtest: no web font styles
 ok 21 - no web font styles
   ---
-  duration_ms: 400.952254
+  duration_ms: 331.399916
   type: 'test'
   ...
 # Subtest: three web font styles
 ok 22 - three web font styles
   ---
-  duration_ms: 373.283156
+  duration_ms: 337.830215
   type: 'test'
   ...
 # Subtest: uppercase hex embedded in a CSS string
 ok 23 - uppercase hex embedded in a CSS string
   ---
-  duration_ms: 437.488048
+  duration_ms: 389.849472
   type: 'test'
   ...
 # Subtest: hex with trailing CSS trivia is not a literal hex value
 ok 24 - hex with trailing CSS trivia is not a literal hex value
   ---
-  duration_ms: 404.219237
+  duration_ms: 326.755832
   type: 'test'
   ...
 # Subtest: important declaration suffix
 ok 25 - important declaration suffix
   ---
-  duration_ms: 387.645449
+  duration_ms: 307.202605
   type: 'test'
   ...
 # Subtest: semicolon declaration suffix
 ok 26 - semicolon declaration suffix
   ---
-  duration_ms: 384.013911
+  duration_ms: 755.333104
   type: 'test'
   ...
 # Subtest: NBSP inside a color reference
 ok 27 - NBSP inside a color reference
   ---
-  duration_ms: 416.608433
+  duration_ms: 305.35227
   type: 'test'
   ...
 # Subtest: color reference with a fallback
 ok 28 - color reference with a fallback
   ---
-  duration_ms: 593.737997
+  duration_ms: 310.839343
   type: 'test'
   ...
 # Subtest: uppercase non-Cypher reference in a composite
 ok 29 - uppercase non-Cypher reference in a composite
   ---
-  duration_ms: 446.270696
+  duration_ms: 305.014584
   type: 'test'
   ...
 # Subtest: empty var in a CSS string slot
 ok 30 - empty var in a CSS string slot
   ---
-  duration_ms: 458.118585
+  duration_ms: 346.274994
   type: 'test'
   ...
 # Subtest: env in a color slot
 ok 31 - env in a color slot
   ---
-  duration_ms: 438.005974
+  duration_ms: 306.324521
   type: 'test'
   ...
 # Subtest: attr in a color slot
 ok 32 - attr in a color slot
   ---
-  duration_ms: 405.312494
+  duration_ms: 330.844251
   type: 'test'
   ...
 # Subtest: unquoted URL token in a composite slot
 ok 33 - unquoted URL token in a composite slot
   ---
-  duration_ms: 446.754978
+  duration_ms: 403.517648
   type: 'test'
   ...
 # Subtest: non-Cypher reference nested in an allowed function
 ok 34 - non-Cypher reference nested in an allowed function
   ---
-  duration_ms: 457.978281
+  duration_ms: 343.695197
   type: 'test'
   ...
 # Subtest: simple block in a CSS string slot
 ok 35 - simple block in a CSS string slot
   ---
-  duration_ms: 444.474214
+  duration_ms: 304.283068
   type: 'test'
   ...
 # Subtest: OKLCH color
 ok 36 - OKLCH color
   ---
-  duration_ms: 473.665629
+  duration_ms: 300.765585
   type: 'test'
   ...
 # Subtest: missing required key
 ok 37 - missing required key
   ---
-  duration_ms: 420.908831
+  duration_ms: 313.822809
   type: 'test'
   ...
 # Subtest: unknown top-level key
 ok 38 - unknown top-level key
   ---
-  duration_ms: 411.687489
+  duration_ms: 303.860371
   type: 'test'
   ...
 # Subtest: reference outside allowed slots
 ok 39 - reference outside allowed slots
   ---
-  duration_ms: 380.251355
+  duration_ms: 329.717048
   type: 'test'
   ...
 # Subtest: dangling color reference
 ok 40 - dangling color reference
   ---
-  duration_ms: 339.771004
+  duration_ms: 343.071553
   type: 'test'
   ...
 # Subtest: wrong type
 ok 41 - wrong type
   ---
-  duration_ms: 374.960163
+  duration_ms: 319.623042
   type: 'test'
   ...
 # Subtest: dangling embedded reference
 ok 42 - dangling embedded reference
   ---
-  duration_ms: 402.08647
+  duration_ms: 332.715113
   type: 'test'
   ...
 # Subtest: wrong nested array item type
 ok 43 - wrong nested array item type
   ---
-  duration_ms: 378.810854
+  duration_ms: 285.688825
   type: 'test'
   ...
 # Subtest: non-Cypher font reference
 ok 44 - non-Cypher font reference
   ---
-  duration_ms: 398.124901
+  duration_ms: 302.38324
   type: 'test'
   ...
 # Subtest: non-Cypher reference in a plain string
 ok 45 - non-Cypher reference in a plain string
   ---
-  duration_ms: 402.359855
+  duration_ms: 306.659924
   type: 'test'
   ...
 # Subtest: whole reference with a fallback
 ok 46 - whole reference with a fallback
   ---
-  duration_ms: 420.158398
+  duration_ms: 332.885263
   type: 'test'
   ...
 # Subtest: embedded reference with a fallback after a valid reference
 ok 47 - embedded reference with a fallback after a valid reference
   ---
-  duration_ms: 409.241974
+  duration_ms: 335.716535
   type: 'test'
   ...
 # Subtest: unterminated reference
 ok 48 - unterminated reference
   ---
-  duration_ms: 361.984711
+  duration_ms: 315.897676
   type: 'test'
   ...
 # Subtest: whole reference with surrounding whitespace in an embedded-only slot
 ok 49 - whole reference with surrounding whitespace in an embedded-only slot
   ---
-  duration_ms: 390.284378
+  duration_ms: 333.538632
   type: 'test'
   ...
 # Subtest: comment after a whole reference
 ok 50 - comment after a whole reference
   ---
-  duration_ms: 361.400973
+  duration_ms: 307.065046
   type: 'test'
   ...
 # Subtest: comment before a whole reference
 ok 51 - comment before a whole reference
   ---
-  duration_ms: 364.240649
+  duration_ms: 302.249818
   type: 'test'
   ...
 # Subtest: escaped function name in a font slot
 ok 52 - escaped function name in a font slot
   ---
-  duration_ms: 356.808063
+  duration_ms: 326.277622
   type: 'test'
   ...
 # Subtest: escaped reference with a fallback
 ok 53 - escaped reference with a fallback
   ---
-  duration_ms: 359.949299
+  duration_ms: 339.544221
   type: 'test'
   ...
 # Subtest: escaped self-reference
 ok 54 - escaped self-reference
   ---
-  duration_ms: 357.707627
+  duration_ms: 342.00718
   type: 'test'
   ...
 # Subtest: backslash in prose
 ok 55 - backslash in prose
   ---
-  duration_ms: 342.664733
+  duration_ms: 328.979339
   type: 'test'
   ...
 # Subtest: standalone opening comment delimiter in prose
 ok 56 - standalone opening comment delimiter in prose
   ---
-  duration_ms: 385.787721
+  duration_ms: 348.911057
   type: 'test'
   ...
 # Subtest: standalone closing comment delimiter in prose
 ok 57 - standalone closing comment delimiter in prose
   ---
-  duration_ms: 348.304321
+  duration_ms: 388.254268
   type: 'test'
   ...
 # Subtest: comment delimiter in a nested array item
 ok 58 - comment delimiter in a nested array item
   ---
-  duration_ms: 377.575068
+  duration_ms: 348.595475
   type: 'test'
   ...
 # Subtest: round-one control: canonical border from escaped function
 ok 59 - round-one control: canonical border from escaped function
   ---
-  duration_ms: 991.010572
+  duration_ms: 1978.358972
   type: 'test'
   ...
 # Subtest: round-one control: canonical border from multiline arguments
 ok 60 - round-one control: canonical border from multiline arguments
   ---
-  duration_ms: 807.069605
+  duration_ms: 1913.116948
   type: 'test'
   ...
 # Subtest: round-one control: canonical border from quoted CSS comment
 ok 61 - round-one control: canonical border from quoted CSS comment
   ---
-  duration_ms: 809.760612
+  duration_ms: 1947.411191
   type: 'test'
   ...
 # Subtest: round-one control: dashboard YAML preserves DEL
 ok 62 - round-one control: dashboard YAML preserves DEL
   ---
-  duration_ms: 397.274579
+  duration_ms: 744.303868
   type: 'test'
   ...
 # Subtest: round-one control: dashboard YAML preserves NEL
 ok 63 - round-one control: dashboard YAML preserves NEL
   ---
-  duration_ms: 389.891888
+  duration_ms: 754.049898
   type: 'test'
   ...
 # Subtest: YAML string scalar round-trips punctuation and Unicode controls
 ok 64 - YAML string scalar round-trips punctuation and Unicode controls
   ---
-  duration_ms: 78.427974
+  duration_ms: 48.374816
   type: 'test'
   ...
 # Subtest: dashboard border triplet composites over the theme canvas
 ok 65 - dashboard border triplet composites over the theme canvas
   ---
-  duration_ms: 217.153234
+  duration_ms: 591.240593
+  type: 'test'
+  ...
+# Subtest: round-two control: dashboard preserves fractional channel precision
+ok 66 - round-two control: dashboard preserves fractional channel precision
+  ---
+  duration_ms: 762.943584
+  type: 'test'
+  ...
+# Subtest: round-two control: Rich preserves fractional channel precision
+ok 67 - round-two control: Rich preserves fractional channel precision
+  ---
+  duration_ms: 802.441385
+  type: 'test'
+  ...
+# Subtest: round-two control: runtime CSS and TypeScript preserves fractional channel precision
+ok 68 - round-two control: runtime CSS and TypeScript preserves fractional channel precision
+  ---
+  duration_ms: 759.570664
+  type: 'test'
+  ...
+# Subtest: round-two control: every emitter rejects shadow before writing
+ok 69 - round-two control: every emitter rejects shadow before writing
+  ---
+  duration_ms: 3115.351648
+  type: 'test'
+  ...
+# Subtest: round-two control: every emitter rejects nested escaped gradient color before writing
+ok 70 - round-two control: every emitter rejects nested escaped gradient color before writing
+  ---
+  duration_ms: 3579.686239
+  type: 'test'
+  ...
+# Subtest: round-two control: every emitter rejects malformed color mix before writing
+ok 71 - round-two control: every emitter rejects malformed color mix before writing
+  ---
+  duration_ms: 3544.599767
   type: 'test'
   ...
 # Subtest: VS Code whitespace preserves alpha as hex
-ok 66 - VS Code whitespace preserves alpha as hex
+ok 72 - VS Code whitespace preserves alpha as hex
   ---
-  duration_ms: 207.741511
+  duration_ms: 578.821746
   type: 'test'
   ...
 # Subtest: dashboard YAML description round-trips quoted physics
-ok 67 - dashboard YAML description round-trips quoted physics
+ok 73 - dashboard YAML description round-trips quoted physics
   ---
-  duration_ms: 193.804861
+  duration_ms: 612.988036
   type: 'test'
   ...
 # Subtest: checker/emitter parity: core Rich colors composite over the theme canvas
-ok 68 - checker/emitter parity: core Rich colors composite over the theme canvas
+ok 74 - checker/emitter parity: core Rich colors composite over the theme canvas
   ---
-  duration_ms: 1374.232061
+  duration_ms: 3694.756453
   type: 'test'
   ...
 # Subtest: checker/emitter parity: teaching Rich colors composite over the theme canvas
-ok 69 - checker/emitter parity: teaching Rich colors composite over the theme canvas
+ok 75 - checker/emitter parity: teaching Rich colors composite over the theme canvas
   ---
-  duration_ms: 1488.945199
+  duration_ms: 3847.692761
   type: 'test'
   ...
 # Subtest: emit-dashboard-themes.mjs fails before emission on an unparseable color
-ok 70 - emit-dashboard-themes.mjs fails before emission on an unparseable color
+ok 76 - emit-dashboard-themes.mjs fails before emission on an unparseable color
   ---
-  duration_ms: 216.38073
+  duration_ms: 182.511114
   type: 'test'
   ...
 # Subtest: emit-design-md.mjs fails before emission on an unparseable color
-ok 71 - emit-design-md.mjs fails before emission on an unparseable color
+ok 77 - emit-design-md.mjs fails before emission on an unparseable color
   ---
-  duration_ms: 225.833207
+  duration_ms: 173.95528
   type: 'test'
   ...
 # Subtest: emit-editor-themes.mjs fails before emission on an unparseable color
-ok 72 - emit-editor-themes.mjs fails before emission on an unparseable color
+ok 78 - emit-editor-themes.mjs fails before emission on an unparseable color
   ---
-  duration_ms: 234.646594
+  duration_ms: 174.346216
   type: 'test'
   ...
 # Subtest: emit-favicons.mjs fails before emission on an unparseable color
-ok 73 - emit-favicons.mjs fails before emission on an unparseable color
+ok 79 - emit-favicons.mjs fails before emission on an unparseable color
   ---
-  duration_ms: 246.473954
+  duration_ms: 159.327935
   type: 'test'
   ...
 # Subtest: emit-hermes-skins.mjs fails before emission on an unparseable color
-ok 74 - emit-hermes-skins.mjs fails before emission on an unparseable color
+ok 80 - emit-hermes-skins.mjs fails before emission on an unparseable color
   ---
-  duration_ms: 215.673759
+  duration_ms: 184.537194
   type: 'test'
   ...
 # Subtest: emit-tokens.mjs fails before emission on an unparseable color
-ok 75 - emit-tokens.mjs fails before emission on an unparseable color
+ok 81 - emit-tokens.mjs fails before emission on an unparseable color
   ---
-  duration_ms: 269.475022
+  duration_ms: 259.43898
   type: 'test'
   ...
 # Subtest: rejects generated output containing NaN
-ok 76 - rejects generated output containing NaN
+ok 82 - rejects generated output containing NaN
   ---
-  duration_ms: 279.194394
+  duration_ms: 583.850032
   type: 'test'
   ...
 # Subtest: rejects generated output containing undefined
-ok 77 - rejects generated output containing undefined
+ok 83 - rejects generated output containing undefined
   ---
-  duration_ms: 212.335562
+  duration_ms: 594.491126
   type: 'test'
   ...
 # Subtest: rejects generated output containing [object
-ok 78 - rejects generated output containing [object
+ok 84 - rejects generated output containing [object
   ---
-  duration_ms: 224.746873
+  duration_ms: 604.250449
   type: 'test'
   ...
-# Subtest: checker/emitter parity: unchanged corpus
-ok 79 - checker/emitter parity: unchanged corpus
+# Subtest: checker/emitter parity: all source themes pass emitter preflight
+ok 85 - checker/emitter parity: all source themes pass emitter preflight
   ---
-  duration_ms: 1515.486112
+  duration_ms: 3779.301141
   type: 'test'
   ...
 # Subtest: checker/emitter parity: hex canvas
-ok 80 - checker/emitter parity: hex canvas
+ok 86 - checker/emitter parity: hex canvas
   ---
-  duration_ms: 1530.914753
+  duration_ms: 3743.753521
   type: 'test'
   ...
 # Subtest: checker/emitter parity: rgba interaction color
-ok 81 - checker/emitter parity: rgba interaction color
+ok 87 - checker/emitter parity: rgba interaction color
   ---
-  duration_ms: 1487.94775
+  duration_ms: 3740.658992
   type: 'test'
   ...
 # Subtest: checker/emitter parity: color alias
-ok 82 - checker/emitter parity: color alias
+ok 88 - checker/emitter parity: color alias
   ---
-  duration_ms: 1395.649369
+  duration_ms: 3833.927863
   type: 'test'
   ...
 # Subtest: checker/emitter parity: hex in a reference-capable slot
-ok 83 - checker/emitter parity: hex in a reference-capable slot
+ok 89 - checker/emitter parity: hex in a reference-capable slot
   ---
-  duration_ms: 1649.407478
+  duration_ms: 3705.417961
   type: 'test'
   ...
 # Subtest: checker/emitter parity: font family alias
-ok 84 - checker/emitter parity: font family alias
+ok 90 - checker/emitter parity: font family alias
   ---
-  duration_ms: 1679.052658
+  duration_ms: 3703.027922
   type: 'test'
   ...
 # Subtest: checker/emitter parity: CSS length
-ok 85 - checker/emitter parity: CSS length
+ok 91 - checker/emitter parity: CSS length
   ---
-  duration_ms: 2104.742062
+  duration_ms: 3694.456498
   type: 'test'
   ...
 # Subtest: checker/emitter parity: embedded alias
-ok 86 - checker/emitter parity: embedded alias
+ok 92 - checker/emitter parity: embedded alias
   ---
-  duration_ms: 1630.293748
+  duration_ms: 3253.265669
   type: 'test'
   ...
 # Subtest: checker/emitter parity: embedded rgba
-ok 87 - checker/emitter parity: embedded rgba
+ok 93 - checker/emitter parity: embedded rgba
   ---
-  duration_ms: 1844.455059
+  duration_ms: 3306.833131
   type: 'test'
   ...
 # Subtest: checker/emitter parity: embedded lowercase hex
-ok 88 - checker/emitter parity: embedded lowercase hex
+ok 94 - checker/emitter parity: embedded lowercase hex
   ---
-  duration_ms: 2130.978694
+  duration_ms: 3377.683708
   type: 'test'
   ...
 # Subtest: checker/emitter parity: numeric spring setting
-ok 89 - checker/emitter parity: numeric spring setting
+ok 95 - checker/emitter parity: numeric spring setting
   ---
-  duration_ms: 1728.566319
+  duration_ms: 3252.03571
   type: 'test'
   ...
 # Subtest: checker/emitter parity: prose with non-CSS hex spellings
-ok 90 - checker/emitter parity: prose with non-CSS hex spellings
+ok 96 - checker/emitter parity: prose with non-CSS hex spellings
   ---
-  duration_ms: 1640.353992
+  duration_ms: 3291.053775
   type: 'test'
   ...
 # Subtest: checker/emitter parity: five-color chart array
-ok 91 - checker/emitter parity: five-color chart array
+ok 97 - checker/emitter parity: five-color chart array
   ---
-  duration_ms: 1367.207907
+  duration_ms: 3315.999155
   type: 'test'
   ...
 # Subtest: checker/emitter parity: one font object with one style
-ok 92 - checker/emitter parity: one font object with one style
+ok 98 - checker/emitter parity: one font object with one style
   ---
-  duration_ms: 1405.791045
+  duration_ms: 3476.278401
   type: 'test'
   ...
 # Subtest: checker/emitter parity: two fonts with a one-style entry
-ok 93 - checker/emitter parity: two fonts with a one-style entry
+ok 99 - checker/emitter parity: two fonts with a one-style entry
   ---
-  duration_ms: 1462.318945
+  duration_ms: 3259.894933
   type: 'test'
   ...
 # Subtest: checker/emitter parity: optional tier
-ok 94 - checker/emitter parity: optional tier
+ok 100 - checker/emitter parity: optional tier
   ---
-  duration_ms: 1286.81841
+  duration_ms: 3290.412379
   type: 'test'
   ...
 # Subtest: checker/emitter parity: dashboard label with a mapping delimiter
-ok 95 - checker/emitter parity: dashboard label with a mapping delimiter
+ok 101 - checker/emitter parity: dashboard label with a mapping delimiter
   ---
-  duration_ms: 1332.465831
+  duration_ms: 3297.385362
   type: 'test'
   ...
-1..95
-# tests 95
+1..101
+# tests 101
 # suites 0
-# pass 95
+# pass 101
 # fail 0
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 61338.540021
+# duration_ms 110544.68996
 # exit: 0

@@ -16,7 +16,7 @@ import { fileURLToPath } from 'node:url';
 import {
   canonicalColor,
   hexToRgb,
-  opaqueHex,
+  opaqueRgb,
   rgbToHex,
   validateEmitterInputs,
   writeGenerated,
@@ -39,8 +39,8 @@ const rgba = (h, a) => {
   const [r, g, b] = hexToRgb(h);
   return `rgba(${r}, ${g}, ${b}, ${a})`;
 };
-const toHslTriplet = (h) => {
-  let [r, g, b] = hexToRgb(h).map((v) => v / 255);
+const toHslTriplet = (rgb) => {
+  const [r, g, b] = rgb.map((v) => v / 255);
   const max = Math.max(r, g, b),
     min = Math.min(r, g, b),
     d = max - min;
@@ -186,7 +186,7 @@ customCSS: |
     --theme-asset-bg: none !important;
     --component-backdrop-filler-opacity: 0 !important;
     --component-backdrop-filler-blend-mode: normal !important;
-    --border: ${toHslTriplet(opaqueHex(border, c.surface.canvas))} !important;
+    --border: ${toHslTriplet(opaqueRgb(border, c.surface.canvas))} !important;
   }
 
   .border-border { border-color: ${border} !important; }
