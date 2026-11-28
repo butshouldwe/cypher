@@ -1,6 +1,6 @@
 ---
 slice: theme-emitter-hardening
-pr: 0
+pr: 28
 repository: butshouldwe/cypher
 created: 2026-11-28
 files:
