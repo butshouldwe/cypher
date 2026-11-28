@@ -39,13 +39,22 @@ manifest; do not commit checkout names, source paths or revisions.
   dynamic imports and browser callback deliveries before reading the count.
   Resize and intersection observers receive an initial entry per target;
   media query subscribers receive one synthetic change per query object.
-  The fixture supplies no layout changes. If a scenario needs a browser
-  callback source the fixture rejects, model its delivery or move the
-  scenario to browser mode rather than ignoring the subscription. A scenario
-  that never settles fails instead of reporting a partial count. The ceiling
-  is the observed baseline with
-  no extra commits allowed. Counts include work in the measured subtree;
-  they do not count React render attempts that never commit.
+  The fixture is installed before importing the components, so module-level
+  references use the controllable versions. It supplies no layout changes.
+  A scenario that never settles fails instead of reporting a partial count.
+  The ceiling is the observed baseline with no extra commits allowed. Counts
+  cover the measured subtree, not React render attempts that never commit.
+- A source check in the same `pnpm test` job rejects named, unmodeled browser
+  async APIs in the manifest components and their statically imported package
+  modules. The modeled sources are timers, promises and microtasks, animation
+  frames, resize/intersection observers, media-query changes, and literal
+  dynamic imports. React synthetic events are exercised by the scenarios.
+  A native-event exception needs `// perf-source: allow <API> — <reason>` on
+  the line above the reference. The reason must explain how the scenario
+  delivers the event before counting or why it cannot cause a late commit.
+  Computed API names and external dependency implementations are not checked.
+  If a scenario needs another callback source, model its delivery or move the
+  scenario to browser mode; do not silence the check.
 - `pnpm -C packages/cypher size` measures the compressed JavaScript needed for
   a single named import from its built family entry, externalizing React and
   React DOM as in the existing checks. Each ceiling is measured bytes plus

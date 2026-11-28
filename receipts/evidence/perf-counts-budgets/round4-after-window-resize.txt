@@ -1,0 +1,33 @@
+$ git rev-parse HEAD || exit 2; git diff -- packages/cypher/src/components/ui/badge.tsx packages/cypher/src/lib/perf-control.ts || exit 2; out=$(mktemp); trap 'rm -f "$out"' EXIT; REPORT_RENDER_COUNTS=1 pnpm test --filter @butshouldwe/cypher --force --concurrency=1 --env-mode=loose -- src/perf --reporter=verbose >"$out" 2>&1; rc=$?; rg "Badge:|FAIL.*R2 (Badge|hot component)|AssertionError: Badge committed|Unsettled browser API|Tests +([0-9]+ failed|[0-9]+ passed)" "$out" || { printf "%s\n" "$(<"$out")"; exit 2; }; exit "$rc"
+5d1b69b4f651a261cfa78b3a345c205211d505b6
+diff --git a/packages/cypher/src/components/ui/badge.tsx b/packages/cypher/src/components/ui/badge.tsx
+index 11d6e16..e700b0f 100644
+--- a/packages/cypher/src/components/ui/badge.tsx
++++ b/packages/cypher/src/components/ui/badge.tsx
+@@ -1,7 +1,8 @@
+-import { forwardRef, type ComponentPropsWithoutRef, type ReactNode } from 'react';
++import { useEffect, useState, forwardRef, type ComponentPropsWithoutRef, type ReactNode } from 'react';
+ import { cn } from '@/lib/cn';
+ import { badge, type BadgeVariants } from './badge.variants';
+
++
+ export interface BadgeProps
+   extends ComponentPropsWithoutRef<'span'>, Pick<BadgeVariants, 'tone' | 'variant'> {
+   /** Leading status dot in the current tone. Pair with a text label so the
+@@ -43,6 +44,11 @@ export const Badge = forwardRef<HTMLSpanElement, BadgeProps>(
+     },
+     ref,
+   ) => {
++    const [, setMounted] = useState(false);
++    useEffect(() => {
++      const update = () => setMounted(true);
++      window.addEventListener("resize", update); return () => window.removeEventListener("resize", update);
++    }, []);
+     const slots = badge({ tone, variant, interactive: onDismiss != null });
+     return (
+       <span ref={ref} className={cn(slots.root(), className)} {...props}>
+@butshouldwe/cypher:test: Badge: 2
+@butshouldwe/cypher:test:  FAIL  src/perf/browser-async-source.test.ts > R2 hot component sources use only modeled browser callbacks
+@butshouldwe/cypher:test: + src/components/ui/badge.tsx:50: Unsettled browser API: window.addEventListener('resize')
+@butshouldwe/cypher:test:       Tests  1 failed | 11 passed (12)
+# exit: 1

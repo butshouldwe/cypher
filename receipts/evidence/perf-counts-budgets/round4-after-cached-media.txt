@@ -1,0 +1,32 @@
+$ git rev-parse HEAD || exit 2; git diff -- packages/cypher/src/components/ui/badge.tsx packages/cypher/src/lib/perf-control.ts || exit 2; out=$(mktemp); trap 'rm -f "$out"' EXIT; REPORT_RENDER_COUNTS=1 pnpm test --filter @butshouldwe/cypher --force --concurrency=1 --env-mode=loose -- src/perf --reporter=verbose >"$out" 2>&1; rc=$?; rg "Badge:|FAIL.*R2 (Badge|hot component)|AssertionError: Badge committed|Unsettled browser API|Tests +([0-9]+ failed|[0-9]+ passed)" "$out" || { printf "%s\n" "$(<"$out")"; exit 2; }; exit "$rc"
+5d1b69b4f651a261cfa78b3a345c205211d505b6
+diff --git a/packages/cypher/src/components/ui/badge.tsx b/packages/cypher/src/components/ui/badge.tsx
+index 11d6e16..19fcc2c 100644
+--- a/packages/cypher/src/components/ui/badge.tsx
++++ b/packages/cypher/src/components/ui/badge.tsx
+@@ -1,6 +1,7 @@
+-import { forwardRef, type ComponentPropsWithoutRef, type ReactNode } from 'react';
++import { useEffect, useState, forwardRef, type ComponentPropsWithoutRef, type ReactNode } from 'react';
+ import { cn } from '@/lib/cn';
+ import { badge, type BadgeVariants } from './badge.variants';
++const cached = matchMedia("(prefers-reduced-motion: reduce)");
+
+ export interface BadgeProps
+   extends ComponentPropsWithoutRef<'span'>, Pick<BadgeVariants, 'tone' | 'variant'> {
+@@ -43,6 +44,11 @@ export const Badge = forwardRef<HTMLSpanElement, BadgeProps>(
+     },
+     ref,
+   ) => {
++    const [, setMounted] = useState(false);
++    useEffect(() => {
++      const update = () => setMounted(true);
++      cached.addEventListener("change", update); return () => cached.removeEventListener("change", update);
++    }, []);
+     const slots = badge({ tone, variant, interactive: onDismiss != null });
+     return (
+       <span ref={ref} className={cn(slots.root(), className)} {...props}>
+@butshouldwe/cypher:test: Badge: 3
+@butshouldwe/cypher:test:  FAIL  src/perf/hot-components.test.tsx > R2 Badge stays within its render-count ceiling
+@butshouldwe/cypher:test: AssertionError: Badge committed 3 times (ceiling: 2): expected 3 to be less than or equal to 2
+@butshouldwe/cypher:test:       Tests  1 failed | 11 passed (12)
+# exit: 1

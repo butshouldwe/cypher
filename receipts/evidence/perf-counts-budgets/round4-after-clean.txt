@@ -1,0 +1,5 @@
+$ git rev-parse HEAD || exit 2; git diff -- packages/cypher/src/components/ui/badge.tsx packages/cypher/src/lib/perf-control.ts || exit 2; out=$(mktemp); trap 'rm -f "$out"' EXIT; REPORT_RENDER_COUNTS=1 pnpm test --filter @butshouldwe/cypher --force --concurrency=1 --env-mode=loose -- src/perf --reporter=verbose >"$out" 2>&1; rc=$?; rg "Badge:|FAIL.*R2 (Badge|hot component)|AssertionError: Badge committed|Unsettled browser API|Tests +([0-9]+ failed|[0-9]+ passed)" "$out" || { printf "%s\n" "$(<"$out")"; exit 2; }; exit "$rc"
+5d1b69b4f651a261cfa78b3a345c205211d505b6
+@butshouldwe/cypher:test: Badge: 2
+@butshouldwe/cypher:test:       Tests  12 passed (12)
+# exit: 0

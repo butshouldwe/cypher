@@ -6,10 +6,16 @@ created: 2026-11-27
 files:
   - packages/cypher/.size-limit.cjs
   - packages/cypher/package.json
+  - packages/cypher/src/components/teaching/table-of-contents.tsx
+  - packages/cypher/src/components/ui/command-palette.tsx
+  - packages/cypher/src/perf/browser-async-source.test.ts
   - packages/cypher/src/perf/hot-components.test.tsx
   - packages/cypher/test/perf/README.md
+  - packages/cypher/test/perf/browser-async-source.ts
   - packages/cypher/test/perf/browser-callbacks.ts
   - packages/cypher/test/perf/manifest.json
+  - packages/cypher/tsconfig.test.json
+  - pnpm-lock.yaml
   - receipts/2026-11-27--perf-counts-budgets.md
   - receipts/evidence/perf-counts-budgets/full-tests.txt
   - receipts/evidence/perf-counts-budgets/preview-parity.txt
@@ -58,6 +64,31 @@ files:
   - receipts/evidence/perf-counts-budgets/round3-size-green.txt
   - receipts/evidence/perf-counts-budgets/round3-size-red.txt
   - receipts/evidence/perf-counts-budgets/round3-visual.txt
+  - receipts/evidence/perf-counts-budgets/round4-after-abort-timeout.txt
+  - receipts/evidence/perf-counts-budgets/round4-after-body-online.txt
+  - receipts/evidence/perf-counts-budgets/round4-after-cached-intersection.txt
+  - receipts/evidence/perf-counts-budgets/round4-after-cached-media.txt
+  - receipts/evidence/perf-counts-budgets/round4-after-cached-resize.txt
+  - receipts/evidence/perf-counts-budgets/round4-after-clean.txt
+  - receipts/evidence/perf-counts-budgets/round4-after-transitive.txt
+  - receipts/evidence/perf-counts-budgets/round4-after-window-resize.txt
+  - receipts/evidence/perf-counts-budgets/round4-before-abort-timeout.txt
+  - receipts/evidence/perf-counts-budgets/round4-before-body-online.txt
+  - receipts/evidence/perf-counts-budgets/round4-before-cached-intersection.txt
+  - receipts/evidence/perf-counts-budgets/round4-before-cached-media.txt
+  - receipts/evidence/perf-counts-budgets/round4-before-cached-resize.txt
+  - receipts/evidence/perf-counts-budgets/round4-before-clean.txt
+  - receipts/evidence/perf-counts-budgets/round4-before-transitive.txt
+  - receipts/evidence/perf-counts-budgets/round4-before-window-resize.txt
+  - receipts/evidence/perf-counts-budgets/round4-full-tests.txt
+  - receipts/evidence/perf-counts-budgets/round4-quality.txt
+  - receipts/evidence/perf-counts-budgets/round4-render-red.txt
+  - receipts/evidence/perf-counts-budgets/round4-render-repeat.txt
+  - receipts/evidence/perf-counts-budgets/round4-size-green.txt
+  - receipts/evidence/perf-counts-budgets/round4-size-red.txt
+  - receipts/evidence/perf-counts-budgets/round4-visual-base-control.txt
+  - receipts/evidence/perf-counts-budgets/round4-visual-control-parity.txt
+  - receipts/evidence/perf-counts-budgets/round4-visual-safe.txt
   - receipts/evidence/perf-counts-budgets/size-green.txt
   - receipts/evidence/perf-counts-budgets/size-red.txt
   - receipts/evidence/perf-counts-budgets/visual-base-control.txt
@@ -76,7 +107,8 @@ probes:
 D15 calls for render-count and bundle-size regressions to fail the Cypher PR
 quality job. This slice adds those two checks only. Timing, CodSpeed, fallow,
 and React Compiler rules are outside the slice. GitHub `main` at start:
-`c1f1a8613a0a0af7188a8726ed905b9ccdcd9cc1`.
+`c1f1a8613a0a0af7188a8726ed905b9ccdcd9cc1`. Round-four verification rebased
+onto `main` at `1e4e3cc2bd4bbf400412f19d4b865f20d0d99071`.
 
 ## Decision
 
@@ -94,21 +126,29 @@ Settle mount and each interaction separately before reading the live count:
 async `act` drains pending timers, Vitest-tracked dynamic imports, and browser
 callbacks until a round is quiet. Resize and intersection observers deliver an
 initial entry per target; `matchMedia` emits one synthetic preference change
-per subscribed query object. The fixture is scoped to the perf tests. It
-rejects unmodeled window and document events and unsupported callback sources
-such as `PerformanceObserver` and `requestIdleCallback`, naming the API.
-Continuously rescheduled work fails instead of yielding a partial count.
-Keep all 20 existing barrel and whole-family budgets unchanged. The existing
-GitHub Quality job already runs `pnpm test` and `pnpm -C packages/cypher size`
-on pull requests, so no workflow or package dependency changes are necessary.
+per subscribed query object. Install the perf fixture before evaluating the
+scenario imports and keep its implementations stable across tests. Continuously
+rescheduled work fails instead of yielding a partial count.
+
+A separate AST source check walks the 11 component roots from their family
+exports and follows package-local imports, re-exports and literal dynamic
+imports. Named unmodeled browser API references fail with file, line and
+API. Only the two scenario-driven native listeners have inline exceptions:
+CommandPalette's Ctrl+K keydown and TableOfContents' scroll. This replaces
+runtime refusals; the observer and media-query delivery shims remain. The
+checker uses a pinned TypeScript 6 AST and symbol API as a dev dependency;
+TypeScript 7 remains the workspace typechecker. No published dependency,
+size budget, manifest or workflow changes in this round. The existing GitHub
+Quality job runs `pnpm test` and `pnpm -C packages/cypher size` on pull requests.
 
 ## Invariants
 
 - Every manifest row runs a named jsdom interaction test and fails if its
   profiled subtree commits more than its measured ceiling after pending work
-  settles. A zero-commit measurement, a drain that cannot settle, or an
-  unsupported callback subscription detected by the fixture also fails.
-  probe: `pnpm test --filter @butshouldwe/cypher -- src/perf/hot-components.test.tsx`
+  settles. A zero-commit measurement or a drain that cannot settle fails.
+  The static check rejects named unmodeled browser APIs in the local source
+  graph unless the line names a scenario-specific exception with a reason.
+  probe: `pnpm test --filter @butshouldwe/cypher -- src/perf`
 - Every manifest row has a named-import limit from its built family entry.
   The size probe expects a built workspace.
   probe: `pnpm -C packages/cypher size`
@@ -220,6 +260,48 @@ ceilings with no slack and no browser-mode migration (`round3-render-repeat.txt`
   The synchronous Badge and oversized-import controls still failed at their
   named gates (`round3-render-red.txt`, `round3-size-red.txt`).
 
+### Import-order and static-source checks
+
+The same seven mutations ran against `e6e41f157e0a5f185a050eab5bea4d3e794e11ba`
+and `5d1b69b4f651a261cfa78b3a345c205211d505b6`. All seven passed on the
+predecessor with Badge at 2 commits. The new check reports these failures in
+`round4-after-*.txt`; the identical prior inputs are in `round4-before-*.txt`.
+The clean candidate passed all 12 focused checks.
+
+| Mutation | Fails on the candidate with |
+| --- | --- |
+| Cached `ResizeObserver` constructor | Badge: 3 commits against 2 |
+| Cached `IntersectionObserver` constructor | Badge: 3 commits against 2 |
+| Cached `matchMedia` query list | Badge: 3 commits against 2 |
+| Window resize subscription | `window.addEventListener('resize')` |
+| Body online handler | `document.body.ononline` |
+| Native timeout signal | `AbortSignal.timeout` |
+| Body online handler through an `@/` helper | `document.body.ononline` in `perf-control.ts` |
+
+Ten new jsdom runs matched the manifest exactly (`round4-render-repeat.txt`).
+No render ceiling moved; no scenario went to browser mode.
+
+| Component | Prior settled count | After import-order fix |
+| --- | ---: | ---: |
+| Badge | 2 | 2 |
+| Button | 2 | 2 |
+| CommandPalette | 11 | 11 |
+| ErrorState | 2 | 2 |
+| Field | 2 | 2 |
+| PromptInput | 2 | 2 |
+| ScrollProgress | 1 | 1 |
+| Skeleton | 2 | 2 |
+| StreamingText | 2 | 2 |
+| TableOfContents | 2 | 2 |
+| ThinkingIndicator | 2 | 2 |
+
+On the rebased implementation, `pnpm test --force --concurrency=1` passed
+2,826 workspace tests (2,409 Cypher, including 11 scenarios and one source check).
+Lint, format, typecheck, publish check, Storybook build and all 31 size checks
+passed (`round4-full-tests.txt`, `round4-quality.txt`, `round4-size-green.txt`).
+The synchronous Badge and oversized import controls still fail their named
+checks (`round4-render-red.txt`, `round4-size-red.txt`).
+
 ### Visual checks
 
 - `pnpm run visual:check --base c1f1a8613a0a0af7188a8726ed905b9ccdcd9cc1`
@@ -240,6 +322,16 @@ ceilings with no slack and no browser-mode migration (`round3-render-repeat.txt`
   capture pairs matched again (`round3-preview-parity.txt`); the Core app-shell
   image was inspected. The follow-up to the visual harness is outside this
   change.
+- After rebasing onto `1e4e3cc2bd4bbf400412f19d4b865f20d0d99071`, the exact
+  `pnpm run visual:check --base` command compared all 570 captures
+  from 57 stories and exited 1 on five Expressive Interactions
+  differences; the prior StayCard error did not recur (`round4-visual-safe.txt`).
+  The visual run predates a test-only adjustment to JavaScript graph traversal.
+- In a disposable base checkout with only a story-selection comment on the
+  affected story, seven of ten captures differed from the same cache.
+  Creation Engine, Daydream and Hermes produced byte-identical diff PNGs
+  in both runs (`round4-visual-base-control.txt`,
+  `round4-visual-control-parity.txt`). No zero-pixel pass is claimed.
 
 ## Accepted risks
 
@@ -249,22 +341,28 @@ ceilings with no slack and no browser-mode migration (`round3-render-repeat.txt`
 - Maintainer: The jsdom fixture does not simulate layout or a stream of
   viewport changes. When adding a new browser callback source, provide
   deterministic delivery for it or move that scenario to browser mode.
-- Maintainer: The local visual harness hits an inherited render error before
-  the full inventory can be compared; the preview asset and partial PNG
-  comparisons do not claim a green run of that harness.
+- Maintainer: The source check does not see computed API names or inside
+  external packages. The bounded jsdom fixtures prove only the modeled paths;
+  real-browser render counting in Storybook with the React Profiler is the
+  later way to cover real browser delivery, outside this change.
+- Maintainer: Expressive Interactions fails the zero-pixel gate even on a
+  base-only control. The visual result is red; investigate capture stability
+  or the cached baseline separately rather than weakening the gate.
 - Maintainer: Static JSX counts measure source frequency, not production
   traffic. Repeat the documented search before revising the cut rule.
 
 ## Confidence
 
-Paired controls show that the gate now detects commits from observer callbacks
-and timer-started dynamic imports as well as Promise-deferred updates. It rejects
-the tested unsupported subscription by name. The oversized import still fails
-its named limit. The full visual inventory remains unverified. No remote CI
-run was triggered.
+Paired controls show that observer and media-query references cached at import
+still deliver callbacks, and that named unmodeled sources fail the static gate
+in a component or an imported helper. The oversized import still fails its
+named limit. The full local Chromium run completed, but remains red on
+Expressive Interactions, whose drift also reproduces without the perf changes.
+No remote CI run was triggered.
 
 ## Reviewer Guidance
 
-Replay the paired Badge mutations on their pinned revisions. The observer
-and import repair changes no measured ceiling. Check that the manifest remains
-in Turbo's test inputs and its call-site records and size limits are unchanged.
+Replay the paired Badge mutations on their pinned revisions, including the
+helper reached through `@/`. The import-order fix changes no measured ceiling.
+Check that the manifest remains in Turbo's test inputs and its call-site
+records and size limits are unchanged.
