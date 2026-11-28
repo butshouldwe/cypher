@@ -43,14 +43,10 @@ function readReference(node) {
   return name.startsWith('--cy-') && name.length > '--cy-'.length ? name : undefined;
 }
 
-const compositeFunctions = new Set(['rgb', 'hsl', 'hsla']);
-
 function checkNodes(nodes, refs, composite) {
   for (const node of nodes) {
     if (node.type === 'token') {
-      const alphaSeparator = composite && isToken(node, TokenType.Delim) && node.value[1] === '/';
-      if (!tokenTypes.has(node.value[0]) && !alphaSeparator)
-        return `CSS token ${node.value[0]} is not allowed`;
+      if (!tokenTypes.has(node.value[0])) return `CSS token ${node.value[0]} is not allowed`;
       if (isToken(node, TokenType.Hash) && !lowercaseHex.test(node.value[1])) return hexRule;
       const numeric = [TokenType.Number, TokenType.Percentage, TokenType.Dimension].includes(
         node.value[0],
@@ -59,8 +55,7 @@ function checkNodes(nodes, refs, composite) {
         return 'expected finite CSS numbers';
     } else if (node.type === 'function') {
       const name = functionName(node);
-      if (!functions.has(name) && !(composite && compositeFunctions.has(name)))
-        return `CSS function ${name}() is not allowed`;
+      if (!functions.has(name)) return `CSS function ${name}() is not allowed`;
       if (name === 'var') {
         const ref = readReference(node);
         if (!ref) return fallbackRule;

@@ -48,14 +48,14 @@ occurs in `color.line.grid` (24/24), `color.line.default` (19/24),
 Composite values may still contain `rgba()`; it occurs in `shadow.card`,
 `shadow.cardHover`, `shadow.overlay`, `shadow.popover`, `shadow.raised`,
 `shadow.rest` and `shadow.toast` (24/24 each) and `texture.image` (13/24).
-`oklch()` is not accepted today; whether to add it remains open for the J12
-theme workshop, not a decision made by this contract.
+Whether to admit `rgb()`, `hsl()`/`hsla()`, or `oklch()` remains open for the
+J12 theme workshop. This contract does not accept them.
 
 Every shadow layer and `texture.image` gradient is checked in its CSS grammar,
 so directions, size/position keywords, lengths and gradient hints are not
 mistaken for colors. Color positions allow lowercase `#rrggbb`, CSS named
-colors (including `transparent` and `currentcolor`), `rgb()`/`rgba()` and
-`hsl()`/`hsla()` (including slash and percentage alpha), and `color-mix()`.
+colors (including `transparent` and `currentcolor`), `rgba()` (including
+comma-separated percentage alpha), and `color-mix()`.
 Quoted color names and misspellings are not colors. Embedded references are
 checked in place against their same-theme values and are not rewritten. The
 `shadow.color` channel list takes three comma-separated numbers or three

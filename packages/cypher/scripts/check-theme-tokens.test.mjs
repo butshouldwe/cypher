@@ -817,9 +817,6 @@ for (const [path, value] of [
   ['texture.image', 'linear-gradient(#123456, "red")'],
   ['texture.image', 'radial-gradient(circle at center, rgba(1, 2, 3, nope), red)'],
   ['shadow.focusRing', '0 0 0 1px color-mix(in srgb, var(--cy-ink), charteuse)'],
-  ['shadow.card', '0 1px 2px rgb(1, 2)'],
-  ['shadow.card', '0 1px 2px hsl(0, 20, 30)'],
-  ['shadow.card', '0 1px 2px hsla(0, 20%, 30%, oops)'],
   ['shadow.card', '0 1px 2px red, inset 0 0 2px "blue"'],
   ['texture.image', 'linear-gradient(red, 30%, charteuse 50% 70%, blue)'],
   ['texture.image', 'linear-gradient(to right, red, color-mix(in srgb, blue, "red"))'],
@@ -843,8 +840,8 @@ void test('composite accepts supported colors, gradient stops and shadow layers 
     (_root, input) => green(input),
     (theme) => {
       theme.shadow.card = 'inset 0 0 1px ReBeCcAPurple, 0 0 2px currentcolor';
-      theme.shadow.raised = 'rgb(1, 2, 3) 0 0 2px, hsl(120deg 20% 30% / 50%) 0 0 3px';
-      theme.shadow.overlay = '0 0 2px hsla(0, 20%, 30%, .5), 0 0 3px rgba(1, 2, 3, 50%)';
+      theme.shadow.raised = 'rgba(1, 2, 3, .5) 0 0 2px, red 0 0 3px';
+      theme.shadow.overlay = '0 0 2px rgba(1, 2, 3, 50%)';
       theme.shadow.popover = '0 1px 2px #123456';
       theme.shadow.rest = 'none';
       theme.shadow.toast = '0 0 2px';
@@ -854,16 +851,32 @@ void test('composite accepts supported colors, gradient stops and shadow layers 
   );
 });
 
-void test('composite keeps oklch() out of the contract', () => {
-  withEmitterFixture(
-    (_root, input) => {
-      const result = check(input);
-      assert.equal(result.status, 1, result.stderr || result.stdout);
-      assert.match(result.stderr, /shadow\.card: CSS function oklch\(\) is not allowed/);
-    },
-    (theme) => (theme.shadow.card = '0 1px 2px oklch(0.5 0.1 125)'),
-  );
-});
+for (const [group, key, fn, value] of [
+  ['shadow', 'card', 'rgb', '0 1px 2px rgb(1 2 3 / 0.5)'],
+  ['shadow', 'card', 'hsl', '0 1px 2px hsl(10 20% 30%)'],
+  ['texture', 'image', 'hsl', 'linear-gradient(#123456, hsl(10 20% 30%))'],
+  ['shadow', 'raised', 'rgb', 'rgb(1, 2, 3) 0 0 2px'],
+  ['shadow', 'raised', 'hsl', 'hsl(120deg 20% 30% / 50%) 0 0 3px'],
+  ['shadow', 'overlay', 'hsla', '0 0 2px hsla(0, 20%, 30%, .5)'],
+  ['shadow', 'card', 'rgb', '0 1px 2px rgb(1, 2)'],
+  ['shadow', 'card', 'hsl', '0 1px 2px hsl(0, 20, 30)'],
+  ['shadow', 'card', 'hsla', '0 1px 2px hsla(0, 20%, 30%, oops)'],
+  ['shadow', 'card', 'oklch', '0 1px 2px oklch(0.5 0.1 125)'],
+]) {
+  void test(`composite keeps ${value} out of the contract`, () => {
+    withEmitterFixture(
+      (_root, input) => {
+        const result = check(input);
+        assert.equal(result.status, 1, result.stderr || result.stdout);
+        assert.equal(
+          result.stderr.trim(),
+          `${join(input, relative)}: ${group}.${key}: CSS function ${fn}() is not allowed`,
+        );
+      },
+      (theme) => (theme[group][key] = value),
+    );
+  });
+}
 
 void test('composite accepts references to channel lists, positions and shadow layers', () => {
   withEmitterFixture(
