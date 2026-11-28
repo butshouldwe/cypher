@@ -1,0 +1,6 @@
+$ python3 -c 'import json, os; from pathlib import Path; h, b = [json.loads(Path(os.environ[key]).read_text()) for key in ("VISUAL_REPORT", "BASE_VISUAL_REPORT")]; sizes = [len(report["rows"]) for report in (h, b)]; assert h["status"] == b["status"] == "diff" and h["base"] == b["base"] and sizes == [570, 10]; failures = lambda r: {(x["id"], x["theme"]): x for x in r["rows"] if x["pixels"]}; a, c = failures(h), failures(b); print(f"{len(a)} differences in {sizes[0]} full comparisons; {len(c)} in {sizes[1]} base-only comparisons"); pairs = [(k, a[k]["pixels"]) for k in sorted(set(a).intersection(c)) if a[k]["pixels"] == c[k]["pixels"] and Path(a[k]["diff"]).read_bytes() == Path(c[k]["diff"]).read_bytes()]; assert len(pairs) == 3; [print(f"{key[0]} / {key[1]}: {pixels} changed pixels, identical diff PNG") for key, pixels in pairs]'
+5 differences in 570 full comparisons; 7 in 10 base-only comparisons
+visual-regression-expressive-interactions--snapshot / creation-engine: 29 changed pixels, identical diff PNG
+visual-regression-expressive-interactions--snapshot / daydream: 55 changed pixels, identical diff PNG
+visual-regression-expressive-interactions--snapshot / hermes: 29 changed pixels, identical diff PNG
+# exit: 0

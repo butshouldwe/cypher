@@ -1,0 +1,15 @@
+$ set -euo pipefail; git rev-parse HEAD; pnpm -C packages/cypher size --json | jq -e 'select(length == 31 and all(.[]; .passed)) | {passing: length, reading: (.[] | select(.name == "ScrollProgress via /reading"))}'
+def116c8908afa2948901f6836344ca7c3a2ea74
+[WARN] Failed to replace env in config: ${GITHUB_TOKEN}
+[WARN] Failed to replace env in config: ${GITHUB_TOKEN} in .npmrc key "_authToken"
+$ size-limit --json
+{
+  "passing": 31,
+  "reading": {
+    "name": "ScrollProgress via /reading",
+    "passed": true,
+    "size": 8570,
+    "sizeLimit": 8828
+  }
+}
+# exit: 0

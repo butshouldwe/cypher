@@ -1,0 +1,5 @@
+$ out=$(mktemp); trap 'rm -f "$out"' EXIT; pnpm test --force --concurrency=1 >"$out" 2>&1; rc=$?; rg "FAIL.*R2 Badge|Badge committed 3 times \(ceiling: 2\)|Tests +1 failed" "$out"; test "$rc" -eq 1 && rg -q "Badge committed 3 times \(ceiling: 2\)" "$out" && rg -q "Tests +1 failed" "$out" || exit 2; exit "$rc"
+@butshouldwe/cypher:test:  FAIL  src/perf/hot-components.test.tsx > R2 Badge stays within its render-count ceiling
+@butshouldwe/cypher:test: AssertionError: Badge committed 3 times (ceiling: 2): expected 3 to be less than or equal to 2
+@butshouldwe/cypher:test:       Tests  1 failed | 2407 passed (2408)
+# exit: 1

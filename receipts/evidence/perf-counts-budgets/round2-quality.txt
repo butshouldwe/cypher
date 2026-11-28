@@ -1,0 +1,21 @@
+$ git rev-parse HEAD || exit 2; out=$(mktemp); trap 'rm -f "$out"' EXIT; for cmd in "pnpm lint --force --concurrency=1" "pnpm format:check" "pnpm typecheck --force --concurrency=1" "pnpm publish:check --force --concurrency=1" "pnpm -C apps/docs build"; do printf "Running %s\n" "$cmd"; bash -c "$cmd" >"$out" 2>&1 || { rg -i "error|fail" "$out"; exit 1; }; rg "Found [0-9]+ warnings|All matched files|Tasks:.*successful|Storybook build completed successfully" "$out" || exit 2; done
+700e6b200aec9b63f5acdf8b95be51afa5e9bb9b
+Running pnpm lint --force --concurrency=1
+@butshouldwe/cypher:lint: Found 199 warnings and 0 errors.
+@butshouldwe/argus-base:lint: Found 8 warnings and 0 errors.
+@butshouldwe/argus:lint: Found 0 warnings and 0 errors.
+argus-demo:lint: Found 0 warnings and 0 errors.
+argus-base-demo:lint: Found 0 warnings and 0 errors.
+ Tasks:    5 successful, 5 total
+Running pnpm format:check
+All matched files use the correct format.
+Running pnpm typecheck --force --concurrency=1
+ Tasks:    10 successful, 10 total
+Running pnpm publish:check --force --concurrency=1
+argus-base-demo:build: └  Storybook build completed successfully
+argus-demo:build: └  Storybook build completed successfully
+@cypher/docs:build: └  Storybook build completed successfully
+ Tasks:    11 successful, 11 total
+Running pnpm -C apps/docs build
+└  Storybook build completed successfully
+# exit: 0

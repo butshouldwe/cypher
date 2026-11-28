@@ -4,7 +4,13 @@
     "composite": true,
     "outDir": "./dist-test",
     "rootDir": ".",
-    "types": ["vitest/globals"]
+    "types": ["node", "vitest/globals"]
   },
-  "include": ["src/**/*.test.*", "src/**/*.spec.*", "vitest.config.ts"]
+  "include": [
+    "src",
+    "scripts/families.ts",
+    "test/perf/**/*.ts",
+    "test/perf/manifest.json",
+    "vitest.config.ts"
+  ]
 }

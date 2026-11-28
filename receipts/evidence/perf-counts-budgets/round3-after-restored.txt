@@ -1,0 +1,5 @@
+$ git rev-parse HEAD || exit 2; git diff -- packages/cypher/src/components/ui/badge.tsx || exit 2; out=$(mktemp); trap 'rm -f "$out"' EXIT; REPORT_RENDER_COUNTS=1 pnpm test --filter @butshouldwe/cypher --force --concurrency=1 --env-mode=loose -- src/perf/hot-components.test.tsx --reporter=verbose >"$out" 2>&1; rc=$?; rg "Badge:|FAIL.*R2 Badge|AssertionError: Badge committed|Cannot deliver browser callbacks|Tests +([0-9]+ failed|[0-9]+ passed)" "$out" || exit 2; exit "$rc"
+fa45841cf4367e97034a847cb0b821012e2cb159
+@butshouldwe/cypher:test: Badge: 2
+@butshouldwe/cypher:test:       Tests  11 passed (11)
+# exit: 0

@@ -1,0 +1,18 @@
+$ set -e; git rev-parse HEAD; rg -A 10 "^-- in files bite 5a changed:" "$PRESET_SUMMARY"; python3 -B "$PRESET_CHECK" "$PRESET_JSON" 1e4e3cc HEAD
+80c471790d57b0a539b97dff1bc309fa2fdd47e4
+-- in files bite 5a changed: 73
+   28 warning  effecttsgo(prefer-effect-array)
+   17 warning  effecttsgo(async-function)
+   15 warning  effecttsgo(prefer-effect-string)
+    6 warning  effecttsgo(node-builtin-import)
+    2 error    typescript(consistent-return)
+    2 warning  effecttsgo(prefer-effect-record)
+    1 error    unicorn(no-array-reverse)
+    1 warning  effecttsgo(global-console)
+    1 warning  effecttsgo(process-env)
+-- anti-slop errors: 584
+Existing-line error: src/components/teaching/table-of-contents.tsx [44] unicorn(no-array-reverse)
+Existing-line error: src/components/ui/command-palette.tsx [62] typescript(consistent-return)
+Existing-line error: src/components/teaching/table-of-contents.tsx [71] typescript(consistent-return)
+0 errors on added lines; 3 errors on existing lines in touched files.
+# exit: 0

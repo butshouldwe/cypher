@@ -1,0 +1,32 @@
+$ git rev-parse HEAD && git diff -- packages/cypher && out=$(mktemp) && REPORT_RENDER_COUNTS=1 NO_COLOR=1 pnpm -C packages/cypher test src/perf/hot-components.test.tsx -t Badge --reporter=verbose >"$out" 2>&1; rc=$?; rg "Badge:|R2 (Badge|hot component sources)|AssertionError:|Unsettled browser API:|Cannot resolve executable import|Cannot find local runtime implementation|Tests +[0-9]" "$out" || exit 2; exit "$rc"
+8798d7dfa9ac9f47fabf0f87cddbf6c331402041
+diff --git a/packages/cypher/src/components/ui/badge.tsx b/packages/cypher/src/components/ui/badge.tsx
+index 11d6e16..93c27c3 100644
+--- a/packages/cypher/src/components/ui/badge.tsx
++++ b/packages/cypher/src/components/ui/badge.tsx
+@@ -1,6 +1,7 @@
+-import { forwardRef, type ComponentPropsWithoutRef, type ReactNode } from 'react';
++import { forwardRef, useEffect, useState, type ComponentPropsWithoutRef, type ReactNode } from 'react';
+ import { cn } from '@/lib/cn';
+ import { badge, type BadgeVariants } from './badge.variants';
++const schedule = window.setTimeout;
+
+ export interface BadgeProps
+   extends ComponentPropsWithoutRef<'span'>, Pick<BadgeVariants, 'tone' | 'variant'> {
+@@ -43,6 +44,8 @@ export const Badge = forwardRef<HTMLSpanElement, BadgeProps>(
+     },
+     ref,
+   ) => {
++    const [, update] = useState(false);
++    useEffect(() => { schedule(() => update(true), 100); }, []);
+     const slots = badge({ tone, variant, interactive: onDismiss != null });
+     return (
+       <span ref={ref} className={cn(slots.root(), className)} {...props}>
+stdout | src/perf/hot-components.test.tsx > R2 Badge stays within its render-count ceiling
+Badge: 3
+ × src/perf/hot-components.test.tsx > R2 Badge stays within its render-count ceiling 46ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  src/perf/hot-components.test.tsx > R2 Badge stays within its render-count ceiling
+AssertionError: Badge committed 3 times (ceiling: 2): expected 3 to be less than or equal to 2
+      Tests  1 failed | 10 skipped (11)
+# exit: 1

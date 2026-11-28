@@ -57,6 +57,7 @@ export function CommandPalette({
         onOpenChange(!open);
       }
     };
+    // perf-source: allow window.addEventListener('keydown') — the scenario dispatches Ctrl+K inside act before counting.
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [hotkey, open, onOpenChange]);

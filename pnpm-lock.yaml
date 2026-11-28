@@ -617,6 +617,9 @@ importers:
       '@types/d3-sankey':
         specifier: ^0.12.5
         version: 0.12.5
+      '@types/node':
+        specifier: 26.1.2
+        version: 26.1.2
       '@types/qrcode':
         specifier: ^1.5.6
         version: 1.5.6
@@ -662,6 +665,9 @@ importers:
       typescript:
         specifier: 7.0.2
         version: 7.0.2
+      typescript-ast:
+        specifier: npm:typescript@6.0.3
+        version: typescript@6.0.3
       unified:
         specifier: 11.0.5
         version: 11.0.5

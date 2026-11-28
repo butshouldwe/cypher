@@ -1,0 +1,27 @@
+$ git rev-parse HEAD && python3 -B "$PRIVACY_PROBE"
+def116c8908afa2948901f6836344ca7c3a2ea74
+Consumer pattern 1: 0 matching lines in branch history
+Consumer pattern 2: 0 matching lines in branch history
+Consumer pattern 3: 0 matching lines in branch history
+Consumer pattern 4: 0 matching lines in branch history
+Consumer pattern 5: 0 matching lines in branch history
+Consumer pattern 6: 0 matching lines in branch history
+Positive control: all 6 patterns match pre-scrub history; 0 private revisions or source paths in rewritten history
+All 11 render ceilings and byte budgets preserved; 103 aggregate call sites
+apps/docs/visual/cli.mjs
+apps/docs/visual/core.mjs
+apps/docs/visual/probe.py
+apps/docs/visual/run.mjs
+apps/docs/visual/vitest.config.mjs
+docs/VISUAL-CHECK.md
+packages/cypher/test/perf/README.md
+packages/cypher/test/perf/manifest.json
+receipts/2026-11-27--perf-counts-budgets.md
+receipts/2026-11-28--stable-local-visual-check.md
+receipts/evidence/stable-local-visual-check/baseline-reproduction.txt
+receipts/evidence/stable-local-visual-check/expressive-fixed.txt
+receipts/evidence/stable-local-visual-check/expressive-red.txt
+receipts/evidence/stable-local-visual-check/full-self-check.txt
+receipts/evidence/stable-local-visual-check/raster-ablation.txt
+Tree comparison: only manifest, README, receipt, evidence and upstream visual fix can differ
+# exit: 0

@@ -1,0 +1,4 @@
+$ git rev-parse HEAD || exit 2; pnpm run visual:check --base 85e95e923cc82f5d33ebb8061c183011612de3c8 >"$VISUAL_RAW_LOG" 2>&1; rc=$?; rg "^Visual scope:|^Visual check passed|^[a-z0-9-]+ / [a-z0-9-]+: ([0-9]+ diff pixels|added|removed)$" "$VISUAL_RAW_LOG" || exit 2; exit "$rc"
+def116c8908afa2948901f6836344ca7c3a2ea74
+Visual scope: 57 eligible stories; 57 affected; 570 compared; 0 base renders.
+# exit: 0

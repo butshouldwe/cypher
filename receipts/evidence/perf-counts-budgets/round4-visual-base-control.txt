@@ -1,0 +1,19 @@
+$ git rev-parse HEAD || exit 2; git diff --unified=1 HEAD^ HEAD || exit 2; out=${VISUAL_RAW_LOG:-$(mktemp)}; pnpm run visual:check --base 1e4e3cc2bd4bbf400412f19d4b865f20d0d99071 >"$out" 2>&1; rc=$?; rg "^Visual scope:|^visual-regression-expressive-interactions--snapshot /|^Visual check error:" "$out" || { printf "%s\n" "$(<"$out")"; exit 2; }; exit "$rc"
+52b54462770c0fef02dd6a91e2dd5515a6d72a8b
+diff --git a/packages/cypher/src/stories/expressive-interactions.stories.tsx b/packages/cypher/src/stories/expressive-interactions.stories.tsx
+index 004f2d3..fb5a672 100644
+--- a/packages/cypher/src/stories/expressive-interactions.stories.tsx
++++ b/packages/cypher/src/stories/expressive-interactions.stories.tsx
+@@ -41 +41,3 @@ export const Snapshot: StoryObj<typeof meta> = {
+ };
++
++// Select this story for a base-only visual comparison.
+Visual scope: 57 eligible stories; 1 affected; 10 compared; 0 base renders.
+visual-regression-expressive-interactions--snapshot / cypher: 43 diff pixels
+visual-regression-expressive-interactions--snapshot / hermes: 29 diff pixels
+visual-regression-expressive-interactions--snapshot / teaching: 118 diff pixels
+visual-regression-expressive-interactions--snapshot / creation-engine: 29 diff pixels
+visual-regression-expressive-interactions--snapshot / crt-rain: 69 diff pixels
+visual-regression-expressive-interactions--snapshot / bubblegum: 89 diff pixels
+visual-regression-expressive-interactions--snapshot / daydream: 55 diff pixels
+# exit: 1

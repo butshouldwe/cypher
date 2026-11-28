@@ -1,0 +1,11 @@
+$ set -e; rg -F -m 1 "node apps/docs/visual/cli.mjs --base " "$VISUAL_RAW_LOG"; awk "NR == 2 { print }" "$VISUAL_TRANSCRIPT"; rg "^Visual scope:|^visual-regression-expressive-interactions--snapshot /" "$VISUAL_RAW_LOG"; rg "^# exit: " "$VISUAL_TRANSCRIPT" | awk "{ print \"Visual check exit: \" \$3 }"
+$ node apps/docs/visual/cli.mjs --base 1e4e3cc2bd4bbf400412f19d4b865f20d0d99071
+45f0e5f841ea430e100c88a3b89d42b717d9bcf9
+Visual scope: 57 eligible stories; 57 affected; 570 compared; 0 base renders.
+visual-regression-expressive-interactions--snapshot / core: 103 diff pixels
+visual-regression-expressive-interactions--snapshot / hermes: 29 diff pixels
+visual-regression-expressive-interactions--snapshot / creation-engine: 29 diff pixels
+visual-regression-expressive-interactions--snapshot / marble-circuit: 33 diff pixels
+visual-regression-expressive-interactions--snapshot / daydream: 55 diff pixels
+Visual check exit: 1
+# exit: 0
