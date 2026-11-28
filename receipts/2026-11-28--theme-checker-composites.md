@@ -4,14 +4,13 @@ pr: 30
 repository: butshouldwe/cypher
 created: 2026-11-28
 files:
-  - packages/cypher/package.json
   - packages/cypher/scripts/check-theme-tokens.mjs
   - packages/cypher/scripts/check-theme-tokens.property.test.mjs
   - packages/cypher/scripts/check-theme-tokens.test.mjs
+  - packages/cypher/scripts/lib/theme-composites.mjs
   - packages/cypher/scripts/lib/theme-css-values.mjs
   - packages/cypher/scripts/lib/theme-emitter-output.mjs
   - packages/cypher/themes/schema.md
-  - pnpm-lock.yaml
   - receipts/2026-11-28--theme-checker-composites.md
   - receipts/evidence/theme-checker-composites/controls.txt
 depends_on:
@@ -27,46 +26,46 @@ probes:
 
 ## Interpretation
 
-Closes the follow-ups from Cypher #27 and #28: the checker must reject bad colors in shadows and texture images, and raw HTML table markup outside the Fields table. This slice was released after Steve's go; it excludes generator implementation and a decision to admit `oklch()`.
+Cypher #27 and #28 left two gaps: invalid colors could reach generated shadow and gradient CSS, and raw HTML tables could evade the Markdown contract. The checker must reject both without changing authored tokens, rendering, or export output. The generator and any broader color format are outside this change.
 
 ## Decision
 
-`check-theme-tokens.mjs` matches `box-shadow` and `background-image` grammar only on the contract's shadow and texture image fields. It checks same-theme references in place so a reference can stand for a color, stop length, channel list, or shadow layer. Source fields are validated before grammar matching to avoid reporting the same bad token at every consumer. `shadow.color` is a comma-separated RGB channel list. The checker and `canonicalColor` share CSS component parsing and the numeric `rgba()` reader. Standalone color syntax is unchanged; emitters do not make a second pass over composites. Review found that the previous implementation admitted `rgb()`, `hsl()`, and `hsla()` in composites. The checker uses the existing function allowlist there too, so those functions and `oklch()` remain out of the contract.
+The checker uses a closed, token-based parser for shadow layers and `texture.image`. It does not ask a full CSS grammar to decide which functions or keywords belong in a theme. It checks the written spelling, then validates each color, shadow length, gradient prelude, stop and hint in position. Same-theme substitutions stream tokens without changing the source; the same restrictions apply to substituted components. Layer lists are parsed in one pass, and nested mixes use explicit parser frames. Comma-separated `rgba()` uses the same numeric reader as standalone colors; percentage alpha and homogeneous percentage RGB channels remain available in composites. `shadow.color` remains a channel list. No emitter adds a second validator.
 
-Inspect Markdown HTML nodes outside the selected table with the HTML parser. Observe start and end tags before HTML tree construction can drop a contextless row or cell. Inline and fenced code, escaped text, comments, and quoted attribute contents are not table tags. `css-tree` 3.2.1 and `parse5` 8.0.1 were promoted from already resolved transitive dependencies to direct dev dependencies; only importer entries changed in the lockfile.
+Reject every Markdown `html` node, including inside the Fields table, at the first line of the node. Code examples are not HTML nodes. The checks no longer need `css-tree` or `parse5` as direct development dependencies. The lockfile delta against the preceding revision only removes their importer entries; both remain transitive, and no package was added.
 
 ## Invariants
 
-- The checker rejects mistyped or quoted colors in composite color positions and accepts lowercase `#rrggbb`, named colors (including `transparent` and `currentcolor`), `rgba()` (including comma-separated percentage alpha), and `color-mix()`, with `var(--cy-*)` where the field permits it. The existing emitters reject invalid input before changing output.
+- Invalid composites fail at the shared checker before any emitter writes output.
   probe: `node --test packages/cypher/scripts/check-theme-tokens.test.mjs`
-- A raw HTML table or table row in prose, a list, or a footnote is rejected with a line diagnostic. Literal examples remain valid.
+- The schema rejects raw HTML with a line diagnostic and still distinguishes literal Markdown examples from markup.
   probe: `node --test packages/cypher/scripts/check-theme-tokens.property.test.mjs`
 - The committed themes pass the checker.
   probe: `pnpm -C packages/cypher check:theme-tokens`
 
 ## Verification
 
-- The original gap controls ran with only tests overlaid on exact base `2718c4f6b2c8868cd693f5a177c523b778d512f9`: 3 passed, 28 failed as expected. For the contract-scope correction, the three review controls (space/slash `rgb()` and space-separated `hsl()` in shadows, and `hsl()` in a gradient) passed on that same base, failed by assertion on reviewed head `21142834c07bf036dbe2e8004245df081204c65c` because the checker returned success, and passed on implementation `f9d810fd6ad6a6d6a730c04b83220e4062fee4a9`. The `controls.txt` transcript was recorded with `probe-run.sh` and handed off with the control script. `node --test --test-reporter=tap packages/cypher/scripts/check-theme-tokens{,.property}.test.mjs` passed all 156 tests at the corrected implementation.
-- The mutation replay independently removed the composite grammar, HTML tag detection, and RGB channel-list guard. The generated property test caught the first two and the channel-list regression caught the third, at seeds `14741`, `71`, and `20261128`. The clean property suite passed before and after each seed's replay.
-- The corpus checker reported `Checked 24 theme token files against schema.md` before and after. All six emitters regenerated successfully; the Quality formatter and tracked/untracked diff checks found no output drift. The invalid-composite export test snapshots paths and file bytes after each of the six emitter invocations; none changed.
-- The initial round passed the offline frozen install and the typecheck file-count guard (1599 files). No dependency declarations or lockfile entries changed in the contract-scope correction.
-- On corrected implementation `f9d810fd6ad6a6d6a730c04b83220e4062fee4a9`, both release and changed-file lint suites, `pnpm lint`, `pnpm format:check`, `pnpm typecheck --concurrency=1`, `VITEST_MAX_WORKERS=2 pnpm test --concurrency=1`, `pnpm build --concurrency=1`, `pnpm -C packages/cypher size`, and `pnpm publish:check --concurrency=1` passed. The Cypher package reported 2411 tests across 167 files, including its axe audit.
-- No UI source, theme values, or generated output changed. No screenshots, external CI, or publication are claimed here.
+- Exact base `2718c4f6b2c8868cd693f5a177c523b778d512f9` passed an escaped unit that the closed checker rejects. The initial gap replay against that base, with tests overlaid, gave 3 passes and 28 failures. Against `e43d27179c6d09c2583cfcc66201036e08bc3718`, the new focused selection (`--test-name-pattern='^closed '`) gave 13 passes and 26 failures: 25 assertions and one timeout in the deeply nested mix case. The failures include the raw HTML wrappers, incomplete blockquote tags, SVG CDATA, math in alpha, zero mix weight, vendor color and 70-layer shadow. The new test for a dimension RGB channel was already green on that revision.
+- `controls.txt` is the fresh `probe-run.sh` capture: 194 tests passed, none failed, skipped, or cancelled. It includes the existing six-emitter no-write assertion, the 70-layer shadow and the 10,000-level nested mix.
+- In disposable snapshots, three seeded property runs (`14741`, `71`, `20261128`) each caught the removed composite check, the removed HTML guard, and the widened named-color rule. Focused controls caught independent removals of the RGB triplet, RGBA arguments, mix-weight, nonnegative blur, and linear and radial axis guards. Clean tests ran green before and after.
+- The corpus checker accepted 24 themes before and after; no corpus values were rejected or rewritten. All six emitters regenerated successfully; formatting and the generated-output check found no difference in the 48 output paths. No token input changed.
+- At implementation `e1ef998ae0af6560563baca02e70a80406da1afc`, the offline frozen install, release/lint regression suites, `pnpm lint`, `pnpm format:check`, `pnpm typecheck --concurrency=1`, `VITEST_MAX_WORKERS=2 pnpm test --concurrency=1`, `pnpm build --concurrency=1`, `pnpm -C packages/cypher size`, and `pnpm publish:check --concurrency=1` passed. The Cypher build-time typecheck resolved 1,599 files and the package suite passed 2,411 tests across 167 files. No visual result or remote CI run is claimed.
 
 ## Accepted risks
 
-- The CSS matcher is tied to the locked grammar and is not a browser renderer. The contract does not promise acceptance of every CSS function. References in these composites are checked against their theme values, not a consumer override at runtime.
-- In `packages/cypher/scripts/check-theme-tokens.test.mjs`, the earlier positive `rgb()`/`hsl()`/`hsla()` fixtures now assert rejection, and the malformed cases for those functions now assert the function-allowlist diagnostic rather than the CSS grammar diagnostic. The positive shadow still covers multiple layers and both numeric and percentage alpha in `rgba()`; the malformed `rgba()` gradient still exercises grammar rejection.
-- Authoring syntax and the future generator are out of scope. The export gate was exercised against the existing emitters, not an unbuilt export path.
+- The closed contract deliberately rejects spellings the base did not rule out: CSS escapes, comments, math functions, vendor keywords, uppercase, omitted or leading shadow colors, and raw HTML. It is not a browser CSS parser. References are checked against the current theme, not a consumer's runtime overrides.
+- In `packages/cypher/scripts/check-theme-tokens.property.test.mjs`, the color-first shadow branch now puts the color after its lengths, the comment padding branch now uses an ordinary double space, and the HTML verdict expects the full raw-HTML diagnostic. Generated invalid colors and HTML, Markdown contexts, tag casing, line endings and seeded whitespace cases are still exercised.
+- In `packages/cypher/scripts/check-theme-tokens.test.mjs`, the former permissive shadow and gradient fixture now uses lowercase unescaped colors in the required order, with separate rejection tests for the previous spellings and placements. HTML comments and attributes moved into the literal code fixture and are also tested as rejected markup. Diagnostics identify the start of an HTML node, not a table tag nested inside it. The editor whitespace test isolates its standalone `RGBA()` fixture from gradient substitution and retains the same emitted hex assertion.
+- The existing emitters were exercised, not the future generator export.
 
 ## Confidence
 
-Both reported gaps fail at the checker before generation. The corpus and unchanged output give a compatibility check independent of the error fixtures. The forced gate removals show the tests depend on each new guard.
+Both gap reproductions fail before generation. Corpus compatibility, unchanged generated bytes, and no-write controls exercise the checker independently of the diagnostic text.
 
 ## Reviewer Guidance
 
-Check the unchanged composite function allowlist against the base, that the CSS parser is used only in the named composite fields, and that syntax resolution leaves input bytes intact. Check that the HTML scanner sees nested HTML nodes before the renderer discards orphan tags. Confirm rejected inputs cause no writes in the export probe.
+Check that token substitution never rewrites the authored input, that the closed parser consumes all tokens in each value, and that the HTML walk reaches cells inside the selected Fields table without treating code literals as markup.
 
-### Generator integration plan checkpoint
+### Generator integration
 
-At J12, Steve and Wes must record the choice for the generated `tokens.json` boundary: normalize the generator output to lowercase hex (or numeric `rgba()` where allowed), or explicitly widen the contract. Whether to admit `rgb()`, `hsl()`/`hsla()`, or `oklch()` remains open; admitting `oklch()` also requires extending the shared parser used by `canonicalColor` and proving output-consumer parity. Neither option is selected here. At J13, call this checker against the complete candidate before making any change to the destination. Prove failure leaves both a new destination and an existing destination unchanged. Do not add a competing validator.
+Record the accepted color form at the generated `tokens.json` boundary before integration: normalize to lowercase hex or numeric `rgba()` where fields permit it, or widen the contract explicitly. `rgb()`, `hsl()`/`hsla()`, and `oklch()` are not admitted here. Admitting `oklch()` would also require updating the shared standalone reader used by `canonicalColor` and testing its output consumers. The export must run this checker against the complete candidate before changing the destination. Verify that failure leaves both a missing destination and an existing destination unchanged.

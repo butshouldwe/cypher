@@ -2,57 +2,79 @@ $ node --test --test-reporter=tap packages/cypher/scripts/check-theme-tokens.tes
 TAP version 13
 # theme properties: seed=14741 rounds=16
 # Checked 24 theme token files against schema.md
-# red (exit 1): schema.md:283: invalid or repeated contract row: `mandatory` | Required
+# red (exit 1): schema.md:313: invalid or repeated contract row: `mandatory` | Required
 # restored (exit 0): Checked 24 theme token files against schema.md
-# red (exit 1): schema.md:94: invalid or repeated contract row: | `extra` | Optional | string | 0 | Optional field. | Surplus |
+# red (exit 1): schema.md:124: invalid or repeated contract row: | `extra` | Optional | string | 0 | Optional field. | Surplus |
 # restored (exit 0): Checked 24 theme token files against schema.md
-# red (exit 1): schema.md:284: `|` outside the Fields table; write it inside inline code: `mandatory` | Required
+# red (exit 1): schema.md:314: `|` outside the Fields table; write it inside inline code: `mandatory` | Required
 # restored (exit 0): Checked 24 theme token files against schema.md
-# red (exit 1): schema.md:94: invalid or repeated contract row: | mandatory | Required | string | 24 | Required field. |
+# red (exit 1): schema.md:124: invalid or repeated contract row: | mandatory | Required | string | 24 | Required field. |
 # restored (exit 0): Checked 24 theme token files against schema.md
-# red (exit 1): schema.md:94: invalid or repeated contract row:  | `extra` | Optional | string | 0 | Optional field. |
+# red (exit 1): schema.md:124: invalid or repeated contract row:  | `extra` | Optional | string | 0 | Optional field. |
 # restored (exit 0): Checked 24 theme token files against schema.md
-# red (exit 1): schema.md:94: invalid or repeated contract row:    | `extra` | Optional | string | 0 | Optional field. |
+# red (exit 1): schema.md:124: invalid or repeated contract row:    | `extra` | Optional | string | 0 | Optional field. |
 # restored (exit 0): Checked 24 theme token files against schema.md
-# red (exit 1): schema.md:94: `|` outside the Fields table; write it inside inline code:     | `extra` | Optional | string | 0 | Optional field. |
+# red (exit 1): schema.md:124: `|` outside the Fields table; write it inside inline code:     | `extra` | Optional | string | 0 | Optional field. |
 # restored (exit 0): Checked 24 theme token files against schema.md
-# red (exit 1): schema.md:94: `|` outside the Fields table; write it inside inline code: \\t| `extra` | Optional | string | 0 | Optional field. |
+# red (exit 1): schema.md:124: `|` outside the Fields table; write it inside inline code: \\t| `extra` | Optional | string | 0 | Optional field. |
 # restored (exit 0): Checked 24 theme token files against schema.md
-# red (exit 1): schema.md:286: `|` outside the Fields table; write it inside inline code: | `extra` | Optional | string | 0 | Optional field. |
+# red (exit 1): schema.md:316: `|` outside the Fields table; write it inside inline code: | `extra` | Optional | string | 0 | Optional field. |
 # restored (exit 0): Checked 24 theme token files against schema.md
-# red (exit 1): schema.md:286: `|` outside the Fields table; write it inside inline code: [^x]: | `mandatory` | Required | string | 24 | Required field. |
+# red (exit 1): schema.md:316: `|` outside the Fields table; write it inside inline code: [^x]: | `mandatory` | Required | string | 24 | Required field. |
 # restored (exit 0): Checked 24 theme token files against schema.md
-# red (exit 1): schema.md:286: table row outside the Fields table: [^x]: | Key path | Presence | Type | Observed | Meaning |
+# red (exit 1): schema.md:316: table row outside the Fields table: [^x]: | Key path | Presence | Type | Observed | Meaning |
 # restored (exit 0): Checked 24 theme token files against schema.md
-# red (exit 1): schema.md:286: `|` outside the Fields table; write it inside inline code: [^x]: | `extra` | Optional | string | 0 | Optional field. |
+# red (exit 1): schema.md:316: `|` outside the Fields table; write it inside inline code: [^x]: | `extra` | Optional | string | 0 | Optional field. |
 # restored (exit 0): Checked 24 theme token files against schema.md
-# red (exit 1): schema.md:284: `|` outside the Fields table; write it inside inline code: \#\#\# | `extra` | Optional | string | 0 | Optional field. |
+# red (exit 1): schema.md:314: `|` outside the Fields table; write it inside inline code: \#\#\# | `extra` | Optional | string | 0 | Optional field. |
 # restored (exit 0): Checked 24 theme token files against schema.md
-# red (exit 1): schema.md:286: `|` outside the Fields table; write it inside inline code: | `extra` | Optional | string | 0 | Optional field. |
+# red (exit 1): schema.md:316: `|` outside the Fields table; write it inside inline code: | `extra` | Optional | string | 0 | Optional field. |
 # restored (exit 0): Checked 24 theme token files against schema.md
-# red (exit 1): schema.md:286: `|` outside the Fields table; write it inside inline code: [note]: /note "| `extra` | Optional | string | 0 | Optional field. |"
+# red (exit 1): schema.md:316: `|` outside the Fields table; write it inside inline code: [note]: /note "| `extra` | Optional | string | 0 | Optional field. |"
 # restored (exit 0): Checked 24 theme token files against schema.md
-# red (exit 1): schema.md:284: `|` outside the Fields table; write it inside inline code: \#\#\# <span title="a|b">Notation</span>
+# red (exit 1): schema.md:314: raw HTML is not allowed: \#\#\# <span title="a|b">Notation</span>
 # restored (exit 0): Checked 24 theme token files against schema.md
-# red (exit 1): schema.md:287: `|` outside the Fields table; write it inside inline code: a|b
+# red (exit 1): schema.md:317: `|` outside the Fields table; write it inside inline code: a|b
 # restored (exit 0): Checked 24 theme token files against schema.md
-# red (exit 1): schema.md:286: table row outside the Fields table: Key path
+# red (exit 1): schema.md:316: table row outside the Fields table: Key path
 # restored (exit 0): Checked 24 theme token files against schema.md
-# red (exit 1): schema.md:286: table row outside the Fields table: `a\\|b`
+# red (exit 1): schema.md:316: table row outside the Fields table: `a\\|b`
 # restored (exit 0): Checked 24 theme token files against schema.md
-# red (exit 1): schema.md:286: table row outside the Fields table: [^x]: Key path
+# red (exit 1): schema.md:316: table row outside the Fields table: [^x]: Key path
 # restored (exit 0): Checked 24 theme token files against schema.md
-# red (exit 1): schema.md:286: table row outside the Fields table: - Key path
+# red (exit 1): schema.md:316: table row outside the Fields table: - Key path
 # restored (exit 0): Checked 24 theme token files against schema.md
-# red (exit 1): schema.md:286: raw HTML table markup outside the Fields table: <table><tr><td>mandatory</td></tr></table>
+# red (exit 1): schema.md:316: raw HTML is not allowed: <table><tr><td>mandatory</td></tr></table>
 # restored (exit 0): Checked 24 theme token files against schema.md
-# red (exit 1): schema.md:286: raw HTML table markup outside the Fields table: [^x]: <TaBlE class="contract"><tr><td>mandatory</td></tr></TaBlE>
+# red (exit 1): schema.md:316: raw HTML is not allowed: [^x]: <TaBlE class="contract"><tr><td>mandatory</td></tr></TaBlE>
 # restored (exit 0): Checked 24 theme token files against schema.md
-# red (exit 1): schema.md:286: raw HTML table markup outside the Fields table: - <table><tr><td>mandatory</td></tr></table>
+# red (exit 1): schema.md:316: raw HTML is not allowed: - <table><tr><td>mandatory</td></tr></table>
 # restored (exit 0): Checked 24 theme token files against schema.md
-# red (exit 1): schema.md:286: raw HTML table markup outside the Fields table: > A hidden row: <tr><td>mandatory</td></tr>
+# red (exit 1): schema.md:316: raw HTML is not allowed: > A hidden row: <tr><td>mandatory</td></tr>
 # restored (exit 0): Checked 24 theme token files against schema.md
-# red (exit 1): schema.md:287: raw HTML table markup outside the Fields table: <table
+# red (exit 1): schema.md:316: raw HTML is not allowed: <div>
+# restored (exit 0): Checked 24 theme token files against schema.md
+# red (exit 1): schema.md:316: raw HTML is not allowed: <xmp>
+# restored (exit 0): Checked 24 theme token files against schema.md
+# red (exit 1): schema.md:316: raw HTML is not allowed: <plaintext>
+# restored (exit 0): Checked 24 theme token files against schema.md
+# red (exit 1): schema.md:316: raw HTML is not allowed: <textarea>
+# restored (exit 0): Checked 24 theme token files against schema.md
+# red (exit 1): schema.md:316: raw HTML is not allowed: <style>
+# restored (exit 0): Checked 24 theme token files against schema.md
+# red (exit 1): schema.md:316: raw HTML is not allowed: <title>
+# restored (exit 0): Checked 24 theme token files against schema.md
+# red (exit 1): schema.md:316: raw HTML is not allowed: > <table
+# restored (exit 0): Checked 24 theme token files against schema.md
+# red (exit 1): schema.md:316: raw HTML is not allowed: > </th
+# restored (exit 0): Checked 24 theme token files against schema.md
+# red (exit 1): schema.md:316: raw HTML is not allowed: <svg><![CDATA[<table></table>]]></svg>
+# restored (exit 0): Checked 24 theme token files against schema.md
+# red (exit 1): schema.md:316: raw HTML is not allowed: <!-- <table> is an example -->
+# restored (exit 0): Checked 24 theme token files against schema.md
+# red (exit 1): schema.md:316: raw HTML is not allowed: Example with <span title="<table>">markup</span>.
+# restored (exit 0): Checked 24 theme token files against schema.md
+# red (exit 1): schema.md:124: raw HTML is not allowed: | `extra` | Optional | string | 0 | Meaning with <br>. |
 # restored (exit 0): Checked 24 theme token files against schema.md
 # inline code (exit 0): Checked 24 theme token files against schema.md
 # restored (exit 0): Checked 24 theme token files against schema.md
@@ -157,943 +179,1177 @@ TAP version 13
 # restored (exit 0): Checked 24 theme token files against schema.md
 # red (exit 1): architect/tokens.json: typography.webFonts[0].styles[0]: backslashes and CSS comment delimiters (/* and */) are not allowed
 # restored (exit 0): Checked 24 theme token files against schema.md
-# Subtest: generated theme contracts distinguish actual colors and table tags from lookalikes
-ok 1 - generated theme contracts distinguish actual colors and table tags from lookalikes
+# Subtest: generated theme contracts distinguish supported colors and reject raw HTML
+ok 1 - generated theme contracts distinguish supported colors and reject raw HTML
   ---
-  duration_ms: 1284.911128
+  duration_ms: 1826.480172
   type: 'test'
   ...
 # Subtest: checks every existing theme file
 ok 2 - checks every existing theme file
   ---
-  duration_ms: 233.476752
+  duration_ms: 233.435383
   type: 'test'
   ...
 # Subtest: one-pipe final row
 ok 3 - one-pipe final row
   ---
-  duration_ms: 412.018439
+  duration_ms: 377.646188
   type: 'test'
   ...
 # Subtest: surplus Fields table cell
 ok 4 - surplus Fields table cell
   ---
-  duration_ms: 450.046203
+  duration_ms: 369.567421
   type: 'test'
   ...
 # Subtest: piped paragraph in Fields
 ok 5 - piped paragraph in Fields
   ---
-  duration_ms: 423.175445
+  duration_ms: 354.772509
   type: 'test'
   ...
 # Subtest: unquoted key in the Fields table
 ok 6 - unquoted key in the Fields table
   ---
-  duration_ms: 404.996331
+  duration_ms: 383.079269
   type: 'test'
   ...
 # Subtest: indented row (" ") in the Fields table
 ok 7 - indented row (" ") in the Fields table
   ---
-  duration_ms: 440.358564
+  duration_ms: 367.151812
   type: 'test'
   ...
 # Subtest: indented row ("   ") in the Fields table
 ok 8 - indented row ("   ") in the Fields table
   ---
-  duration_ms: 448.794154
+  duration_ms: 356.839772
   type: 'test'
   ...
 # Subtest: indented code row ("    ") outside the Fields table
 ok 9 - indented code row ("    ") outside the Fields table
   ---
-  duration_ms: 376.62176
+  duration_ms: 345.9537
   type: 'test'
   ...
 # Subtest: indented code row ("\\t") outside the Fields table
 ok 10 - indented code row ("\\t") outside the Fields table
   ---
-  duration_ms: 385.229145
+  duration_ms: 353.836055
   type: 'test'
   ...
 # Subtest: optional row outside the Fields table
 ok 11 - optional row outside the Fields table
   ---
-  duration_ms: 410.919317
+  duration_ms: 356.497918
   type: 'test'
   ...
 # Subtest: contract row in a footnote definition
 ok 12 - contract row in a footnote definition
   ---
-  duration_ms: 410.020256
+  duration_ms: 407.735313
   type: 'test'
   ...
 # Subtest: second table in a referenced footnote
 ok 13 - second table in a referenced footnote
   ---
-  duration_ms: 408.822327
+  duration_ms: 425.57434
   type: 'test'
   ...
 # Subtest: schema pipes: setext heading in a footnote
 ok 14 - schema pipes: setext heading in a footnote
   ---
-  duration_ms: 424.494841
+  duration_ms: 378.353559
   type: 'test'
   ...
 # Subtest: schema pipes: ATX heading
 ok 15 - schema pipes: ATX heading
   ---
-  duration_ms: 441.020261
+  duration_ms: 356.817551
   type: 'test'
   ...
 # Subtest: schema pipes: top-level setext heading
 ok 16 - schema pipes: top-level setext heading
   ---
-  duration_ms: 429.068347
+  duration_ms: 383.880658
   type: 'test'
   ...
 # Subtest: schema pipes: link-reference title
 ok 17 - schema pipes: link-reference title
   ---
-  duration_ms: 409.16361
+  duration_ms: 371.602885
   type: 'test'
   ...
 # Subtest: schema pipes: inline HTML attributes are rejected by design
 ok 18 - schema pipes: inline HTML attributes are rejected by design
   ---
-  duration_ms: 415.332913
+  duration_ms: 353.311818
   type: 'test'
   ...
 # Subtest: schema pipes: fenced code is not inline code
 ok 19 - schema pipes: fenced code is not inline code
   ---
-  duration_ms: 429.406733
+  duration_ms: 355.460013
   type: 'test'
   ...
 # Subtest: single-column table after Fields
 ok 20 - single-column table after Fields
   ---
-  duration_ms: 425.156086
+  duration_ms: 338.916977
   type: 'test'
   ...
 # Subtest: single-column table with an inline-code pipe in its header
 ok 21 - single-column table with an inline-code pipe in its header
   ---
-  duration_ms: 432.820413
+  duration_ms: 330.238263
   type: 'test'
   ...
 # Subtest: single-column table inside a footnote
 ok 22 - single-column table inside a footnote
   ---
-  duration_ms: 428.176456
+  duration_ms: 320.308231
   type: 'test'
   ...
 # Subtest: single-column table inside a list item
 ok 23 - single-column table inside a list item
   ---
-  duration_ms: 441.296431
+  duration_ms: 307.274084
   type: 'test'
   ...
 # Subtest: raw HTML table after Fields
 ok 24 - raw HTML table after Fields
   ---
-  duration_ms: 443.075031
+  duration_ms: 311.993111
   type: 'test'
   ...
 # Subtest: raw HTML table in a footnote
 ok 25 - raw HTML table in a footnote
   ---
-  duration_ms: 480.009127
+  duration_ms: 334.299592
   type: 'test'
   ...
 # Subtest: raw HTML table in a list
 ok 26 - raw HTML table in a list
   ---
-  duration_ms: 456.980796
+  duration_ms: 354.239644
   type: 'test'
   ...
 # Subtest: raw HTML table in a blockquote
 ok 27 - raw HTML table in a blockquote
   ---
-  duration_ms: 459.801291
+  duration_ms: 393.782616
   type: 'test'
   ...
 # Subtest: raw HTML table later in an HTML block
 ok 28 - raw HTML table later in an HTML block
   ---
-  duration_ms: 440.300245
+  duration_ms: 336.350382
+  type: 'test'
+  ...
+# Subtest: closed schema rejects xmp wrapper
+ok 29 - closed schema rejects xmp wrapper
+  ---
+  duration_ms: 326.975196
+  type: 'test'
+  ...
+# Subtest: closed schema rejects plaintext wrapper
+ok 30 - closed schema rejects plaintext wrapper
+  ---
+  duration_ms: 302.886129
+  type: 'test'
+  ...
+# Subtest: closed schema rejects textarea wrapper
+ok 31 - closed schema rejects textarea wrapper
+  ---
+  duration_ms: 320.712271
+  type: 'test'
+  ...
+# Subtest: closed schema rejects style wrapper
+ok 32 - closed schema rejects style wrapper
+  ---
+  duration_ms: 284.821618
+  type: 'test'
+  ...
+# Subtest: closed schema rejects title wrapper
+ok 33 - closed schema rejects title wrapper
+  ---
+  duration_ms: 314.3399
+  type: 'test'
+  ...
+# Subtest: closed schema rejects unterminated blockquote opener
+ok 34 - closed schema rejects unterminated blockquote opener
+  ---
+  duration_ms: 369.614149
+  type: 'test'
+  ...
+# Subtest: closed schema rejects unterminated blockquote closer
+ok 35 - closed schema rejects unterminated blockquote closer
+  ---
+  duration_ms: 323.042861
+  type: 'test'
+  ...
+# Subtest: closed schema rejects SVG CDATA
+ok 36 - closed schema rejects SVG CDATA
+  ---
+  duration_ms: 312.190392
+  type: 'test'
+  ...
+# Subtest: closed schema rejects HTML comment
+ok 37 - closed schema rejects HTML comment
+  ---
+  duration_ms: 389.452029
+  type: 'test'
+  ...
+# Subtest: closed schema rejects inline HTML
+ok 38 - closed schema rejects inline HTML
+  ---
+  duration_ms: 346.078563
+  type: 'test'
+  ...
+# Subtest: closed schema rejects HTML inside the Fields table
+ok 39 - closed schema rejects HTML inside the Fields table
+  ---
+  duration_ms: 336.220448
   type: 'test'
   ...
 # Subtest: schema pipes: inline code in prose is accepted
-ok 29 - schema pipes: inline code in prose is accepted
+ok 40 - schema pipes: inline code in prose is accepted
   ---
-  duration_ms: 476.821772
+  duration_ms: 391.848012
   type: 'test'
   ...
 # Subtest: raw HTML table notation is permitted when it is not markup
-ok 30 - raw HTML table notation is permitted when it is not markup
+ok 41 - raw HTML table notation is permitted when it is not markup
   ---
-  duration_ms: 245.497074
+  duration_ms: 179.263909
   type: 'test'
   ...
 # Subtest: schema pipes: source offsets and line numbers survive BOM and line ending variations
-ok 31 - schema pipes: source offsets and line numbers survive BOM and line ending variations
+ok 42 - schema pipes: source offsets and line numbers survive BOM and line ending variations
   ---
-  duration_ms: 3979.363044
+  duration_ms: 3014.288281
   type: 'test'
   ...
 # Subtest: accepts escaped function names, CSS trivia, and case folding in a whole color alias
-ok 32 - accepts escaped function names, CSS trivia, and case folding in a whole color alias
+ok 43 - accepts escaped function names, CSS trivia, and case folding in a whole color alias
   ---
-  duration_ms: 239.02348
+  duration_ms: 175.161563
   type: 'test'
   ...
 # Subtest: one chart series color
-ok 33 - one chart series color
+ok 44 - one chart series color
   ---
-  duration_ms: 480.902548
+  duration_ms: 344.253206
   type: 'test'
   ...
 # Subtest: six chart series colors
-ok 34 - six chart series colors
+ok 45 - six chart series colors
   ---
-  duration_ms: 522.879914
+  duration_ms: 349.348101
   type: 'test'
   ...
 # Subtest: rgba in the canvas color
-ok 35 - rgba in the canvas color
+ok 46 - rgba in the canvas color
   ---
-  duration_ms: 550.437895
+  duration_ms: 354.42963
   type: 'test'
   ...
 # Subtest: three-digit hex
-ok 36 - three-digit hex
+ok 47 - three-digit hex
   ---
-  duration_ms: 462.82786
+  duration_ms: 341.392307
   type: 'test'
   ...
 # Subtest: four-digit hex
-ok 37 - four-digit hex
+ok 48 - four-digit hex
   ---
-  duration_ms: 509.514556
+  duration_ms: 365.662266
   type: 'test'
   ...
 # Subtest: eight-digit hex
-ok 38 - eight-digit hex
+ok 49 - eight-digit hex
   ---
-  duration_ms: 455.082019
+  duration_ms: 391.29494
   type: 'test'
   ...
 # Subtest: uppercase hex
-ok 39 - uppercase hex
+ok 50 - uppercase hex
   ---
-  duration_ms: 493.609426
+  duration_ms: 385.361144
   type: 'test'
   ...
 # Subtest: no web fonts
-ok 40 - no web fonts
+ok 51 - no web fonts
   ---
-  duration_ms: 475.589791
+  duration_ms: 384.575715
   type: 'test'
   ...
 # Subtest: three web fonts
-ok 41 - three web fonts
+ok 52 - three web fonts
   ---
-  duration_ms: 488.39884
+  duration_ms: 390.035168
   type: 'test'
   ...
 # Subtest: no web font styles
-ok 42 - no web font styles
+ok 53 - no web font styles
   ---
-  duration_ms: 475.70579
+  duration_ms: 355.770505
   type: 'test'
   ...
 # Subtest: three web font styles
-ok 43 - three web font styles
+ok 54 - three web font styles
   ---
-  duration_ms: 507.812902
+  duration_ms: 356.899331
   type: 'test'
   ...
 # Subtest: uppercase hex embedded in a CSS string
-ok 44 - uppercase hex embedded in a CSS string
+ok 55 - uppercase hex embedded in a CSS string
   ---
-  duration_ms: 476.977005
+  duration_ms: 343.795745
   type: 'test'
   ...
 # Subtest: hex with trailing CSS trivia is not a literal hex value
-ok 45 - hex with trailing CSS trivia is not a literal hex value
+ok 56 - hex with trailing CSS trivia is not a literal hex value
   ---
-  duration_ms: 469.913518
+  duration_ms: 356.300173
   type: 'test'
   ...
 # Subtest: important declaration suffix
-ok 46 - important declaration suffix
+ok 57 - important declaration suffix
   ---
-  duration_ms: 549.393419
+  duration_ms: 361.729488
   type: 'test'
   ...
 # Subtest: semicolon declaration suffix
-ok 47 - semicolon declaration suffix
+ok 58 - semicolon declaration suffix
   ---
-  duration_ms: 473.765715
+  duration_ms: 342.830056
   type: 'test'
   ...
 # Subtest: NBSP inside a color reference
-ok 48 - NBSP inside a color reference
+ok 59 - NBSP inside a color reference
   ---
-  duration_ms: 443.220776
+  duration_ms: 375.713915
   type: 'test'
   ...
 # Subtest: color reference with a fallback
-ok 49 - color reference with a fallback
+ok 60 - color reference with a fallback
   ---
-  duration_ms: 472.852414
+  duration_ms: 361.443429
   type: 'test'
   ...
 # Subtest: uppercase non-Cypher reference in a composite
-ok 50 - uppercase non-Cypher reference in a composite
+ok 61 - uppercase non-Cypher reference in a composite
   ---
-  duration_ms: 465.467643
+  duration_ms: 372.073308
   type: 'test'
   ...
 # Subtest: empty var in a CSS string slot
-ok 51 - empty var in a CSS string slot
+ok 62 - empty var in a CSS string slot
   ---
-  duration_ms: 509.161602
+  duration_ms: 381.960799
   type: 'test'
   ...
 # Subtest: env in a color slot
-ok 52 - env in a color slot
+ok 63 - env in a color slot
   ---
-  duration_ms: 488.628603
+  duration_ms: 340.01357
   type: 'test'
   ...
 # Subtest: attr in a color slot
-ok 53 - attr in a color slot
+ok 64 - attr in a color slot
   ---
-  duration_ms: 498.05486
+  duration_ms: 357.117483
   type: 'test'
   ...
 # Subtest: unquoted URL token in a composite slot
-ok 54 - unquoted URL token in a composite slot
+ok 65 - unquoted URL token in a composite slot
   ---
-  duration_ms: 514.969893
+  duration_ms: 359.488968
   type: 'test'
   ...
 # Subtest: non-Cypher reference nested in an allowed function
-ok 55 - non-Cypher reference nested in an allowed function
+ok 66 - non-Cypher reference nested in an allowed function
   ---
-  duration_ms: 476.787428
+  duration_ms: 331.027637
   type: 'test'
   ...
 # Subtest: simple block in a CSS string slot
-ok 56 - simple block in a CSS string slot
+ok 67 - simple block in a CSS string slot
   ---
-  duration_ms: 504.348815
+  duration_ms: 398.697599
   type: 'test'
   ...
 # Subtest: OKLCH color
-ok 57 - OKLCH color
+ok 68 - OKLCH color
   ---
-  duration_ms: 734.672368
+  duration_ms: 388.564385
   type: 'test'
   ...
 # Subtest: missing required key
-ok 58 - missing required key
+ok 69 - missing required key
   ---
-  duration_ms: 660.309496
+  duration_ms: 394.812704
   type: 'test'
   ...
 # Subtest: unknown top-level key
-ok 59 - unknown top-level key
+ok 70 - unknown top-level key
   ---
-  duration_ms: 570.069477
+  duration_ms: 415.728734
   type: 'test'
   ...
 # Subtest: reference outside allowed slots
-ok 60 - reference outside allowed slots
+ok 71 - reference outside allowed slots
   ---
-  duration_ms: 650.513152
+  duration_ms: 401.163673
   type: 'test'
   ...
 # Subtest: dangling color reference
-ok 61 - dangling color reference
+ok 72 - dangling color reference
   ---
-  duration_ms: 610.50084
+  duration_ms: 408.99879
   type: 'test'
   ...
 # Subtest: wrong type
-ok 62 - wrong type
+ok 73 - wrong type
   ---
-  duration_ms: 772.632935
+  duration_ms: 365.961919
   type: 'test'
   ...
 # Subtest: dangling embedded reference
-ok 63 - dangling embedded reference
+ok 74 - dangling embedded reference
   ---
-  duration_ms: 588.68344
+  duration_ms: 410.590889
   type: 'test'
   ...
 # Subtest: wrong nested array item type
-ok 64 - wrong nested array item type
+ok 75 - wrong nested array item type
   ---
-  duration_ms: 741.339416
+  duration_ms: 380.926741
   type: 'test'
   ...
 # Subtest: non-Cypher font reference
-ok 65 - non-Cypher font reference
+ok 76 - non-Cypher font reference
   ---
-  duration_ms: 745.583701
+  duration_ms: 415.614799
   type: 'test'
   ...
 # Subtest: non-Cypher reference in a plain string
-ok 66 - non-Cypher reference in a plain string
+ok 77 - non-Cypher reference in a plain string
   ---
-  duration_ms: 738.021707
+  duration_ms: 377.845468
   type: 'test'
   ...
 # Subtest: whole reference with a fallback
-ok 67 - whole reference with a fallback
+ok 78 - whole reference with a fallback
   ---
-  duration_ms: 635.932276
+  duration_ms: 352.700624
   type: 'test'
   ...
 # Subtest: embedded reference with a fallback after a valid reference
-ok 68 - embedded reference with a fallback after a valid reference
+ok 79 - embedded reference with a fallback after a valid reference
   ---
-  duration_ms: 722.197518
+  duration_ms: 375.975847
   type: 'test'
   ...
 # Subtest: unterminated reference
-ok 69 - unterminated reference
+ok 80 - unterminated reference
   ---
-  duration_ms: 542.62052
+  duration_ms: 366.241223
   type: 'test'
   ...
 # Subtest: whole reference with surrounding whitespace in an embedded-only slot
-ok 70 - whole reference with surrounding whitespace in an embedded-only slot
+ok 81 - whole reference with surrounding whitespace in an embedded-only slot
   ---
-  duration_ms: 654.369397
+  duration_ms: 346.227681
   type: 'test'
   ...
 # Subtest: comment after a whole reference
-ok 71 - comment after a whole reference
+ok 82 - comment after a whole reference
   ---
-  duration_ms: 641.224375
+  duration_ms: 342.936523
   type: 'test'
   ...
 # Subtest: comment before a whole reference
-ok 72 - comment before a whole reference
+ok 83 - comment before a whole reference
   ---
-  duration_ms: 520.864578
+  duration_ms: 360.346953
   type: 'test'
   ...
 # Subtest: escaped function name in a font slot
-ok 73 - escaped function name in a font slot
+ok 84 - escaped function name in a font slot
   ---
-  duration_ms: 468.664646
+  duration_ms: 352.220238
   type: 'test'
   ...
 # Subtest: escaped reference with a fallback
-ok 74 - escaped reference with a fallback
+ok 85 - escaped reference with a fallback
   ---
-  duration_ms: 509.332544
+  duration_ms: 346.216642
   type: 'test'
   ...
 # Subtest: escaped self-reference
-ok 75 - escaped self-reference
+ok 86 - escaped self-reference
   ---
-  duration_ms: 525.216645
+  duration_ms: 344.251661
   type: 'test'
   ...
 # Subtest: backslash in prose
-ok 76 - backslash in prose
+ok 87 - backslash in prose
   ---
-  duration_ms: 506.938974
+  duration_ms: 355.788408
   type: 'test'
   ...
 # Subtest: standalone opening comment delimiter in prose
-ok 77 - standalone opening comment delimiter in prose
+ok 88 - standalone opening comment delimiter in prose
   ---
-  duration_ms: 484.784461
+  duration_ms: 398.113298
   type: 'test'
   ...
 # Subtest: standalone closing comment delimiter in prose
-ok 78 - standalone closing comment delimiter in prose
+ok 89 - standalone closing comment delimiter in prose
   ---
-  duration_ms: 513.572
+  duration_ms: 364.55102
   type: 'test'
   ...
 # Subtest: comment delimiter in a nested array item
-ok 79 - comment delimiter in a nested array item
+ok 90 - comment delimiter in a nested array item
   ---
-  duration_ms: 482.667654
+  duration_ms: 375.503517
   type: 'test'
   ...
 # Subtest: round-one control: canonical border from escaped function
-ok 80 - round-one control: canonical border from escaped function
+ok 91 - round-one control: canonical border from escaped function
   ---
-  duration_ms: 1026.481983
+  duration_ms: 793.682955
   type: 'test'
   ...
 # Subtest: round-one control: canonical border from multiline arguments
-ok 81 - round-one control: canonical border from multiline arguments
+ok 92 - round-one control: canonical border from multiline arguments
   ---
-  duration_ms: 935.135279
+  duration_ms: 820.178826
   type: 'test'
   ...
 # Subtest: round-one control: canonical border from quoted CSS comment
-ok 82 - round-one control: canonical border from quoted CSS comment
+ok 93 - round-one control: canonical border from quoted CSS comment
   ---
-  duration_ms: 938.02895
+  duration_ms: 766.795227
   type: 'test'
   ...
 # Subtest: round-one control: dashboard YAML preserves DEL
-ok 83 - round-one control: dashboard YAML preserves DEL
+ok 94 - round-one control: dashboard YAML preserves DEL
   ---
-  duration_ms: 481.721332
+  duration_ms: 374.15141
   type: 'test'
   ...
 # Subtest: round-one control: dashboard YAML preserves NEL
-ok 84 - round-one control: dashboard YAML preserves NEL
+ok 95 - round-one control: dashboard YAML preserves NEL
   ---
-  duration_ms: 478.490274
+  duration_ms: 400.624757
   type: 'test'
   ...
 # Subtest: YAML string scalar round-trips punctuation and Unicode controls
-ok 85 - YAML string scalar round-trips punctuation and Unicode controls
+ok 96 - YAML string scalar round-trips punctuation and Unicode controls
   ---
-  duration_ms: 4.239956
+  duration_ms: 3.240583
   type: 'test'
   ...
 # Subtest: dashboard border triplet composites over the theme canvas
-ok 86 - dashboard border triplet composites over the theme canvas
+ok 97 - dashboard border triplet composites over the theme canvas
   ---
-  duration_ms: 250.57514
+  duration_ms: 209.242677
   type: 'test'
   ...
 # Subtest: round-two control: dashboard preserves fractional channel precision
-ok 87 - round-two control: dashboard preserves fractional channel precision
+ok 98 - round-two control: dashboard preserves fractional channel precision
   ---
-  duration_ms: 499.405052
+  duration_ms: 411.209111
   type: 'test'
   ...
 # Subtest: round-two control: Rich preserves fractional channel precision
-ok 88 - round-two control: Rich preserves fractional channel precision
+ok 99 - round-two control: Rich preserves fractional channel precision
   ---
-  duration_ms: 484.163662
+  duration_ms: 410.473115
   type: 'test'
   ...
 # Subtest: round-two control: runtime CSS and TypeScript preserves fractional channel precision
-ok 89 - round-two control: runtime CSS and TypeScript preserves fractional channel precision
+ok 100 - round-two control: runtime CSS and TypeScript preserves fractional channel precision
   ---
-  duration_ms: 468.558455
+  duration_ms: 390.305163
   type: 'test'
   ...
 # Subtest: finite dashboard border for near-black near-neutral color
-ok 90 - finite dashboard border for near-black near-neutral color
+ok 101 - finite dashboard border for near-black near-neutral color
   ---
-  duration_ms: 247.020624
+  duration_ms: 202.759658
   type: 'test'
   ...
 # Subtest: finite dashboard border for near-white near-neutral color
-ok 91 - finite dashboard border for near-white near-neutral color
+ok 102 - finite dashboard border for near-white near-neutral color
   ---
-  duration_ms: 263.206934
+  duration_ms: 201.9643
+  type: 'test'
+  ...
+# Subtest: closed composite rejects math in alpha
+ok 103 - closed composite rejects math in alpha
+  ---
+  duration_ms: 188.501516
+  type: 'test'
+  ...
+# Subtest: closed composite rejects empty math in alpha
+ok 104 - closed composite rejects empty math in alpha
+  ---
+  duration_ms: 178.775558
+  type: 'test'
+  ...
+# Subtest: closed composite rejects a dimension channel
+ok 105 - closed composite rejects a dimension channel
+  ---
+  duration_ms: 174.195432
+  type: 'test'
+  ...
+# Subtest: closed composite rejects zero mix weight
+ok 106 - closed composite rejects zero mix weight
+  ---
+  duration_ms: 220.28398
+  type: 'test'
+  ...
+# Subtest: closed composite rejects a vendor color
+ok 107 - closed composite rejects a vendor color
+  ---
+  duration_ms: 182.256735
+  type: 'test'
+  ...
+# Subtest: closed composite rejects an escaped unit
+ok 108 - closed composite rejects an escaped unit
+  ---
+  duration_ms: 185.872263
+  type: 'test'
+  ...
+# Subtest: closed composite rejects an escaped color
+ok 109 - closed composite rejects an escaped color
+  ---
+  duration_ms: 191.825887
+  type: 'test'
+  ...
+# Subtest: closed composite rejects uppercase
+ok 110 - closed composite rejects uppercase
+  ---
+  duration_ms: 190.91485
+  type: 'test'
+  ...
+# Subtest: closed composite rejects a comment
+ok 111 - closed composite rejects a comment
+  ---
+  duration_ms: 192.480699
+  type: 'test'
+  ...
+# Subtest: closed composite rejects leading color
+ok 112 - closed composite rejects leading color
+  ---
+  duration_ms: 215.47275
+  type: 'test'
+  ...
+# Subtest: closed composite rejects implicit color
+ok 113 - closed composite rejects implicit color
+  ---
+  duration_ms: 206.305095
+  type: 'test'
+  ...
+# Subtest: closed composite rejects a second length axis as direction
+ok 114 - closed composite rejects a second length axis as direction
+  ---
+  duration_ms: 210.262158
+  type: 'test'
+  ...
+# Subtest: closed composite rejects negative blur
+ok 115 - closed composite rejects negative blur
+  ---
+  duration_ms: 236.661454
+  type: 'test'
+  ...
+# Subtest: closed composite rejects non-srgb mixing
+ok 116 - closed composite rejects non-srgb mixing
+  ---
+  duration_ms: 193.806195
+  type: 'test'
+  ...
+# Subtest: closed composite rejects a mix weight over 100%
+ok 117 - closed composite rejects a mix weight over 100%
+  ---
+  duration_ms: 206.464825
+  type: 'test'
+  ...
+# Subtest: closed composite rejects a negative mix weight
+ok 118 - closed composite rejects a negative mix weight
+  ---
+  duration_ms: 248.764778
+  type: 'test'
+  ...
+# Subtest: closed composite accepts 70 explicit shadow layers
+ok 119 - closed composite accepts 70 explicit shadow layers
+  ---
+  duration_ms: 263.09137
+  type: 'test'
+  ...
+# Subtest: closed composite accepts nested mixes without a call-stack limit
+ok 120 - closed composite accepts nested mixes without a call-stack limit
+  ---
+  duration_ms: 279.847767
+  type: 'test'
+  ...
+# Subtest: closed composite rejects same-axis direction
+ok 121 - closed composite rejects same-axis direction
+  ---
+  duration_ms: 257.71834
+  type: 'test'
+  ...
+# Subtest: closed composite rejects same-axis position
+ok 122 - closed composite rejects same-axis position
+  ---
+  duration_ms: 218.864718
+  type: 'test'
+  ...
+# Subtest: closed composite rejects percentage circle radius
+ok 123 - closed composite rejects percentage circle radius
+  ---
+  duration_ms: 232.292625
+  type: 'test'
+  ...
+# Subtest: closed composite rejects one ellipse radius
+ok 124 - closed composite rejects one ellipse radius
+  ---
+  duration_ms: 233.269346
+  type: 'test'
+  ...
+# Subtest: closed composite rejects trailing hint
+ok 125 - closed composite rejects trailing hint
+  ---
+  duration_ms: 315.725716
+  type: 'test'
+  ...
+# Subtest: closed composite rejects adjacent hints
+ok 126 - closed composite rejects adjacent hints
+  ---
+  duration_ms: 214.87324
+  type: 'test'
+  ...
+# Subtest: closed composite rejects a single stop
+ok 127 - closed composite rejects a single stop
+  ---
+  duration_ms: 245.843228
+  type: 'test'
+  ...
+# Subtest: closed composite rejects a third stop length
+ok 128 - closed composite rejects a third stop length
+  ---
+  duration_ms: 194.928779
+  type: 'test'
+  ...
+# Subtest: closed composite applies the same spelling rules after reference substitution
+ok 129 - closed composite applies the same spelling rules after reference substitution
+  ---
+  duration_ms: 205.842985
+  type: 'test'
+  ...
+# Subtest: closed composite rejects a cycle in same-theme references
+ok 130 - closed composite rejects a cycle in same-theme references
+  ---
+  duration_ms: 248.757606
   type: 'test'
   ...
 # Subtest: composite rejects shadow.card: 0 1px 2px charteuse
-ok 92 - composite rejects shadow.card: 0 1px 2px charteuse
+ok 131 - composite rejects shadow.card: 0 1px 2px charteuse
   ---
-  duration_ms: 240.828361
+  duration_ms: 187.519365
   type: 'test'
   ...
 # Subtest: composite rejects shadow.cardHover: 0 1px 2px charteuse
-ok 93 - composite rejects shadow.cardHover: 0 1px 2px charteuse
+ok 132 - composite rejects shadow.cardHover: 0 1px 2px charteuse
   ---
-  duration_ms: 241.156087
+  duration_ms: 219.805359
   type: 'test'
   ...
 # Subtest: composite rejects shadow.rest: 0 1px 2px charteuse
-ok 94 - composite rejects shadow.rest: 0 1px 2px charteuse
+ok 133 - composite rejects shadow.rest: 0 1px 2px charteuse
   ---
-  duration_ms: 237.323217
+  duration_ms: 216.243921
   type: 'test'
   ...
 # Subtest: composite rejects shadow.raised: 0 1px 2px charteuse
-ok 95 - composite rejects shadow.raised: 0 1px 2px charteuse
+ok 134 - composite rejects shadow.raised: 0 1px 2px charteuse
   ---
-  duration_ms: 234.547528
+  duration_ms: 239.800567
   type: 'test'
   ...
 # Subtest: composite rejects shadow.overlay: 0 1px 2px charteuse
-ok 96 - composite rejects shadow.overlay: 0 1px 2px charteuse
+ok 135 - composite rejects shadow.overlay: 0 1px 2px charteuse
   ---
-  duration_ms: 256.276521
+  duration_ms: 219.696053
   type: 'test'
   ...
 # Subtest: composite rejects shadow.popover: 0 1px 2px charteuse
-ok 97 - composite rejects shadow.popover: 0 1px 2px charteuse
+ok 136 - composite rejects shadow.popover: 0 1px 2px charteuse
   ---
-  duration_ms: 281.283959
+  duration_ms: 245.036256
   type: 'test'
   ...
 # Subtest: composite rejects shadow.toast: 0 1px 2px charteuse
-ok 98 - composite rejects shadow.toast: 0 1px 2px charteuse
+ok 137 - composite rejects shadow.toast: 0 1px 2px charteuse
   ---
-  duration_ms: 263.623079
+  duration_ms: 207.954511
   type: 'test'
   ...
 # Subtest: composite rejects shadow.focusRing: 0 1px 2px charteuse
-ok 99 - composite rejects shadow.focusRing: 0 1px 2px charteuse
+ok 138 - composite rejects shadow.focusRing: 0 1px 2px charteuse
   ---
-  duration_ms: 249.993665
+  duration_ms: 235.714931
   type: 'test'
   ...
 # Subtest: composite rejects texture.image: linear-gradient(\#123456, charteuse)
-ok 100 - composite rejects texture.image: linear-gradient(\#123456, charteuse)
+ok 139 - composite rejects texture.image: linear-gradient(\#123456, charteuse)
   ---
-  duration_ms: 278.170434
+  duration_ms: 250.908235
   type: 'test'
   ...
 # Subtest: composite rejects texture.image: linear-gradient(\#123456, "red")
-ok 101 - composite rejects texture.image: linear-gradient(\#123456, "red")
+ok 140 - composite rejects texture.image: linear-gradient(\#123456, "red")
   ---
-  duration_ms: 296.015818
+  duration_ms: 230.642689
   type: 'test'
   ...
 # Subtest: composite rejects texture.image: radial-gradient(circle at center, rgba(1, 2, 3, nope), red)
-ok 102 - composite rejects texture.image: radial-gradient(circle at center, rgba(1, 2, 3, nope), red)
+ok 141 - composite rejects texture.image: radial-gradient(circle at center, rgba(1, 2, 3, nope), red)
   ---
-  duration_ms: 261.909882
+  duration_ms: 198.055749
   type: 'test'
   ...
 # Subtest: composite rejects shadow.focusRing: 0 0 0 1px color-mix(in srgb, var(--cy-ink), charteuse)
-ok 103 - composite rejects shadow.focusRing: 0 0 0 1px color-mix(in srgb, var(--cy-ink), charteuse)
+ok 142 - composite rejects shadow.focusRing: 0 0 0 1px color-mix(in srgb, var(--cy-ink), charteuse)
   ---
-  duration_ms: 254.67895
+  duration_ms: 193.802477
   type: 'test'
   ...
 # Subtest: composite rejects shadow.card: 0 1px 2px red, inset 0 0 2px "blue"
-ok 104 - composite rejects shadow.card: 0 1px 2px red, inset 0 0 2px "blue"
+ok 143 - composite rejects shadow.card: 0 1px 2px red, inset 0 0 2px "blue"
   ---
-  duration_ms: 256.497076
+  duration_ms: 291.275718
   type: 'test'
   ...
 # Subtest: composite rejects texture.image: linear-gradient(red, 30%, charteuse 50% 70%, blue)
-ok 105 - composite rejects texture.image: linear-gradient(red, 30%, charteuse 50% 70%, blue)
+ok 144 - composite rejects texture.image: linear-gradient(red, 30%, charteuse 50% 70%, blue)
   ---
-  duration_ms: 242.0174
+  duration_ms: 229.892727
   type: 'test'
   ...
 # Subtest: composite rejects texture.image: linear-gradient(to right, red, color-mix(in srgb, blue, "red"))
-ok 106 - composite rejects texture.image: linear-gradient(to right, red, color-mix(in srgb, blue, "red"))
+ok 145 - composite rejects texture.image: linear-gradient(to right, red, color-mix(in srgb, blue, "red"))
   ---
-  duration_ms: 232.416635
+  duration_ms: 225.513439
   type: 'test'
   ...
 # Subtest: composite rejects texture.image: linear-gradient(var(--cy-stack), transparent)
-ok 107 - composite rejects texture.image: linear-gradient(var(--cy-stack), transparent)
+ok 146 - composite rejects texture.image: linear-gradient(var(--cy-stack), transparent)
   ---
-  duration_ms: 251.344119
+  duration_ms: 208.019563
   type: 'test'
   ...
 # Subtest: composite accepts supported colors, gradient stops and shadow layers without reading prose
-ok 108 - composite accepts supported colors, gradient stops and shadow layers without reading prose
+ok 147 - composite accepts supported colors, gradient stops and shadow layers without reading prose
   ---
-  duration_ms: 254.194569
+  duration_ms: 217.910381
   type: 'test'
   ...
 # Subtest: composite keeps 0 1px 2px rgb(1 2 3 / 0.5) out of the contract
-ok 109 - composite keeps 0 1px 2px rgb(1 2 3 / 0.5) out of the contract
+ok 148 - composite keeps 0 1px 2px rgb(1 2 3 / 0.5) out of the contract
   ---
-  duration_ms: 232.581145
+  duration_ms: 231.886311
   type: 'test'
   ...
 # Subtest: composite keeps 0 1px 2px hsl(10 20% 30%) out of the contract
-ok 110 - composite keeps 0 1px 2px hsl(10 20% 30%) out of the contract
+ok 149 - composite keeps 0 1px 2px hsl(10 20% 30%) out of the contract
   ---
-  duration_ms: 247.199632
+  duration_ms: 233.136986
   type: 'test'
   ...
 # Subtest: composite keeps linear-gradient(\#123456, hsl(10 20% 30%)) out of the contract
-ok 111 - composite keeps linear-gradient(\#123456, hsl(10 20% 30%)) out of the contract
+ok 150 - composite keeps linear-gradient(\#123456, hsl(10 20% 30%)) out of the contract
   ---
-  duration_ms: 244.888559
+  duration_ms: 219.282355
   type: 'test'
   ...
 # Subtest: composite keeps rgb(1, 2, 3) 0 0 2px out of the contract
-ok 112 - composite keeps rgb(1, 2, 3) 0 0 2px out of the contract
+ok 151 - composite keeps rgb(1, 2, 3) 0 0 2px out of the contract
   ---
-  duration_ms: 238.421966
+  duration_ms: 195.354131
   type: 'test'
   ...
 # Subtest: composite keeps hsl(120deg 20% 30% / 50%) 0 0 3px out of the contract
-ok 113 - composite keeps hsl(120deg 20% 30% / 50%) 0 0 3px out of the contract
+ok 152 - composite keeps hsl(120deg 20% 30% / 50%) 0 0 3px out of the contract
   ---
-  duration_ms: 240.12761
+  duration_ms: 182.361602
   type: 'test'
   ...
 # Subtest: composite keeps 0 0 2px hsla(0, 20%, 30%, .5) out of the contract
-ok 114 - composite keeps 0 0 2px hsla(0, 20%, 30%, .5) out of the contract
+ok 153 - composite keeps 0 0 2px hsla(0, 20%, 30%, .5) out of the contract
   ---
-  duration_ms: 229.154719
+  duration_ms: 186.014581
   type: 'test'
   ...
 # Subtest: composite keeps 0 1px 2px rgb(1, 2) out of the contract
-ok 115 - composite keeps 0 1px 2px rgb(1, 2) out of the contract
+ok 154 - composite keeps 0 1px 2px rgb(1, 2) out of the contract
   ---
-  duration_ms: 250.045443
+  duration_ms: 182.655444
   type: 'test'
   ...
 # Subtest: composite keeps 0 1px 2px hsl(0, 20, 30) out of the contract
-ok 116 - composite keeps 0 1px 2px hsl(0, 20, 30) out of the contract
+ok 155 - composite keeps 0 1px 2px hsl(0, 20, 30) out of the contract
   ---
-  duration_ms: 253.818228
+  duration_ms: 181.358503
   type: 'test'
   ...
 # Subtest: composite keeps 0 1px 2px hsla(0, 20%, 30%, oops) out of the contract
-ok 117 - composite keeps 0 1px 2px hsla(0, 20%, 30%, oops) out of the contract
+ok 156 - composite keeps 0 1px 2px hsla(0, 20%, 30%, oops) out of the contract
   ---
-  duration_ms: 248.523606
+  duration_ms: 180.978976
   type: 'test'
   ...
 # Subtest: composite keeps 0 1px 2px oklch(0.5 0.1 125) out of the contract
-ok 118 - composite keeps 0 1px 2px oklch(0.5 0.1 125) out of the contract
+ok 157 - composite keeps 0 1px 2px oklch(0.5 0.1 125) out of the contract
   ---
-  duration_ms: 249.46007
+  duration_ms: 180.751369
   type: 'test'
   ...
 # Subtest: composite accepts references to channel lists, positions and shadow layers
-ok 119 - composite accepts references to channel lists, positions and shadow layers
+ok 158 - composite accepts references to channel lists, positions and shadow layers
   ---
-  duration_ms: 251.3074
+  duration_ms: 168.96449
   type: 'test'
   ...
 # Subtest: composite rejects invalid comma-separated RGB channels in shadow.color
-ok 120 - composite rejects invalid comma-separated RGB channels in shadow.color
+ok 159 - composite rejects invalid comma-separated RGB channels in shadow.color
   ---
-  duration_ms: 255.849736
+  duration_ms: 191.229212
   type: 'test'
   ...
 # Subtest: composite validation stops each existing export before any output changes
-ok 121 - composite validation stops each existing export before any output changes
+ok 160 - composite validation stops each existing export before any output changes
   ---
-  duration_ms: 2409.970667
+  duration_ms: 3331.01065
   type: 'test'
   ...
 # Subtest: all six emitters accept a shadow with percentage alpha
-ok 122 - all six emitters accept a shadow with percentage alpha
+ok 161 - all six emitters accept a shadow with percentage alpha
   ---
-  duration_ms: 1764.252958
+  duration_ms: 1409.468855
   type: 'test'
   ...
 # Subtest: all six emitters accept prose mentioning rgba()
-ok 123 - all six emitters accept prose mentioning rgba()
+ok 162 - all six emitters accept prose mentioning rgba()
   ---
-  duration_ms: 2565.511246
+  duration_ms: 1316.770337
   type: 'test'
   ...
 # Subtest: VS Code whitespace preserves alpha as hex
-ok 124 - VS Code whitespace preserves alpha as hex
+ok 163 - VS Code whitespace preserves alpha as hex
   ---
-  duration_ms: 266.890274
+  duration_ms: 186.296882
   type: 'test'
   ...
 # Subtest: dashboard YAML description round-trips quoted physics
-ok 125 - dashboard YAML description round-trips quoted physics
+ok 164 - dashboard YAML description round-trips quoted physics
   ---
-  duration_ms: 333.077994
+  duration_ms: 228.193406
   type: 'test'
   ...
 # Subtest: checker/emitter parity: core Rich colors composite over the theme canvas
-ok 126 - checker/emitter parity: core Rich colors composite over the theme canvas
+ok 165 - checker/emitter parity: core Rich colors composite over the theme canvas
   ---
-  duration_ms: 1845.617909
+  duration_ms: 1415.708034
   type: 'test'
   ...
 # Subtest: checker/emitter parity: teaching Rich colors composite over the theme canvas
-ok 127 - checker/emitter parity: teaching Rich colors composite over the theme canvas
+ok 166 - checker/emitter parity: teaching Rich colors composite over the theme canvas
   ---
-  duration_ms: 1815.506516
+  duration_ms: 1428.283327
   type: 'test'
   ...
 # Subtest: emit-dashboard-themes.mjs fails before emission on an unparseable color
-ok 128 - emit-dashboard-themes.mjs fails before emission on an unparseable color
+ok 167 - emit-dashboard-themes.mjs fails before emission on an unparseable color
   ---
-  duration_ms: 261.528544
+  duration_ms: 195.491537
   type: 'test'
   ...
 # Subtest: emit-design-md.mjs fails before emission on an unparseable color
-ok 129 - emit-design-md.mjs fails before emission on an unparseable color
+ok 168 - emit-design-md.mjs fails before emission on an unparseable color
   ---
-  duration_ms: 262.528837
+  duration_ms: 199.565381
   type: 'test'
   ...
 # Subtest: emit-editor-themes.mjs fails before emission on an unparseable color
-ok 130 - emit-editor-themes.mjs fails before emission on an unparseable color
+ok 169 - emit-editor-themes.mjs fails before emission on an unparseable color
   ---
-  duration_ms: 260.065839
+  duration_ms: 195.377714
   type: 'test'
   ...
 # Subtest: emit-favicons.mjs fails before emission on an unparseable color
-ok 131 - emit-favicons.mjs fails before emission on an unparseable color
+ok 170 - emit-favicons.mjs fails before emission on an unparseable color
   ---
-  duration_ms: 253.978942
+  duration_ms: 219.616633
   type: 'test'
   ...
 # Subtest: emit-hermes-skins.mjs fails before emission on an unparseable color
-ok 132 - emit-hermes-skins.mjs fails before emission on an unparseable color
+ok 171 - emit-hermes-skins.mjs fails before emission on an unparseable color
   ---
-  duration_ms: 260.986894
+  duration_ms: 191.600549
   type: 'test'
   ...
 # Subtest: emit-tokens.mjs fails before emission on an unparseable color
-ok 133 - emit-tokens.mjs fails before emission on an unparseable color
+ok 172 - emit-tokens.mjs fails before emission on an unparseable color
   ---
-  duration_ms: 256.383672
+  duration_ms: 181.232153
   type: 'test'
   ...
 # Subtest: rejects generated output containing NaN
-ok 134 - rejects generated output containing NaN
+ok 173 - rejects generated output containing NaN
   ---
-  duration_ms: 233.838694
+  duration_ms: 193.581752
   type: 'test'
   ...
 # Subtest: rejects generated output containing Infinity
-ok 135 - rejects generated output containing Infinity
+ok 174 - rejects generated output containing Infinity
   ---
-  duration_ms: 226.750671
+  duration_ms: 257.970714
   type: 'test'
   ...
 # Subtest: rejects generated output containing -Infinity
-ok 136 - rejects generated output containing -Infinity
+ok 175 - rejects generated output containing -Infinity
   ---
-  duration_ms: 247.227564
+  duration_ms: 192.875893
   type: 'test'
   ...
 # Subtest: rejects generated output containing undefined
-ok 137 - rejects generated output containing undefined
+ok 176 - rejects generated output containing undefined
   ---
-  duration_ms: 250.053096
+  duration_ms: 195.409875
   type: 'test'
   ...
 # Subtest: rejects generated output containing [object
-ok 138 - rejects generated output containing [object
+ok 177 - rejects generated output containing [object
   ---
-  duration_ms: 241.02469
+  duration_ms: 199.66682
   type: 'test'
   ...
 # Subtest: checker/emitter parity: all source themes pass emission
-ok 139 - checker/emitter parity: all source themes pass emission
+ok 178 - checker/emitter parity: all source themes pass emission
   ---
-  duration_ms: 1750.723771
+  duration_ms: 1345.512805
   type: 'test'
   ...
 # Subtest: checker/emitter parity: hex canvas
-ok 140 - checker/emitter parity: hex canvas
+ok 179 - checker/emitter parity: hex canvas
   ---
-  duration_ms: 1727.129876
+  duration_ms: 1287.51645
   type: 'test'
   ...
 # Subtest: checker/emitter parity: rgba interaction color
-ok 141 - checker/emitter parity: rgba interaction color
+ok 180 - checker/emitter parity: rgba interaction color
   ---
-  duration_ms: 1768.737785
+  duration_ms: 1262.688341
   type: 'test'
   ...
 # Subtest: checker/emitter parity: color alias
-ok 142 - checker/emitter parity: color alias
+ok 181 - checker/emitter parity: color alias
   ---
-  duration_ms: 1729.810336
+  duration_ms: 1356.654915
   type: 'test'
   ...
 # Subtest: checker/emitter parity: hex in a reference-capable slot
-ok 143 - checker/emitter parity: hex in a reference-capable slot
+ok 182 - checker/emitter parity: hex in a reference-capable slot
   ---
-  duration_ms: 1671.067599
+  duration_ms: 1354.461655
   type: 'test'
   ...
 # Subtest: checker/emitter parity: font family alias
-ok 144 - checker/emitter parity: font family alias
+ok 183 - checker/emitter parity: font family alias
   ---
-  duration_ms: 1743.337958
+  duration_ms: 1297.635283
   type: 'test'
   ...
 # Subtest: checker/emitter parity: CSS length
-ok 145 - checker/emitter parity: CSS length
+ok 184 - checker/emitter parity: CSS length
   ---
-  duration_ms: 1718.152675
+  duration_ms: 1377.163588
   type: 'test'
   ...
 # Subtest: checker/emitter parity: embedded alias
-ok 146 - checker/emitter parity: embedded alias
+ok 185 - checker/emitter parity: embedded alias
   ---
-  duration_ms: 1709.09313
+  duration_ms: 1471.110707
   type: 'test'
   ...
 # Subtest: checker/emitter parity: embedded rgba
-ok 147 - checker/emitter parity: embedded rgba
+ok 186 - checker/emitter parity: embedded rgba
   ---
-  duration_ms: 1711.090753
+  duration_ms: 1365.358534
   type: 'test'
   ...
 # Subtest: checker/emitter parity: embedded lowercase hex
-ok 148 - checker/emitter parity: embedded lowercase hex
+ok 187 - checker/emitter parity: embedded lowercase hex
   ---
-  duration_ms: 1762.505255
+  duration_ms: 1372.969568
   type: 'test'
   ...
 # Subtest: checker/emitter parity: numeric spring setting
-ok 149 - checker/emitter parity: numeric spring setting
+ok 188 - checker/emitter parity: numeric spring setting
   ---
-  duration_ms: 1765.312752
+  duration_ms: 1274.986756
   type: 'test'
   ...
 # Subtest: checker/emitter parity: prose with non-CSS hex spellings
-ok 150 - checker/emitter parity: prose with non-CSS hex spellings
+ok 189 - checker/emitter parity: prose with non-CSS hex spellings
   ---
-  duration_ms: 1815.25908
+  duration_ms: 1389.511409
   type: 'test'
   ...
 # Subtest: checker/emitter parity: five-color chart array
-ok 151 - checker/emitter parity: five-color chart array
+ok 190 - checker/emitter parity: five-color chart array
   ---
-  duration_ms: 1788.5149
+  duration_ms: 1374.019414
   type: 'test'
   ...
 # Subtest: checker/emitter parity: one font object with one style
-ok 152 - checker/emitter parity: one font object with one style
+ok 191 - checker/emitter parity: one font object with one style
   ---
-  duration_ms: 1755.318466
+  duration_ms: 1337.755327
   type: 'test'
   ...
 # Subtest: checker/emitter parity: two fonts with a one-style entry
-ok 153 - checker/emitter parity: two fonts with a one-style entry
+ok 192 - checker/emitter parity: two fonts with a one-style entry
   ---
-  duration_ms: 1763.651102
+  duration_ms: 1375.660932
   type: 'test'
   ...
 # Subtest: checker/emitter parity: optional tier
-ok 154 - checker/emitter parity: optional tier
+ok 193 - checker/emitter parity: optional tier
   ---
-  duration_ms: 1799.32376
+  duration_ms: 1459.504393
   type: 'test'
   ...
 # Subtest: checker/emitter parity: dashboard label with a mapping delimiter
-ok 155 - checker/emitter parity: dashboard label with a mapping delimiter
+ok 194 - checker/emitter parity: dashboard label with a mapping delimiter
   ---
-  duration_ms: 1779.058628
+  duration_ms: 1394.74844
   type: 'test'
   ...
-1..155
-# tests 155
+1..194
+# tests 194
 # suites 0
-# pass 155
+# pass 194
 # fail 0
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 100435.386693
+# duration_ms 88215.695157
 # exit: 0
