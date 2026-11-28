@@ -7,8 +7,8 @@ import { Meta } from '@storybook/addon-docs/blocks';
 ## Install & import
 
 ```tsx
-import { Button, Card, ThemeToggle } from '@cypher/react';
-import '@cypher/react/styles.css';
+import { Button, Card, ThemeSwitcher } from '@butshouldwe/cypher/ui';
+import '@butshouldwe/cypher/styles.css';
 ```
 
 Set a theme on the document (or any subtree):
@@ -20,7 +20,8 @@ Set a theme on the document (or any subtree):
 ## Build a surface
 
 ```tsx
-import { Container, Section, Text, Button } from '@cypher/react';
+import { Container, Section } from '@butshouldwe/cypher/layout';
+import { Text, Button } from '@butshouldwe/cypher/ui';
 
 export function Hero() {
   return (
@@ -40,20 +41,21 @@ export function Hero() {
 
 Every component is four files — enforced, not stylistic:
 
-```
-button.tsx          — the component (forwardRef, flat API)
-button.variants.ts  — tailwind-variants (tv()) — all the styling
-button.stories.tsx  — stories (each renders as a test)
-button.test.tsx     — unit + interaction tests
-```
+- `button.tsx` — the component (forwardRef, flat API)
+- `button.variants.ts` — tailwind-variants (`tv()`) — all the styling
+- `button.stories.tsx` — stories (each renders as a test)
+- `button.test.tsx` — unit + interaction tests
 
 Follow it for anything you add. The stories glob turns every story into a
 test automatically; the a11y addon audits each one.
 
 ## Switch worlds at runtime
 
+Use `<ThemeSwitcher variant="compact" />` for a button that cycles through
+themes, or switch programmatically:
+
 ```tsx
-import { switchTheme } from '@cypher/react';
+import { switchTheme } from '@butshouldwe/cypher/theme';
 switchTheme('architect'); // fonts stage, View Transition runs, attribute flips
 ```
 
