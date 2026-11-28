@@ -44,4 +44,4 @@ module.exports = [
     import: `{ ${component} }`,
     limit: `${sizeLimitBytes} B`,
   })),
-].map((check) => ({ ...check, ignore: ['react', 'react-dom'] }));
+].map((check) => Object.assign(check, { ignore: ['react', 'react-dom'] }));

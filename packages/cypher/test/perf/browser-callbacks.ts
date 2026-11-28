@@ -7,48 +7,50 @@ export function installBrowserCallbacks() {
 
   // jsdom has no layout engine. Deliver the initial observation for each
   // target using its jsdom geometry, not a manufactured layout change.
-  function observer<Entry, Instance>(entry: (target: Element) => Entry) {
-    return class {
-      private readonly targets = new Set<Element>();
-      private readonly queued = new Set<Element>();
-      private readonly deliver = () => {
-        const entries = this.takeEntries();
-        if (entries.length) this.callback(entries, this as unknown as Instance);
-      };
-
-      constructor(private readonly callback: (entries: Entry[], observer: Instance) => void) {}
-
-      observe(target: Element) {
-        if (this.targets.has(target)) return;
-        this.targets.add(target);
-        this.queued.add(target);
-        pending.add(this.deliver);
-      }
-
-      unobserve(target: Element) {
-        this.targets.delete(target);
-        this.queued.delete(target);
-        if (this.queued.size === 0) pending.delete(this.deliver);
-      }
-
-      disconnect() {
-        this.targets.clear();
-        this.queued.clear();
-        pending.delete(this.deliver);
-      }
-
-      protected takeEntries() {
-        const entries = [...this.queued].map(entry);
-        this.queued.clear();
-        pending.delete(this.deliver);
-        return entries;
-      }
+  abstract class Observations<Entry> {
+    private readonly targets = new Set<Element>();
+    private readonly queued = new Set<Element>();
+    private readonly deliver = () => {
+      const entries = this.takeEntries();
+      if (entries.length) this.notify(entries);
     };
+
+    protected abstract toEntry(target: Element): Entry;
+    protected abstract notify(entries: Entry[]): void;
+
+    observe(target: Element) {
+      if (this.targets.has(target)) return;
+      this.targets.add(target);
+      this.queued.add(target);
+      pending.add(this.deliver);
+    }
+
+    unobserve(target: Element) {
+      this.targets.delete(target);
+      this.queued.delete(target);
+      if (this.queued.size === 0) pending.delete(this.deliver);
+    }
+
+    disconnect() {
+      this.targets.clear();
+      this.queued.clear();
+      pending.delete(this.deliver);
+    }
+
+    protected takeEntries() {
+      const entries = [...this.queued].map((target) => this.toEntry(target));
+      this.queued.clear();
+      pending.delete(this.deliver);
+      return entries;
+    }
   }
 
-  vi.stubGlobal(
-    'ResizeObserver',
-    observer<ResizeObserverEntry, ResizeObserver>((target) => {
+  class Resize extends Observations<ResizeObserverEntry> implements ResizeObserver {
+    constructor(private readonly callback: ResizeObserverCallback) {
+      super();
+    }
+
+    protected override toEntry(target: Element) {
       const contentRect = target.getBoundingClientRect();
       const size = [{ inlineSize: contentRect.width, blockSize: contentRect.height }];
       return {
@@ -58,32 +60,51 @@ export function installBrowserCallbacks() {
         contentBoxSize: size,
         devicePixelContentBoxSize: size,
       };
-    }),
-  );
+    }
 
-  class Intersection extends observer<IntersectionObserverEntry, IntersectionObserver>(
-    (target) => ({
-      target,
-      time: performance.now(),
-      boundingClientRect: target.getBoundingClientRect(),
-      intersectionRect: new DOMRectReadOnly(),
-      rootBounds: null,
-      intersectionRatio: 0,
-      isIntersecting: false,
-    }),
-  ) {
+    protected override notify(entries: ResizeObserverEntry[]) {
+      this.callback(entries, this);
+    }
+  }
+  vi.stubGlobal('ResizeObserver', Resize);
+
+  class Intersection
+    extends Observations<IntersectionObserverEntry>
+    implements IntersectionObserver
+  {
     readonly root: Element | Document | null;
     readonly rootMargin: string;
+    readonly scrollMargin: string;
     readonly thresholds: readonly number[];
 
-    constructor(callback: IntersectionObserverCallback, options?: IntersectionObserverInit) {
-      super(callback);
+    constructor(
+      private readonly callback: IntersectionObserverCallback,
+      options?: IntersectionObserverInit,
+    ) {
+      super();
       this.root = options?.root ?? null;
       this.rootMargin = options?.rootMargin ?? '0px 0px 0px 0px';
+      this.scrollMargin = options?.scrollMargin ?? '0px 0px 0px 0px';
       const threshold = options?.threshold ?? 0;
       this.thresholds = Array.isArray(threshold)
-        ? [...threshold].sort((a, b) => a - b)
+        ? threshold.toSorted((a, b) => a - b)
         : [threshold];
+    }
+
+    protected override toEntry(target: Element) {
+      return {
+        target,
+        time: performance.now(),
+        boundingClientRect: target.getBoundingClientRect(),
+        intersectionRect: new DOMRectReadOnly(),
+        rootBounds: null,
+        intersectionRatio: 0,
+        isIntersecting: false,
+      };
+    }
+
+    protected override notify(entries: IntersectionObserverEntry[]) {
+      this.callback(entries, this);
     }
 
     takeRecords(): IntersectionObserverEntry[] {
@@ -92,17 +113,26 @@ export function installBrowserCallbacks() {
   }
   vi.stubGlobal('IntersectionObserver', Intersection);
 
+  class MediaChange extends Event implements MediaQueryListEvent {
+    constructor(
+      readonly matches: boolean,
+      readonly media: string,
+    ) {
+      super('change');
+    }
+  }
+
   class MediaQuery extends EventTarget implements MediaQueryList {
     matches = false;
     private changeHandler: MediaQueryList['onchange'] = null;
-    private readonly notify = (event: Event) =>
-      this.changeHandler?.call(this, event as MediaQueryListEvent);
+    private readonly legacy = new Map<NonNullable<MediaQueryList['onchange']>, EventListener>();
+    private readonly notify = (event: Event) => {
+      if (event instanceof MediaChange) this.changeHandler?.(event);
+    };
     private readonly deliver = () => {
       this.matches = true;
       changedQueries.add(this);
-      this.dispatchEvent(
-        Object.assign(new Event('change'), { matches: this.matches, media: this.media }),
-      );
+      this.dispatchEvent(new MediaChange(this.matches, this.media));
     };
 
     constructor(readonly media: string) {
@@ -120,11 +150,19 @@ export function installBrowserCallbacks() {
     }
 
     addListener(handler: MediaQueryList['onchange']) {
-      this.addEventListener('change', handler as EventListener | null);
+      if (!handler || this.legacy.has(handler)) return;
+      const listener = (event: Event) => {
+        if (event instanceof MediaChange) handler.call(this, event);
+      };
+      this.legacy.set(handler, listener);
+      this.addEventListener('change', listener);
     }
 
     removeListener(handler: MediaQueryList['onchange']) {
-      this.removeEventListener('change', handler as EventListener | null);
+      if (!handler) return;
+      const listener = this.legacy.get(handler);
+      if (listener) this.removeEventListener('change', listener);
+      this.legacy.delete(handler);
     }
 
     override addEventListener(

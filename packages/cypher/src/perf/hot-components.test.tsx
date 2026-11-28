@@ -1,13 +1,17 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { Profiler, useState, type ReactNode } from 'react';
+import { Profiler, useState, type ComponentProps, type ReactNode } from 'react';
 import { afterAll, afterEach, expect, test, vi } from 'vitest';
 import { components } from '../../test/perf/manifest.json';
 import { installBrowserCallbacks } from '../../test/perf/browser-callbacks';
 
-// Static imports would evaluate the components against the shared no-op shims.
-// Keep these implementations alive for cached module-level references.
+// Install before scenario imports so cached module references share one clock
+// and the controllable observer/media implementations for the whole file.
+vi.useFakeTimers({ loopLimit: 50 });
 const callbacks = installBrowserCallbacks();
-afterAll(() => vi.unstubAllGlobals());
+afterAll(() => {
+  vi.useRealTimers();
+  vi.unstubAllGlobals();
+});
 const [
   { PromptInput, StreamingText, ThinkingIndicator },
   { ScrollProgress },
@@ -24,19 +28,23 @@ let commits = 0;
 
 async function settle(action: () => void) {
   await act(async () => action());
-  // A commit can start new effects after act's callback returns. Require a
-  // quiet drain, including Vite's module queue, before counting commits.
-  for (let drain = 0; drain < 50; drain++) {
-    const before = commits;
-    await act(async () => {
-      callbacks.flush();
-      if (vi.getTimerCount() > 0) await vi.runAllTimersAsync();
-      await vi.dynamicImportSettled();
-    });
-    callbacks.assertSupported();
-    if (commits === before && !callbacks.pending && vi.getTimerCount() === 0) return;
+  await drainCallbacks(50);
+}
+
+// A commit can start new effects after act's callback returns. Require a
+// quiet drain, including Vite's module queue, before counting commits.
+async function drainCallbacks(remaining: number): Promise<void> {
+  if (remaining === 0) throw new Error('Render scenario did not settle after 50 callback drains');
+  const before = commits;
+  await act(async () => {
+    callbacks.flush();
+    if (vi.getTimerCount() > 0) await vi.runAllTimersAsync();
+    await vi.dynamicImportSettled();
+  });
+  callbacks.assertSupported();
+  if (commits !== before || callbacks.pending || vi.getTimerCount() > 0) {
+    await drainCallbacks(remaining - 1);
   }
-  throw new Error('Render scenario did not settle after 50 callback drains');
 }
 
 async function profile(name: string, initial: ReactNode) {
@@ -59,10 +67,22 @@ afterEach(() => {
     cleanup();
   } finally {
     callbacks.reset();
-    vi.useRealTimers();
+    vi.clearAllTimers();
     vi.restoreAllMocks();
   }
 });
+
+function Palette() {
+  const [open, setOpen] = useState(false);
+  return <CommandPalette open={open} onOpenChange={setOpen} items={[]} />;
+}
+
+const nameInput = ({ id }: { id: string }) => <input id={id} />;
+
+const skeletonPresentation = {
+  text: { shape: 'text' },
+  circle: { shape: 'circle' },
+} satisfies Record<string, Pick<ComponentProps<typeof Skeleton>, 'shape'>>;
 
 const scenarios = {
   Badge: async () => {
@@ -78,10 +98,6 @@ const scenarios = {
     return sample.count();
   },
   CommandPalette: async () => {
-    function Palette() {
-      const [open, setOpen] = useState(false);
-      return <CommandPalette open={open} onOpenChange={setOpen} items={[]} />;
-    }
     const sample = await profile('CommandPalette', <Palette />);
     await settle(() => {
       fireEvent.keyDown(window, { key: 'k', ctrlKey: true });
@@ -101,11 +117,10 @@ const scenarios = {
     return sample.count();
   },
   Field: async () => {
-    const input = ({ id }: { id: string }) => <input id={id} />;
-    const sample = await profile('Field', <Field label="Name">{input}</Field>);
+    const sample = await profile('Field', <Field label="Name">{nameInput}</Field>);
     await sample.update(
       <Field label="Name" error="Name is required">
-        {input}
+        {nameInput}
       </Field>,
     );
     expect(screen.getByRole('alert').textContent).toContain('Name is required');
@@ -138,9 +153,12 @@ const scenarios = {
     return sample.count();
   },
   Skeleton: async () => {
-    const sample = await profile('Skeleton', <Skeleton data-testid="placeholder" shape="text" />);
+    const sample = await profile(
+      'Skeleton',
+      <Skeleton data-testid="placeholder" {...skeletonPresentation.text} />,
+    );
     const before = screen.getByTestId('placeholder').className;
-    await sample.update(<Skeleton data-testid="placeholder" shape="circle" />);
+    await sample.update(<Skeleton data-testid="placeholder" {...skeletonPresentation.circle} />);
     expect(screen.getByTestId('placeholder').className).not.toBe(before);
     return sample.count();
   },
@@ -184,11 +202,12 @@ const scenarios = {
   },
 };
 
+const scenarioByName = new Map(Object.entries(scenarios));
+
 for (const { component, renderCeiling } of components) {
   test(`R2 ${component} stays within its render-count ceiling`, async () => {
-    const scenario = scenarios[component as keyof typeof scenarios];
+    const scenario = scenarioByName.get(component);
     if (!scenario) throw new Error(`Missing render scenario for ${component}`);
-    vi.useFakeTimers({ loopLimit: 50 });
 
     commits = 0;
     const count = await scenario();
