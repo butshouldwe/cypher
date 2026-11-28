@@ -27,10 +27,15 @@ files:
   - packages/cypher/themes/vscode/teaching.json
   - packages/cypher/themes/webui/teaching.css
   - receipts/2026-11-28--theme-emitter-hardening.md
+  - receipts/evidence/theme-emitter-hardening/controls.txt
 depends_on: []
 supersedes: []
 gate_config:
   - .github/workflows/quality.yml
+probes:
+  - name: emitter-controls
+    run: node --test --test-reporter=tap packages/cypher/scripts/check-theme-tokens.test.mjs
+    transcript: receipts/evidence/theme-emitter-hardening/controls.txt
 ---
 
 ## Interpretation
