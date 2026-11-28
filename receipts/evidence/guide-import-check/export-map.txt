@@ -1,0 +1,13 @@
+$ python3 receipts/evidence/guide-import-check/replay.py export-map
+Disposable fixture: export-map
+$ node apps/docs/src/check-guide-imports.mjs
+Guide imports: checked 6 guides, 5 code blocks, 0 findings.
+checker exit: 0
+$ node apps/docs/src/check-guide-imports.mjs
+Guide imports: Cannot read the @butshouldwe/cypher export map or built root: Error
+checker exit: 1
+Reverted fixture inputs.
+$ node apps/docs/src/check-guide-imports.mjs
+Guide imports: checked 6 guides, 5 code blocks, 0 findings.
+checker exit: 0
+# exit: 0

@@ -1,0 +1,15 @@
+$ python3 receipts/evidence/guide-import-check/replay.py subpath
+Disposable fixture: subpath
+$ node apps/docs/src/check-guide-imports.mjs
+Guide imports: checked 6 guides, 5 code blocks, 0 findings.
+checker exit: 0
+Planted subpath: import '@butshouldwe/cypher/no-such-guide-entry';
+$ node apps/docs/src/check-guide-imports.mjs
+Guide imports: checked 7 guides, 6 code blocks, 1 findings.
+apps/docs/src/GuideImportControl.mdx:2: "@butshouldwe/cypher/no-such-guide-entry" does not resolve to a published entry
+checker exit: 1
+Reverted fixture inputs.
+$ node apps/docs/src/check-guide-imports.mjs
+Guide imports: checked 6 guides, 5 code blocks, 0 findings.
+checker exit: 0
+# exit: 0

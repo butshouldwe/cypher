@@ -1,0 +1,21 @@
+$ python3 receipts/evidence/guide-import-check/replay.py base
+Disposable fixture: base
+$ node apps/docs/src/check-guide-imports.mjs
+Guide imports: checked 6 guides, 5 code blocks, 0 findings.
+checker exit: 0
+Replayed unchanged guides from the base commit.
+$ node apps/docs/src/check-guide-imports.mjs
+Guide imports: checked 6 guides, 6 code blocks, 7 findings.
+apps/docs/src/GettingStarted.mdx:10: "@cypher/react" is not an allowed package; use "@butshouldwe/cypher" for Cypher examples
+apps/docs/src/GettingStarted.mdx:10: "ThemeToggle" is also not exported by "@butshouldwe/cypher"
+apps/docs/src/GettingStarted.mdx:11: "@cypher/react/styles.css" is not an allowed package; use "@butshouldwe/cypher" for Cypher examples
+apps/docs/src/GettingStarted.mdx:23: "@cypher/react" is not an allowed package; use "@butshouldwe/cypher" for Cypher examples
+apps/docs/src/GettingStarted.mdx:43: Unsupported code block language: (none)
+apps/docs/src/GettingStarted.mdx:56: "@cypher/react" is not an allowed package; use "@butshouldwe/cypher" for Cypher examples
+apps/docs/src/Themes.mdx:56: "@cypher/react" is not an allowed package; use "@butshouldwe/cypher" for Cypher examples
+checker exit: 1
+Reverted fixture inputs.
+$ node apps/docs/src/check-guide-imports.mjs
+Guide imports: checked 6 guides, 5 code blocks, 0 findings.
+checker exit: 0
+# exit: 0

@@ -1,0 +1,11 @@
+$ pnpm test
+# Selected lines from the full local Quality test replay.
+$ turbo test
+@cypher/docs:test: cache miss, executing db3dc483aba76255
+@cypher/docs:test: $ node src/check-guide-imports.mjs && vitest run
+@cypher/docs:test: Guide imports: checked 6 guides, 5 code blocks, 0 findings.
+@cypher/docs:test:  Test Files  3 passed (3)
+@cypher/docs:test:       Tests  14 passed (14)
+ Tasks:    12 successful, 12 total
+Cached:    8 cached, 12 total
+# exit: 0
