@@ -31,32 +31,28 @@ const schema = readFileSync(join(themes, 'schema.md'), 'utf8');
 const firstField = '| `$schema` | Required | schema link | 24 |';
 const requiredRow = '| mandatory | Required | string | 24 | Required field. |';
 const optionalRow = '| `extra` | Optional | string | 0 | Optional field. |';
+const outsidePipeRule = '`|` outside the Fields table; write it inside inline code';
 
 const schemaControls = [
   ['one-pipe final row', '`mandatory` | Required', 'invalid or repeated contract row', 'end'],
   ['surplus Fields table cell', `${optionalRow} Surplus |`, 'invalid or repeated contract row'],
-  [
-    'piped paragraph in Fields',
-    '`mandatory` | Required',
-    'table row outside the Fields table',
-    'paragraph',
-  ],
+  ['piped paragraph in Fields', '`mandatory` | Required', outsidePipeRule, 'paragraph'],
   ['unquoted key in the Fields table', requiredRow, 'invalid or repeated contract row'],
-  ...[' ', '   ', '    ', '\t'].map((indent) => [
+  ...[' ', '   '].map((indent) => [
     `indented row (${JSON.stringify(indent)}) in the Fields table`,
     `${indent}${optionalRow}`,
     'invalid or repeated contract row',
   ]),
-  [
-    'optional row outside the Fields table',
-    optionalRow,
-    'table row outside the Fields table',
-    'outside',
-  ],
+  ...['    ', '\t'].map((indent) => [
+    `indented code row (${JSON.stringify(indent)}) outside the Fields table`,
+    `${indent}${optionalRow}`,
+    outsidePipeRule,
+  ]),
+  ['optional row outside the Fields table', optionalRow, outsidePipeRule, 'outside'],
   [
     'contract row in a footnote definition',
     '[^x]: | `mandatory` | Required | string | 24 | Required field. |',
-    'table row outside the Fields table',
+    outsidePipeRule,
     'outside',
   ],
   [
@@ -66,9 +62,30 @@ const schemaControls = [
     | \`mandatory\` | Required | string | 24 | Required field. |
 
 See the contract note.[^x]`,
-    'table row outside the Fields table',
+    outsidePipeRule,
     'outside',
   ],
+  [
+    'schema pipes: setext heading in a footnote',
+    `[^x]: ${optionalRow}\n    ---`,
+    outsidePipeRule,
+    'outside',
+  ],
+  ['schema pipes: ATX heading', `### ${optionalRow}`, outsidePipeRule, 'paragraph'],
+  ['schema pipes: top-level setext heading', `${optionalRow}\n---`, outsidePipeRule, 'outside'],
+  [
+    'schema pipes: link-reference title',
+    `[note]: /note "${optionalRow}"`,
+    outsidePipeRule,
+    'outside',
+  ],
+  [
+    'schema pipes: inline HTML attributes are rejected by design',
+    '### <span title="a|b">Notation</span>',
+    outsidePipeRule,
+    'paragraph',
+  ],
+  ['schema pipes: fenced code is not inline code', '```text\na|b\n```', outsidePipeRule, 'outside'],
 ];
 
 for (const [label, fixture, rule, outside] of schemaControls) {
@@ -81,7 +98,7 @@ for (const [label, fixture, rule, outside] of schemaControls) {
       const mutant = outside
         ? `${schema.trimEnd()}${outside === 'end' ? '\n' : outside === 'outside' ? '\n\n## After Fields\n\n' : '\n\n'}${fixture}\n`
         : schema.replace(firstField, `${fixture}\n${firstField}`);
-      const [row] = fixture.split('\n', 1);
+      const row = fixture.split('\n').find((line) => line.includes('|'));
       const rowLine = mutant.split('\n').indexOf(row) + 1;
       assert.ok(rowLine > 0);
       writeFileSync(file, mutant);
@@ -96,6 +113,51 @@ for (const [label, fixture, rule, outside] of schemaControls) {
     }
   });
 }
+
+void test('schema pipes: inline code in prose is accepted', () => {
+  const root = mkdtempSync(join(tmpdir(), 'cypher-theme-check-'));
+  try {
+    cpSync(themes, root, { recursive: true });
+    const file = join(root, 'schema.md');
+    writeFileSync(file, `${schema.trimEnd()}\n\nNotation: \`a|b\` and \`c|d\`.\n`);
+    console.log(`inline code (exit 0): ${green(root)}`);
+    writeFileSync(file, schema);
+    console.log(`restored (exit 0): ${green(root)}`);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+void test('schema pipes: source offsets and line numbers survive BOM and line ending variations', () => {
+  const root = mkdtempSync(join(tmpdir(), 'cypher-theme-check-'));
+  try {
+    cpSync(themes, root, { recursive: true });
+    const file = join(root, 'schema.md');
+    for (const [label, eol] of [
+      ['LF', '\n'],
+      ['CRLF', '\r\n'],
+      ['CR', '\r'],
+    ]) {
+      for (const bom of ['', '\uFEFF']) {
+        const prefix = `${bom}> Notation: \`\`😀${eol}`;
+        const continuation = '> a|b``';
+        const suffix = `${eol}${eol}${schema.replaceAll('\n', eol)}`;
+        writeFileSync(file, `${prefix}${continuation}${suffix}`);
+        green(root);
+        const illegal = `${continuation} \\|`;
+        writeFileSync(file, `${prefix}${illegal}${suffix}`);
+        const red = check(root);
+        const variant = `${label}, ${bom ? 'with' : 'without'} BOM`;
+        assert.equal(red.status, 1, `${variant}: ${red.stderr || red.stdout}`);
+        assert.equal(red.stderr.trim(), `${file}:2: ${outsidePipeRule}: ${illegal}`, variant);
+        writeFileSync(file, `${prefix}${continuation}${suffix}`);
+        console.log(`${variant}: red (exit ${red.status}), restored (exit 0): ${green(root)}`);
+      }
+    }
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
 
 function check(root) {
   const result = spawnSync(process.execPath, [checker, root], {
