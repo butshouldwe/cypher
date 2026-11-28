@@ -1,0 +1,104 @@
+$ python3 scripts/probe-guide-imports.py url --before-ref HEAD\^
+Disposable fixture: url
+$ node apps/docs/src/check-guide-imports.mjs
+Guide imports: checked 6 guides, 5 code blocks, 0 findings.
+checker exit: 0
+Planted in GuideImportControl.mdx:
+[pkg](https://www.npmjs.com/package/%40cypher/react)
+
+Before: reviewed checker
+$ node apps/docs/src/check-guide-imports.mjs
+Guide imports: checked 7 guides, 5 code blocks, 0 findings.
+checker exit: 0
+After: current checker, identical fixture
+$ node apps/docs/src/check-guide-imports.mjs
+Guide imports: checked 7 guides, 5 code blocks, 1 findings.
+apps/docs/src/GuideImportControl.mdx:1: "@cypher/react" is not an allowed scoped package in guides
+checker exit: 1
+Planted in GuideImportControl.mdx:
+[pkg](https://www.npmjs.com/package/%40cypher%2Freact)
+
+Before: reviewed checker
+$ node apps/docs/src/check-guide-imports.mjs
+Guide imports: checked 7 guides, 5 code blocks, 0 findings.
+checker exit: 0
+After: current checker, identical fixture
+$ node apps/docs/src/check-guide-imports.mjs
+Guide imports: checked 7 guides, 5 code blocks, 1 findings.
+apps/docs/src/GuideImportControl.mdx:1: "@cypher/react" is not an allowed scoped package in guides
+checker exit: 1
+Planted in GuideImportControl.mdx:
+![pkg](https://example.com/%40cypher%2Freact)
+
+Before: reviewed checker
+$ node apps/docs/src/check-guide-imports.mjs
+Guide imports: checked 7 guides, 5 code blocks, 0 findings.
+checker exit: 0
+After: current checker, identical fixture
+$ node apps/docs/src/check-guide-imports.mjs
+Guide imports: checked 7 guides, 5 code blocks, 1 findings.
+apps/docs/src/GuideImportControl.mdx:1: "@cypher/react" is not an allowed scoped package in guides
+checker exit: 1
+Planted in GuideImportControl.mdx:
+See https://example.com/%40cypher%2freact.
+
+Before: reviewed checker
+$ node apps/docs/src/check-guide-imports.mjs
+Guide imports: checked 7 guides, 5 code blocks, 0 findings.
+checker exit: 0
+After: current checker, identical fixture
+$ node apps/docs/src/check-guide-imports.mjs
+Guide imports: checked 7 guides, 5 code blocks, 1 findings.
+apps/docs/src/GuideImportControl.mdx:1: "@cypher/react" is not an allowed scoped package in guides
+checker exit: 1
+Planted in GuideImportControl.mdx:
+[pkg](packages/%40cypher%2Freact)
+
+Before: reviewed checker
+$ node apps/docs/src/check-guide-imports.mjs
+Guide imports: checked 7 guides, 5 code blocks, 0 findings.
+checker exit: 0
+After: current checker, identical fixture
+$ node apps/docs/src/check-guide-imports.mjs
+Guide imports: checked 7 guides, 5 code blocks, 1 findings.
+apps/docs/src/GuideImportControl.mdx:1: "@cypher/react" is not an allowed scoped package in guides
+checker exit: 1
+Planted in GuideImportControl.mdx:
+[pkg](https://www.npmjs.com/package/%40butshouldwe/cypher)
+
+Before: reviewed checker
+$ node apps/docs/src/check-guide-imports.mjs
+Guide imports: checked 7 guides, 5 code blocks, 0 findings.
+checker exit: 0
+After: current checker, identical fixture
+$ node apps/docs/src/check-guide-imports.mjs
+Guide imports: checked 7 guides, 5 code blocks, 0 findings.
+checker exit: 0
+Planted in GuideImportControl.mdx:
+[page](https://example.com/one%20two)
+
+Before: reviewed checker
+$ node apps/docs/src/check-guide-imports.mjs
+Guide imports: checked 7 guides, 5 code blocks, 0 findings.
+checker exit: 0
+After: current checker, identical fixture
+$ node apps/docs/src/check-guide-imports.mjs
+Guide imports: checked 7 guides, 5 code blocks, 0 findings.
+checker exit: 0
+Planted in GuideImportControl.mdx:
+[pkg](https://example.com/%E0%A4%A)
+
+Before: reviewed checker
+$ node apps/docs/src/check-guide-imports.mjs
+Guide imports: checked 7 guides, 5 code blocks, 0 findings.
+checker exit: 0
+After: current checker, identical fixture
+$ node apps/docs/src/check-guide-imports.mjs
+Guide imports: checked 7 guides, 5 code blocks, 1 findings.
+apps/docs/src/GuideImportControl.mdx:1: Malformed percent escape in guide URL
+checker exit: 1
+Reverted fixture inputs.
+$ node apps/docs/src/check-guide-imports.mjs
+Guide imports: checked 6 guides, 5 code blocks, 0 findings.
+checker exit: 0
+# exit: 0

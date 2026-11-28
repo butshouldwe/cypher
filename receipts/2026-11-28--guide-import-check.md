@@ -21,6 +21,8 @@ files:
   - receipts/evidence/guide-import-check/review-jsx.txt
   - receipts/evidence/guide-import-check/review-type-only.txt
   - receipts/evidence/guide-import-check/review-scoped.txt
+  - receipts/evidence/guide-import-check/review-url.txt
+  - receipts/evidence/guide-import-check/url-quality-test.txt
   - receipts/evidence/guide-import-check/visual-rebase.txt
   - receipts/evidence/guide-import-check/subpath.txt
   - receipts/evidence/guide-import-check/syntax.txt
@@ -66,6 +68,12 @@ probes:
   - name: review-scoped
     run: python3 scripts/probe-guide-imports.py scoped --before-ref HEAD\^
     transcript: receipts/evidence/guide-import-check/review-scoped.txt
+  - name: review-url
+    run: python3 scripts/probe-guide-imports.py url --before-ref HEAD\^
+    transcript: receipts/evidence/guide-import-check/review-url.txt
+  - name: url-quality-test
+    run: pnpm test --force
+    transcript: receipts/evidence/guide-import-check/url-quality-test.txt
   - name: rebased-story-captures
     run: pnpm run visual:check --base d8c872aa25ca6015c02255378f4ec851c4b143d5
     transcript: receipts/evidence/guide-import-check/visual-rebase.txt
@@ -91,10 +99,13 @@ declarations for named imports, including aliases, re-exports, and type-only
 bindings. No new dependencies are needed. Only `react` (peer dependency) and `Meta`
 from `@storybook/addon-docs/blocks` (guide registration) are allowlisted for imports.
 
-The text rule scans literal scoped package names in every line of the guide source,
+The text rule scans scoped package names in every line of the guide source,
 including prose, inline code, links, all fences, and MDX ESM. It compares only the
 `@scope/name` root against the Cypher package and the roots of the existing external
-allowlist. It does not parse commands or validate shell syntax. An actual import
+allowlist. It percent-decodes link, image, and reference destinations, as well as
+bare scheme/authority URLs in guide text, once before checking their names. A
+malformed escape reports a finding on the source line and the raw URL is still
+checked. It does not parse commands or validate shell syntax. An actual import
 still must pass the separate entry and export checks. Babel's lexical scopes tie
 namespace uses and JSX roots to their actual bindings. Statically selected
 namespace members and awaited destructuring use the same lookup as named imports;
@@ -148,10 +159,19 @@ Paired recordings use the implementation commit's parent as `--before-ref`; afte
 further commits or squash, pass the exact reviewed revision instead. The durable
 test suite checks the same behavior without depending on branch history.
 
+The URL probe compares identical disposable fixtures on both checkers. The old
+checker accepted all eight. The new checker reports one named `@cypher/react`
+finding for each encoded npm link, image, bare URL, and relative link, and one
+malformed-escape finding for `%E0%A4%A`. The encoded Cypher URL and a URL with an
+unrelated `%20` still pass. The corrected six-guide corpus passes before planting
+and after reverting the fixture. No guide changed in this round, so the visual
+evidence below was retained without rerunning the browser.
+
 `.github/workflows/quality.yml` runs `pnpm test` (line 88). The uncached local replay
 via `pnpm test --force` ran `turbo test --force`, invoked the docs checker and
-Vitest, and passed 13/13 tasks. The docs suite passed 63 tests, including 61 checker
-tests. No workflow changed.
+Vitest, and passed 13/13 tasks. The docs suite passed 73 tests, including 71 checker
+tests. Of the 10 new cases, eight failed by assertion on the old checker; the two
+positive controls passed before and after. No workflow changed.
 
 | Gate | Result |
 | --- | --- |
@@ -185,6 +205,9 @@ kept with the review handoff, not in the source tree.
 - The text rule does not catch an unscoped wrong name such as `cypher-react` in
   prose or shell text. JavaScript and TypeScript imports still use the separate
   allowlist and export rules. Shell fences are not executed or syntax-checked.
+- Tailwind named-container classes such as `@container/card` and `@sm/card:flex`
+  look like scoped packages. The checker fails loudly and names the matching
+  tokens; reword the example rather than adding an exemption.
 - The gate is not a whole-program type or behavior check. Use named imports in
   MDX. In fenced code, select namespace members directly; opaque aliases, dynamic
   computed members, and imports not awaited in the block are rejected. Arbitrary
@@ -197,12 +220,15 @@ kept with the review handoff, not in the source tree.
 ## Confidence
 
 The corrected corpus, paired controls, and real package export checks passed.
+Strict lint, blocking dead-code, typecheck, and formatting were rerun after the
+URL change. Earlier size, packaging, and rendering results are retained against
+the same base; no rendering source changed in this round.
 The final pre-push transcript is attached to the review handoff; the hook runs
 locally without push ref input.
 
 ## Reviewer Guidance
 
-Review the literal text rule separately from module resolution: a text mention does
+Review the text rule separately from module resolution: a text mention does
 not need to name a public subpath, while an actual import does. The
 `scripts/probe-guide-imports.py` controls need built Cypher output and locked
 dependencies available offline. The usual test task builds the dependencies first.

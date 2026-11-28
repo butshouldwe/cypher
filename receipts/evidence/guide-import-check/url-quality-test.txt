@@ -1,0 +1,12 @@
+$ pnpm test --force
+# Selected lines from the uncached local Quality test replay.
+$ turbo test --force
+@cypher/docs:test: cache bypass, force executing 55ab086ea12355a6
+@cypher/docs:test: $ node src/check-guide-imports.mjs && vitest run
+@cypher/docs:test: Guide imports: checked 6 guides, 5 code blocks, 0 findings.
+@cypher/docs:test:  ✓ src/check-guide-imports.test.mjs (71 tests) 795ms
+@cypher/docs:test:  Test Files  3 passed (3)
+@cypher/docs:test:       Tests  73 passed (73)
+ Tasks:    13 successful, 13 total
+Cached:    0 cached, 13 total
+# exit: 0
