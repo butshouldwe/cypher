@@ -38,11 +38,17 @@ Commit messages: conventional prefixes (`feat:`, `fix:`, `docs:`, `ci:`,
 ## Linting changed files
 
 `pnpm lint` compares Cypher and Argus Base changes against the merge base
-with `origin/main`. Override that ref with `LINT_BASE` if your local remote
-has a different name. Fetch the base branch first if it is missing. The
-command reports new errors and warnings in changed source files, including
-local untracked source files. Existing diagnostics do not block a change;
-new errors do. Other workspaces keep their existing lint checks.
+with `HEAD`. It uses `LINT_BASE` when set (CI supplies the PR base SHA).
+Otherwise it tries `<remote>/main` if a hook supplies `LINT_PUSH_REMOTE`,
+then `upstream/main`, then `origin/main`, skipping missing or unrelated
+remote-tracking refs. For a fork, fetch `main` from the canonical repository
+under `upstream`. To select another base, fetch it and run, for example,
+`LINT_BASE=upstream/main pnpm lint`. An unusable explicit base never falls
+back silently.
+
+The command reports new errors and warnings in changed source files,
+including local untracked source files. Existing diagnostics do not block a
+change; new errors do. Other workspaces keep their existing lint checks.
 
 `pnpm lint:all` runs the full checks, including existing debt. Both sides of
 the changed-file comparison use the installed toolchain and current lint

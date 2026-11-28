@@ -102,10 +102,33 @@ function archiveBase(base, tree) {
   }
 }
 
+function lintBase() {
+  const { LINT_BASE: explicit, LINT_PUSH_REMOTE: remote } = process.env;
+  const candidates =
+    explicit !== undefined
+      ? [explicit]
+      : [remote, 'upstream', 'origin'].filter(Boolean).map((name) => `refs/remotes/${name}/main`);
+  for (const ref of new Set(candidates)) {
+    if (!ref.trim()) continue;
+    const commit = spawnSync(
+      'git',
+      ['rev-parse', '--verify', '--quiet', '--end-of-options', `${ref}^{commit}`],
+      { cwd: root, encoding: 'utf8' },
+    );
+    if (commit.status !== 0) continue;
+    const base = spawnSync('git', ['merge-base', commit.stdout.trim(), 'HEAD'], {
+      cwd: root,
+      encoding: 'utf8',
+    });
+    if (base.status === 0) return base.stdout.trim();
+  }
+  throw new Error(
+    'No lint base shares history with HEAD. Fetch the target branch, then run LINT_BASE=<ref> pnpm lint with its ref or SHA.',
+  );
+}
+
 function main() {
-  const ref = process.env.LINT_BASE ?? 'origin/main';
-  const commit = git('rev-parse', '--verify', '--end-of-options', `${ref}^{commit}`).trim();
-  const base = git('merge-base', commit, 'HEAD').trim();
+  const base = lintBase();
   const changed = new Map([...changedPaths(base)].filter(([path]) => source.test(path)));
   const current = packages.flatMap((pkg) => {
     const paths = new Set([...changed.keys()].filter((path) => path.startsWith(`${pkg}/`)));
