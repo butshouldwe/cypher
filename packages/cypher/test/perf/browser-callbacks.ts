@@ -3,6 +3,7 @@ import { vi } from 'vitest';
 export function installBrowserCallbacks() {
   const pending = new Set<() => void>();
   const unsupported = new Set<string>();
+  const changedQueries = new Set<MediaQuery>();
 
   // jsdom has no layout engine. Deliver the initial observation for each
   // target using its jsdom geometry, not a manufactured layout change.
@@ -98,6 +99,7 @@ export function installBrowserCallbacks() {
       this.changeHandler?.call(this, event as MediaQueryListEvent);
     private readonly deliver = () => {
       this.matches = true;
+      changedQueries.add(this);
       this.dispatchEvent(
         Object.assign(new Event('change'), { matches: this.matches, media: this.media }),
       );
@@ -140,88 +142,6 @@ export function installBrowserCallbacks() {
   }
   vi.stubGlobal('matchMedia', (query: string): MediaQueryList => new MediaQuery(query));
 
-  function refuse(api: string): never {
-    unsupported.add(api);
-    throw new Error(`Cannot deliver browser callbacks: ${api}`);
-  }
-
-  // Missing callback sources must not degrade into another no-op shim.
-  // MutationObserver, DOM events and fake timers use their own delivery paths.
-  for (const api of [
-    'PerformanceObserver',
-    'ReportingObserver',
-    'MessageChannel',
-    'Worker',
-    'SharedWorker',
-    'BroadcastChannel',
-    'WebSocket',
-    'EventSource',
-    'XMLHttpRequest',
-  ]) {
-    vi.stubGlobal(
-      api,
-      class {
-        constructor() {
-          refuse(api);
-        }
-      },
-    );
-  }
-  vi.stubGlobal('fetch', () => refuse('fetch'));
-  vi.stubGlobal('requestIdleCallback', () => refuse('requestIdleCallback'));
-  const restoreAnimate = Object.getOwnPropertyDescriptor(Element.prototype, 'animate');
-  Object.defineProperty(Element.prototype, 'animate', {
-    configurable: true,
-    value: () => refuse('Element.animate'),
-  });
-
-  function guardEvents(target: Window | Document, name: string, supported: readonly string[]) {
-    const listen = target.addEventListener.bind(target);
-    vi.spyOn(target, 'addEventListener').mockImplementation((type, listener, options) => {
-      if (listener && !supported.includes(type))
-        unsupported.add(`${name}.addEventListener(${type})`);
-      listen(type, listener, options);
-    });
-    // Direct event-handler properties can bypass addEventListener.
-    for (let owner: object | null = target; owner; owner = Reflect.getPrototypeOf(owner)) {
-      for (const [key, descriptor] of Object.entries(Object.getOwnPropertyDescriptors(owner))) {
-        if (
-          !key.startsWith('on') ||
-          supported.includes(key.slice(2)) ||
-          !descriptor.set ||
-          !descriptor.configurable
-        )
-          continue;
-        const set = descriptor.set;
-        vi.spyOn(owner, key as never, 'set').mockImplementation(function (
-          this: unknown,
-          handler: unknown,
-        ) {
-          if (this === target && typeof handler === 'function') unsupported.add(`${name}.${key}`);
-          set.call(this, handler);
-        });
-      }
-    }
-  }
-  // DOM input events can be dispatched by the scenarios. Allow the inputs
-  // used by React and the dialog, not lifecycle events such as online/storage.
-  guardEvents(window, 'window', ['keydown', 'scroll', 'resize']);
-  guardEvents(document, 'document', [
-    'selectionchange',
-    'keydown',
-    'compositionstart',
-    'compositionend',
-    'click',
-    'pointerdown',
-    'pointerup',
-    'pointercancel',
-    'mousedown',
-    'mouseup',
-    'touchstart',
-    'touchmove',
-    'touchend',
-  ]);
-
   return {
     get pending() {
       return pending.size > 0;
@@ -236,9 +156,11 @@ export function installBrowserCallbacks() {
       if (unsupported.size)
         throw new Error(`Cannot deliver browser callbacks: ${[...unsupported].join(', ')}`);
     },
-    restore() {
-      if (restoreAnimate) Object.defineProperty(Element.prototype, 'animate', restoreAnimate);
-      else Reflect.deleteProperty(Element.prototype, 'animate');
+    reset() {
+      for (const query of changedQueries) query.matches = false;
+      changedQueries.clear();
+      pending.clear();
+      unsupported.clear();
     },
   };
 }

@@ -1,31 +1,40 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { Profiler, useState, type ReactNode } from 'react';
-import { afterEach, expect, test, vi } from 'vitest';
-import { PromptInput, StreamingText, ThinkingIndicator } from '../entries/ai';
-import { ScrollProgress } from '../entries/reading';
-import { TableOfContents } from '../entries/teaching';
-import { Badge, Button, CommandPalette, ErrorState, Field, Skeleton } from '../entries/ui';
+import { afterAll, afterEach, expect, test, vi } from 'vitest';
 import { components } from '../../test/perf/manifest.json';
 import { installBrowserCallbacks } from '../../test/perf/browser-callbacks';
 
-let callbacks: ReturnType<typeof installBrowserCallbacks> | undefined;
+// Static imports would evaluate the components against the shared no-op shims.
+// Keep these implementations alive for cached module-level references.
+const callbacks = installBrowserCallbacks();
+afterAll(() => vi.unstubAllGlobals());
+const [
+  { PromptInput, StreamingText, ThinkingIndicator },
+  { ScrollProgress },
+  { TableOfContents },
+  { Badge, Button, CommandPalette, ErrorState, Field, Skeleton },
+] = await Promise.all([
+  import('../entries/ai'),
+  import('../entries/reading'),
+  import('../entries/teaching'),
+  import('../entries/ui'),
+]);
+
 let commits = 0;
 
 async function settle(action: () => void) {
-  const browser = callbacks;
-  if (!browser) throw new Error('Browser callbacks were not installed');
   await act(async () => action());
   // A commit can start new effects after act's callback returns. Require a
   // quiet drain, including Vite's module queue, before counting commits.
   for (let drain = 0; drain < 50; drain++) {
     const before = commits;
     await act(async () => {
-      browser.flush();
+      callbacks.flush();
       if (vi.getTimerCount() > 0) await vi.runAllTimersAsync();
       await vi.dynamicImportSettled();
     });
-    browser.assertSupported();
-    if (commits === before && !browser.pending && vi.getTimerCount() === 0) return;
+    callbacks.assertSupported();
+    if (commits === before && !callbacks.pending && vi.getTimerCount() === 0) return;
   }
   throw new Error('Render scenario did not settle after 50 callback drains');
 }
@@ -49,11 +58,9 @@ afterEach(() => {
   try {
     cleanup();
   } finally {
-    callbacks?.restore();
-    callbacks = undefined;
+    callbacks.reset();
     vi.useRealTimers();
     vi.restoreAllMocks();
-    vi.unstubAllGlobals();
   }
 });
 
@@ -159,7 +166,7 @@ const scenarios = {
     // Model the bottom edge without relying on jsdom layout.
     const viewport = window.innerHeight;
     vi.spyOn(document.documentElement, 'scrollHeight', 'get').mockReturnValue(viewport * 2);
-    vi.stubGlobal('scrollY', viewport);
+    vi.spyOn(window, 'scrollY', 'get').mockReturnValue(viewport);
     await settle(() => {
       fireEvent.scroll(window);
     });
@@ -182,7 +189,7 @@ for (const { component, renderCeiling } of components) {
     const scenario = scenarios[component as keyof typeof scenarios];
     if (!scenario) throw new Error(`Missing render scenario for ${component}`);
     vi.useFakeTimers({ loopLimit: 50 });
-    callbacks = installBrowserCallbacks();
+
     commits = 0;
     const count = await scenario();
     if (process.env['REPORT_RENDER_COUNTS'] === '1') console.info(`${component}: ${count}`);

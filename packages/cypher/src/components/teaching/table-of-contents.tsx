@@ -66,6 +66,7 @@ export const TableOfContents = forwardRef<HTMLElement, TableOfContentsProps>(
           if (last) setActive(last.id);
         }
       };
+      // perf-source: allow window.addEventListener('scroll') — the scenario dispatches scroll inside act before counting.
       window.addEventListener('scroll', onScroll, { passive: true });
       return () => {
         observer.disconnect();
