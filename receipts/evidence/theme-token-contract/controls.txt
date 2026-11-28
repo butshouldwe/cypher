@@ -371,4 +371,4 @@ restored (exit 0): Checked 24 theme token files against schema.md
 ℹ skipped 0
 ℹ todo 0
 ℹ duration_ms 15733.27564
-exit=0
+# exit: 0

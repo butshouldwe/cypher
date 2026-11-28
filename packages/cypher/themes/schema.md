@@ -50,7 +50,8 @@ its value, not in place of the whole value. `shadow.focusRing` uses embedded
 references in 24/24 themes and `texture.image` in 11/24. A **font family or
 reference** is a font stack string or a whole `var(--cy-*)`; both diagram font
 family slots use references in 24/24 themes. References must name another token
-emitted from the same theme's fields. A reference takes exactly one identifier beginning `--cy-` and no fallback.
+emitted from the same theme's fields. A reference takes exactly one identifier
+beginning `--cy-` and no fallback.
 A whole reference is a `var()` call with no other significant component.
 `CSS string` fields do not allow `var()` at any depth.
 
@@ -59,8 +60,8 @@ A whole reference is a `var()` call with no other significant component.
 This single unindented GFM table is the machine-readable source for field
 paths, presence and types. `check:theme-tokens` parses it as a table and
 requires five well-formed cells per row. It rejects piped paragraphs and
-additional tables rather than silently dropping displaced rows. Dot notation names an object key;
-`[]` names an array element. A count for an array element or its properties
+additional tables rather than silently dropping displaced rows. Dot notation
+names an object key; `[]` names an array element. A count for an array element or its properties
 counts elements, not files. For example, 22 themes have two web fonts and two
 have one, for 46 font entries total.
 
