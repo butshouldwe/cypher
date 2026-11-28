@@ -9,5 +9,5 @@ const packageRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 test('R2 hot component sources use only modeled browser callbacks', () => {
   const { checked, issues } = checkBrowserAsyncSources(packageRoot, components);
   expect(checked).toBeGreaterThanOrEqual(components.length);
-  expect(issues, issues.join('\n')).toEqual([]);
+  expect(issues.join('\n')).toBe('');
 });
