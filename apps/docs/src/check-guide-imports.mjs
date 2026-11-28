@@ -202,13 +202,10 @@ function inspectImport(node, parent, report, path) {
   inspectSpecifier(specifier, names, line, report);
 }
 
-function inspectSpecifier(specifier, names, line, report, install = false) {
+function inspectSpecifier(specifier, names, line, report) {
   if (external.has(specifier)) {
     const allowed = external.get(specifier);
-    if (
-      allowed &&
-      (install || names.length === 0 || names.some(({ name }) => !allowed.has(name)))
-    ) {
+    if (allowed && (names.length === 0 || names.some(({ name }) => !allowed.has(name)))) {
       report(
         line,
         `"${names.map(({ name }) => name).join(', ') || specifier}" is not allowlisted from "${specifier}"`,
@@ -228,10 +225,6 @@ function inspectSpecifier(specifier, names, line, report, install = false) {
         report(binding.line ?? line, `"${binding.name}" is also not exported by "${packageName}"`);
       }
     }
-    return;
-  }
-  if (install && specifier !== packageName) {
-    report(line, `"${specifier}" is not an installable package; install "${packageName}"`);
     return;
   }
   const path = runtimeFile(specifier);
@@ -328,134 +321,16 @@ function checkJsx(path, report) {
   }
 }
 
-// Install examples are static registry commands, not shell programs. An
-// unrecognized flag might consume the next token, so do not guess its arity.
-const installCommand =
-  /(?<![\w./-])(?<manager>pnpm|npm|yarn|bun)[ \t]+(?<prefix>(?:-[\w-]+(?:=[^\s]+|[ \t]+[^\s-][^\s]*)?[ \t]+)*?)(?<verb>install|add|i)(?![\w-])/gu;
-const switchFlags = new Set([
-  '-D',
-  '-P',
-  '-O',
-  '-E',
-  '-g',
-  '--save-dev',
-  '--save-prod',
-  '--save-optional',
-  '--save-exact',
-  '--save',
-  '--no-save',
-  '--dev',
-  '--optional',
-  '--exact',
-  '--global',
-  '--workspace-root',
-  '--ignore-scripts',
-  '--frozen-lockfile',
-  '--offline',
-  '--no-audit',
-  '--no-fund',
+// Scan literal MDX source, including URLs and unsupported fences. Only the
+// scoped root matters here: subpaths and version suffixes do not grant access.
+// Actual imports still have to resolve to public entries and exported names.
+const scopedName = /@[a-z0-9_-][a-z0-9_.-]*\/[a-z0-9_-](?:[a-z0-9_.-]*[a-z0-9_-])?/giu;
+const allowedScopedPackages = new Set([
+  packageName,
+  ...[...external.keys()]
+    .filter((specifier) => specifier.startsWith('@'))
+    .map((specifier) => specifier.split('/').slice(0, 2).join('/')),
 ]);
-const sharedValueFlags = ['--registry', '--tag'];
-const valueFlags = new Map([
-  ['npm', new Set([...sharedValueFlags, '--workspace', '--prefix', '-w'])],
-  ['pnpm', new Set([...sharedValueFlags, '--filter', '--filter-prod', '--dir', '-C'])],
-  ['yarn', new Set([...sharedValueFlags, '--cwd'])],
-  ['bun', new Set([...sharedValueFlags, '--cwd', '--config', '-c'])],
-]);
-const registryTarget = /^((?:@[\w.-]+\/)?[\w-][\w./-]*)(?:@[\w.*^~<>=|+-]+)?$/u;
-const installToken = /"([^"\n]*)"|'([^'\n]*)'|[^\s;,&|()!?]+/uy;
-
-function installArguments(manager, args, line, report, preCommand = false) {
-  let valueFor;
-  let flags = true;
-  let packages = 0;
-  const tokens = args.replace(/^[ \t]+/u, '');
-  let offset = 0;
-  while (offset < tokens.length) {
-    installToken.lastIndex = offset;
-    const match = installToken.exec(tokens);
-    if (!match) break;
-    const raw = match[1] ?? match[2] ?? match[0];
-    const token = raw.replace(/[.]$/u, '');
-    offset = installToken.lastIndex;
-    while (tokens[offset] === ' ' || tokens[offset] === '\t') offset += 1;
-    if (valueFor) {
-      if (token.startsWith('-')) report(line, `Expected a value for install flag "${valueFor}"`);
-      valueFor = undefined;
-    } else if (flags && token === '--') {
-      flags = false;
-    } else if (flags && token.startsWith('-')) {
-      const [flag, value] = token.split('=', 2);
-      if (valueFlags.get(manager).has(flag)) {
-        if (value === undefined) valueFor = flag;
-        else if (!value) report(line, `Expected a value for install flag "${flag}"`);
-      } else if (
-        (!switchFlags.has(flag) && !(manager === 'pnpm' && flag === '-w')) ||
-        value !== undefined
-      ) {
-        report(line, `Cannot resolve install flag "${token}"`);
-      }
-    } else {
-      const specifier = registryTarget.exec(token)?.[1];
-      if (!specifier || preCommand) report(line, `Cannot resolve install argument "${token}"`);
-      else inspectSpecifier(specifier, [], line, report, true);
-      packages += 1;
-    }
-  }
-  if (valueFor) report(line, `Expected a value for install flag "${valueFor}"`);
-  return packages;
-}
-
-function installMatches(value) {
-  return Array.from(value.matchAll(installCommand)).filter(({ groups: { manager, verb } }) =>
-    verb === 'add' ? manager !== 'npm' : manager === 'npm' || manager === 'pnpm',
-  );
-}
-
-function checkInstallText(value, lineAt, report) {
-  for (const match of installMatches(value)) {
-    const { manager, verb, prefix } = match.groups;
-    const line = lineAt(match.index);
-    installArguments(manager, prefix, line, report, true);
-    const args = value.slice(match.index + match[0].length);
-    const packages = installArguments(manager, args, line, report);
-    if (verb === 'add' && !packages) report(line, `"${manager} add" needs an explicit package`);
-  }
-}
-
-function checkProse(node, report, scanned) {
-  let value = '';
-  const locations = [];
-  function collect(part) {
-    if (part.type === 'text' || part.type === 'inlineCode') {
-      scanned.add(part);
-      // Keep a full inline command separate from the surrounding sentence, but
-      // allow prose to format a single argument or flag as inline code.
-      const command = part.type === 'inlineCode' && installMatches(part.value).length > 0;
-      if (command) value += '\n';
-      locations.push({ offset: value.length, node: part });
-      value += part.value;
-      if (command) value += '\n';
-    } else if (part.children) {
-      for (const child of part.children) collect(child);
-    } else {
-      value += '\n';
-    }
-  }
-  collect(node);
-  checkInstallText(
-    value,
-    (index) => {
-      const start = locations.findLast(({ offset }) => offset <= index);
-      return (
-        start.node.position.start.line +
-        start.node.value.slice(0, index - start.offset).split('\n').length -
-        1
-      );
-    },
-    report,
-  );
-}
 
 function walk(node, visit, parent) {
   if (!node || typeof node !== 'object') return;
@@ -466,6 +341,7 @@ function walk(node, visit, parent) {
 // Parse fences using their declared language, not guessed from their contents.
 // HTML examples are static JSX-compatible markup (script tags are not snippets).
 function checkFence(node, report) {
+  if (['sh', 'bash', 'shell'].includes(node.lang)) return;
   const line = node.position.start.line;
   if (!languages.has(node.lang)) {
     report(line, `Unsupported code block language: ${node.lang ?? '(none)'}`);
@@ -503,20 +379,20 @@ export async function checkGuide(text, file) {
   const issues = [];
   let fences = 0;
   const report = (line, message) => issues.push(`${file}:${line ?? 1}: ${message}`);
+  for (const [index, line] of text.split(/\r\n?|\n/u).entries()) {
+    for (const [name] of line.matchAll(scopedName)) {
+      if (!allowedScopedPackages.has(name)) {
+        report(index + 1, `"${name}" is not an allowed scoped package in guides`);
+      }
+    }
+  }
   // Use Storybook's MDX parser so ESM, embedded expressions and nested fences
   // are classified exactly as they are in the rendered guide.
   const inspect = () => (tree) => {
-    const scanned = new WeakSet();
     walk(tree, (node, parent) => {
       if (node.type === 'code') {
         fences += 1;
         checkFence(node, report);
-      }
-      if (
-        ['paragraph', 'heading', 'tableCell', 'text', 'inlineCode'].includes(node.type) &&
-        !scanned.has(node)
-      ) {
-        checkProse(node, report, scanned);
       }
       inspectImport(node, parent, report);
     });

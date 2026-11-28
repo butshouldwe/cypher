@@ -48,6 +48,11 @@ describe('guide imports (R2: copyable public API)', () => {
       'Example.mdx:1: Unsupported code block language',
     ],
     [
+      'untagged fence',
+      fence('print(1)', ''),
+      'Example.mdx:1: Unsupported code block language: (none)',
+    ],
+    [
       'MDX import',
       "# Example\n\nimport { WrongMeta } from '@storybook/addon-docs/blocks';\n",
       'Example.mdx:3: "WrongMeta"',
@@ -115,8 +120,7 @@ describe('guide imports (R2: copyable public API)', () => {
       '`pnpm --filter docs add --registry=https://registry.npmjs.org @cypher/react`',
       '@cypher/react',
     ],
-    ['unresolved install target', '`bun add "$PACKAGE"`', '$PACKAGE'],
-    ['install subpath', '`pnpm install @butshouldwe/cypher/not-an-entry`', 'not-an-entry'],
+
     [
       'dynamic destructuring',
       fence("const { ThemeToggle: Toggle } = await import('@butshouldwe/cypher/ui');"),
@@ -208,6 +212,52 @@ describe('guide imports (R2: copyable public API)', () => {
       'type-only value import',
       fence("import type { Button } from '@butshouldwe/cypher/ui'; type T = typeof Button;"),
     ],
+  ])('accepts %s', async (_name, source) => {
+    const { issues } = await guide(source);
+    expect(issues).toEqual([]);
+  });
+});
+
+describe('scoped package mentions (R1: wrong package in copyable guidance)', () => {
+  it('reports the same root across suffixes, line endings, and positions', async () => {
+    const root = '@unknown-scope/pkg.name_2';
+    for (const newline of ['\n', '\r\n', '\r']) {
+      for (const suffix of ['', '.', '@latest', '/entry@2.0.0']) {
+        const source = ['', `A reference to ${root}${suffix}.`, '', `${root}${suffix}`].join(
+          newline,
+        );
+        const { issues } = await guide(source);
+        expect(issues).toEqual(
+          [2, 4].map(
+            (line) => `Example.mdx:${line}: "${root}" is not an allowed scoped package in guides`,
+          ),
+        );
+      }
+    }
+  });
+
+  it.each([
+    ['split inline code', '`npm install` `@cypher/react`.', 1],
+    ['soft line break', 'Run npm install\n@cypher/react.', 2],
+    ['quoted prefix value', 'Run pnpm --dir "./my app" add @cypher/react.', 1],
+    ['plain prose', 'The package is @cypher/react.', 1],
+    ['shell fence', fence('pnpm add @cypher/react', 'sh'), 2],
+    ['unknown fence', fence('# @cypher/react', 'python'), 2],
+    ['link label', '[@cypher/react](https://example.com)', 1],
+    ['link URL with subpath and version', '[package](https://example.com/@cypher/react/ui@1)', 1],
+    ['MDX ESM', "export const target = '@cypher/react';", 1],
+  ])('rejects %s at the package line', async (_name, source, line) => {
+    const { issues } = await guide(source);
+    expect(issues).toContainEqual(expect.stringContaining(`Example.mdx:${line}: "@cypher/react"`));
+  });
+
+  it.each([
+    ['a sentence after a command', 'Run pnpm add @butshouldwe/cypher. Install a theme next.'],
+    ['ordinary prose', 'Some teams add a theme, others install fonts.'],
+    ['allowlisted external', 'See `@storybook/addon-docs/blocks`.'],
+    ['CSS at-rule and email', 'Use `@media`, or email docs@example.com.'],
+    ['unscoped mention', 'The text-only rule does not check `cypher-react`.'],
+    ...['sh', 'bash', 'shell'].map((lang) => [lang, fence('pnpm add @butshouldwe/cypher', lang)]),
   ])('accepts %s', async (_name, source) => {
     const { issues } = await guide(source);
     expect(issues).toEqual([]);
