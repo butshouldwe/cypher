@@ -1,10 +1,12 @@
 import { readdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { ident, lexer, parse, walk } from 'css-tree';
+import { Parser } from 'parse5';
 import remarkGfm from 'remark-gfm';
 import remarkParse from 'remark-parse';
 import { unified } from 'unified';
-import { cssTypes, validateCss } from './lib/theme-css-values.mjs';
+import { cssTypes, isRgbTriplet, validateCss } from './lib/theme-css-values.mjs';
 import { chartSeriesProperty, TOKEN_MAP } from './lib/theme-token-map.mjs';
 
 const arrayLengths = new Map([
@@ -49,6 +51,37 @@ function fieldsSection(file, children) {
   return children.slice(start, end === -1 ? undefined : end);
 }
 
+const htmlTableTags = new Set([
+  'table',
+  'caption',
+  'colgroup',
+  'col',
+  'thead',
+  'tbody',
+  'tfoot',
+  'tr',
+  'th',
+  'td',
+]);
+
+// Observe actual HTML tags before tree construction can discard an orphan row
+// or cell. Comments, attribute strings and raw-text contents are not tags.
+class HtmlTableScanner extends Parser {
+  onStartTag(token) {
+    this.checkTableTag(token);
+    super.onStartTag(token);
+  }
+
+  onEndTag(token) {
+    this.checkTableTag(token);
+    super.onEndTag(token);
+  }
+
+  checkTableTag(token) {
+    if (htmlTableTags.has(token.tagName)) this.tableLine ??= token.location.startLine;
+  }
+}
+
 // Use Markdown to locate the only allowed pipe spans: the selected table and
 // inline code. Scan the source so pipes without their own AST node are checked too.
 function checkOutsideTable(tree, table, text, rowError) {
@@ -61,6 +94,16 @@ function checkOutsideTable(tree, table, text, rowError) {
     // An aligned single-column GFM table need not contain a pipe.
     if (node.type === 'table')
       throw rowError(node.position.start.line, 'table row outside the Fields table');
+    if (node.type === 'html') {
+      const scanner = HtmlTableScanner.getFragmentParser(null, { sourceCodeLocationInfo: true });
+      scanner.tokenizer.write(node.value, true);
+      if (scanner.tableLine !== undefined) {
+        throw rowError(
+          node.position.start.line + scanner.tableLine - 1,
+          'raw HTML table markup outside the Fields table',
+        );
+      }
+    }
     for (const child of node.children ?? []) collect(child);
   }
   collect(tree);
@@ -166,12 +209,12 @@ function referenceTargets(theme) {
   const targets = new Map();
   for (const [path, property] of TOKEN_MAP) {
     const value = path.split('.').reduce((node, key) => node?.[key], theme);
-    if (typeof value === 'string') targets.set(property, path);
+    if (typeof value === 'string') targets.set(property, { path, value });
   }
   if (Array.isArray(theme?.chart?.series)) {
     theme.chart.series.forEach((value, index) => {
       if (typeof value === 'string')
-        targets.set(chartSeriesProperty(index), `chart.series[${index}]`);
+        targets.set(chartSeriesProperty(index), { path: `chart.series[${index}]`, value });
     });
   }
   return targets;
@@ -198,13 +241,72 @@ const stringRules = new Map([
   ['experimental tier', [(value) => value === 'experimental', 'expected experimental']],
 ]);
 const forbiddenStringParts = ['\\', '/*', '*/'];
+const shadowFields = new Set([
+  'shadow.card',
+  'shadow.cardHover',
+  'shadow.rest',
+  'shadow.raised',
+  'shadow.overlay',
+  'shadow.popover',
+  'shadow.toast',
+  'shadow.focusRing',
+]);
+
+// CSS substitution inserts tokens, not text: a reference can stand for a
+// color, a stop length, RGB channels, or a whole shadow layer. Expand only in
+// the grammar check; the authored value is never rewritten.
+function matchesComposite(property, value, targets) {
+  const pending = new Set();
+  function expand(css) {
+    const ast = parse(css, { context: 'value' });
+    walk(ast, (node, item, list) => {
+      if (node.type !== 'Function' && node.type !== 'Identifier') return;
+      const name = ident.decode(node.name);
+      if (/^[a-z0-9_-]+$/i.test(name)) node.name = name;
+      if (node.type !== 'Function' || node.name.toLowerCase() !== 'var') return;
+      const arg = node.children.first;
+      const ref = arg?.type === 'Identifier' && ident.decode(arg.name);
+      const target = node.children.size === 1 && targets.get(ref);
+      if (!target || pending.has(ref)) throw new Error('Unresolved theme reference');
+      pending.add(ref);
+      const replacement = expand(target.value);
+      pending.delete(ref);
+      list.insertList(replacement.children, item);
+      list.remove(item);
+    });
+    return ast;
+  }
+  try {
+    return Boolean(lexer.matchProperty(property, expand(value)).matched);
+  } catch (error) {
+    // A failed parse is not a match; keep the caller's field-specific diagnostic.
+    if (error instanceof Error) return false;
+    throw error;
+  }
+}
 
 function validateString(type, value, path, context) {
   const { id, fail } = context;
-  if (typeof value !== 'string') return fail(path, 'expected string');
-  if (cssTypes.has(type)) return validateCss(type, value, path, context);
+  if (typeof value !== 'string') {
+    fail(path, 'expected string');
+    return;
+  }
+  if (cssTypes.has(type)) {
+    const property = shadowFields.has(path)
+      ? 'box-shadow'
+      : path === 'texture.image'
+        ? 'background-image'
+        : undefined;
+    const valid = validateCss(type, value, path, context, Boolean(property));
+    if (valid && property && !matchesComposite(property, value, context.targets))
+      fail(path, 'expected valid CSS color positions');
+    if (valid && path === 'shadow.color' && !isRgbTriplet(value))
+      fail(path, 'expected comma-separated RGB channels');
+    return;
+  }
   if (forbiddenStringParts.some((part) => value.includes(part))) {
-    return fail(path, 'backslashes and CSS comment delimiters (/* and */) are not allowed');
+    fail(path, 'backslashes and CSS comment delimiters (/* and */) are not allowed');
+    return;
   }
   const [accept, message] = stringRules.get(type) ?? [];
   if (accept && !accept(value, id)) fail(path, message);

@@ -17,7 +17,7 @@ Other strings are not CSS: the checker does not interpret CSS syntax in
 prose or metadata, but still rejects a backslash (`\`) or CSS comment
 markers (`/*` or `*/`) in them.
 
-Across 3,000 CSS strings in the 24 themes, the **nine allowed function names**
+Across 3,000 CSS strings in the 24 themes, the **nine observed function names**
 (occurrences) are `clamp` (96), `color-mix` (14), `cubic-bezier` (96),
 `linear-gradient` (10), `radial-gradient` (21), `repeating-linear-gradient`
 (9), `repeating-radial-gradient` (2), `rgba` (487), and `var` (298).
@@ -28,9 +28,10 @@ The **nine observed non-trivia token types** (occurrences) are:
   `ident-token`: 617; `number-token`: 3,407; `percentage-token`: 87;
   `string-token`: 236.
 
-Any other function or token type, unmatched function closer, non-function
-block, or CSS parse error fails. The allowlists constrain syntax and do not
-check the complete grammar of every CSS property.
+Other functions and token types fail unless explicitly allowed below. An
+unmatched function closer, non-function block, or CSS parse error also fails.
+Outside the shadow and image fields below, the allowlists do not check the
+complete grammar of every CSS property.
 
 A **color** is a JSON string containing only literal lowercase `#rrggbb`,
 with no surrounding trivia because emitters read the string directly. All
@@ -49,6 +50,16 @@ Composite values may still contain `rgba()`; it occurs in `shadow.card`,
 `shadow.rest` and `shadow.toast` (24/24 each) and `texture.image` (13/24).
 `oklch()` is not accepted today; whether to add it remains open for the J12
 theme workshop, not a decision made by this contract.
+
+Every shadow layer and `texture.image` gradient is checked in its CSS grammar,
+so directions, size/position keywords, lengths and gradient hints are not
+mistaken for colors. Color positions allow lowercase `#rrggbb`, CSS named
+colors (including `transparent` and `currentcolor`), `rgb()`/`rgba()` and
+`hsl()`/`hsla()` (including slash and percentage alpha), and `color-mix()`.
+Quoted color names and misspellings are not colors. Embedded references are
+checked in place against their same-theme values and are not rewritten. The
+`shadow.color` channel list takes three comma-separated numbers or three
+comma-separated percentages, not a standalone color.
 
 A **color or reference** also accepts a whole `var(--cy-*)` pointing at another
 CSS token emitted from a field in the same theme. The reference-capable color
@@ -70,8 +81,9 @@ A whole reference is a `var()` call with no other significant component.
 
 This single unindented GFM table is the machine-readable source for field
 paths, presence and types. `check:theme-tokens` parses it as a table and
-requires five well-formed cells per row. It rejects piped paragraphs and
-additional tables rather than silently dropping displaced rows. Dot notation
+requires five well-formed cells per row. It rejects piped paragraphs,
+additional GFM tables, and raw HTML table tags outside the selected table
+rather than silently dropping displaced rows. Dot notation
 names an object key; `[]` names an array element. A count for an array
 element or its properties counts elements, not files. All 24 themes use five
 chart series colors. Two themes have one web font and 22 have two. Of those
