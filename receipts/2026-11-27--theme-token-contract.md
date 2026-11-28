@@ -198,9 +198,13 @@ existing emitters can read the raw string.
   (+191,890 vs. main, +1,771 vs. round 2).
 - The visual classifier still selects a non-empty scope because the manifest,
   lockfile, and checker scripts are conservatively treated as render inputs.
-  No source theme or generated token changed. The round 3 browser run could
-  not start while a concurrent run owned the harness's fixed port 6106;
-  prior rounds' screenshots are not evidence for this head.
+  No source theme or generated token changed. Once port 6106 was free,
+  `pnpm run visual:check --base c1f1a8613a0a0af7188a8726ed905b9ccdcd9cc1`
+  at `cb1b6243c4fde591443645ad4abb2265554169de` selected 57 stories across
+  10 themes and exited 1 at the same Teaching Stay Card render failure.
+  All 64 new PNGs were byte-identical to the corresponding clean-base PNGs
+  kept from the initial implementation. The handoff bundle contains the new
+  screenshots and report; the complete visual comparison remains incomplete.
 
 ## Accepted risks
 
@@ -209,8 +213,8 @@ property or contrast validator. The Markdown contract intentionally consumes
 one Fields table. Earlier tests now expect syntax, slot, or target diagnostics
 where the CSS parser supersedes the raw marker ban; the fixtures still fail.
 `oklch()` remains outside this color contract.
-Earlier rounds could not compare every capture; round 3 does not claim any
-new visual comparison.
+The known render failure still prevents a full visual comparison. The
+completed captures matched the clean-base controls.
 
 ## Confidence
 
