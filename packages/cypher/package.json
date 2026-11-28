@@ -158,6 +158,8 @@
   },
   "devDependencies": {
     "@arethetypeswrong/cli": "0.18.5",
+    "@csstools/css-parser-algorithms": "4.0.0",
+    "@csstools/css-tokenizer": "4.0.0",
     "@size-limit/preset-small-lib": "^12.1.0",
     "@storybook/react": "11.0.0-rc.0",
     "@tailwindcss/vite": "^4.3.3",
@@ -172,10 +174,13 @@
     "jsdom": "^29.1.1",
     "oxlint": "1.82.0",
     "publint": "0.3.22",
+    "remark-gfm": "4.0.1",
+    "remark-parse": "11.0.0",
     "size-limit": "^13.0.3",
     "storybook": "11.0.0-rc.0",
     "tsdown": "0.22.14",
     "typescript": "7.0.2",
+    "unified": "11.0.5",
     "vitest": "^4.1.10",
     "vitest-axe": "^0.1.0"
   },

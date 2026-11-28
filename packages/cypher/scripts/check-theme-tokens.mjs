@@ -1,17 +1,14 @@
 import { readdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import remarkGfm from 'remark-gfm';
+import remarkParse from 'remark-parse';
+import { unified } from 'unified';
+import { cssTypes, validateCss } from './lib/theme-css-values.mjs';
 import { chartSeriesProperty, TOKEN_MAP } from './lib/theme-token-map.mjs';
 
 const defaultRoot = fileURLToPath(new URL('../themes', import.meta.url));
 const root = process.argv[2] ?? defaultRoot;
-const hex = /^#[\da-f]{6}$/i;
-const numeric = String.raw`[+-]?(?:\d+(?:\.\d+)?|\.\d+)`;
-const rgba = new RegExp(`^rgba\\(\\s*${Array(4).fill(numeric).join('\\s*,\\s*')}\\s*\\)$`, 'i');
-const referenceCall = String.raw`var\(\s*(--cy-[\w-]+)\s*\)`;
-const wholeReference = new RegExp(`^${referenceCall}$`, 'i');
-// A bare opening is a malformed call, not a string without references.
-const referenceCalls = new RegExp(`${referenceCall}|var\\(`, 'gi');
 const types = new Set([
   'object',
   'array',
@@ -20,63 +17,99 @@ const types = new Set([
   'schema link',
   'theme ID',
   'experimental tier',
-  'color',
-  'color or reference',
-  'CSS string with embedded references',
-  'font family or reference',
+  ...cssTypes,
 ]);
+const markdown = unified().use(remarkParse).use(remarkGfm);
+const header = ['Key path', 'Presence', 'Type', 'Observed', 'Meaning'];
 
-// One unindented five-column pipe table defines the contract. Detect candidate
-// rows broadly enough that malformed rows cannot disappear into the prose.
-const looksLikeRow = (line) => line.trimStart().startsWith('|') || /\|.*\|/.test(line);
-const tableHeader = '| Key path | Presence | Type | Observed | Meaning |';
-const tableDivider = '| --- | --- | --- | --- | --- |';
+function cellValue(cell, kind) {
+  const [node] = cell.children;
+  return cell.children.length === 1 && node.type === kind ? node.value : undefined;
+}
 
-function contractRows(file, text) {
-  const lines = text.split(/\r?\n/);
-  const section = lines.indexOf('## Fields');
-  if (section === -1) throw new Error(`${file}: missing Fields section`);
-  const start = lines.findIndex(
-    (line, i) => i > section && (looksLikeRow(line) || /^#/.test(line)),
+function hasMeaning(node) {
+  return (
+    ((node.type === 'text' || node.type === 'inlineCode') && node.value.trim() !== '') ||
+    node.children?.some(hasMeaning)
   );
-  if (start === -1 || !looksLikeRow(lines[start])) {
-    throw new Error(`${file}: missing Fields table`);
+}
+
+function fieldsSection(file, children) {
+  const headings = children.filter(
+    (node) => node.type === 'heading' && node.depth === 2 && cellValue(node, 'text') === 'Fields',
+  );
+  if (headings.length !== 1) throw new Error(`${file}: expected exactly one Fields section`);
+  const start = children.indexOf(headings[0]) + 1;
+  const end = children.findIndex(
+    (node, i) => i >= start && node.type === 'heading' && node.depth <= 2,
+  );
+  return children.slice(start, end === -1 ? undefined : end);
+}
+
+function checkOutsideTable(node, table, text, rowError, inFields) {
+  if (node === table) return;
+  const { start, end } = node.position;
+  const hasPipe = text.slice(start.offset, end.offset).includes('|');
+  if (node.type === 'table' || (node.type === 'paragraph' && hasPipe)) {
+    throw rowError(node, 'table row outside the Fields table');
   }
-  const rowError = (i, rule) => new Error(`${file}:${i + 1}: ${rule}: ${lines[i] ?? ''}`);
-  if (lines[start].trimEnd() !== tableHeader) throw rowError(start, 'invalid Fields table header');
-  if (lines[start + 1]?.trimEnd() !== tableDivider) {
-    throw rowError(start + 1, 'invalid Fields table divider');
+  // A row indented past GFM's allowance can become an indented code block.
+  if (inFields && node.type === 'code' && hasPipe) {
+    throw rowError(node, 'invalid or repeated contract row');
   }
-  const firstBodyRow = start + 2;
-  let end = firstBodyRow;
-  while (end < lines.length && looksLikeRow(lines[end])) end += 1;
-  const outside = lines.findIndex((line, i) => (i < start || i >= end) && looksLikeRow(line));
-  if (outside !== -1) throw rowError(outside, 'table row outside the Fields table');
-  return lines.slice(firstBodyRow, end).map((row, i) => [row, firstBodyRow + i + 1]);
+  if (inFields && node.type === 'html' && hasPipe) {
+    throw rowError(node, 'table row outside the Fields table');
+  }
+  if (['list', 'listItem', 'blockquote'].includes(node.type)) {
+    for (const child of node.children) checkOutsideTable(child, table, text, rowError, inFields);
+  }
+}
+
+function contractRows(file, text, rowError) {
+  const { children } = markdown.parse(text);
+  const section = fieldsSection(file, children);
+  const tables = section.filter((node) => node.type === 'table');
+  if (tables.length !== 1) throw new Error(`${file}: expected exactly one Fields table`);
+  const [table] = tables;
+  for (const node of children)
+    checkOutsideTable(node, table, text, rowError, section.includes(node));
+  const [heading, ...rows] = table.children;
+  if (
+    heading.position.start.column !== 1 ||
+    heading.children.length !== header.length ||
+    !heading.children.every((cell, i) => cellValue(cell, 'text') === header[i])
+  ) {
+    throw rowError(heading, 'invalid Fields table header');
+  }
+  return rows;
 }
 
 function readRows(file, text) {
   const fields = new Map([['', { type: 'object', children: new Map() }]]);
-  for (const [row, line] of contractRows(file, text)) {
-    const cells = row
-      .trimEnd()
-      .split('|')
-      .map((part) => part.trim());
-    const [open, key, presence, type, observed, meaning, close] = cells;
-    const path = key?.slice(1, -1);
+  const lines = text.split(/\r\n|\n|\r/);
+  const rowError = (node, rule) => {
+    const { line } = node.position.start;
+    return new Error(`${file}:${line}: ${rule}: ${lines[line - 1]}`);
+  };
+  for (const row of contractRows(file, text, rowError)) {
+    const [keyCell, presenceCell, typeCell, observedCell, meaning] = row.children;
+    const path = keyCell && cellValue(keyCell, 'inlineCode');
+    const presence = presenceCell && cellValue(presenceCell, 'text');
+    const type = typeCell && cellValue(typeCell, 'text');
+    const observed = observedCell && cellValue(observedCell, 'text');
     if (
-      !row.startsWith('|') ||
-      cells.length !== 7 ||
-      open !== '' ||
-      close !== '' ||
-      !/^`(?:\$?\w+(?:\[\])?\.)*\$?\w+(?:\[\])?`$/.test(key) ||
+      row.position.start.column !== 1 ||
+      row.children.length !== header.length ||
+      !path ||
+      !/^(?:\$?\w+(?:\[\])?\.)*\$?\w+(?:\[\])?$/.test(path) ||
       !['Required', 'Optional'].includes(presence) ||
       !types.has(type) ||
+      !observed ||
       !/^\d+$/.test(observed) ||
-      !meaning ||
+      !hasMeaning(meaning) ||
       fields.has(path)
     ) {
-      throw new Error(`${file}:${line}: invalid or repeated contract row: ${row}`);
+      throw rowError(row, 'invalid or repeated contract row');
     }
     fields.set(path, { type, required: presence === 'Required', children: new Map() });
   }
@@ -140,46 +173,20 @@ function validateObject(rule, value, path, context) {
   }
 }
 
-function validateReferences(type, value, path, { targets, fail }) {
-  const refs = [...value.matchAll(referenceCalls)];
-  if (!refs.length) return true;
-  if (refs.some(([, ref]) => ref === undefined)) {
-    fail(path, 'expected var(--cy-*) without a fallback');
-    return false;
-  }
-  const allowed = wholeReference.test(value.trim())
-    ? type === 'color or reference' || type === 'font family or reference'
-    : type === 'CSS string with embedded references';
-  if (!allowed) {
-    fail(path, 'var(--cy-*) is not allowed here');
-    return false;
-  }
-  for (const [, ref] of refs) {
-    if (!targets.has(ref)) fail(path, `unknown token reference ${ref}`);
-    else if (targets.get(ref) === path) fail(path, `reference ${ref} must name another token`);
-  }
-  return true;
-}
-
-const isColor = (value) => hex.test(value) || rgba.test(value);
 const stringRules = new Map([
   ['schema link', [(value) => value === '../schema.md', 'expected ../schema.md']],
   ['theme ID', [(value, id) => value === id, 'expected ID to match its directory']],
   ['experimental tier', [(value) => value === 'experimental', 'expected experimental']],
-  ['color', [isColor, 'expected hex or rgba()']],
-  [
-    'color or reference',
-    [
-      (value) => isColor(value) || wholeReference.test(value),
-      'expected hex, rgba() or var(--cy-*)',
-    ],
-  ],
 ]);
+const forbiddenStringParts = ['\\', '/*', '*/'];
 
 function validateString(type, value, path, context) {
   const { id, fail } = context;
   if (typeof value !== 'string') return fail(path, 'expected string');
-  if (!validateReferences(type, value, path, context)) return;
+  if (cssTypes.has(type)) return validateCss(type, value, path, context);
+  if (forbiddenStringParts.some((part) => value.includes(part))) {
+    return fail(path, 'backslashes and CSS comment delimiters (/* and */) are not allowed');
+  }
   const [accept, message] = stringRules.get(type) ?? [];
   if (accept && !accept(value, id)) fail(path, message);
 }
@@ -198,23 +205,6 @@ function validate(rule, value, path, context) {
       return;
     default:
       return validateString(rule.type, value, path, context);
-  }
-}
-
-// Reject these sequences in decoded JSON strings before interpreting references.
-const forbiddenStringParts = ['\\', '/*', '*/'];
-
-function checkStringSyntax(value, path, fail) {
-  if (typeof value === 'string') {
-    if (forbiddenStringParts.some((part) => value.includes(part))) {
-      fail(path, 'backslashes and CSS comment delimiters (/* and */) are not allowed');
-    }
-  } else if (Array.isArray(value)) {
-    value.forEach((item, index) => checkStringSyntax(item, `${path}[${index}]`, fail));
-  } else if (value && typeof value === 'object') {
-    for (const [key, child] of Object.entries(value)) {
-      checkStringSyntax(child, path ? `${path}.${key}` : key, fail);
-    }
   }
 }
 
@@ -243,12 +233,6 @@ async function main() {
       fail('$', `expected valid JSON (${error.message})`);
       continue;
     }
-    let invalidString = false;
-    checkStringSyntax(theme, '', (path, message) => {
-      invalidString = true;
-      fail(path, message);
-    });
-    if (invalidString) continue;
     validate(contract, theme, '', { id: dir.name, targets: referenceTargets(theme), fail });
   }
   if (!count) throw new Error(`${root}: no */tokens.json files found`);

@@ -32,6 +32,14 @@ const requiredRow = '| mandatory | Required | string | 24 | Required field. |';
 const optionalRow = '| `extra` | Optional | string | 0 | Optional field. |';
 
 const schemaControls = [
+  ['one-pipe final row', '`mandatory` | Required', 'invalid or repeated contract row', 'end'],
+  ['surplus Fields table cell', `${optionalRow} Surplus |`, 'invalid or repeated contract row'],
+  [
+    'piped paragraph in Fields',
+    '`mandatory` | Required',
+    'table row outside the Fields table',
+    'paragraph',
+  ],
   ['unquoted key in the Fields table', requiredRow, 'invalid or repeated contract row'],
   ...[' ', '   ', '    ', '\t'].map((indent) => [
     `indented row (${JSON.stringify(indent)}) in the Fields table`,
@@ -42,7 +50,7 @@ const schemaControls = [
     'optional row outside the Fields table',
     optionalRow,
     'table row outside the Fields table',
-    true,
+    'outside',
   ],
 ];
 
@@ -54,7 +62,7 @@ for (const [label, row, rule, outside] of schemaControls) {
       const file = join(root, 'schema.md');
       assert.ok(schema.includes(firstField));
       const mutant = outside
-        ? `${schema.trimEnd()}\n\n${row}\n`
+        ? `${schema.trimEnd()}${outside === 'end' ? '\n' : outside === 'outside' ? '\n\n## After Fields\n\n' : '\n\n'}${row}\n`
         : schema.replace(firstField, `${row}\n${firstField}`);
       const rowLine = mutant.split('\n').indexOf(row) + 1;
       assert.ok(rowLine > 0);
@@ -90,8 +98,78 @@ function green(root) {
 
 const stringSyntaxRule = 'backslashes and CSS comment delimiters (/* and */) are not allowed';
 
+test('accepts escaped function names, CSS trivia, and case folding in a whole color alias', () => {
+  const root = mkdtempSync(join(tmpdir(), 'cypher-theme-check-'));
+  try {
+    cpSync(themes, root, { recursive: true });
+    const fixture = JSON.parse(original);
+    fixture.chart.track = String.raw`/* track */ V\41 R( /* ink */ --cy-ink )`;
+    fixture.note = 'Use var() here as prose.';
+    writeFileSync(join(root, relative), JSON.stringify(fixture));
+    console.log(green(root));
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
 const controls = [
-  ['OKLCH color', 'color.surface.canvas', 'expected hex or rgba()', 'oklch(0.5 0.1 125)'],
+  [
+    'important declaration suffix',
+    'shadow.focusRing',
+    'CSS token delim-token is not allowed',
+    'var(--cy-shadow-card) !important',
+  ],
+  [
+    'semicolon declaration suffix',
+    'shadow.focusRing',
+    'CSS token semicolon-token is not allowed',
+    'var(--cy-shadow-card);',
+  ],
+  [
+    'NBSP inside a color reference',
+    'chart.track',
+    'expected var(--cy-*) without a fallback',
+    'var(--cy-ink\u00a0)',
+  ],
+  [
+    'color reference with a fallback',
+    'chart.track',
+    'expected var(--cy-*) without a fallback',
+    'var(--cy-ink, none)',
+  ],
+  [
+    'uppercase non-Cypher reference in a composite',
+    'shadow.focusRing',
+    'expected var(--cy-*) without a fallback',
+    '0 0 0 1px VAR(--x)',
+  ],
+  [
+    'empty var in a CSS string slot',
+    'motion.ease',
+    'expected var(--cy-*) without a fallback',
+    'var()',
+  ],
+  ['env in a color slot', 'color.surface.canvas', 'CSS function env() is not allowed', 'env(x)'],
+  ['attr in a color slot', 'color.surface.canvas', 'CSS function attr() is not allowed', 'attr(x)'],
+  [
+    'unquoted URL token in a composite slot',
+    'texture.image',
+    'CSS token url-token is not allowed',
+    'url(example)',
+  ],
+  [
+    'non-Cypher reference nested in an allowed function',
+    'texture.image',
+    'expected var(--cy-*) without a fallback',
+    'linear-gradient(red, var(--outside))',
+  ],
+  ['simple block in a CSS string slot', 'shadow.card', 'CSS blocks are not allowed', '(none)'],
+  [
+    'OKLCH color',
+    'color.surface.canvas',
+    'CSS function oklch() is not allowed',
+    'oklch(0.5 0.1 125)',
+  ],
   ['missing required key', 'physics', 'required key is missing', undefined],
   ['unknown top-level key', 'unexpected', 'unknown key', true],
   [
@@ -141,7 +219,7 @@ const controls = [
   [
     'unterminated reference',
     'shadow.focusRing',
-    'expected var(--cy-*) without a fallback',
+    'expected a non-empty CSS value without parse errors',
     '0 0 0 1px var(--cy-ink',
   ],
   [
@@ -153,31 +231,31 @@ const controls = [
   [
     'comment after a whole reference',
     'shadow.focusRing',
-    stringSyntaxRule,
+    'var(--cy-*) is not allowed here',
     'var(--cy-shadow-card) /* reuse */',
   ],
   [
     'comment before a whole reference',
     'shadow.focusRing',
-    stringSyntaxRule,
+    'var(--cy-*) is not allowed here',
     '/* reuse */ var(--cy-shadow-card)',
   ],
   [
     'escaped function name in a font slot',
     'diagram.node.fontFamily',
-    stringSyntaxRule,
+    'expected var(--cy-*) without a fallback',
     String.raw`v\61r(--no-such-font)`,
   ],
   [
     'escaped reference with a fallback',
     'shadow.focusRing',
-    stringSyntaxRule,
+    'expected var(--cy-*) without a fallback',
     String.raw`v\61r(--cy-shadow-card, none)`,
   ],
   [
     'escaped self-reference',
     'diagram.node.fontFamily',
-    stringSyntaxRule,
+    'reference --cy-diagram-node-font must name another token',
     String.raw`v\61r(--cy-diagram-node-font)`,
   ],
   ['backslash in prose', 'note', stringSyntaxRule, String.raw`one\two`],
