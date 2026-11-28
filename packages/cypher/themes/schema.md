@@ -61,8 +61,8 @@ This single unindented GFM table is the machine-readable source for field
 paths, presence and types. `check:theme-tokens` parses it as a table and
 requires five well-formed cells per row. It rejects piped paragraphs and
 additional tables rather than silently dropping displaced rows. Dot notation
-names an object key; `[]` names an array element. A count for an array element or its properties
-counts elements, not files. For example, 22 themes have two web fonts and two
+names an object key; `[]` names an array element. A count for an array
+element or its properties counts elements, not files. For example, 22 themes have two web fonts and two
 have one, for 46 font entries total.
 
 | Key path | Presence | Type | Observed | Meaning |
