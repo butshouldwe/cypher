@@ -1,0 +1,7 @@
+$ set -eu; temp=$(mktemp -d); trap 'rm -rf "$temp"' EXIT; git clone --quiet --shared --no-tags . "$temp/clone"; cd "$temp/clone"; export TERM=dumb NO_COLOR=1 CI=true TURBO_TELEMETRY_DISABLED=1 npm_config_userconfig=/dev/null npm_config_globalconfig=/dev/null npm_config_registry=https://registry.npmjs.org/; pnpm install --frozen-lockfile >"$temp/install.log" 2>&1 || { cat "$temp/install.log"; exit 2; }; rc=0; pnpm lint:all >"$temp/lint.log" 2>&1 || rc=$?; awk '/^packages\/(cypher|argus-base) lint:all:.*:[0-9]+:[0-9]+: (warning|error) / { count[$1, ($0 ~ /: error / ? "error" : "warning")]++ } /lint:all: Failed|recursive run.*failed in/ { print } END { for (i = 1; i <= 2; i++) { pkg = i == 1 ? "packages/cypher" : "packages/argus-base"; if (!count[pkg, "error"]) exit 2; printf "%s: %d errors, %d warnings\n", pkg, count[pkg, "error"], count[pkg, "warning"] } }' "$temp/lint.log" || { cat "$temp/lint.log"; exit 2; }; exit "$rc"
+packages/argus-base lint:all: Failed
+packages/cypher lint:all: Failed
+  × "pnpm recursive run" failed in 2 packages
+packages/cypher: 1156 errors, 1752 warnings
+packages/argus-base: 196 errors, 29 warnings
+# exit: 1

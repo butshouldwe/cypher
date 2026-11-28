@@ -35,6 +35,26 @@ Commit messages: conventional prefixes (`feat:`, `fix:`, `docs:`, `ci:`,
 - `apps/*` — demos and Storybook docs. Not published; they prove the library
   in real surfaces.
 
+## Linting changed files
+
+`pnpm lint` uses `LINT_BASE` when set (CI supplies the PR base SHA).
+Otherwise it considers the tracked `main` branch of every configured remote.
+It ignores missing and unrelated refs and chooses the merge base that descends
+from all other candidates. For a fork, fetch the canonical repository's
+`main` under any remote name. If there is no single newest base, specify one,
+for example `LINT_BASE=upstream/main pnpm lint`. An unusable explicit base
+never falls back silently.
+
+A package source edit (including an untracked file), lint or project config
+edit, or deletion triggers a comparison of the full Cypher and Argus Base
+lint reports at the merge base and in the working tree. The command reports
+new errors and warnings even in files that did not change. Existing findings
+do not block; new errors do. Other workspaces keep their existing lint checks.
+
+`pnpm lint:all` runs the full checks, including existing debt. The comparison
+uses one installed toolchain and each tree's strict lint config. When the base
+predates adoption, it uses the current strict config for both trees.
+
 ## Adding a component
 
 - Add `name.tsx` with a colocated `name.test.tsx` and `name.stories.tsx`
