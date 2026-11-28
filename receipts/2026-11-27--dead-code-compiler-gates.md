@@ -54,6 +54,15 @@ files:
   - receipts/evidence/dead-code-compiler-gates/deadcode-planted-visual.txt
   - receipts/evidence/dead-code-compiler-gates/deadcode-restored.txt
   - receipts/evidence/dead-code-compiler-gates/deadcode-visual-clean.txt
+  - receipts/evidence/dead-code-compiler-gates/entry-roots-red-tsdown-only.txt
+  - receipts/evidence/dead-code-compiler-gates/entry-roots-red-fallow-only.txt
+  - receipts/evidence/dead-code-compiler-gates/entry-roots-final-tsdown-only.txt
+  - receipts/evidence/dead-code-compiler-gates/entry-roots-final-fallow-only.txt
+  - receipts/evidence/dead-code-compiler-gates/entry-roots-final-missing-fallow-config.txt
+  - receipts/evidence/dead-code-compiler-gates/entry-roots-final-missing-tsdown-config.txt
+  - receipts/evidence/dead-code-compiler-gates/entry-roots-final-clean.txt
+  - receipts/evidence/dead-code-compiler-gates/entry-roots-deadcode.txt
+  - receipts/evidence/dead-code-compiler-gates/entry-roots-quality-wiring.txt
   - receipts/evidence/dead-code-compiler-gates/frozen-install.txt
   - receipts/evidence/dead-code-compiler-gates/health-thresholds.txt
   - receipts/evidence/dead-code-compiler-gates/keyboard-base.txt
@@ -68,6 +77,7 @@ files:
   - receipts/evidence/dead-code-compiler-gates/unpublished-export-restored.txt
   - receipts/evidence/dead-code-compiler-gates/version.txt
   - receipts/evidence/dead-code-compiler-gates/visual.txt
+  - scripts/check-cypher-entry-roots.mjs
 depends_on: []
 supersedes: []
 gate_config: []
@@ -150,6 +160,33 @@ probes:
   - name: unpublished-export-restored
     run: "set -o pipefail; pnpm deadcode 2>&1 | python3 -c 'import os,sys; print(sys.stdin.read().replace(os.getcwd()+\"/\", \"\"), end=\"\")'"
     transcript: receipts/evidence/dead-code-compiler-gates/unpublished-export-restored.txt
+  - name: entry-roots-red-tsdown-only
+    run: "set -o pipefail; PATH=\"$PWD/node_modules/.bin:$PATH\" bash -c \"$(node -p 'require(\"./package.json\").scripts.deadcode')\" 2>&1 | python3 -c 'import os,sys; print(sys.stdin.read().replace(os.getcwd()+\"/\", \"\"), end=\"\")'"
+    transcript: receipts/evidence/dead-code-compiler-gates/entry-roots-red-tsdown-only.txt
+  - name: entry-roots-red-fallow-only
+    run: "set -o pipefail; PATH=\"$PWD/node_modules/.bin:$PATH\" bash -c \"$(node -p 'require(\"./package.json\").scripts.deadcode')\" 2>&1 | python3 -c 'import os,sys; print(sys.stdin.read().replace(os.getcwd()+\"/\", \"\"), end=\"\")'"
+    transcript: receipts/evidence/dead-code-compiler-gates/entry-roots-red-fallow-only.txt
+  - name: entry-roots-final-tsdown-only
+    run: "set -o pipefail; PATH=\"$PWD/node_modules/.bin:$PATH\" bash -c \"$(node -p 'require(\"./package.json\").scripts.deadcode')\" 2>&1 | python3 -c 'import os,sys; print(sys.stdin.read().replace(os.getcwd()+\"/\", \"\"), end=\"\")'"
+    transcript: receipts/evidence/dead-code-compiler-gates/entry-roots-final-tsdown-only.txt
+  - name: entry-roots-final-fallow-only
+    run: "set -o pipefail; PATH=\"$PWD/node_modules/.bin:$PATH\" bash -c \"$(node -p 'require(\"./package.json\").scripts.deadcode')\" 2>&1 | python3 -c 'import os,sys; print(sys.stdin.read().replace(os.getcwd()+\"/\", \"\"), end=\"\")'"
+    transcript: receipts/evidence/dead-code-compiler-gates/entry-roots-final-fallow-only.txt
+  - name: entry-roots-final-missing-fallow-config
+    run: "set -o pipefail; PATH=\"$PWD/node_modules/.bin:$PATH\" bash -c \"$(node -p 'require(\"./package.json\").scripts.deadcode')\" 2>&1 | python3 -c 'import os,sys; print(sys.stdin.read().replace(os.getcwd()+\"/\", \"\"), end=\"\")'"
+    transcript: receipts/evidence/dead-code-compiler-gates/entry-roots-final-missing-fallow-config.txt
+  - name: entry-roots-final-missing-tsdown-config
+    run: "set -o pipefail; PATH=\"$PWD/node_modules/.bin:$PATH\" bash -c \"$(node -p 'require(\"./package.json\").scripts.deadcode')\" 2>&1 | python3 -c 'import os,sys; print(sys.stdin.read().replace(os.getcwd()+\"/\", \"\"), end=\"\")'"
+    transcript: receipts/evidence/dead-code-compiler-gates/entry-roots-final-missing-tsdown-config.txt
+  - name: entry-roots-final-clean
+    run: "set -o pipefail; PATH=\"$PWD/node_modules/.bin:$PATH\" bash -c \"$(node -p 'require(\"./package.json\").scripts.deadcode')\" 2>&1 | python3 -c 'import os,sys; print(sys.stdin.read().replace(os.getcwd()+\"/\", \"\"), end=\"\")'"
+    transcript: receipts/evidence/dead-code-compiler-gates/entry-roots-final-clean.txt
+  - name: entry-roots-deadcode
+    run: "set -o pipefail; pnpm deadcode 2>&1 | python3 -c 'import os,sys; print(sys.stdin.read().replace(os.getcwd()+\"/\", \"\"), end=\"\")'"
+    transcript: receipts/evidence/dead-code-compiler-gates/entry-roots-deadcode.txt
+  - name: entry-roots-quality-wiring
+    run: "set -e; git grep -A2 -n -F 'run: pnpm lint' -- .github/workflows/quality.yml; node -e 'const {scripts}=require(\"./package.json\"); for(const k of [\"lint\",\"deadcode\"]) console.log(`${k}: ${scripts[k]}`)'"
+    transcript: receipts/evidence/dead-code-compiler-gates/entry-roots-quality-wiring.txt
 ---
 
 ## Interpretation
@@ -172,6 +209,11 @@ not enabling React Compiler transforms or changing any published API.
   roots come from tsdown's package entry list; Fallow's `publicPackages` keeps
   the external re-exports reachable from the package surface. The npm exports
   map is unchanged. No file-wide or symbol-specific export ignore was added.
+- `pnpm deadcode` checks root parity before scanning. The checker imports
+  the actual tsdown config and reads Fallow’s resolved JSONC, then reports
+  entries missing on either side. Only the separately published editor CSS
+  glob is excluded from the Cypher root comparison. An unreadable config
+  stops the gate rather than allowing the scan to proceed.
 - Removes the unpublished Stretch Carousel variants shim and unused type
   re-exports from the Stretch Carousel, Stretch Masonry and diagrams shims.
   The canonical media and Stretch entry points keep the same symbols; the
@@ -204,6 +246,8 @@ not enabling React Compiler transforms or changing any published API.
 
 - Clean checkout lint exits zero; an unused export blocks Fallow even in a
   source-only Cypher module that the manifest wildcard makes it infer as an entry.
+  The gate also rejects drift in either direction between the explicit
+  Cypher code roots and the actual tsdown inputs.
   probe: `pnpm deadcode`
 - Compiler checks start from the package source root; no other workspace moves
   to ESLint and a new Compiler diagnostic blocks the root lint command.
@@ -214,7 +258,8 @@ not enabling React Compiler transforms or changing any published API.
 The unchanged Quality job runs `pnpm lint`, with `LINT_BASE` set to the pull
 request base or prior push SHA. Root lint invokes the changed-file Oxlint
 check, workspace lint tasks, `pnpm lint:compiler`, and `pnpm deadcode`, in that
-order. `quality-wiring.txt` shows the job and actual script definitions.
+order. `entry-roots-quality-wiring.txt` shows the unchanged job and revised
+command chain; `quality-wiring.txt` records the original wiring proof.
 
 The planted controls use isolated copies. The unused export
 `unusedGateSentinel` was appended to `apps/docs/visual/core.mjs`, a reached
@@ -233,7 +278,21 @@ the source-only `packages/cypher/src/components/stretch/carousel.tsx`. The
 reviewed configuration exits zero; the new configuration exits one and names
 the export; restoring the file exits zero. Both arms run the same 3.49.0 pin.
 `published-entries.txt` checks that the 18 explicit code roots equal the
-actual tsdown inputs, not the wildcard's inferred source entries.
+actual tsdown inputs, not the wildcard's inferred source entries. The
+round-three controls turn that snapshot assertion into an enforced gate:
+
+| Isolated change | Prior gate | Revised gate |
+| --- | --- | --- |
+| Add `./src/components/stretch/carousel.tsx` to tsdown `entry` | Exit 0 | Exit 1, `Missing from Fallow` |
+| Add `packages/cypher/src/components/stretch/carousel.tsx` to Fallow `entry` | Exit 0 | Exit 1, `Missing from tsdown` |
+| Remove either configuration file | Not run | Exit 1, names the missing input |
+| No change | See earlier clean scan | Exit 0, `18 exact Fallow roots match tsdown inputs.` |
+
+Each plant ran the manifest’s dead-code script in a separate copy of
+`0d7df52d0e2a74c9e5c8f4c2d04ddd507f39b740`, with the revised script and
+checker overlaid for the revised gate. The untouched worktree
+also ran `pnpm deadcode` directly: `18 exact Fallow roots match tsdown inputs.`
+and `No issues found` (`entry-roots-deadcode.txt`).
 `published-dist.txt` compares fresh builds before and after the review fix.
 No emitted path or package export changed. The only non-source-map byte
 change is four import clauses in `diagrams/index.d.ts`; its export clause
@@ -254,7 +313,9 @@ is unchanged. The Stretch shims have no emitted artifacts.
   compared 57 stories in 10 themes from implementation commit
   `487b2e117640601aa46b97331be08d42d9eec925`: 570 comparisons, zero changed
   pixels. No visual changes to review. The install and build used the
-  revision-specific lockfiles in disposable checkouts.
+  revision-specific lockfiles in disposable checkouts. The entry-parity
+  revision changes only repository tooling and evidence, not any renderer,
+  Storybook input or library source; it does not repeat the visual run.
 - The initial keyboard comparison used `7f1ae94a879523ecd8d16c4e8ddec74b3c18b99f`.
   At 390 and 1200 CSS px, Chromium Tab reaches the compact Theme Switcher,
   the focus ring is visible, and Enter selects Daydream. Head and base
@@ -288,11 +349,14 @@ is unchanged. The Stretch shims have no emitted artifacts.
 ## Confidence
 
 The local real-tool controls show both gates are blocking and name their
-findings. The committed Quality wiring executes the same lint command. Hosted
+findings. The parity controls reject drift on both sides and fail closed
+when either configuration is missing. The committed Quality wiring executes the same lint command. Hosted
 CI and visual publication were not run as part of this local verification.
 
 ## Reviewer Guidance
 
+For parity, plant the two entry edits above one at a time in isolated
+copies. Both must fail before the Fallow scan, and the clean tree must pass.
 Review the support entries and exact tool dependencies for reachability, and
 check that layout-effect updates preserve committed callbacks and diagram
 bounds without exposing writes from renders that React discards. Compiler

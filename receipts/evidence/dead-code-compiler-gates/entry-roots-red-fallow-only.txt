@@ -1,0 +1,8 @@
+$ set -o pipefail; PATH="$PWD/node_modules/.bin:$PATH" bash -c "$(node -p 'require("./package.json").scripts.deadcode')" 2>&1 | python3 -c 'import os,sys; print(sys.stdin.read().replace(os.getcwd()+"/", ""), end="")'
+loaded config: .fallowrc.jsonc
+   0.176191325s  WARN invalid entry pattern 'application/json}': error parsing glob 'application/json}': unopened alternate group; missing '{' (maybe escape '}' with '[}]'?)
+  812 entry points detected (744 package.json, 36 plugin, 31 manual entry, 1 default index)
+
+✓ No issues found (0.25s)
+Note: entry patterns matched only files that are entry points anyway: packages/cypher/src/components/stretch/carousel.tsx, packages/cypher/src/index.ts, packages/cypher/src/entries/ai.ts, packages/cypher/src/entries/brand.ts, packages/cypher/src/entries/charts.ts, packages/cypher/src/entries/diagrams.ts, packages/cypher/src/entries/experimental.ts, packages/cypher/src/entries/expressive.ts, packages/cypher/src/entries/idle.ts, packages/cypher/src/entries/layout.ts, packages/cypher/src/entries/media.ts, packages/cypher/src/entries/providers.ts, packages/cypher/src/entries/reading.ts, packages/cypher/src/entries/stretch.ts, packages/cypher/src/entries/teaching.ts, packages/cypher/src/entries/text.ts, packages/cypher/src/entries/theme.ts, packages/cypher/src/entries/tokens.ts, packages/cypher/src/entries/ui.ts (remove from the config).
+# exit: 0

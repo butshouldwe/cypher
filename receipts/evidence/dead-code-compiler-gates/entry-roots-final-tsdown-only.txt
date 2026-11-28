@@ -1,0 +1,4 @@
+$ set -o pipefail; PATH="$PWD/node_modules/.bin:$PATH" bash -c "$(node -p 'require("./package.json").scripts.deadcode')" 2>&1 | python3 -c 'import os,sys; print(sys.stdin.read().replace(os.getcwd()+"/", ""), end="")'
+loaded config: .fallowrc.jsonc
+Missing from Fallow: packages/cypher/src/components/stretch/carousel.tsx
+# exit: 1
