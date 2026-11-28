@@ -50,7 +50,7 @@ CSS names: `src/tokens/themes.gen.css` (one `[data-theme]` block per
 theme). TS registry: `src/tokens/tokens.gen.ts` (`themes`, `themeIds`,
 `themeFonts`).
 
-## Component surface (21 themes × 140 components)
+## Component surface (5 themes × 140 components)
 
 Layout (Batch L): Box Flex Stack Inline Grid Container Section Center
 Spacer Bleed Frame Rail Divided Cluster ·
