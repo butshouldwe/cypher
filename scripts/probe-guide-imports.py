@@ -14,6 +14,7 @@ HEAD = Path.cwd()
 GUIDES = Path('apps/docs/src')
 DOC = GUIDES / 'GettingStarted.mdx'
 THEMES = GUIDES / 'Themes.mdx'
+AI_WORKFLOW = GUIDES / 'AIWorkflow.mdx'
 MANIFEST = Path('packages/cypher/package.json')
 CHECKER = GUIDES / 'check-guide-imports.mjs'
 COMMAND = ['node', str(CHECKER)]
@@ -37,6 +38,27 @@ REVIEW_CONTROLS = {
 }
 
 
+CLEAN = ('0 findings.',)
+BAD_SCOPE_LINE_1 = ('GuideImportControl.mdx:1: "@cypher/react" is not an allowed scoped package',)
+BAD_SCOPE_LINE_2 = ('GuideImportControl.mdx:2: "@cypher/react" is not an allowed scoped package',)
+SHELL_REFUSED = ('GuideImportControl.mdx:1: Unsupported code block language: sh',)
+PYTHON_REFUSED = ('GuideImportControl.mdx:1: Unsupported code block language: python',)
+SCOPED_CONTROLS = (
+    ('`npm install` `@cypher/react`.\n', (0, CLEAN), (1, BAD_SCOPE_LINE_1)),
+    ('Run npm install\n@cypher/react.\n', (0, CLEAN), (1, BAD_SCOPE_LINE_2)),
+    ('Run pnpm --dir "./my app" add @cypher/react.\n', (0, CLEAN), (1, BAD_SCOPE_LINE_1)),
+    ('The package is @cypher/react.\n', (0, CLEAN), (1, BAD_SCOPE_LINE_1)),
+    ('```sh\npnpm add @cypher/react\n```\n', (1, SHELL_REFUSED), (1, BAD_SCOPE_LINE_2)),
+    ('```python\n# @cypher/react\n```\n', (1, PYTHON_REFUSED), (1, PYTHON_REFUSED + BAD_SCOPE_LINE_2)),
+    ('Run pnpm add @butshouldwe/cypher. Install a theme next.\n',
+     (1, ('"Install" is not an allowed package',)), (0, CLEAN)),
+    ('Some teams add a theme, others install fonts.\n', (0, CLEAN), (0, CLEAN)),
+    ('```sh\npnpm add @butshouldwe/cypher\n```\n', (1, SHELL_REFUSED), (0, CLEAN)),
+    ('See `@storybook/addon-docs/blocks`.\n', (0, CLEAN), (0, CLEAN)),
+    ('Use `@media`, or email docs@example.com.\n', (0, CLEAN), (0, CLEAN)),
+)
+
+
 def git(*args):
     return subprocess.check_output(['git', *args], cwd=HEAD)
 
@@ -58,26 +80,35 @@ def paired_review(case, root, before_ref):
     if previous == current:
         raise SystemExit('Before and current checker bytes must differ')
     fixture = root / GUIDES / 'GuideImportControl.mdx'
-    positive = case == 'type-only'
-    for source, witness in REVIEW_CONTROLS[case]:
+    if case == 'scoped':
+        controls = SCOPED_CONTROLS
+    else:
+        positive = case == 'type-only'
+        controls = [
+            (source, (int(positive), (witness,) if positive else CLEAN),
+             (int(not positive), CLEAN if positive else (witness,)))
+            for source, witness in REVIEW_CONTROLS[case]
+        ]
+    for source, before, after in controls:
         fixture.write_text(source)
         print(f'Planted in {fixture.name}:\n{source}', flush=True)
         checker.write_bytes(previous)
         print('Before: reviewed checker', flush=True)
-        run(COMMAND, root, int(positive), [witness] if positive else ['0 findings.'])
+        run(COMMAND, root, *before)
         checker.write_bytes(current)
         print('After: current checker, identical fixture', flush=True)
-        run(COMMAND, root, int(not positive), ['0 findings.'] if positive else [witness])
+        run(COMMAND, root, *after)
         fixture.unlink()
 
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument('case', choices=['base', 'name', 'subpath', 'syntax', 'export-map', *REVIEW_CONTROLS])
+    paired = {'scoped', *REVIEW_CONTROLS}
+    parser.add_argument('case', choices=['base', 'name', 'subpath', 'syntax', 'export-map', 'scoped', *REVIEW_CONTROLS])
     parser.add_argument('--before-ref', help='reviewed checker revision for a paired control')
     args = parser.parse_args()
     case = args.case
-    if case in REVIEW_CONTROLS and not args.before_ref:
+    if case in paired and not args.before_ref:
         parser.error('paired controls require --before-ref')
     with tempfile.TemporaryDirectory(prefix='cypher-guide-control-') as temporary:
         root = Path(temporary)
@@ -90,11 +121,11 @@ def main():
         print(f'Disposable fixture: {case}', flush=True)
         clean = ['checked 6 guides, 5 code blocks, 0 findings.']
         run(COMMAND, root, 0, clean)
-        if case in REVIEW_CONTROLS:
+        if case in paired:
             paired_review(case, root, args.before_ref)
             paths = ()
         elif case == 'base':
-            for path in (DOC, THEMES):
+            for path in (DOC, THEMES, AI_WORKFLOW):
                 (root / path).write_bytes(git('show', f'{BASE}:{path}'))
             print('Replayed unchanged guides from the base commit.', flush=True)
             run(COMMAND, root, 1, [
@@ -104,9 +135,10 @@ def main():
                 'GettingStarted.mdx:23: "@cypher/react"',
                 'GettingStarted.mdx:56: "@cypher/react"',
                 'Themes.mdx:56: "@cypher/react"',
-                'checked 6 guides, 6 code blocks, 7 findings.',
+                'AIWorkflow.mdx:13: "@storybook/addon-mcp"',
+                'checked 6 guides, 6 code blocks, 13 findings.',
             ])
-            paths = (DOC, THEMES)
+            paths = (DOC, THEMES, AI_WORKFLOW)
         elif case == 'export-map':
             import json
             manifest = json.loads((root / MANIFEST).read_text())
