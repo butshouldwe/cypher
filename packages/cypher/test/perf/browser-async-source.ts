@@ -132,13 +132,17 @@ export function checkBrowserAsyncSources(
     moduleResolution: ts.ModuleResolutionKind.Bundler,
     target: ts.ScriptTarget.ESNext,
     jsx: ts.JsxEmit.ReactJSX,
+    allowJs: true,
     noEmit: true,
     strict: true,
     paths: { '@/*': [`${sourceRoot}/*`] },
   };
   const host = ts.createCompilerHost(options);
   const cache = ts.createModuleResolutionCache(packageRoot, host.getCanonicalFileName, options);
-  const local = (file: string) => file.startsWith(`${sourceRoot}${sep}`) && !file.endsWith('.d.ts');
+  const local = (file: string) =>
+    file.startsWith(`${packageRoot}${sep}`) &&
+    !file.split(sep).includes('node_modules') &&
+    !/\.d\.[cm]?ts$/.test(file);
   const self = (specifier: string) =>
     specifier === manifest.name || specifier.startsWith(`${manifest.name}/`);
   const resolveModule = (specifier: string, importer: string) => {
