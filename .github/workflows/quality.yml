@@ -40,6 +40,10 @@ jobs:
       # excluded by .oxfmtrc.json — without those exclusions this step would
       # go red after every build, and would rewrite third-party content.
       - run: pnpm format:check
+      - name: Check theme token contract
+        run: pnpm -C packages/cypher check:theme-tokens
+      - name: Theme token contract regression tests
+        run: node --test packages/cypher/scripts/check-theme-tokens.test.mjs
       - run: pnpm typecheck
       # Verify-the-verifier: a typecheck resolving zero files is a silent
       # no-op (solution-style tsconfig trap — hid 715 errors until
