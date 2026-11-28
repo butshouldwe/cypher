@@ -1,8 +1,7 @@
 /*
  * The ONE axe options object every jsdom a11y audit in this package uses —
  * the story suite, the red-state proof, and the exclusion ratchet all import
- * this module, so the excluded-rule set cannot drift between them (Lyra's
- * review of #142: the "mirrored" copies were only coincidentally equal).
+ * this module, so the excluded-rule set cannot drift between them.
  *
  * Excluded rules, with rationale:
  * - color-contrast: axe cannot compute contrast in jsdom — covered by the

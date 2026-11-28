@@ -1,0 +1,21 @@
++ pnpm install --frozen-lockfile
++ node --test scripts/release-npm.test.mjs
+ℹ pass 33
++ pnpm lint
+Cached:    5 cached, 5 total
++ pnpm format:check
++ pnpm -C packages/cypher check:theme-tokens
++ node --test packages/cypher/scripts/check-theme-tokens.test.mjs
+ℹ pass 74
++ pnpm typecheck
+Cached:    10 cached, 10 total
+cypher typecheck resolves 1591 files
++ pnpm test
+Cached:    12 cached, 12 total
++ pnpm -C packages/cypher size
++ pnpm publish:check
+Cached:    11 cached, 11 total
++ sha256sum --strict -c .public-export-source
+scripts/public-export-check.sh: OK
+scripts/public-export.sh: OK
+scripts/public_export.py: OK

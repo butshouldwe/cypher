@@ -15,7 +15,7 @@ sha256sum --strict -c .public-export-source
 ```
 
 The three scripts, `scripts/public_export.py`, `scripts/public-export.sh`, and
-`scripts/public-export-check.sh`, are copies of the canonical local-gates source.
+`scripts/public-export-check.sh`, are copies of the canonical export-gate source.
 The checksum command above proves that the copies match the pinned hashes in
 `.public-export-source`. Change the canonical source, then synchronize the copies;
 do not edit a copy.

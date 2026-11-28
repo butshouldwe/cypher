@@ -1,9 +1,8 @@
 /*
  * Backdrop-blur detection for the transparency gate — a pure function so
  * the checker itself is testable (a checker that cannot fail loudly should
- * not be trusted quietly; Lyra's review of #142 proved the previous regex
- * blind to kebab-case CSS, double-quoted/backtick strings, and
- * WebkitBackdropFilter, with a dead alternative besides).
+ * not be trusted quietly). The previous regex missed kebab-case CSS,
+ * double-quoted/backtick strings, and WebkitBackdropFilter.
  *
  * Covered forms:
  *   - Tailwind utilities: backdrop-blur, backdrop-blur-sm, backdrop-blur-[…]
@@ -22,7 +21,7 @@
 const UTILITY = /backdrop-blur[^\s'"`,]*/g;
 // [^;{}] admits newlines and is already bounded by the declaration's own
 // terminators — no arbitrary length cap (a 160-char cap silently passed
-// long filter chains; Lyra review of #158).
+// long filter chains).
 const CSS_DECL = /backdrop-filter\s*:[^;{}]*?blur\(([^)]*)\)/gi;
 // [:=] covers both object-literal and `el.style.backdropFilter =` forms;
 // [^;]* (newline-crossing, comma-tolerant) survives the prettier-wrapped

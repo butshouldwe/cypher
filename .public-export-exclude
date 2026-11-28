@@ -3,7 +3,6 @@
 .agents
 .claude
 .codex
-.lyra
 skills-lock.json
 # Private agent design gate depends on the excluded workflow payloads.
 .github/workflows/design-quality.yml

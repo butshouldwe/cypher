@@ -1,0 +1,6 @@
+9d60f56784c95dace6d027ef52e8b049f3bc7d4f: 15 matching lines (13 and 2); 0 matching tracked paths
+ed09d3b5c07e04494e9fb0e14b478bb3cc559bc4: 1 matching lines (0 and 1); 0 matching tracked paths
+Manifest equals base byte-for-byte. Checksums: 3 pass; isolated byte mutation: exit 1.
+Filtered export: 1100 entries; same paths, types and modes; 7 intended byte changes.
+Visual report at 63342c7067224e349e1e6f0d2e33bd5af007fabe: 570/570 capture pairs byte-identical; zero changed pixels.
+Changes since that render are limited to the checksum manifest and any review evidence.

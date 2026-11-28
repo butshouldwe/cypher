@@ -1,0 +1,5 @@
+$ sha256sum --strict -c .public-export-source
+scripts/public-export-check.sh: OK
+scripts/public-export.sh: OK
+scripts/public_export.py: OK
+# exit: 0
