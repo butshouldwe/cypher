@@ -3,12 +3,12 @@
 Each `themes/<id>/tokens.json` is one theme. This contract describes the 24
 existing themes. Objects allow only their listed keys. Required keys are
 required wherever their containing object appears; counts describe the source
-snapshot, not a fixed theme count. Array lengths are not fixed by this contract.
+snapshot, not a fixed theme count.
 
 ## Color and references
 
 The Fields table marks CSS-bearing strings as `CSS string`, `color`,
-`color or reference`, `CSS string with embedded references`, or
+`color with rgba`, `color or reference`, `CSS string with embedded references`, or
 `font family or reference`. The checker tokenizes and parses these as CSS
 component values, discards whitespace and comment nodes, and uses decoded
 function and identifier names. CSS function names are ASCII case-insensitive;
@@ -32,12 +32,23 @@ Any other function or token type, unmatched function closer, non-function
 block, or CSS parse error fails. The allowlists constrain syntax and do not
 check the complete grammar of every CSS property.
 
-A **color** is a JSON string containing literal six-digit hex (`#rrggbb`,
-with no surrounding trivia because emitters read the string directly) or
-comma-separated `rgba(r, g, b, a)` with numeric channels. Among the 24 themes,
-762 color values use hex and 126 use `rgba()` outside the reference-capable
-slots. `oklch()` is not accepted today; whether to add it remains open for
-the J12 theme workshop, not a decision made by this contract.
+A **color** is a JSON string containing only literal lowercase `#rrggbb`,
+with no surrounding trivia because emitters read the string directly. All
+762 CSS hash tokens in the 24 themes use this spelling. The same spelling
+is required for any hex token nested inside a CSS value, not for quoted
+text or prose. The notes contain five lowercase six-digit mentions and 26
+uppercase or eight-digit mentions; none is a CSS hash token.
+
+**Color with rgba** also accepts comma-separated `rgba(r, g, b, a)` with
+numeric channels. Only these six standalone slots have that type: `rgba()`
+occurs in `color.line.grid` (24/24), `color.line.default` (19/24),
+`color.line.strong` (19/24), `color.accent.soft` (16/24),
+`interaction.stateHover` (24/24) and `interaction.statePress` (24/24).
+Composite values may still contain `rgba()`; it occurs in `shadow.card`,
+`shadow.cardHover`, `shadow.overlay`, `shadow.popover`, `shadow.raised`,
+`shadow.rest` and `shadow.toast` (24/24 each) and `texture.image` (13/24).
+`oklch()` is not accepted today; whether to add it remains open for the J12
+theme workshop, not a decision made by this contract.
 
 A **color or reference** also accepts a whole `var(--cy-*)` pointing at another
 CSS token emitted from a field in the same theme. The reference-capable color
@@ -62,8 +73,9 @@ paths, presence and types. `check:theme-tokens` parses it as a table and
 requires five well-formed cells per row. It rejects piped paragraphs and
 additional tables rather than silently dropping displaced rows. Dot notation
 names an object key; `[]` names an array element. A count for an array
-element or its properties counts elements, not files. For example, 22 themes
-have two web fonts and two have one, for 46 font entries total.
+element or its properties counts elements, not files. All 24 themes use five
+chart series colors. Two themes have one web font and 22 have two. Of those
+46 font entries, 12 have one style and 34 have two.
 
 | Key path | Presence | Type | Observed | Meaning |
 | --- | --- | --- | --- | --- |
@@ -85,13 +97,13 @@ have two web fonts and two have one, for 46 font entries total.
 | `color.ink.muted` | Required | color | 24 | De-emphasized ink. |
 | `color.ink.faint` | Required | color | 24 | Quietest ink. |
 | `color.line` | Required | object | 24 | Stroke and divider roles. |
-| `color.line.default` | Required | color | 24 | Default border or divider. |
-| `color.line.strong` | Required | color | 24 | Emphasized border or divider. |
-| `color.line.grid` | Required | color | 24 | Subtle grid line. |
+| `color.line.default` | Required | color with rgba | 24 | Default border or divider. |
+| `color.line.strong` | Required | color with rgba | 24 | Emphasized border or divider. |
+| `color.line.grid` | Required | color with rgba | 24 | Subtle grid line. |
 | `color.accent` | Required | object | 24 | Accent palette. |
 | `color.accent.default` | Required | color | 24 | Primary accent. |
 | `color.accent.deep` | Required | color | 24 | Stronger accent emphasis. |
-| `color.accent.soft` | Required | color | 24 | Subtle accent wash. |
+| `color.accent.soft` | Required | color with rgba | 24 | Subtle accent wash. |
 | `color.accent.on` | Required | color | 24 | Foreground on the primary accent. |
 | `color.state` | Required | object | 24 | Feedback colors. |
 | `color.state.flag` | Required | color | 24 | Flag or negative feedback. |
@@ -116,10 +128,10 @@ have two web fonts and two have one, for 46 font entries total.
 | `typography.families.display` | Required | CSS string | 24 | Display type font stack. |
 | `typography.families.body` | Required | CSS string | 24 | Body type font stack. |
 | `typography.families.mono` | Required | CSS string | 24 | Monospace font stack. |
-| `typography.webFonts` | Required | array | 24 | Web font load manifest. |
+| `typography.webFonts` | Required | array of 1 or 2 | 24 | Web font load manifest. |
 | `typography.webFonts[]` | Required | object | 46 | One web font entry. |
 | `typography.webFonts[].family` | Required | string | 46 | Web font family name. |
-| `typography.webFonts[].styles` | Required | array | 46 | Styles to load for that family. |
+| `typography.webFonts[].styles` | Required | array of 1 or 2 | 46 | Styles to load for that family. |
 | `typography.webFonts[].styles[]` | Required | string | 80 | Font style (observed `normal` or `italic`). |
 | `typography.scale` | Required | object | 24 | Typographic roles and their four CSS settings. |
 | `typography.scale.display` | Required | object | 24 | Type scale for hero and large display text. |
@@ -238,7 +250,7 @@ have two web fonts and two have one, for 46 font entries total.
 | `diagram.export.background` | Required | color or reference | 24 | Export backing color; stored as metadata, not emitted as its own CSS property. |
 | `chart` | Required | object | 24 | Chart styling and palette. |
 | `chart.treatment` | Required | string | 24 | Prose description of the chart style. |
-| `chart.series` | Required | array | 24 | Ordered data series palette. |
+| `chart.series` | Required | array of 5 | 24 | Ordered data series palette. |
 | `chart.series[]` | Required | color | 120 | Color for one series. |
 | `chart.barRadius` | Required | CSS string | 24 | Bar corner radius. |
 | `chart.track` | Required | color or reference | 24 | Track or trough color. |
@@ -247,8 +259,8 @@ have two web fonts and two have one, for 46 font entries total.
 | `interaction.targetMin` | Required | CSS string | 24 | Minimum target size. |
 | `interaction.hoverLift` | Required | CSS string | 24 | Vertical hover offset. |
 | `interaction.pressShift` | Required | CSS string | 24 | Vertical press offset. |
-| `interaction.stateHover` | Required | color | 24 | Hover state overlay color. |
-| `interaction.statePress` | Required | color | 24 | Pressed state overlay color. |
+| `interaction.stateHover` | Required | color with rgba | 24 | Hover state overlay color. |
+| `interaction.statePress` | Required | color with rgba | 24 | Pressed state overlay color. |
 | `logo` | Required | object | 24 | Wordmark presentation and behavior. |
 | `logo.wordmark` | Required | string | 24 | Literal wordmark text. |
 | `logo.case` | Required | string | 24 | Wordmark capitalization treatment. |

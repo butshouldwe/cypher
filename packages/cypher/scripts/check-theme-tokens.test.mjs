@@ -3,6 +3,7 @@ import { spawnSync } from 'node:child_process';
 import {
   cpSync,
   existsSync,
+  mkdirSync,
   mkdtempSync,
   readdirSync,
   readFileSync,
@@ -113,10 +114,47 @@ test('accepts escaped function names, CSS trivia, and case folding in a whole co
 });
 
 const controls = [
+  ['one chart series color', 'chart.series', 'expected exactly 5 entries', ['#123456']],
+  [
+    'six chart series colors',
+    'chart.series',
+    'expected exactly 5 entries',
+    Array(6).fill('#123456'),
+  ],
+  [
+    'rgba in the canvas color',
+    'color.surface.canvas',
+    'expected lowercase #rrggbb',
+    'rgba(21, 24, 30, 1)',
+  ],
+  ['three-digit hex', 'color.surface.canvas', 'expected lowercase #rrggbb', '#abc'],
+  ['four-digit hex', 'color.surface.canvas', 'expected lowercase #rrggbb', '#abcd'],
+  ['eight-digit hex', 'color.surface.canvas', 'expected lowercase #rrggbb', '#12345678'],
+  ['uppercase hex', 'color.surface.canvas', 'expected lowercase #rrggbb', '#ABCDEF'],
+  ['no web fonts', 'typography.webFonts', 'expected 1 or 2 entries', []],
+  [
+    'three web fonts',
+    'typography.webFonts',
+    'expected 1 or 2 entries',
+    Array(3).fill({ family: 'Literata', styles: ['normal'] }),
+  ],
+  ['no web font styles', 'typography.webFonts[0].styles', 'expected 1 or 2 entries', []],
+  [
+    'three web font styles',
+    'typography.webFonts[0].styles',
+    'expected 1 or 2 entries',
+    ['normal', 'italic', 'normal'],
+  ],
+  [
+    'uppercase hex embedded in a CSS string',
+    'shadow.card',
+    'expected lowercase #rrggbb',
+    '0 1px 2px #ABCDEF',
+  ],
   [
     'hex with trailing CSS trivia is not a literal hex value',
     'color.surface.canvas',
-    'expected hex or rgba()',
+    'expected lowercase #rrggbb',
     '#123456 /* not part of the hex literal */',
   ],
   [
@@ -296,6 +334,140 @@ for (const [label, path, rule, value] of controls) {
       console.log(`red (exit ${red.status}): ${relative}: ${path}: ${rule}`);
       writeFileSync(file, original);
       console.log(`restored (exit 0): ${green(root)}`);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+}
+
+const outputDirectories = new Map([
+  ['themes/dashboard', 5],
+  ['themes/vscode', 5],
+  ['themes/webui', 5],
+  ['themes/favicons', count],
+  ['themes/hermes', 5],
+]);
+const emitterOutputs = new Map([
+  ['emit-dashboard-themes.mjs', ['themes/dashboard']],
+  ['emit-design-md.mjs', ['DESIGN.md']],
+  ['emit-editor-themes.mjs', ['themes/vscode', 'themes/webui']],
+  ['emit-favicons.mjs', ['themes/favicons']],
+  ['emit-hermes-skins.mjs', ['themes/hermes']],
+  [
+    'emit-tokens.mjs',
+    ['src/tokens/themes.gen.css', 'src/tokens/tailwind-theme.gen.css', 'src/tokens/tokens.gen.ts'],
+  ],
+]);
+const scripts = fileURLToPath(new URL('./', import.meta.url));
+const invalidOutput = /NaN|undefined|\[object/;
+// Known main bug (dashboard border NaN): the dashboard renderer passes rgba() borders to a hex-only converter.
+const dashboardPin = ['architect', 'cypher', 'hermes'].map(
+  (id) => `themes/dashboard/${id}.yaml:98:    --border: 0 NaN% NaN% !important;`,
+);
+
+// Architect is in the auxiliary emitters' five-theme set. The schema link and
+// directory-matching ID have no alternate accepted value within this fixture.
+const parityCases = [
+  ['unchanged corpus'],
+  ['hex canvas', (t) => (t.color.surface.canvas = '#151921')],
+  ['rgba interaction color', (t) => (t.interaction.stateHover = 'rgba(233,231,222,0.06)')],
+  ['color alias', (t) => (t.chart.track = 'var(--cy-line-grid)')],
+  ['hex in a reference-capable slot', (t) => (t.chart.track = '#123456')],
+  ['font family alias', (t) => (t.diagram.node.fontFamily = 'var(--cy-font-body)')],
+  ['CSS length', (t) => (t.space.stack = '18px')],
+  ['embedded alias', (t) => (t.shadow.focusRing = '0 0 0 2px var(--cy-ink)')],
+  ['embedded rgba', (t) => (t.shadow.card = '0 1px 2px rgba(6,10,18,0.5)')],
+  ['embedded lowercase hex', (t) => (t.shadow.card = '0 1px 2px #123456')],
+  ['numeric spring setting', (t) => (t.motion.springPop.stiffness = 210)],
+  [
+    'prose with non-CSS hex spellings',
+    (t) => (t.note = 'Reference swatches #ABCDEF and #12345678.'),
+  ],
+  ['five-color chart array', (t) => (t.chart.series[0] = '#86a8fe')],
+  [
+    'one font object with one style',
+    (t) => {
+      t.typography.webFonts = [{ family: 'Literata', styles: ['normal'] }];
+    },
+  ],
+  ['two fonts with a one-style entry', (t) => (t.typography.webFonts[0].styles = ['normal'])],
+  ['optional tier', (t) => (t.tier = 'experimental')],
+];
+
+function copyEmitterInputs(root) {
+  mkdirSync(join(root, 'src/tokens'), { recursive: true });
+  cpSync(join(scripts, 'lib'), join(root, 'scripts/lib'), { recursive: true });
+  for (const [emitter] of emitterOutputs)
+    cpSync(join(scripts, emitter), join(root, 'scripts', emitter));
+  const input = join(root, 'themes');
+  mkdirSync(input);
+  for (const dir of readdirSync(themes, { withFileTypes: true })) {
+    const source = join(themes, dir.name, 'tokens.json');
+    if (!dir.isDirectory() || !existsSync(source)) continue;
+    mkdirSync(join(input, dir.name));
+    cpSync(source, join(input, dir.name, 'tokens.json'));
+  }
+  cpSync(join(themes, 'schema.md'), join(input, 'schema.md'));
+  return input;
+}
+
+function outputFiles(root, output) {
+  const expected = outputDirectories.get(output);
+  if (expected === undefined) return [output];
+  const files = readdirSync(join(root, output)).sort();
+  // The Hermes skin output directory also holds the Hermes source theme.
+  const generated =
+    output === 'themes/hermes' ? files.filter((name) => name !== 'tokens.json') : files;
+  assert.equal(generated.length, expected, `${output}: generated file count`);
+  return generated.map((file) => `${output}/${file}`);
+}
+
+function malformedLines(root, output) {
+  const matches = [];
+  for (const file of outputFiles(root, output)) {
+    const text = readFileSync(join(root, file), 'utf8');
+    assert.ok(text.trim(), `${file}: empty generated output`);
+    for (const [index, line] of text.split('\n').entries()) {
+      if (invalidOutput.test(line)) matches.push(`${file}:${index + 1}:${line}`);
+    }
+  }
+  return matches;
+}
+
+function checkEmitter(root, emitter, outputs) {
+  const env = { ...process.env };
+  delete env.DISPLAY;
+  delete env.WAYLAND_DISPLAY;
+  const result = spawnSync(process.execPath, [join(root, 'scripts', emitter)], {
+    cwd: root,
+    encoding: 'utf8',
+    env,
+    timeout: 10_000,
+  });
+  if (result.error) throw result.error;
+  assert.equal(result.status, 0, `${emitter}: ${result.stderr || result.stdout}`);
+  assert.doesNotMatch(result.stdout, invalidOutput, `${emitter}: stdout`);
+  assert.doesNotMatch(result.stderr, invalidOutput, `${emitter}: stderr`);
+  assert.deepEqual(
+    outputs.flatMap((output) => malformedLines(root, output)),
+    emitter === 'emit-dashboard-themes.mjs' ? dashboardPin : [],
+    `${emitter}: generated output markers differ from the known dashboard-border baseline`,
+  );
+}
+
+for (const [label, mutate] of parityCases) {
+  test(`checker/emitter parity: ${label}`, () => {
+    const root = mkdtempSync(join(tmpdir(), 'cypher-theme-parity-'));
+    try {
+      const input = copyEmitterInputs(root);
+      if (mutate) {
+        const fixture = JSON.parse(original);
+        mutate(fixture);
+        assert.notDeepEqual(fixture, JSON.parse(original), 'parity case must change the fixture');
+        writeFileSync(join(input, relative), JSON.stringify(fixture));
+      }
+      green(input);
+      for (const [emitter, outputs] of emitterOutputs) checkEmitter(root, emitter, outputs);
     } finally {
       rmSync(root, { recursive: true, force: true });
     }

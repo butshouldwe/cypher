@@ -9,9 +9,14 @@ import { chartSeriesProperty, TOKEN_MAP } from './lib/theme-token-map.mjs';
 
 const defaultRoot = fileURLToPath(new URL('../themes', import.meta.url));
 const root = process.argv[2] ?? defaultRoot;
+const arrayLengths = new Map([
+  ['array of 5', [5]],
+  ['array of 1 or 2', [1, 2]],
+]);
 const types = new Set([
   'object',
   'array',
+  ...arrayLengths.keys(),
   'number',
   'string',
   'schema link',
@@ -111,7 +116,13 @@ function readRows(file, text) {
     ) {
       throw rowError(row, 'invalid or repeated contract row');
     }
-    fields.set(path, { type, required: presence === 'Required', children: new Map() });
+    const lengths = arrayLengths.get(type);
+    fields.set(path, {
+      type: lengths ? 'array' : type,
+      lengths,
+      required: presence === 'Required',
+      children: new Map(),
+    });
   }
   return fields;
 }
@@ -197,6 +208,11 @@ function validate(rule, value, path, context) {
       return validateObject(rule, value, path, context);
     case 'array':
       if (!Array.isArray(value)) return context.fail(path, 'expected array');
+      if (rule.lengths && !rule.lengths.includes(value.length)) {
+        const expected =
+          rule.lengths.length === 1 ? `exactly ${rule.lengths[0]}` : rule.lengths.join(' or ');
+        return context.fail(path, `expected ${expected} entries`);
+      }
       return value.forEach((item, index) =>
         validate(rule.item, item, `${path}[${index}]`, context),
       );
