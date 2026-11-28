@@ -1,5 +1,9 @@
 import { vi } from 'vitest';
 
+function intersectionThresholds(threshold: IntersectionObserverInit['threshold'] = 0) {
+  return Array.isArray(threshold) ? threshold.toSorted((a, b) => a - b) : [threshold];
+}
+
 export function installBrowserCallbacks() {
   const pending = new Set<() => void>();
   const unsupported = new Set<string>();
@@ -79,16 +83,13 @@ export function installBrowserCallbacks() {
 
     constructor(
       private readonly callback: IntersectionObserverCallback,
-      options?: IntersectionObserverInit,
+      options: IntersectionObserverInit = {},
     ) {
       super();
-      this.root = options?.root ?? null;
-      this.rootMargin = options?.rootMargin ?? '0px 0px 0px 0px';
-      this.scrollMargin = options?.scrollMargin ?? '0px 0px 0px 0px';
-      const threshold = options?.threshold ?? 0;
-      this.thresholds = Array.isArray(threshold)
-        ? threshold.toSorted((a, b) => a - b)
-        : [threshold];
+      this.root = options.root ?? null;
+      this.rootMargin = options.rootMargin ?? '0px 0px 0px 0px';
+      this.scrollMargin = options.scrollMargin ?? '0px 0px 0px 0px';
+      this.thresholds = intersectionThresholds(options.threshold);
     }
 
     protected override toEntry(target: Element) {

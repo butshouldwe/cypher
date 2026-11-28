@@ -115,20 +115,24 @@ export function createSourceResolver(root: string) {
   }
   host.resolveModuleNames = (names, importer) => names.map((name) => resolveType(name, importer));
 
+  function localDependency(file: string, specifier: string) {
+    const runtime = runtimeFile(file, host);
+    if (!runtime) return { issue: `Cannot find local runtime implementation for ${specifier}` };
+    return isAsset(runtime) ? {} : { file: runtime };
+  }
+
+  function hasLocalAsset(specifier: string, importer: string) {
+    const target = targetFor(specifier);
+    if (!target || !isAsset(target)) return false;
+    const asset = resolve(dirname(importer), target);
+    return isLocal(root, asset) && host.fileExists(asset);
+  }
+
   function dependency(specifier: string, importer: string) {
     const file = resolveType(specifier, importer)?.resolvedFileName;
-    if (file && isLocal(root, file)) {
-      const runtime = runtimeFile(file, host);
-      if (!runtime) return { issue: `Cannot find local runtime implementation for ${specifier}` };
-      if (isAsset(runtime)) return {};
-      return { file: runtime };
-    }
-    const target = targetFor(specifier);
-    if (target && isAsset(target)) {
-      const asset = resolve(dirname(importer), target);
-      if (isLocal(root, asset) && host.fileExists(asset)) return {};
-    }
-    if (manifest.external.has(packageName(specifier))) return {};
+    if (file && isLocal(root, file)) return localDependency(file, specifier);
+    if (hasLocalAsset(specifier, importer) || manifest.external.has(packageName(specifier)))
+      return {};
     return { issue: `Cannot resolve executable import ${specifier}` };
   }
 
