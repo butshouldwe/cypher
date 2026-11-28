@@ -262,10 +262,15 @@ reference types. Composite `rgba()` and reference rules do not change.
   The packed size rises from 1,416,725 to 1,417,017 bytes (292 bytes); the
   unpacked size rises from 4,461,227 to 4,462,035 bytes (808 bytes). Only
   `themes/schema.md` changes size.
-- The supplementary visual command against the PR base selected a
-  non-empty scope but exited 1 before capturing: Storybook port 6106 was
-  occupied. No other server was used. There is no new visual result or
-  screenshot for this round; the generated CSS and theme data are unchanged.
+- The supplementary `pnpm visual:check --base c1f1a8613a0a0af7188a8726ed905b9ccdcd9cc1`
+  first stopped because port 6106 was occupied. A rerun at
+  `20161f73d373e728ca408dfc73f63e39514b3c26` selected 57 stories across 10
+  themes and reached the existing Teaching Stay Card render failure. It
+  exited 1. All 64 images captured before the failure are byte-identical to
+  their clean-base captures from the initial implementation, using the same
+  Chromium version and font fingerprint. The round 4 handoff bundle keeps
+  the report and both sets of captures. Full visual verification remains
+  incomplete.
 
 ## Accepted risks
 
