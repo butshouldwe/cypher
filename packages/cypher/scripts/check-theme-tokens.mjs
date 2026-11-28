@@ -51,40 +51,53 @@ function fieldsSection(file, children) {
   return children.slice(start, end === -1 ? undefined : end);
 }
 
-function checkOutsideTable(node, table, text, rowError, inFields) {
-  if (node === table) return;
-  const { start, end } = node.position;
-  const hasPipe = text.slice(start.offset, end.offset).includes('|');
-  if (node.type === 'table' || (node.type === 'paragraph' && hasPipe)) {
-    throw rowError(node, 'table row outside the Fields table');
+// Use Markdown to locate the only allowed pipe spans: the selected table and
+// inline code. Scan the source so pipes without their own AST node are checked too.
+function checkOutsideTable(tree, table, text, rowError) {
+  const allowed = [];
+  function collect(node) {
+    if (node === table || node.type === 'inlineCode') {
+      allowed.push(node.position);
+      return;
+    }
+    // An aligned single-column GFM table need not contain a pipe.
+    if (node.type === 'table')
+      throw rowError(node.position.start.line, 'table row outside the Fields table');
+    for (const child of node.children ?? []) collect(child);
   }
-  // A row indented past GFM's allowance can become an indented code block.
-  if (inFields && node.type === 'code' && hasPipe) {
-    throw rowError(node, 'invalid or repeated contract row');
-  }
-  if (inFields && node.type === 'html' && hasPipe) {
-    throw rowError(node, 'table row outside the Fields table');
-  }
-  if (['list', 'listItem', 'blockquote'].includes(node.type)) {
-    for (const child of node.children) checkOutsideTable(child, table, text, rowError, inFields);
+  collect(tree);
+
+  // The parser strips one leading BOM before computing its source offsets.
+  const bomLength = text.startsWith('\uFEFF') ? 1 : 0;
+  let span = 0;
+  let line = 1;
+  for (const { 0: character, index } of text.matchAll(/\r\n|\r|\n|\|/g)) {
+    if (character !== '|') {
+      line += 1;
+      continue;
+    }
+    const offset = index - bomLength;
+    while (span < allowed.length && allowed[span].end.offset <= offset) span += 1;
+    if (span === allowed.length || offset < allowed[span].start.offset) {
+      throw rowError(line, '`|` outside the Fields table; write it inside inline code');
+    }
   }
 }
 
 function contractRows(file, text, rowError) {
-  const { children } = markdown.parse(text);
-  const section = fieldsSection(file, children);
+  const tree = markdown.parse(text);
+  const section = fieldsSection(file, tree.children);
   const tables = section.filter((node) => node.type === 'table');
   if (tables.length !== 1) throw new Error(`${file}: expected exactly one Fields table`);
   const [table] = tables;
-  for (const node of children)
-    checkOutsideTable(node, table, text, rowError, section.includes(node));
+  checkOutsideTable(tree, table, text, rowError);
   const [heading, ...rows] = table.children;
   if (
     heading.position.start.column !== 1 ||
     heading.children.length !== header.length ||
     !heading.children.every((cell, i) => cellValue(cell, 'text') === header[i])
   ) {
-    throw rowError(heading, 'invalid Fields table header');
+    throw rowError(heading.position.start.line, 'invalid Fields table header');
   }
   return rows;
 }
@@ -92,10 +105,7 @@ function contractRows(file, text, rowError) {
 function readRows(file, text) {
   const fields = new Map([['', { type: 'object', children: new Map() }]]);
   const lines = text.split(/\r\n|\n|\r/);
-  const rowError = (node, rule) => {
-    const { line } = node.position.start;
-    return new Error(`${file}:${line}: ${rule}: ${lines[line - 1]}`);
-  };
+  const rowError = (line, rule) => new Error(`${file}:${line}: ${rule}: ${lines[line - 1]}`);
   for (const row of contractRows(file, text, rowError)) {
     const [keyCell, presenceCell, typeCell, observedCell, meaning] = row.children;
     const path = keyCell && cellValue(keyCell, 'inlineCode');
@@ -114,7 +124,7 @@ function readRows(file, text) {
       !hasMeaning(meaning) ||
       fields.has(path)
     ) {
-      throw rowError(row, 'invalid or repeated contract row');
+      throw rowError(row.position.start.line, 'invalid or repeated contract row');
     }
     const lengths = arrayLengths.get(type);
     fields.set(path, {
