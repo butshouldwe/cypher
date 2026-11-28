@@ -1,0 +1,10 @@
+Source HEAD: 1e4e3cc2bd4bbf400412f19d4b865f20d0d99071
+Expressive Interactions: cold
+Visual exit 1; report status diff; 10 comparisons; 10 base renders; 41.4s.
+visual-regression-expressive-interactions--snapshot / architect: 43 diff pixels
+visual-regression-expressive-interactions--snapshot / hermes: 29 diff pixels
+visual-regression-expressive-interactions--snapshot / teaching: 53 diff pixels
+visual-regression-expressive-interactions--snapshot / creation-engine: 29 diff pixels
+visual-regression-expressive-interactions--snapshot / crt-rain: 69 diff pixels
+visual-regression-expressive-interactions--snapshot / bubblegum: 89 diff pixels
+# exit: 1

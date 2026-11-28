@@ -31,11 +31,16 @@ resolves effective `chromatic.disable` and `chromatic.disableSnapshot` on both
 revisions, rather than maintaining a second list. The initial inventory is
 **57 eligible stories** at **1200 CSS px** across **10 toolbar themes**.
 The report distinguishes the inventory count from the affected subset.
+For a full capture audit, append `--all`. For example, run
+`pnpm visual:check --base HEAD --all` to compare two renders of the same
+commit instead of taking the empty-scope fast path.
 
 **Comparison.** The Vitest browser project drives the actual Storybook preview
 in one Chromium. It waits for the story’s initial render/play and web fonts,
 requests reduced motion, and disables CSS and Web Animations API animations
-at capture. The threshold is **zero changed pixels**; a dimension change or
+at capture. It also disables Chromium's partial tile rasterization so prior
+paints do not change the pixels at translucent, rounded edges. The threshold
+is **zero changed pixels**; a dimension change or
 added/removed capture also blocks. The JSON report names the story, theme,
 changed pixels and available base/head/diff PNGs. A render error, missing
 report or incomplete run is not a pass. A capture timeout reports `status:

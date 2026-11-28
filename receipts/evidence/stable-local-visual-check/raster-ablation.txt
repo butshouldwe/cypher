@@ -1,0 +1,67 @@
+Number of distinct PNG SHA-256 digests from four captures per theme.
+Playwright 1.62.1, Chromium 151.0.7922.34, same running Storybook and story inputs.
+Each launch used the existing capture helper and the standard browser context.
+default: no custom flags. software: --disable-gpu.
+noPartial: --disable-partial-raster. sync: --run-all-compositor-stages-before-draw.
+noReuse: default flags, fresh page for every capture.
+
+default {
+  core: 2,
+  cypher: 1,
+  architect: 1,
+  hermes: 2,
+  teaching: 1,
+  'creation-engine': 2,
+  'crt-rain': 1,
+  'marble-circuit': 2,
+  bubblegum: 2,
+  daydream: 3
+}
+software {
+  core: 1,
+  cypher: 1,
+  architect: 2,
+  hermes: 2,
+  teaching: 3,
+  'creation-engine': 2,
+  'crt-rain': 2,
+  'marble-circuit': 1,
+  bubblegum: 2,
+  daydream: 2
+}
+noPartial {
+  core: 1,
+  cypher: 1,
+  architect: 1,
+  hermes: 1,
+  teaching: 1,
+  'creation-engine': 1,
+  'crt-rain': 1,
+  'marble-circuit': 1,
+  bubblegum: 1,
+  daydream: 1
+}
+sync {
+  core: 1,
+  cypher: 2,
+  architect: 2,
+  hermes: 2,
+  teaching: 1,
+  'creation-engine': 1,
+  'crt-rain': 1,
+  'marble-circuit': 1,
+  bubblegum: 2,
+  daydream: 2
+}
+noReuse {
+  core: 2,
+  cypher: 2,
+  architect: 2,
+  hermes: 1,
+  teaching: 1,
+  'creation-engine': 1,
+  'crt-rain': 3,
+  'marble-circuit': 2,
+  bubblegum: 2,
+  daydream: 2
+}

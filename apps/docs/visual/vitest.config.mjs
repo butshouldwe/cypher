@@ -11,7 +11,9 @@ export default defineConfig({
     browser: {
       enabled: true,
       headless: true,
-      provider: playwright(),
+      // Reused raster tiles can change antialiasing at backdrop-filter edges
+      // between identical story renders. Rasterize the whole tile for captures.
+      provider: playwright({ launchOptions: { args: ['--disable-partial-raster'] } }),
       instances: [{ browser: 'chromium' }],
       commands: { compareRevisions },
       screenshotFailures: false,
