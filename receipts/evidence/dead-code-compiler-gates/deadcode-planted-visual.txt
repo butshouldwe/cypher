@@ -1,0 +1,28 @@
+$ set -o pipefail; pnpm deadcode 2>&1 | python3 -c 'import os,sys; print(sys.stdin.read().replace(os.getcwd()+"/", ""), end="")'
+Scope: all 9 workspace projects
+✓ Lockfile passes supply-chain policies (verified 20m ago)
+Lockfile is up to date, resolution step is skipped
+Already up to date
+. prepare$ effect-tsgo patch --oxlint
+. prepare: typescript skipped because its hash matches the replacement.
+. prepare: oxlint skipped because its hash matches the replacement.
+. prepare: oxlint-dts skipped because its hash matches the replacement.
+. prepare: oxlint-tsgolint skipped because its hash matches the replacement.
+. prepare: Done
+Done in 514ms using pnpm v12.6.0
+$ fallow dead-code --fail-on-issues --fail-on-parse-error
+loaded config: .fallowrc.jsonc
+   0.116456807s  WARN invalid entry pattern 'application/json}': error parsing glob 'application/json}': unopened alternate group; missing '{' (maybe escape '}' with '[}]'?)
+  818 entry points detected (764 package.json, 36 plugin, 17 manual entry, 1 default index)
+
+── Unused Code ─────────────────────────────────────
+
+● Unused exports (1)
+  apps/docs/visual/core.mjs
+    :43 unusedGateSentinel
+  Exported symbols with no known consumers
+  https://fallow.tools/docs/rules/unused-export/
+
+✗ 1 export (0.19s)
+[ELIFECYCLE] Command failed with exit code 1.
+# exit: 1

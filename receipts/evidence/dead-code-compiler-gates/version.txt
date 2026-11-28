@@ -1,0 +1,8 @@
+$ env -u npm_config_globalconfig npm view fallow@latest version license --json
+[
+  {
+    "version": "3.50.0",
+    "license": "MIT"
+  }
+]
+# exit: 0

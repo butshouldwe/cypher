@@ -1,0 +1,6 @@
+$ set -e; cmp base-theme-switcher-focus-390.png theme-switcher-focus-390.png; cmp base-theme-switcher-focus-1200.png theme-switcher-focus-1200.png; sha256sum base-theme-switcher-focus-390.png theme-switcher-focus-390.png base-theme-switcher-focus-1200.png theme-switcher-focus-1200.png
+44263cb07f61591bc3b41229073b56f9331d4a6a649035c6acf5e919c9e1fe95  base-theme-switcher-focus-390.png
+44263cb07f61591bc3b41229073b56f9331d4a6a649035c6acf5e919c9e1fe95  theme-switcher-focus-390.png
+9ac205d2623301a752f90b65881d97d6b790134aacd022d107933fed7a8ece84  base-theme-switcher-focus-1200.png
+9ac205d2623301a752f90b65881d97d6b790134aacd022d107933fed7a8ece84  theme-switcher-focus-1200.png
+# exit: 0

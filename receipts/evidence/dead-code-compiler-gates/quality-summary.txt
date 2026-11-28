@@ -1,0 +1,122 @@
+$ python3 "$SUMMARY_PROBE"
+Selected output from the recorded gate transcripts. Each recorded command exited 0.
+
+$ pnpm format:check
+Recorded exit: 0
+
+$ pnpm publish:check
+argus-demo:build: │  Vite ✓ built in 8.37s
+argus-base-demo:build: │  Vite ✓ built in 7.53s
+@cypher/docs:build: │  Vite ✓ built in 15.99s
+ Tasks:    11 successful, 11 total
+Recorded exit: 0
+
+$ node --test --test-reporter=tap scripts/lint-changed.test.mjs scripts/release-npm.test.mjs packages/cypher/scripts/check-theme-tokens.test.mjs
+# tests 113
+# pass 113
+# fail 0
+# skipped 0
+Recorded exit: 0
+
+$ pnpm -C packages/cypher size
+  Size limit: 25 kB
+  Size:       16.61 kB with all dependencies, minified and brotlied
+  Size limit: 70 kB
+  Size:       62.38 kB with all dependencies, minified and brotlied
+  Size limit: 40 kB
+  Size:       38.73 kB with all dependencies, minified and brotlied
+  Size limit: 216 kB
+  Size:       195.87 kB with all dependencies, minified and brotlied
+  Size limit: 21 kB
+  Size:       18.76 kB with all dependencies, minified and brotlied
+  Size limit: 15 kB
+  Size:       13.37 kB with all dependencies, minified and brotlied
+  Size limit: 46 kB
+  Size:       41.8 kB with all dependencies, minified and brotlied
+  Size limit: 51 kB
+  Size:       45.84 kB with all dependencies, minified and brotlied
+  Size limit: 19 kB
+  Size:       17.06 kB with all dependencies, minified and brotlied
+  Size limit: 49 kB
+  Size:       43.73 kB with all dependencies, minified and brotlied
+  Size limit: 27 kB
+  Size:       23.67 kB with all dependencies, minified and brotlied
+  Size limit: 17 kB
+  Size:       15.11 kB with all dependencies, minified and brotlied
+  Size limit: 66 kB
+  Size:       59.62 kB with all dependencies, minified and brotlied
+  Size limit: 73 kB
+  Size:       66.2 kB with all dependencies, minified and brotlied
+  Size limit: 14 kB
+  Size:       12.01 kB with all dependencies, minified and brotlied
+  Size limit: 24 kB
+  Size:       21.33 kB with all dependencies, minified and brotlied
+  Size limit: 24 kB
+  Size:       21.1 kB with all dependencies, minified and brotlied
+  Size limit: 14 kB
+  Size:       12.45 kB with all dependencies, minified and brotlied
+  Size limit: 1 kB
+  Size:       744 B with all dependencies, minified and brotlied
+  Size limit: 10 kB
+  Size:       8.71 kB with all dependencies, minified and brotlied
+  Size limit: 14.48 kB
+  Size:       14.06 kB with all dependencies, minified and brotlied
+  Size limit: 17.06 kB
+  Size:       16.56 kB with all dependencies, minified and brotlied
+  Size limit: 64.31 kB
+  Size:       62.44 kB with all dependencies, minified and brotlied
+  Size limit: 13.95 kB
+  Size:       13.54 kB with all dependencies, minified and brotlied
+  Size limit: 14.05 kB
+  Size:       13.64 kB with all dependencies, minified and brotlied
+  Size limit: 9.61 kB
+  Size:       9.33 kB with all dependencies, minified and brotlied
+  Size limit: 8.83 kB
+  Size:       8.57 kB with all dependencies, minified and brotlied
+  Size limit: 13.61 kB
+  Size:       13.22 kB with all dependencies, minified and brotlied
+  Size limit: 13.75 kB
+  Size:       13.35 kB with all dependencies, minified and brotlied
+  Size limit: 9.35 kB
+  Size:       9.07 kB with all dependencies, minified and brotlied
+  Size limit: 13.99 kB
+  Size:       13.59 kB with all dependencies, minified and brotlied
+Recorded exit: 0
+
+$ pnpm --filter '@cypher/docs...' build
+│  Vite ✓ built in 3.16s
+Recorded exit: 0
+
+$ pnpm --filter 'argus-base-demo...' build
+│  Vite ✓ built in 1.15s
+Recorded exit: 0
+
+$ pnpm test
+@butshouldwe/argus-base:test:  Test Files  18 passed (18)
+@butshouldwe/argus-base:test:       Tests  261 passed (261)
+@butshouldwe/argus:test:  Test Files  16 passed (16)
+@butshouldwe/argus:test:       Tests  154 passed (154)
+argus-base-demo:build: │  Vite ✓ built in 7.53s
+argus-demo:build: │  Vite ✓ built in 8.37s
+@cypher/docs:build: │  Vite ✓ built in 15.99s
+@cypher/docs:test:  Test Files  2 passed (2)
+@cypher/docs:test:       Tests  2 passed (2)
+@butshouldwe/cypher:test:  Test Files  167 passed (167)
+@butshouldwe/cypher:test:       Tests  2411 passed (2411)
+ Tasks:    12 successful, 12 total
+Recorded exit: 0
+
+$ pnpm -C packages/cypher check:theme-tokens
+Recorded exit: 0
+
+$ pnpm typecheck
+ Tasks:    10 successful, 10 total
+Recorded exit: 0
+
+$ set -euo pipefail; cd packages/cypher; count=$(pnpm exec tsc --noEmit -p tsconfig.app.json --listFiles | wc -l); echo "cypher typecheck resolves $count files"; test "$count" -gt 100
+cypher typecheck resolves 1600 files
+Recorded exit: 0
+
+$ node --test apps/docs/visual/core.check.mjs
+Recorded exit: 0
+# exit: 0

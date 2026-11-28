@@ -1,0 +1,36 @@
+$ "$FALLOW_BIN" dead-code --no-cache --format compact --fail-on-issues --fail-on-parse-error
+   0.003414530s  WARN fallow: Workspace pattern 'experiments/*' in 'pnpm-workspace.yaml' names directory 'experiments', which does not exist. Fallow analyzes no package from it. Unused catalog entries are not reported in this run, because packages in that directory can use them. Create the directory before the run, or remove the pattern.
+   0.097484672s  WARN invalid entry pattern 'application/json}': error parsing glob 'application/json}': unopened alternate group; missing '{' (maybe escape '}' with '[}]'?)
+unused-file:apps/docs/.storybook/tailwind-built.css
+unused-file:apps/docs/.storybook/tailwind-source.css
+unused-file:apps/docs/.storybook/tailwind.css
+unused-file:apps/docs/scripts/verify-storybook.mjs
+unused-file:apps/docs/visual/core.check.mjs
+unused-file:apps/docs/visual/run.mjs
+unused-file:packages/cypher/scripts/emit-dashboard-themes.mjs
+unused-file:packages/cypher/scripts/emit-design-md.mjs
+unused-file:packages/cypher/scripts/emit-editor-themes.mjs
+unused-file:packages/cypher/scripts/emit-hermes-skins.mjs
+unused-file:packages/cypher/themes/webui/architect.css
+unused-file:packages/cypher/themes/webui/core.css
+unused-file:packages/cypher/themes/webui/cypher.css
+unused-file:packages/cypher/themes/webui/hermes.css
+unused-file:packages/cypher/themes/webui/teaching.css
+unused-file:scripts/check-undeclared-imports.mjs
+unused-type:apps/argus-base-demo/src/gallery.tsx:15:GalleryProps
+unused-type:apps/argus-demo/src/gallery.tsx:4:ArgusDemoGalleryProps
+unused-dep:@visx/heatmap
+unused-dep:@visx/tooltip
+unused-devdep:playwright
+unused-devdep:@butshouldwe/cypher
+unused-devdep:@fontsource-variable/literata
+unused-devdep:@fontsource-variable/red-hat-mono
+unused-devdep:@tailwindcss/postcss
+unused-devdep:typescript-docgen
+unused-devdep:@arethetypeswrong/cli
+unused-devdep:@arethetypeswrong/cli
+unused-devdep:@arethetypeswrong/cli
+unlisted-binary:package.json:16:fallow
+unlisted-binary:package.json:17:knip
+[X] Exit code 1: gate error-severity-findings (31 at or above error) failed. Under --fail-on-issues (also set by --ci), a rule set to "warn" also fails the run. To report findings without a failure, remove the flag and set the rules to "warn".
+# exit: 1

@@ -1,0 +1,58 @@
+$ set -o pipefail; pnpm lint 2>&1 | python3 -c 'import os,sys; print(sys.stdin.read().replace(os.getcwd()+"/", ""), end="")'
+Scope: all 9 workspace projects
+✓ Lockfile passes supply-chain policies (verified 20m ago)
+Lockfile is up to date, resolution step is skipped
+Already up to date
+. prepare$ effect-tsgo patch --oxlint
+. prepare: typescript skipped because its hash matches the replacement.
+. prepare: oxlint skipped because its hash matches the replacement.
+. prepare: oxlint-dts skipped because its hash matches the replacement.
+. prepare: oxlint-tsgolint skipped because its hash matches the replacement.
+. prepare: Done
+Done in 954ms using pnpm v12.6.0
+$ node scripts/lint-changed.mjs && turbo lint && pnpm lint:compiler && pnpm deadcode
+packages/cypher/src/components/expressive/compare.tsx:161:24: warning react(refs): Cannot access refs during render
+Lint delta: 0 new error(s), 1 new warning(s), 3118 inherited finding(s).
+
+   • Packages in scope: @butshouldwe/argus, @butshouldwe/argus-base, @butshouldwe/cypher, @cypher/demo, @cypher/docs, @cypher/tokens, argus-base-demo, argus-demo
+   • Running lint in 8 packages
+   • Remote caching disabled
+
+@butshouldwe/argus:lint: cache bypass, force executing 2744399e8ef881ac
+argus-base-demo:lint: cache bypass, force executing f0055839cdd57807
+argus-demo:lint: cache bypass, force executing 6e106b7240af59c7
+@butshouldwe/argus:lint: $ oxlint
+argus-base-demo:lint: $ oxlint
+argus-demo:lint: $ oxlint
+argus-demo:lint: Found 0 warnings and 0 errors.
+argus-demo:lint: Finished in 110ms on 5 files with 96 rules using 16 threads.
+argus-base-demo:lint: Found 0 warnings and 0 errors.
+argus-base-demo:lint: Finished in 121ms on 5 files with 96 rules using 16 threads.
+@butshouldwe/argus:lint: Found 0 warnings and 0 errors.
+@butshouldwe/argus:lint: Finished in 134ms on 38 files with 96 rules using 16 threads.
+
+ Tasks:    3 successful, 3 total
+Cached:    0 cached, 3 total
+  Time:    482ms
+
+$ eslint --config eslint.config.mjs --max-warnings 0 packages/cypher/src
+
+packages/cypher/src/components/expressive/compare.tsx
+  161:24  error  Error: Cannot access refs during render
+
+React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
+
+packages/cypher/src/components/expressive/compare.tsx:161:24
+  159 |         aria-valuemin={0}
+  160 |         aria-valuemax={100}
+> 161 |         aria-valuenow={valueRef.current}
+      |                        ^^^^^^^^^^^^^^^^ Cannot access ref value during render
+  162 |         aria-valuetext={`${value}% ${beforeLabel.toLowerCase()}`}
+  163 |         className={slots.handle()}
+  164 |         onKeyDown={onKeyDown}  react-hooks/refs
+
+✖ 1 problem (1 error, 0 warnings)
+
+[ELIFECYCLE] Command failed with exit code 1.
+[ELIFECYCLE] Command failed with exit code 1.
+# exit: 1

@@ -1,0 +1,16 @@
+$ pnpm deadcode
+Scope: all 9 workspace projects
+✓ Lockfile passes supply-chain policies (verified 7m ago)
+Lockfile is up to date, resolution step is skipped
+Already up to date
+. prepare$ effect-tsgo patch --oxlint
+. prepare: typescript skipped because its hash matches the replacement.
+. prepare: oxlint skipped because its hash matches the replacement.
+. prepare: oxlint-dts skipped because its hash matches the replacement.
+. prepare: oxlint-tsgolint skipped because its hash matches the replacement.
+. prepare: Done
+Done in 836ms using pnpm v12.6.0
+$ fallow
+sh: 1: fallow: not found
+[ELIFECYCLE] Command failed with exit code 127.
+# exit: 127

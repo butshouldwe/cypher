@@ -1,0 +1,23 @@
+$ set -o pipefail; "$ESLINT_BIN" --config "$ESLINT_CONFIG" packages/cypher/src --format json | python3 -c 'import collections,json,os,sys; a=json.load(sys.stdin); pairs=[(os.path.relpath(f["filePath"]),m["line"],m["ruleId"]) for f in a for m in f["messages"] if str(m["ruleId"]).startswith("react-hooks/")]; print("Files analysed:",len(a)); print("Compiler diagnostics:",len(pairs)); print(dict(sorted(collections.Counter(r for _,_,r in pairs).items()))); print(*(f"{p}:{n}: {r}" for p,n,r in pairs),sep="\n"); assert len(pairs)==18'
+Files analysed: 671
+Compiler diagnostics: 18
+{'react-hooks/immutability': 1, 'react-hooks/incompatible-library': 1, 'react-hooks/refs': 10, 'react-hooks/set-state-in-effect': 6}
+packages/cypher/src/components/expressive/animated-counter.tsx:36: react-hooks/set-state-in-effect
+packages/cypher/src/components/expressive/compare.tsx:78: react-hooks/refs
+packages/cypher/src/components/expressive/decrypted-text.tsx:77: react-hooks/set-state-in-effect
+packages/cypher/src/components/expressive/reveal.tsx:20: react-hooks/set-state-in-effect
+packages/cypher/src/components/expressive/scratch-to-reveal.tsx:57: react-hooks/refs
+packages/cypher/src/components/expressive/scratch-to-reveal.tsx:74: react-hooks/set-state-in-effect
+packages/cypher/src/components/expressive/slot-text.tsx:69: react-hooks/refs
+packages/cypher/src/components/expressive/use-shake.ts:53: react-hooks/refs
+packages/cypher/src/components/idle/idle-stage.tsx:123: react-hooks/set-state-in-effect
+packages/cypher/src/components/idle/idle-stage.tsx:147: react-hooks/set-state-in-effect
+packages/cypher/src/components/media/lightbox-v2.tsx:102: react-hooks/refs
+packages/cypher/src/components/ui/data-table.tsx:47: react-hooks/incompatible-library
+packages/cypher/src/components/ui/theme-switcher.tsx:46: react-hooks/immutability
+packages/cypher/src/diagrams/diagram-canvas.tsx:113: react-hooks/refs
+packages/cypher/src/diagrams/use-node-overrides.ts:33: react-hooks/refs
+packages/cypher/src/diagrams/use-node-overrides.ts:34: react-hooks/refs
+packages/cypher/src/diagrams/use-node-overrides.ts:35: react-hooks/refs
+packages/cypher/src/diagrams/use-node-overrides.ts:36: react-hooks/refs
+# exit: 1
