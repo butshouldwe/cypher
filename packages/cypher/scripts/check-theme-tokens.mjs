@@ -7,8 +7,6 @@ import { unified } from 'unified';
 import { cssTypes, validateCss } from './lib/theme-css-values.mjs';
 import { chartSeriesProperty, TOKEN_MAP } from './lib/theme-token-map.mjs';
 
-const defaultRoot = fileURLToPath(new URL('../themes', import.meta.url));
-const root = process.argv[2] ?? defaultRoot;
 const arrayLengths = new Map([
   ['array of 5', [5]],
   ['array of 1 or 2', [1, 2]],
@@ -142,7 +140,7 @@ function linkField(file, fields, path, rule) {
 }
 
 // The author-facing table is the contract, not a copy of a separate schema.
-async function readContract() {
+async function readContract(root) {
   const file = join(root, 'schema.md');
   const fields = readRows(file, await readFile(file, 'utf8'));
   for (const [path, rule] of fields) linkField(file, fields, path, rule);
@@ -224,9 +222,10 @@ function validate(rule, value, path, context) {
   }
 }
 
-async function main() {
-  const contract = await readContract();
+export async function checkThemeTokens(root) {
+  const contract = await readContract(root);
   const dirs = await readdir(root, { withFileTypes: true });
+  const diagnostics = [];
   let count = 0;
   for (const dir of dirs
     .filter((entry) => entry.isDirectory())
@@ -239,8 +238,7 @@ async function main() {
     if (text === undefined) continue;
     count += 1;
     const fail = (path, message) => {
-      console.error(`${file}: ${path || '$'}: ${message}`);
-      process.exitCode = 1;
+      diagnostics.push(`${file}: ${path || '$'}: ${message}`);
     };
     let theme;
     try {
@@ -252,12 +250,17 @@ async function main() {
     validate(contract, theme, '', { id: dir.name, targets: referenceTargets(theme), fail });
   }
   if (!count) throw new Error(`${root}: no */tokens.json files found`);
-  if (!process.exitCode) console.log(`Checked ${count} theme token files against schema.md`);
+  return { count, diagnostics };
 }
 
-try {
-  await main();
-} catch (error) {
-  console.error(error.message);
-  process.exitCode = 1;
+if (import.meta.main ?? process.argv[1] === fileURLToPath(import.meta.url)) {
+  try {
+    const defaultRoot = fileURLToPath(new URL('../themes', import.meta.url));
+    const { count, diagnostics } = await checkThemeTokens(process.argv[2] ?? defaultRoot);
+    if (diagnostics.length) throw new Error(diagnostics.join('\n'));
+    console.log(`Checked ${count} theme token files against schema.md`);
+  } catch (error) {
+    console.error(error.message);
+    process.exitCode = 1;
+  }
 }

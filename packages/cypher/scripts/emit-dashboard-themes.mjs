@@ -10,21 +10,25 @@
  * Run: node scripts/emit-dashboard-themes.mjs
  * Install: cp themes/dashboard/*.yaml ~/.hermes/dashboard-themes/
  */
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import {
+  hexToRgb,
+  opaqueHex,
+  rgbToHex,
+  validateEmitterInputs,
+  writeGenerated,
+} from './lib/theme-emitter-output.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const ids = ['core', 'cypher', 'architect', 'hermes', 'teaching'];
+await validateEmitterInputs(root);
 await mkdir(join(root, 'themes/dashboard'), { recursive: true });
 
 const FONT_URL =
   'https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400..700;1,7..72,400..600&family=Red+Hat+Mono:wght@400..700&display=swap';
 
-const hexToRgb = (h) => {
-  const s = h.replace('#', '');
-  return [0, 2, 4].map((i) => parseInt(s.slice(i, i + 2), 16));
-};
 const lum = (h) => {
   const [r, g, b] = hexToRgb(h);
   return 0.299 * r + 0.587 * g + 0.114 * b;
@@ -59,10 +63,9 @@ for (const id of ids) {
   // Light themes glare when surfaces are near-white. Tone them down a notch
   // (warm + dimmer, capped below pure white) — easier on the eyes, and the
   // dark ink actually gains contrast. Dark themes pass through unchanged.
-  const toHex = ([r, g, b]) => '#' + [r, g, b].map((v) => v.toString(16).padStart(2, '0')).join('');
   const soften = (hex) => {
     if (isDark) return hex;
-    return toHex(hexToRgb(hex).map((v) => Math.min(238, Math.round(v * 0.94))));
+    return rgbToHex(hexToRgb(hex).map((v) => Math.min(238, Math.round(v * 0.94))));
   };
 
   const bg = soften(c.surface.canvas);
@@ -83,9 +86,10 @@ for (const id of ids) {
   const sans = '"Literata", "Literata Fallback", Georgia, serif';
   const mono = '"Red Hat Mono", "RHM Fallback", ui-monospace, "Courier New", monospace';
 
+  const label = `Cypher · ${t.name.replace(/^butshouldwe\s*/i, '')}`;
   const yaml = `name: cypher-${id}
-label: Cypher · ${t.name.replace(/^butshouldwe\s*/i, '')}
-description: "${t.physics} — ${isDark ? 'dark' : 'light'}."
+label: ${/[\p{Cc}\p{Cs}\u2028\u2029]|[:#]|\s$/u.test(label) ? JSON.stringify(label) : label}
+description: ${JSON.stringify(`${t.physics} — ${isDark ? 'dark' : 'light'}.`)}
 
 palette:
   background:
@@ -180,7 +184,7 @@ customCSS: |
     --theme-asset-bg: none !important;
     --component-backdrop-filler-opacity: 0 !important;
     --component-backdrop-filler-blend-mode: normal !important;
-    --border: ${toHslTriplet(border)} !important;
+    --border: ${toHslTriplet(opaqueHex(border, c.surface.canvas))} !important;
   }
 
   .border-border { border-color: ${border} !important; }
@@ -297,6 +301,6 @@ customCSS: |
   .hermes-kanban-column { flex: 1 1 280px !important; min-width: 260px !important; max-width: 420px !important; max-height: none !important; }
   @media (max-width: 720px) { .hermes-kanban-column { flex-basis: 100% !important; max-width: none !important; } }
 `;
-  await writeFile(join(root, 'themes/dashboard', `${id}.yaml`), yaml);
+  await writeGenerated(join(root, 'themes/dashboard', `${id}.yaml`), yaml);
   console.log(`emitted dashboard/${id}.yaml  (${isDark ? 'dark' : 'light'})`);
 }

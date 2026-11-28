@@ -15,6 +15,22 @@ theme pipeline.
 convention (bg/surface/text/accent/ok/warn/error + fonts + radius). Add the
 CSS and set `data-skin="cypher-architect"` (etc.) on the root.
 
+## Color conversion
+
+VS Code gets `#rrggbbaa` for emitted `rgba()` colors so the editor can
+apply the original transparency. Opaque-only fields (dashboard HSL
+triplets and Rich terminal colors) composite `rgba()` over the source
+palette's own `color.surface.canvas` in sRGB, rounding to bytes before
+writing opaque hex or converting to HSL. Existing opaque hex values are
+unchanged by this conversion. CSS fields that accept `rgba()` keep the CSS
+value; target-specific fallback mappings such as editor selections are
+unchanged.
+
+All six emitters check the token contract before rendering and fail on
+unparseable token colors, `NaN`, `undefined`, or `[object` in generated
+output. The Quality job runs all six emitters, applies the repository
+formatter, and rejects drift from committed output.
+
 ## ⚑ Honest flag
 These are **generated, not verified against a live install** — hermes-webui
 and Hermes Desktop aren't present on the build box, and hermes-workspace

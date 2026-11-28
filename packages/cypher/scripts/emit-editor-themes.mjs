@@ -6,18 +6,24 @@
  * Generated, NOT verified against a live install (webui/desktop not present
  * on this box). Regenerate: node scripts/emit-editor-themes.mjs
  */
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import {
+  alphaHex,
+  hexToRgb,
+  validateEmitterInputs,
+  writeGenerated,
+} from './lib/theme-emitter-output.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const ids = ['core', 'cypher', 'architect', 'hermes', 'teaching'];
+await validateEmitterInputs(root);
 await mkdir(join(root, 'themes/vscode'), { recursive: true });
 await mkdir(join(root, 'themes/webui'), { recursive: true });
 
 const isDark = (t) => {
-  const hex = t.color.surface.canvas.replace('#', '');
-  const [r, g, b] = [0, 2, 4].map((i) => parseInt(hex.slice(i, i + 2), 16));
+  const [r, g, b] = hexToRgb(t.color.surface.canvas);
   return 0.299 * r + 0.587 * g + 0.114 * b < 128;
 };
 
@@ -39,7 +45,7 @@ for (const id of ids) {
         ? c.accent.soft
         : c.surface.pressed,
       'editor.lineHighlightBackground': c.surface.paper,
-      'editorWhitespace.foreground': c.line.grid,
+      'editorWhitespace.foreground': alphaHex(c.line.grid),
       'sideBar.background': c.surface.paper,
       'sideBar.foreground': c.ink.soft,
       'activityBar.background': c.surface.pressed,
@@ -80,7 +86,7 @@ for (const id of ids) {
       },
     ],
   };
-  await writeFile(join(root, 'themes/vscode', `${id}.json`), JSON.stringify(vscode, null, 2));
+  await writeGenerated(join(root, 'themes/vscode', `${id}.json`), JSON.stringify(vscode, null, 2));
 
   // ——— hermes-webui CSS skin (data-skin) ———
   const css = `/* Cypher — ${t.name}. Generated from themes/${id}/tokens.json. */
@@ -104,6 +110,6 @@ for (const id of ids) {
   --radius: ${t.radius.control};
 }
 `;
-  await writeFile(join(root, 'themes/webui', `${id}.css`), css);
+  await writeGenerated(join(root, 'themes/webui', `${id}.css`), css);
   console.log(`emitted vscode/${id}.json + webui/${id}.css`);
 }

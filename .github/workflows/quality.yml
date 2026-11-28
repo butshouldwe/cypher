@@ -49,6 +49,28 @@ jobs:
         run: pnpm -C packages/cypher check:theme-tokens
       - name: Theme token contract regression tests
         run: node --test packages/cypher/scripts/check-theme-tokens.test.mjs
+      - name: Check generated theme output
+        shell: bash
+        run: |
+          set -euo pipefail
+          for emitter in packages/cypher/scripts/emit-*.mjs; do
+            node "$emitter"
+          done
+          outputs=(
+            packages/cypher/DESIGN.md
+            packages/cypher/src/tokens/{themes.gen.css,tailwind-theme.gen.css,tokens.gen.ts}
+            packages/cypher/themes/{dashboard,hermes}/*.yaml
+            packages/cypher/themes/favicons/*.svg
+            packages/cypher/themes/vscode/*.json
+            packages/cypher/themes/webui/*.css
+          )
+          pnpm exec oxfmt "${outputs[@]}"
+          git diff --exit-code HEAD -- "${outputs[@]}"
+          untracked=$(git ls-files --others --exclude-standard -- "${outputs[@]}")
+          if [[ -n "$untracked" ]]; then
+            printf 'Untracked generated output:\n%s\n' "$untracked" >&2
+            exit 1
+          fi
       - run: pnpm typecheck
       # Verify-the-verifier: a typecheck resolving zero files is a silent
       # no-op (solution-style tsconfig trap — hid 715 errors until

@@ -16,10 +16,11 @@
  * Guard: the accent must reach 3:1 against the canvas (WCAG non-text
  * contrast), or the build fails rather than ship a favicon that vanishes.
  */
-import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readdir, readFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { hexToRgb, validateEmitterInputs, writeGenerated } from './lib/theme-emitter-output.mjs';
 
 const pkgRoot = join(dirname(fileURLToPath(import.meta.url)), '..');
 const THEMES = join(pkgRoot, 'themes');
@@ -33,7 +34,7 @@ const SMALL = { stroke: 17, dot: 12.5, stemEnd: 90, dotCy: 132 };
 const SMALL_CURL = CURL.replace(/L 50 100$/, `L 50 ${SMALL.stemEnd}`);
 
 function luminance(hex) {
-  const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
+  const [r, g, b] = hexToRgb(hex).map((channel) => channel / 255);
   const lin = (c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
   return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
 }
@@ -82,6 +83,7 @@ export async function loadThemes() {
 }
 
 async function main() {
+  await validateEmitterInputs(pkgRoot);
   const themes = await loadThemes();
   await mkdir(OUT_DIR, { recursive: true });
   const failures = [];
@@ -94,7 +96,7 @@ async function main() {
     for (const c of svg.match(/<!--([\s\S]*?)-->/g) ?? []) {
       if (c.slice(4, -3).includes('--')) failures.push(`${t.id}: "--" inside an XML comment`);
     }
-    await writeFile(join(OUT_DIR, `${t.id}.svg`), svg);
+    await writeGenerated(join(OUT_DIR, `${t.id}.svg`), svg);
   }
   if (failures.length) {
     console.error(`favicon check failed\n  ${failures.join('\n  ')}`);

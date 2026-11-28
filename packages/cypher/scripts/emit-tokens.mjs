@@ -8,9 +8,10 @@
  * with the names components already consume. Run: pnpm generate:tokens
  */
 import { existsSync } from 'node:fs';
-import { readdir, readFile, writeFile } from 'node:fs/promises';
+import { readdir, readFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { validateEmitterInputs, writeGenerated } from './lib/theme-emitter-output.mjs';
 import { solveSpring } from './lib/spring-core.mjs';
 import { chartSeriesProperty, TOKEN_MAP } from './lib/theme-token-map.mjs';
 
@@ -19,6 +20,7 @@ const THEMES_DIR = join(pkgRoot, 'themes');
 const OUT_CSS = join(pkgRoot, 'src/tokens/themes.gen.css');
 const OUT_TAILWIND_CSS = join(pkgRoot, 'src/tokens/tailwind-theme.gen.css');
 const OUT_TS = join(pkgRoot, 'src/tokens/tokens.gen.ts');
+await validateEmitterInputs(pkgRoot);
 
 /*
  * Runtime density (DESIGN-DNA roadmap): rhythm tokens emit through a
@@ -188,9 +190,9 @@ ${ids.map((id) => `  ${JSON.stringify(id)}: ${JSON.stringify(themes[id].typograp
 }
 `;
 
-await writeFile(OUT_CSS, css);
-await writeFile(OUT_TAILWIND_CSS, tailwindCss);
-await writeFile(OUT_TS, ts);
+await writeGenerated(OUT_CSS, css);
+await writeGenerated(OUT_TAILWIND_CSS, tailwindCss);
+await writeGenerated(OUT_TS, ts);
 console.log(
   `emitted ${ids.length} themes (${ids.join(', ')}) → themes.gen.css + tailwind-theme.gen.css + tokens.gen.ts`,
 );

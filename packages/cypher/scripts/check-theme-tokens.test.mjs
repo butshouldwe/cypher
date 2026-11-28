@@ -8,8 +8,10 @@ import {
   readdirSync,
   readFileSync,
   rmSync,
+  symlinkSync,
   writeFileSync,
 } from 'node:fs';
+import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
@@ -360,10 +362,8 @@ const emitterOutputs = new Map([
 ]);
 const scripts = fileURLToPath(new URL('./', import.meta.url));
 const invalidOutput = /NaN|undefined|\[object/;
-// Known main bug (dashboard border NaN): the dashboard renderer passes rgba() borders to a hex-only converter.
-const dashboardPin = ['architect', 'cypher', 'hermes'].map(
-  (id) => `themes/dashboard/${id}.yaml:98:    --border: 0 NaN% NaN% !important;`,
-);
+// Reuse the build tool's locked YAML parser without a new dependency.
+const { parse: parseYaml } = createRequire(import.meta.resolve('tsdown/package.json'))('yaml');
 
 // Architect is in the auxiliary emitters' five-theme set. The schema link and
 // directory-matching ID have no alternate accepted value within this fixture.
@@ -392,6 +392,7 @@ const parityCases = [
   ],
   ['two fonts with a one-style entry', (t) => (t.typography.webFonts[0].styles = ['normal'])],
   ['optional tier', (t) => (t.tier = 'experimental')],
+  ['dashboard label with a mapping delimiter', (t) => (t.name = 'Signal: room')],
 ];
 
 function copyEmitterInputs(root) {
@@ -408,6 +409,8 @@ function copyEmitterInputs(root) {
     cpSync(source, join(input, dir.name, 'tokens.json'));
   }
   cpSync(join(themes, 'schema.md'), join(input, 'schema.md'));
+  cpSync(checker, join(root, 'scripts', 'check-theme-tokens.mjs'));
+  symlinkSync(join(scripts, '../node_modules'), join(root, 'node_modules'), 'junction');
   return input;
 }
 
@@ -422,19 +425,7 @@ function outputFiles(root, output) {
   return generated.map((file) => `${output}/${file}`);
 }
 
-function malformedLines(root, output) {
-  const matches = [];
-  for (const file of outputFiles(root, output)) {
-    const text = readFileSync(join(root, file), 'utf8');
-    assert.ok(text.trim(), `${file}: empty generated output`);
-    for (const [index, line] of text.split('\n').entries()) {
-      if (invalidOutput.test(line)) matches.push(`${file}:${index + 1}:${line}`);
-    }
-  }
-  return matches;
-}
-
-function checkEmitter(root, emitter, outputs) {
+function runEmitter(root, emitter) {
   const env = { ...process.env };
   delete env.DISPLAY;
   delete env.WAYLAND_DISPLAY;
@@ -445,31 +436,148 @@ function checkEmitter(root, emitter, outputs) {
     timeout: 10_000,
   });
   if (result.error) throw result.error;
+  return result;
+}
+
+function checkEmitter(root, emitter, outputs) {
+  const result = runEmitter(root, emitter);
   assert.equal(result.status, 0, `${emitter}: ${result.stderr || result.stdout}`);
   assert.doesNotMatch(result.stdout, invalidOutput, `${emitter}: stdout`);
   assert.doesNotMatch(result.stderr, invalidOutput, `${emitter}: stderr`);
-  assert.deepEqual(
-    outputs.flatMap((output) => malformedLines(root, output)),
-    emitter === 'emit-dashboard-themes.mjs' ? dashboardPin : [],
-    `${emitter}: generated output markers differ from the known dashboard-border baseline`,
+  for (const file of outputs.flatMap((output) => outputFiles(root, output))) {
+    const text = readOutput(root, file);
+    assert.doesNotMatch(text, invalidOutput, file);
+    if (file.endsWith('.yaml')) parseYaml(text);
+    else if (file.endsWith('.json')) JSON.parse(text);
+  }
+}
+
+function readOutput(root, file) {
+  const text = readFileSync(join(root, file), 'utf8');
+  assert.ok(text.trim(), `${file}: empty generated output`);
+  return text;
+}
+
+function withEmitterFixture(run, mutate, theme = 'architect') {
+  const root = mkdtempSync(join(tmpdir(), 'cypher-theme-parity-'));
+  try {
+    const input = copyEmitterInputs(root);
+    if (mutate) {
+      const file = join(input, theme, 'tokens.json');
+      const source = readFileSync(file, 'utf8');
+      const before = JSON.parse(source);
+      const fixture = structuredClone(before);
+      mutate(fixture);
+      assert.notDeepEqual(fixture, before, 'parity case must change the fixture');
+      writeFileSync(file, JSON.stringify(fixture));
+    }
+    run(root, input);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+}
+
+void test('dashboard border triplet composites over the theme canvas', () => {
+  withEmitterFixture(
+    (root) => {
+      const result = runEmitter(root, 'emit-dashboard-themes.mjs');
+      assert.equal(result.status, 0, result.stderr);
+      const doc = parseYaml(readOutput(root, 'themes/dashboard/architect.yaml'));
+      assert.match(doc.customCSS, /--border: 0 0% 50% !important;/);
+    },
+    (t) => {
+      t.color.surface.canvas = '#000000';
+      t.color.line.default = 'rgba(255, 255, 255, 0.5)';
+    },
   );
+});
+
+void test('VS Code whitespace preserves alpha as hex', () => {
+  withEmitterFixture(
+    (root) => {
+      checkEmitter(root, 'emit-editor-themes.mjs', ['themes/vscode', 'themes/webui']);
+      const file = 'themes/vscode/architect.json';
+      const doc = JSON.parse(readOutput(root, file));
+      assert.equal(doc.colors['editorWhitespace.foreground'], '#1c1a150b', file);
+    },
+    (t) => (t.color.line.grid = 'RGBA(28, /* ink */ 26, 21, 4.5e-2)'),
+  );
+});
+
+void test('dashboard YAML description round-trips quoted physics', () => {
+  withEmitterFixture(
+    (root) => {
+      const result = runEmitter(root, 'emit-dashboard-themes.mjs');
+      assert.equal(result.status, 0, result.stderr);
+      const doc = parseYaml(readOutput(root, 'themes/dashboard/architect.yaml'));
+      assert.equal(doc.description, 'Signal "room" — dark.');
+    },
+    (t) => (t.physics = 'Signal "room"'),
+  );
+});
+
+for (const [theme, file, canvas, expected] of [
+  ['core', 'butshouldwe', '#ffffff', '#a1a3a5'],
+  ['teaching', 'teaching', '#000000', '#080a0c'],
+]) {
+  void test(`checker/emitter parity: ${theme} Rich colors composite over the theme canvas`, () => {
+    withEmitterFixture(
+      (root, input) => {
+        green(input);
+        checkEmitter(root, 'emit-hermes-skins.mjs', ['themes/hermes']);
+        const { colors } = parseYaml(readOutput(root, `themes/hermes/${file}.yaml`));
+        for (const [role, value] of Object.entries(colors)) {
+          assert.match(value, /^#[0-9a-f]{6}$/, role);
+        }
+        for (const role of ['banner_dim', 'ui_label', 'status_bar_dim', 'session_label']) {
+          assert.equal(colors[role], expected, role);
+        }
+        for (const [emitter, outputs] of emitterOutputs) {
+          if (emitter !== 'emit-hermes-skins.mjs') checkEmitter(root, emitter, outputs);
+        }
+      },
+      (t) => {
+        t.color.surface.canvas = canvas;
+        t.color.line.strong = 'rgba(21, 24, 30, 0.4)';
+      },
+      theme,
+    );
+  });
+}
+
+for (const [emitter] of emitterOutputs) {
+  void test(`${emitter} fails before emission on an unparseable color`, () => {
+    withEmitterFixture(
+      (root) => {
+        const result = runEmitter(root, emitter);
+        assert.equal(result.status, 1, result.stdout || result.stderr);
+        assert.match(result.stderr, /color\.ink\.default/);
+        assert.equal(result.stdout, '');
+      },
+      (t) => (t.color.ink.default = '#no-color'),
+    );
+  });
+}
+
+for (const marker of ['NaN', 'undefined', '[object']) {
+  void test(`rejects generated output containing ${marker}`, () => {
+    withEmitterFixture(
+      (root) => {
+        const result = runEmitter(root, 'emit-dashboard-themes.mjs');
+        assert.equal(result.status, 1, result.stdout || result.stderr);
+        assert.match(result.stderr, /architect\.yaml:.*invalid generated output/);
+        assert.equal(existsSync(join(root, 'themes/dashboard/architect.yaml')), false);
+      },
+      (t) => (t.physics = marker),
+    );
+  });
 }
 
 for (const [label, mutate] of parityCases) {
-  test(`checker/emitter parity: ${label}`, () => {
-    const root = mkdtempSync(join(tmpdir(), 'cypher-theme-parity-'));
-    try {
-      const input = copyEmitterInputs(root);
-      if (mutate) {
-        const fixture = JSON.parse(original);
-        mutate(fixture);
-        assert.notDeepEqual(fixture, JSON.parse(original), 'parity case must change the fixture');
-        writeFileSync(join(input, relative), JSON.stringify(fixture));
-      }
+  void test(`checker/emitter parity: ${label}`, () => {
+    withEmitterFixture((root, input) => {
       green(input);
       for (const [emitter, outputs] of emitterOutputs) checkEmitter(root, emitter, outputs);
-    } finally {
-      rmSync(root, { recursive: true, force: true });
-    }
+    }, mutate);
   });
 }

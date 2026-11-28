@@ -8,7 +8,7 @@
     "editorCursor.foreground": "#86a8ff",
     "editor.selectionBackground": "#101318",
     "editor.lineHighlightBackground": "#1b1f27",
-    "editorWhitespace.foreground": "rgba(233, 231, 222, 0.055)",
+    "editorWhitespace.foreground": "#e9e7de0e",
     "sideBar.background": "#1b1f27",
     "sideBar.foreground": "#c6c3b8",
     "activityBar.background": "#101318",

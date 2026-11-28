@@ -1,0 +1,97 @@
+---
+slice: theme-emitter-hardening
+pr: 0
+repository: butshouldwe/cypher
+created: 2026-11-28
+files:
+  - .github/workflows/quality.yml
+  - packages/cypher/DESIGN.md
+  - packages/cypher/scripts/check-theme-tokens.mjs
+  - packages/cypher/scripts/check-theme-tokens.test.mjs
+  - packages/cypher/scripts/emit-dashboard-themes.mjs
+  - packages/cypher/scripts/emit-design-md.mjs
+  - packages/cypher/scripts/emit-editor-themes.mjs
+  - packages/cypher/scripts/emit-favicons.mjs
+  - packages/cypher/scripts/emit-hermes-skins.mjs
+  - packages/cypher/scripts/emit-tokens.mjs
+  - packages/cypher/scripts/lib/theme-emitter-output.mjs
+  - packages/cypher/themes/EDITOR-THEMES.md
+  - packages/cypher/themes/dashboard/architect.yaml
+  - packages/cypher/themes/dashboard/cypher.yaml
+  - packages/cypher/themes/dashboard/hermes.yaml
+  - packages/cypher/themes/hermes/teaching.yaml
+  - packages/cypher/themes/vscode/architect.json
+  - packages/cypher/themes/vscode/core.json
+  - packages/cypher/themes/vscode/cypher.json
+  - packages/cypher/themes/vscode/hermes.json
+  - packages/cypher/themes/vscode/teaching.json
+  - packages/cypher/themes/webui/teaching.css
+  - receipts/2026-11-28--theme-emitter-hardening.md
+depends_on: []
+supersedes: []
+gate_config:
+  - .github/workflows/quality.yml
+---
+
+## Interpretation
+
+Fix four theme export defects and make regeneration a blocking part of the existing Quality job. Do not change source tokens, contract rules, or dependencies. Regenerate the previously stale output in a separate first commit.
+
+## Decision
+
+The emitters call the existing theme checker before rendering, then reject invalid output markers before writing a file. They reuse CSS tokenization for accepted RGBA spellings. VS Code whitespace keeps alpha as hex. Dashboard HSL and Rich colors composite over the source canvas. Dashboard text that needs YAML quoting uses JSON string escaping. The parity test uses the YAML parser already locked through the build tool.
+
+## Invariants
+
+- The checker and all six emitters agree on the theme corpus and accepted mutants. Every emitted YAML and JSON file parses; no generated output contains an invalid marker.
+  probe: `node --test packages/cypher/scripts/check-theme-tokens.test.mjs`
+- Each emitter rejects invalid token colors before emission. The output writer never writes `NaN`, `undefined`, or `[object`.
+- The Quality step regenerates all six output families, formats them, and rejects tracked or untracked drift.
+
+## Verification
+
+The focused regression controls were run against the original emitters at `3264d2f5be2abf75e1d6717223d58c1310fbb20b`, with only the tests overlaid. The control run exited 1 (14 failures); the full corrected checker/parity suite passed 89 tests.
+
+| Regression | Old output | Corrected assertion |
+| --- | --- | --- |
+| Dashboard border | `0 NaN% NaN%` | 50% white over black gives `0 0% 50%` |
+| VS Code whitespace | raw `RGBA(28, /* ink */ 26, 21, 4.5e-2)` | `#1c1a150b` |
+| Dashboard physics | `YAMLParseError` for `Signal "room"` | exact round trip to `Signal "room" — dark.` |
+| Rich line color | raw `rgba(21, 24, 30, 0.4)` in both mutants | four opaque roles, `#a1a3a5` over the core fixture canvas and `#080a0c` over the teaching fixture canvas |
+| Invalid output guards | six emitters returned 0 for invalid ink; three bad text markers were written | six emitters return 1 before emission for invalid ink; marker cases return 1 without writing the invalid file |
+
+The Quality step body was also replayed in a disposable Git fixture with the pinned formatter binary. A committed `#ff0000ff` in the core whitespace slot returned 1 with the regenerated diff; restoring the expected commit returned 0. An untracked JSON output returned 1 and named the file.
+
+A first full-suite pass found that the favicon tests import the emitter under Vitest. Resolving the checker CLI's default path during import broke that suite. Moving path resolution behind the CLI entry guard restored all four favicon tests; `node packages/cypher/scripts/check-theme-tokens.mjs` still checked 24 theme files.
+
+The local gate replay runs `pnpm install --frozen-lockfile --offline`, `pnpm lint` with the pinned base, `pnpm format:check`, `pnpm -C packages/cypher check:theme-tokens`, the parity probe above, the exact Quality regeneration step, `pnpm typecheck`, `pnpm test`, `pnpm build`, `pnpm -C packages/cypher size`, and `pnpm publish:check`.
+
+### Generated lines, relative to `packages/cypher/`
+
+| File | Field and value change |
+| --- | --- |
+| `DESIGN.md:53` | Component surface theme count: 21 → 5 |
+| `themes/dashboard/architect.yaml:98` | `--border`: `0 NaN% NaN%` → `220 6% 21%` |
+| `themes/dashboard/cypher.yaml:98` | `--border`: `0 NaN% NaN%` → `240 1% 21%` |
+| `themes/dashboard/hermes.yaml:98` | `--border`: `0 NaN% NaN%` → `240 6% 21%` |
+| `themes/hermes/teaching.yaml:8` | `banner_accent`: `#ddeee5` → `#e6f3ec` |
+| `themes/vscode/architect.json:11` | whitespace: `rgba(233, 231, 222, 0.055)` → `#e9e7de0e` |
+| `themes/vscode/core.json:11` | whitespace: `rgba(28, 26, 21, 0.045)` → `#1c1a150b` |
+| `themes/vscode/cypher.json:11` | whitespace: `rgba(240, 239, 232, 0.045)` → `#f0efe80b` |
+| `themes/vscode/hermes.json:11` | whitespace: `rgba(239, 234, 221, 0.05)` → `#efeadd0d` |
+| `themes/vscode/teaching.json:7,9,11,36` | line number `#6f7066` → `#6c6d64`; selection `#ddeee5` → `#e6f3ec`; whitespace `rgba(32, 33, 28, 0.05)` → `#20211c0d`; comment `#6f7066` → `#686960` |
+| `themes/webui/teaching.css:10` | `--text-faint`: `#6f7066` → `#6c6d64` |
+
+## Accepted risks
+
+- `packages/cypher/scripts/check-theme-tokens.test.mjs` removes the assertion that pinned three known dashboard failures. The replacement rejects the marker everywhere and separately checks the dashboard triplet value. No failure is allowlisted.
+- The YAML parity probe uses the build tool's locked `yaml` dependency. If that dependency disappears in a tool upgrade, the parity suite fails at import instead of skipping parsing.
+- Native dashboard, VS Code, and terminal rendering were not exercised. The tests cover output bytes, YAML/JSON parsing, and the required color formats, not client screenshots.
+
+## Confidence
+
+The regressions distinguish the old and corrected generators. The hosted Quality status remains unverified until the branch is published and CI runs.
+
+## Reviewer Guidance
+
+Check the distinction between CSS fields that retain transparency and opaque target fields, the per-theme canvas used in the blend, and the generated paths covered by Quality. The first commit contains only previously stale generated output; the second changes behavior and adds the gate.
