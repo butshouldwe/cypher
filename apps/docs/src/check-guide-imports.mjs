@@ -398,20 +398,40 @@ export async function checkGuide(text, file) {
       }
     }
   };
+  const rawDestinations = new WeakMap();
+  function rememberDestination({ start, end }) {
+    rawDestinations.set(this.stack.at(-1), [start.offset, end.offset]);
+  }
+  // Read spans from the same Markdown parse that supplies normalized URLs.
+  // Non-string token hooks leave the parser's URL normalization intact.
+  const captureDestinations = function () {
+    const data = this.data();
+    data.fromMarkdownExtensions ??= [];
+    data.fromMarkdownExtensions.push({
+      exit: {
+        definitionDestination: rememberDestination,
+        resourceDestination: rememberDestination,
+      },
+    });
+  };
   // Use Storybook's MDX parser so ESM, embedded expressions and nested fences
   // are classified exactly as they are in the rendered guide.
   const inspect = () => (tree) => {
     walk(tree, (node, parent) => {
-      if (typeof node.url === 'string' && node.url.includes('%')) {
-        const { start, end } = node.position;
-        const source = text.slice(start.offset, end.offset);
-        const marker = node.type === 'definition' ? ']:' : '](';
-        const labelEnd = source.indexOf(marker);
-        const offset = source.indexOf(node.url, labelEnd < 0 ? 0 : labelEnd + marker.length);
-        if (offset < 0) {
-          checkScopedNames(decodeGuideUrl(node.url, start.line, report), start.line);
+      // GFM can synthesize links without positions; the raw scan below covers them.
+      if (node.position && typeof node.url === 'string' && node.url.includes('%')) {
+        const span = rawDestinations.get(node);
+        if (span) {
+          destinations.push([...span, node.url]);
         } else {
-          destinations.push([start.offset + offset, node.url]);
+          const { start, end } = node.position;
+          const offset = text.slice(start.offset, end.offset).indexOf(node.url);
+          if (offset < 0) {
+            checkScopedNames(decodeGuideUrl(node.url, start.line, report), start.line);
+          } else {
+            const from = start.offset + offset;
+            destinations.push([from, from + node.url.length, node.url]);
+          }
         }
       }
       if (node.type === 'code') {
@@ -427,7 +447,9 @@ export async function checkGuide(text, file) {
         {
           async: () => (error) => (error ? reject(error) : resolve()),
           resourcePath: file,
-          getOptions: () => ({ mdxCompileOptions: { remarkPlugins: [remarkGfm, inspect] } }),
+          getOptions: () => ({
+            mdxCompileOptions: { remarkPlugins: [remarkGfm, captureDestinations, inspect] },
+          }),
         },
         text,
       ),
@@ -457,14 +479,14 @@ export async function checkGuide(text, file) {
       );
     let cursor = 0;
     while (destinationIndex < destinations.length) {
-      const [offset, url] = destinations[destinationIndex];
+      const [offset, end, url] = destinations[destinationIndex];
       const column = offset - match.index;
       if (column >= raw.length) break;
       destinationIndex += 1;
       if (column < cursor) continue;
       checkText(raw.slice(cursor, column));
       checkScopedNames(decodeGuideUrl(url, line, report), line);
-      cursor = column + url.length;
+      cursor = end - match.index;
     }
     checkText(raw.slice(cursor));
   }
