@@ -1,0 +1,20 @@
+$ set -o pipefail; cd packages/cypher && node_modules/.bin/vitest bench --run --no-color | grep -F " - test/perf/hot-components.bench.tsx > "
+Benchmarking is an experimental feature.
+Breaking changes might not follow SemVer, please pin Vitest's version when using it.
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - `__dirname` (vitest.config.ts:11:20). Use `import.meta.dirname` instead
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+(node:3540101) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  mount and unmount (16 units) - test/perf/hot-components.bench.tsx > Badge
+  mount and unmount (16 units) - test/perf/hot-components.bench.tsx > Button
+  mount and unmount (16 units) - test/perf/hot-components.bench.tsx > CommandPalette
+  mount and unmount (16 units) - test/perf/hot-components.bench.tsx > ErrorState
+  mount and unmount (16 units) - test/perf/hot-components.bench.tsx > Field
+  mount and unmount (16 units) - test/perf/hot-components.bench.tsx > PromptInput
+  mount and unmount (16 units) - test/perf/hot-components.bench.tsx > ScrollProgress
+  mount and unmount (16 units) - test/perf/hot-components.bench.tsx > Skeleton
+  mount and unmount (16 units) - test/perf/hot-components.bench.tsx > StreamingText
+  mount and unmount (16 units) - test/perf/hot-components.bench.tsx > TableOfContents
+  mount and unmount (16 units) - test/perf/hot-components.bench.tsx > ThinkingIndicator
+# exit: 0

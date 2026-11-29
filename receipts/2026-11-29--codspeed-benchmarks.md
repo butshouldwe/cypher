@@ -18,6 +18,7 @@ files:
   - packages/cypher/vitest.config.ts
   - pnpm-lock.yaml
   - receipts/2026-11-29--codspeed-benchmarks.md
+  - receipts/evidence/codspeed-benchmarks/plain-vitest.txt
 depends_on:
   - receipts/2026-11-27--perf-counts-budgets.md
 supersedes: []
@@ -29,6 +30,10 @@ gate_config:
   - .github/workflows/privacy.yml
   - .github/workflows/quality.yml
   - .github/workflows/refresh-lockfile.yml
+probes:
+  - name: plain-vitest-benchmark-inventory
+    run: set -o pipefail; cd packages/cypher && node_modules/.bin/vitest bench --run --no-color | grep -F " - test/perf/hot-components.bench.tsx > "
+    transcript: receipts/evidence/codspeed-benchmarks/plain-vitest.txt
 ---
 
 ## Interpretation
@@ -72,6 +77,8 @@ files found`). On implementation `2ffa8558ee435122efbdbf01b2b23b846ddc932f`:
   the sorted group names against the unchanged manifest. The 11 on both sides:
   Badge, Button, CommandPalette, ErrorState, Field, PromptInput, ScrollProgress,
   Skeleton, StreamingText, TableOfContents, ThinkingIndicator.
+- A repeat with the installed Vitest binary passed all 11 groups; see
+  [the summary excerpt](evidence/codspeed-benchmarks/plain-vitest.txt).
 - In a disposable copy, replaced only `const large = fixture(batchSize)` with
   `const large = fixture(1)`. Vitest exited 1: `Benchmark output did not scale`.
   All 11 names above reported `expected 16, rendered 1`. The unmodified suite
@@ -101,11 +108,9 @@ files found`). On implementation `2ffa8558ee435122efbdbf01b2b23b846ddc932f`:
 
 ## Accepted risks
 
-- GitHub's selected-actions policy does not currently allow the pinned
-  `CodSpeedHQ/action@b1f28b5eccf7cb5bfe6a2a89cb3053eb67f1150c` (`v5.8.0`). A
-  maintainer must approve that action and confirm service enablement before
-  validating a hosted upload. Neither the runner override's effective value
-  nor OIDC/upload behavior was verified locally.
+- The repository is reported to set `CI_RUNNER` to `ubuntu-latest` and
+  allow `CodSpeedHQ/action@*`. The workflow still pins `v5.8.0` by full SHA.
+  Service enablement and hosted OIDC/upload behavior remain unverified.
 - The benchmarks do not measure browser layout, paint, CSS scroll timelines,
   or interaction latency. They report a small, fixed mount/unmount workload.
 
@@ -118,5 +123,5 @@ Workflow isolation was verified structurally, not with a live upload failure.
 
 Check that CodSpeed stays a sibling job, with no dependency in either
 direction, and that its OIDC grant remains job-scoped. Do not require the new
-status check. Test the first hosted main and pull-request reports after the
-allowlist and CodSpeed enablement are in place.
+status check. Verify the first hosted main and pull-request reports once
+CodSpeed is enabled.
