@@ -1,0 +1,3 @@
+$ node apps/docs/src/check-guide-imports.mjs
+Guide imports: checked 6 guides, 5 code blocks, 0 findings.
+# exit: 0

@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "storybook dev -p 6006",
     "build": "storybook build",
-    "test": "vitest run",
+    "test": "node src/check-guide-imports.mjs && vitest run",
     "chromatic": "chromatic --build-script-name=build --junit-report=chromatic-report.xml",
     "chromatic:errors": "node ../../scripts/chromatic-errors.mjs chromatic-report.xml"
   },

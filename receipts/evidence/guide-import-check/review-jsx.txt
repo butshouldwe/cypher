@@ -1,0 +1,24 @@
+$ python3 scripts/probe-guide-imports.py jsx --before-ref HEAD\^
+Disposable fixture: jsx
+$ node apps/docs/src/check-guide-imports.mjs
+Guide imports: checked 6 guides, 5 code blocks, 0 findings.
+checker exit: 0
+Planted in GuideImportControl.mdx:
+```tsx
+export const Example = () => <ThemeToggle />;
+```
+
+Before: reviewed checker
+$ node apps/docs/src/check-guide-imports.mjs
+Guide imports: checked 7 guides, 6 code blocks, 0 findings.
+checker exit: 0
+After: current checker, identical fixture
+$ node apps/docs/src/check-guide-imports.mjs
+Guide imports: checked 7 guides, 6 code blocks, 1 findings.
+apps/docs/src/GuideImportControl.mdx:2: Unbound JSX component "ThemeToggle"; import or define it in this block
+checker exit: 1
+Reverted fixture inputs.
+$ node apps/docs/src/check-guide-imports.mjs
+Guide imports: checked 6 guides, 5 code blocks, 0 findings.
+checker exit: 0
+# exit: 0

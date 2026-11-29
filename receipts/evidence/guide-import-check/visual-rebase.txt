@@ -1,0 +1,7 @@
+$ pnpm run visual:check --base d8c872aa25ca6015c02255378f4ec851c4b143d5
+# Selected lines from the local visual replay.
+Visual scope: 57 eligible stories; 57 affected; 570 compared; 570 base renders.
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Duration  543.71s (transform 0ms, setup 0ms, import 6ms, tests 542.68s, environment 0ms)
+# exit: 0

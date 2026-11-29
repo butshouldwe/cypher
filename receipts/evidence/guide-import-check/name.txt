@@ -1,0 +1,15 @@
+$ python3 scripts/probe-guide-imports.py name
+Disposable fixture: name
+$ node apps/docs/src/check-guide-imports.mjs
+Guide imports: checked 6 guides, 5 code blocks, 0 findings.
+checker exit: 0
+Planted name: import { NoSuchGuideExport } from '@butshouldwe/cypher/ui';
+$ pnpm -C apps/docs test
+Guide imports: checked 7 guides, 6 code blocks, 1 findings.
+apps/docs/src/GuideImportControl.mdx:2: "NoSuchGuideExport" is not exported as a value by "@butshouldwe/cypher/ui"
+checker exit: 1
+Reverted fixture inputs.
+$ node apps/docs/src/check-guide-imports.mjs
+Guide imports: checked 6 guides, 5 code blocks, 0 findings.
+checker exit: 0
+# exit: 0

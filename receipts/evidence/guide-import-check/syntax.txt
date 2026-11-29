@@ -1,0 +1,15 @@
+$ python3 scripts/probe-guide-imports.py syntax
+Disposable fixture: syntax
+$ node apps/docs/src/check-guide-imports.mjs
+Guide imports: checked 6 guides, 5 code blocks, 0 findings.
+checker exit: 0
+Planted syntax: const BrokenGuideSnippet =
+$ node apps/docs/src/check-guide-imports.mjs
+Guide imports: checked 7 guides, 6 code blocks, 1 findings.
+apps/docs/src/GuideImportControl.mdx:2: Cannot parse tsx code block (UnexpectedToken)
+checker exit: 1
+Reverted fixture inputs.
+$ node apps/docs/src/check-guide-imports.mjs
+Guide imports: checked 6 guides, 5 code blocks, 0 findings.
+checker exit: 0
+# exit: 0
