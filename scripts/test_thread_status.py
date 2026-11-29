@@ -38,6 +38,8 @@ class ThreadStatus(unittest.TestCase):
         self.events = []
         self.body = "Clean text."
         self.body_after_first_read = None
+        self.comments = []
+        self.comments_after_first_read = None
         self.reject_pending = False
         self.second_body = None
         self.fail_pull_read = False
@@ -49,7 +51,8 @@ class ThreadStatus(unittest.TestCase):
         self.events.append((request.get_method(), endpoint))
         if self.fail_pull_read and endpoint == "/pulls/7":
             raise HTTPError(request.full_url, 503, "Unavailable", Message(), None)
-        pull = {"number": 7, "head": {"sha": SHA}}
+        pull = {"number": 7, "head": {"sha": SHA, "ref": f"{CANARY}/benchmarks",
+                                     "repo": {"full_name": REPO, "private": False}}}
         other_pull = {"number": 8, "head": {"sha": SHA}}
         if request.get_method() == "POST":
             data = json.loads(request.data)
@@ -69,6 +72,10 @@ class ThreadStatus(unittest.TestCase):
                 self.body = self.body_after_first_read
         elif endpoint == "/issues/8" and self.second_body is not None:
             value = {"title": "Another change", "body": self.second_body, "pull_request": {}}
+        elif endpoint == "/issues/7/comments?per_page=100":
+            value = self.comments
+            if self.comments_after_first_read is not None:
+                self.comments = self.comments_after_first_read
         else:
             routes = {"/pulls/7": pull, "/pulls/8": other_pull,
                       "/pulls?state=open&per_page=100&page=1": [pull],
@@ -117,6 +124,24 @@ class ThreadStatus(unittest.TestCase):
 
     def test_changed_snapshot_cannot_publish_success(self):
         self.body_after_first_read = CANARY
+        self.assertEqual(2, self.run_gate())
+        self.assert_states("pending")
+
+    def codspeed_comment(self):
+        url = f"https://app.codspeed.io/{REPO}/branches/{CANARY}%2Fbenchmarks"
+        return {"id": 5, "body": f'<a href="{url}?run=2">',
+                "user": {"login": "codspeed[bot]", "type": "Bot"},
+                "performed_via_github_app": {"slug": "codspeed"}}
+
+    def test_report_keeps_comment_and_publishes_success(self):
+        self.comments = [self.codspeed_comment()]
+        self.assertEqual(0, self.run_gate())
+        self.assert_states("pending", "success")
+
+    def test_changed_report_attribution_cannot_publish_success(self):
+        comment = self.codspeed_comment()
+        self.comments = [comment]
+        self.comments_after_first_read = [{**comment, "performed_via_github_app": None}]
         self.assertEqual(2, self.run_gate())
         self.assert_states("pending")
 

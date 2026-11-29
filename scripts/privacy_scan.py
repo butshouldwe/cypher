@@ -42,10 +42,12 @@ import re
 import subprocess
 import sys
 import urllib.error
+import urllib.parse
 import urllib.request
 from collections import Counter
 from collections.abc import Iterator
 from dataclasses import dataclass
+from functools import cache
 from pathlib import Path
 
 PATTERNS_ENV = "PRIVACY_PATTERNS_FILE"
@@ -140,7 +142,8 @@ def matching_patterns(text: str, private: list[re.Pattern[str]] | None = None) -
 
 
 def line_hits(number: int, text: str, place: str, private: list[re.Pattern[str]],
-              agent_trailer: bool = False) -> list[Hit]:
+              agent_trailer: bool = False,
+              public_ref_spans: tuple[tuple[int, int], ...] = ()) -> list[Hit]:
     """Hits for one line, with the two policy allowances applied. The harness guard
     line is skipped whole. On a policy-b agent trailer line the private name list is
     not consulted, because the line exists to carry an agent identity; every built-in
@@ -152,6 +155,12 @@ def line_hits(number: int, text: str, place: str, private: list[re.Pattern[str]]
     if agent_trailer:
         print(f"note: {place} line={number} policy-b agent trailer line; private names not checked")
         return [Hit(name, f"{place} line={number}") for name in builtin_hits(text)]
+    if public_ref_spans:
+        names = builtin_hits(text)
+        if any(private_match_outside_ref(rule, text, public_ref_spans)
+               for rule in private):
+            names.append(PRIVATE)
+        return [Hit(name, f"{place} line={number}") for name in names]
     return [Hit(name, f"{place} line={number}") for name in matching_patterns(text, private)]
 
 
@@ -159,9 +168,23 @@ def builtin_hits(text: str) -> list[str]:
     return [name for name, pattern in PATTERNS.items() if pattern.search(text)]
 
 
-def text_hits(text: str, place: str, private: list[re.Pattern[str]]) -> list[Hit]:
+def private_match_outside_ref(rule: re.Pattern[str], line: str,
+                              spans: tuple[tuple[int, int], ...]) -> bool:
+    offset = 0
+    while match := rule.search(line, offset):
+        start, end = match.span()
+        if not any(left <= start < end <= right for left, right in spans):
+            return True
+        offset = start + 1  # Do not hide an overlapping hit that extends outside the span.
+    return False
+
+
+def text_hits(text: str, place: str, private: list[re.Pattern[str]],
+              report_link: re.Pattern[str] | None = None) -> list[Hit]:
     return [hit for number, line in enumerate(text.split("\n"), start=1)
-            for hit in line_hits(number, line, place, private)]
+            for hit in line_hits(number, line, place, private, public_ref_spans=tuple(
+                match.span("ref") for match in report_link.finditer(line)
+            ) if report_link else ())]
 
 
 # Commit mode
@@ -299,6 +322,8 @@ def scan_commits(repo: str, rev: str, private: list[re.Pattern[str]]) -> tuple[i
 
 # Thread mode
 
+ThreadPiece = tuple[str, str, re.Pattern[str] | None]
+
 
 def github_pages(url: str, token: str) -> Iterator[dict]:
     while url:
@@ -315,20 +340,63 @@ def github_pages(url: str, token: str) -> Iterator[dict]:
                     if 'rel="next"' in part), "")
 
 
-def thread_texts(repo: str, number: int, token: str) -> Iterator[tuple[str, str]]:
-    """Yield (place, text) for every piece of text on issue or pull request NUMBER."""
+def is_codspeed_comment(comment: dict) -> bool:
+    user = comment.get("user") or {}
+    app = comment.get("performed_via_github_app") or {}
+    return (user.get("login") == "codspeed[bot]" and user.get("type") == "Bot"
+            and app.get("slug") == "codspeed")
+
+
+def codspeed_report_link(repo: str, pull: dict) -> re.Pattern[str] | None:
+    """Recognize only the canonical encoded ref in CodSpeed's branch report links.
+
+    The authenticated GitHub PR must have a same-repo, public head. The whole line
+    must be one of the two report forms CodSpeed emits: a benchmark list item
+    `- [``name``](URL): 1.2 ms`, or a lone `<a href="URL">` button line. A URL
+    nested inside another URL or attribute on the same line does not qualify.
+    The check is per line, so it does not prove the URL is a rendered link
+    destination: multiline HTML or code context is not parsed. The guarantee is
+    narrower: only the exact public head ref, at its place in the exact CodSpeed
+    branch URL, can exempt a private-list match. GitHub already shows that ref
+    on the pull request. The whole line still reaches every built-in.
+    """
+    head = pull.get("head") or {}
+    source = head.get("repo") or {}
+    ref = head.get("ref")
+    if (source.get("full_name") != repo or source.get("private") is not False
+            or not isinstance(ref, str) or not re.fullmatch(r"[\w./-]+", ref, re.ASCII)):
+        return None
+    prefix = re.escape(f"https://app.codspeed.io/{repo}/branches/")
+    encoded = re.escape(urllib.parse.quote(ref, safe=""))
+    return re.compile(r"\A(?:(?P<markdown>- \[``[^`\[\]<>\x00-\x1f\x7f]+``\]\()"
+                      + r'|<a href=")' + prefix + f"(?P<ref>{encoded})"
+                      + r'(?:\?[^\s\x00-\x1f\x7f<>"\'()`\[\]]*)?'
+                      + r'(?(markdown)\): \d+(?:\.\d+)? (?:ns|µs|us|ms|s)|">)\Z')
+
+
+def thread_texts(repo: str, number: int, token: str) -> Iterator[ThreadPiece]:
+    """Yield location, text and an optional report link rule for each thread piece."""
     api = f"https://api.github.com/repos/{repo}"
     issue = next(github_pages(f"{api}/issues/{number}", token))
-    yield f"thread={number} title", issue.get("title") or ""
-    yield f"thread={number} body", issue.get("body") or ""
+    is_pr = "pull_request" in issue
+
+    @cache
+    def report_link() -> re.Pattern[str] | None:
+        pull = next(github_pages(f"{api}/pulls/{number}", token))
+        return codspeed_report_link(repo, pull)
+
+    yield f"thread={number} title", issue.get("title") or "", None
+    yield f"thread={number} body", issue.get("body") or "", None
     for comment in github_pages(f"{api}/issues/{number}/comments?per_page=100", token):
-        yield f"thread={number} comment={comment['id']}", comment.get("body") or ""
-    if "pull_request" not in issue:
+        link = report_link() if is_pr and is_codspeed_comment(comment) else None
+        yield f"thread={number} comment={comment['id']}", comment.get("body") or "", link
+    if not is_pr:
         return
     for review in github_pages(f"{api}/pulls/{number}/reviews?per_page=100", token):
-        yield f"thread={number} review={review['id']}", review.get("body") or ""
+        yield f"thread={number} review={review['id']}", review.get("body") or "", None
     for comment in github_pages(f"{api}/pulls/{number}/comments?per_page=100", token):
-        yield f"thread={number} review-comment={comment['id']}", comment.get("body") or ""
+        place = f"thread={number} review-comment={comment['id']}"
+        yield place, comment.get("body") or "", None
 
 
 def scan_thread(number: int, private: list[re.Pattern[str]],
@@ -337,9 +405,10 @@ def scan_thread(number: int, private: list[re.Pattern[str]],
     if not repo or not token:
         raise PatternListError("thread mode needs GITHUB_REPOSITORY and GITHUB_TOKEN")
     pieces = list(thread_texts(repo, number, token))
-    for place, _ in pieces:
+    for place, _, _ in pieces:
         print(f"scanned {place}")
-    return len(pieces), [hit for place, text in pieces for hit in text_hits(text, place, private)]
+    return len(pieces), [hit for place, text, link in pieces
+                         for hit in text_hits(text, place, private, link)]
 
 
 def main(argv: list[str] | None = None) -> int:

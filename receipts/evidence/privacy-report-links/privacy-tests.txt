@@ -1,0 +1,8 @@
+$ python3 -B -m unittest discover -s scripts -p test_\*.py
+................................report link test seed=35
+.................
+----------------------------------------------------------------------
+Ran 49 tests in 2.637s
+
+OK
+# exit: 0
