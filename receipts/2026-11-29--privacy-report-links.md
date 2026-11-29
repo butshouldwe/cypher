@@ -1,6 +1,6 @@
 ---
 slice: privacy-report-links
-pr: 0
+pr: 36
 repository: butshouldwe/cypher
 created: 2026-11-29
 files:
@@ -27,7 +27,9 @@ removing the CodSpeed report or turning off PR comments.
 ## Decision
 
 Exempt a private-list match only inside the exact encoded public PR head ref
-in a recognized CodSpeed report link. Require GitHub's app attribution and
+in a recognized CodSpeed report link. The whole line must be a report form
+CodSpeed emits: a benchmark list item or a lone button link. Its URL must
+start at the real link destination. Require GitHub's app attribution and
 bot identity and a public same-repository head. Scan the original text with
 all built-in detectors. Do not exempt other parts of the URL or report.
 The status publisher binds its verdict to the text and the effective exemption.
@@ -47,6 +49,9 @@ neither and makes no allowance for another provider.
 
 - The committed transcript records 49 passing local Python tests. The tests
   exercise the scanner and the status publisher with mocked GitHub responses.
+- Review round 1 found that a CodSpeed URL nested inside another URL or
+  attribute received the exemption. Whole-line report forms close that path.
+  Four new regression cases fail against the round-1 scanner and pass now.
 - A read-only replay used the actual #35 thread data and a local pattern list.
   The scanner from base `2a0e0e32d7090bd56553afb0da889b77cbbc5a8d` found 12 hits.
   The candidate found none on the same three text pieces. No thread was edited.
@@ -55,6 +60,13 @@ neither and makes no allowance for another provider.
 
 - Only the observed report link forms are recognized. Other providers, forks,
   and changed report link formats keep the existing scan behavior.
+- Review round 2 showed that the per-line check does not parse multiline HTML
+  or code context. An attributed CodSpeed comment can place a recognized line
+  inside another attribute or a code block and still get the exemption. This
+  is accepted: the exempt bytes are only the public head ref, which GitHub
+  already shows on the PR, and every other byte gets the same checks as on
+  `main`, including its existing harness guard line allowance. The claim
+  is about those bytes, not about whether the line renders as a link.
 - The thread check uses the default branch. A fresh hosted scan after merge
   must establish whether #35 clears under the live rules.
 

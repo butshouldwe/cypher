@@ -352,12 +352,23 @@ class ThreadMode(unittest.TestCase):
             "performed_via_github_app": {"slug": "codspeed"},
         }
         head = {"ref": ref, "repo": {"full_name": repo, "private": False}}
-        markdown = f"[Measurement]({link}?runnerMode=Simulation): 10 ms"
-        html = f'<a href="{link}?utm_source=github">Report</a>'
+        markdown = f"- [``Measurement``]({link}?runnerMode=Simulation): 10 ms"
+        html = f'<a href="{link}?utm_source=github">'
+        nested = f"https://example.com/?u={link}"
         secret = DIRTY["api-key-literal"]
         cases = [
             (markdown, {}, {}, True, set()),
             (html, {}, {}, True, set()),
+            (markdown.replace("Measurement", word), {}, {}, True, {"private-pattern"}),
+            (html.replace('">', '">Report</a>'), {}, {}, True, {"private-pattern"}),
+            (f"<a href='https://example.com/?href=\"{link}\"'>Report</a>",
+             {}, {}, True, {"private-pattern"}),
+            (f'<a title="{link}" href="https://example.com">', {}, {}, True,
+             {"private-pattern"}),
+            (f'<a data-href="{link}">', {}, {}, True, {"private-pattern"}),
+            (f"- [``Measurement``]({nested}): 10 ms", {}, {}, True, {"private-pattern"}),
+            (f'<a href="{nested}">', {}, {}, True, {"private-pattern"}),
+            (f"[Measurement]({link}): 10 ms", {}, {}, True, {"private-pattern"}),
             (markdown + f" {word}", {}, {}, True, {"private-pattern"}),
             (markdown.replace("Simulation", word), {}, {}, True, {"private-pattern"}),
             (markdown.replace("Simulation", secret), {}, {}, True, {"api-key-literal"}),
@@ -384,8 +395,8 @@ class ThreadMode(unittest.TestCase):
             suffix = str(rng.randrange(10**10))
             valid = rng.choice((True, False))
             url = link if valid else link + suffix
-            cases.append((f"[Report {suffix}]({url}?run={suffix})", {}, {}, True,
-                          set() if valid else {"private-pattern"}))
+            cases.append((f"- [``Report {suffix}``]({url}?run={suffix}): {suffix} ms",
+                          {}, {}, True, set() if valid else {"private-pattern"}))
         for index, case in enumerate(cases):
             body, comment_overrides, head_overrides, is_pr, expected = case
             with self.subTest(case=index):

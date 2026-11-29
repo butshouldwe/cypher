@@ -350,10 +350,15 @@ def is_codspeed_comment(comment: dict) -> bool:
 def codspeed_report_link(repo: str, pull: dict) -> re.Pattern[str] | None:
     """Recognize only the canonical encoded ref in CodSpeed's branch report links.
 
-    The authenticated GitHub PR must have a same-repo, public head. The link must
-    use the exact HTTPS host and repository path, inside a Markdown destination
-    or double-quoted href. Only the ref span can exempt a private-list match.
-    The original line (including query and prose) still reaches every built-in.
+    The authenticated GitHub PR must have a same-repo, public head. The whole line
+    must be one of the two report forms CodSpeed emits: a benchmark list item
+    `- [``name``](URL): 1.2 ms`, or a lone `<a href="URL">` button line. A URL
+    nested inside another URL or attribute on the same line does not qualify.
+    The check is per line, so it does not prove the URL is a rendered link
+    destination: multiline HTML or code context is not parsed. The guarantee is
+    narrower: only the exact public head ref, at its place in the exact CodSpeed
+    branch URL, can exempt a private-list match. GitHub already shows that ref
+    on the pull request. The whole line still reaches every built-in.
     """
     head = pull.get("head") or {}
     source = head.get("repo") or {}
@@ -363,9 +368,10 @@ def codspeed_report_link(repo: str, pull: dict) -> re.Pattern[str] | None:
         return None
     prefix = re.escape(f"https://app.codspeed.io/{repo}/branches/")
     encoded = re.escape(urllib.parse.quote(ref, safe=""))
-    return re.compile(r'(?:(?P<markdown>\]\()|\bhref=")' + prefix
-                      + f"(?P<ref>{encoded})" + r'(?:\?[^\s\x00-\x1f\x7f<>"()]*)?'
-                      + r'(?(markdown)\)|")')
+    return re.compile(r"\A(?:(?P<markdown>- \[``[^`\[\]<>\x00-\x1f\x7f]+``\]\()"
+                      + r'|<a href=")' + prefix + f"(?P<ref>{encoded})"
+                      + r'(?:\?[^\s\x00-\x1f\x7f<>"\'()`\[\]]*)?'
+                      + r'(?(markdown)\): \d+(?:\.\d+)? (?:ns|µs|us|ms|s)|">)\Z')
 
 
 def thread_texts(repo: str, number: int, token: str) -> Iterator[ThreadPiece]:

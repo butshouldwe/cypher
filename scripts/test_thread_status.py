@@ -129,7 +129,7 @@ class ThreadStatus(unittest.TestCase):
 
     def codspeed_comment(self):
         url = f"https://app.codspeed.io/{REPO}/branches/{CANARY}%2Fbenchmarks"
-        return {"id": 5, "body": f"[Report]({url}?run=2)",
+        return {"id": 5, "body": f'<a href="{url}?run=2">',
                 "user": {"login": "codspeed[bot]", "type": "Bot"},
                 "performed_via_github_app": {"slug": "codspeed"}}
 
