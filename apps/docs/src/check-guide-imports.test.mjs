@@ -219,6 +219,53 @@ describe('guide imports (R2: copyable public API)', () => {
 });
 
 describe('scoped package mentions (R1: wrong package in copyable guidance)', () => {
+  it.each([
+    ['//www.example.com/one%20two.', []],
+    [
+      '//www.npmjs.com/package/%40cypher/react',
+      ['Example.mdx:2: "@cypher/react" is not an allowed scoped package in guides'],
+    ],
+    ['//www.npmjs.com/package/%E0%A4%A', ['Example.mdx:2: Malformed percent escape in guide URL']],
+  ])('checks the source of a bare protocol-relative URL: %s', async (url, expected) => {
+    const { issues } = await guide(`\nSee ${url}`);
+    expect(issues).toEqual(expected);
+  });
+
+  it('uses the raw destination line for multiline links normalized by Markdown', async () => {
+    const diagnostic = '"@cypher/react" is not an allowed scoped package in guides';
+    for (const newline of ['\n', '\r\n', '\r']) {
+      for (const indent of [' ', '\t']) {
+        for (const path of ['packages/', 'packages/(v1)/']) {
+          const destination = `${path}%40cypher%2Freact?a=1&amp;b=2`;
+          const source = ['[pkg](', indent + destination, ')'].join(newline);
+          const { issues } = await guide(source);
+          expect(issues).toEqual([`Example.mdx:2: ${diagnostic}`]);
+        }
+      }
+    }
+  });
+
+  it.each([
+    ['image', '![pkg](\n packages/%40cypher%2Freact?a=1&amp;b=2\n)', 2],
+    ['definition', '[pkg][id]\n\n[id]:\n packages/%40cypher%2Freact?a=1&amp;b=2', 4],
+    ['blockquote', '> [pkg](\n> packages/%40cypher%2Freact?a=1&amp;b=2\n> )', 2],
+  ])('locates the normalized destination of a multiline %s', async (_kind, source, line) => {
+    const { issues } = await guide(source);
+    expect(issues).toEqual([
+      `Example.mdx:${line}: "@cypher/react" is not an allowed scoped package in guides`,
+    ]);
+  });
+
+  it('checks a normalized destination once and resumes scanning after its raw end', async () => {
+    const query = `${'a=1&amp;'.repeat(6)}b=@unexpected/inside`;
+    const { issues } = await guide(`[pkg](\n packages/%40cypher%2Freact?${query}) @outside/pkg`);
+    expect(issues).toEqual(
+      ['@cypher/react', '@unexpected/inside', '@outside/pkg'].map(
+        (name) => `Example.mdx:2: "${name}" is not an allowed scoped package in guides`,
+      ),
+    );
+  });
+
   it('reports a malformed URL escape on the source line', async () => {
     const { issues } = await guide('\n[pkg](https://example.com/%E0%A4%A)');
     expect(issues).toEqual(['Example.mdx:2: Malformed percent escape in guide URL']);

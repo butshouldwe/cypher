@@ -1,0 +1,115 @@
+Base: c877bfd4db905e7159c61b643180502df6609960
+CLI: node apps/docs/src/check-guide-imports.mjs
+
+Base corpus (no fixture)
+Guide imports: checked 6 guides, 5 code blocks, 0 findings.
+checker exit: 0
+
+Fixture: 'See //www.example.com/one%20two.\n'
+Before
+Error loading: apps/docs/src/GuideUrlControl.mdx
+apps/docs/src/GuideUrlControl.mdx:1: Cannot destructure property 'start' of 'node.position' as it is undefined.
+Guide imports: checked 7 guides, 5 code blocks, 1 findings.
+checker exit: 1
+After (identical fixture bytes)
+Guide imports: checked 7 guides, 5 code blocks, 0 findings.
+checker exit: 0
+
+Fixture: 'See //www.npmjs.com/package/%40cypher/react\n'
+Before
+Error loading: apps/docs/src/GuideUrlControl.mdx
+apps/docs/src/GuideUrlControl.mdx:1: Cannot destructure property 'start' of 'node.position' as it is undefined.
+apps/docs/src/GuideUrlControl.mdx:1: "@cypher/react" is not an allowed scoped package in guides
+Guide imports: checked 7 guides, 5 code blocks, 2 findings.
+checker exit: 1
+After (identical fixture bytes)
+apps/docs/src/GuideUrlControl.mdx:1: "@cypher/react" is not an allowed scoped package in guides
+Guide imports: checked 7 guides, 5 code blocks, 1 findings.
+checker exit: 1
+
+Fixture: 'See //www.npmjs.com/package/%E0%A4%A\n'
+Before
+Error loading: apps/docs/src/GuideUrlControl.mdx
+apps/docs/src/GuideUrlControl.mdx:1: Cannot destructure property 'start' of 'node.position' as it is undefined.
+apps/docs/src/GuideUrlControl.mdx:1: Malformed percent escape in guide URL
+Guide imports: checked 7 guides, 5 code blocks, 2 findings.
+checker exit: 1
+After (identical fixture bytes)
+apps/docs/src/GuideUrlControl.mdx:1: Malformed percent escape in guide URL
+Guide imports: checked 7 guides, 5 code blocks, 1 findings.
+checker exit: 1
+
+Fixture: '[pkg](\n packages/%40cypher%2Freact?a=1&amp;b=2\n)\n'
+Before
+apps/docs/src/GuideUrlControl.mdx:1: "@cypher/react" is not an allowed scoped package in guides
+Guide imports: checked 7 guides, 5 code blocks, 1 findings.
+checker exit: 1
+After (identical fixture bytes)
+apps/docs/src/GuideUrlControl.mdx:2: "@cypher/react" is not an allowed scoped package in guides
+Guide imports: checked 7 guides, 5 code blocks, 1 findings.
+checker exit: 1
+
+Candidate corpus (no fixture)
+Guide imports: checked 6 guides, 5 code blocks, 0 findings.
+checker exit: 0
+
+Focused regression controls (disposable tree)
+
+base: raw destination line|bare protocol-relative|normalized destination
+     × checks the source of a bare protocol-relative URL: //www.example.com/one%20two. 12ms
+     × checks the source of a bare protocol-relative URL: //www.npmjs.com/package/%40cypher/react 2ms
+     × checks the source of a bare protocol-relative URL: //www.npmjs.com/package/%E0%A4%A 1ms
+     × uses the raw destination line for multiline links normalized by Markdown 6ms
+     × locates the normalized destination of a multiline image 2ms
+     × locates the normalized destination of a multiline definition 2ms
+     × locates the normalized destination of a multiline blockquote 2ms
+     × checks a normalized destination once and resumes scanning after its raw end 1ms
+ Test Files  1 failed (1)
+      Tests  8 failed | 71 skipped (79)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 8 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: expected [ Array(1) ] to deeply equal []
+AssertionError: expected [ …(2) ] to deeply equal [ Array(1) ]
+AssertionError: expected [ …(2) ] to deeply equal [ Array(1) ]
+AssertionError: expected [ Array(1) ] to deeply equal [ Array(1) ]
+AssertionError: expected [ Array(1) ] to deeply equal [ Array(1) ]
+AssertionError: expected [ Array(1) ] to deeply equal [ Array(1) ]
+AssertionError: expected [ …(4) ] to deeply equal [ …(3) ]
+Vitest exit: 1
+
+candidate: raw destination line|bare protocol-relative|normalized destination
+ Test Files  1 passed (1)
+      Tests  8 passed | 71 skipped (79)
+Vitest exit: 0
+
+no position guard: bare protocol-relative
+     × checks the source of a bare protocol-relative URL: //www.example.com/one%20two. 12ms
+     × checks the source of a bare protocol-relative URL: //www.npmjs.com/package/%40cypher/react 2ms
+     × checks the source of a bare protocol-relative URL: //www.npmjs.com/package/%E0%A4%A 1ms
+ Test Files  1 failed (1)
+      Tests  3 failed | 76 skipped (79)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: expected [ Array(1) ] to deeply equal []
+AssertionError: expected [ …(2) ] to deeply equal [ Array(1) ]
+AssertionError: expected [ …(2) ] to deeply equal [ Array(1) ]
+Vitest exit: 1
+
+ignore tokenizer span: uses the raw destination line
+     × uses the raw destination line for multiline links normalized by Markdown 17ms
+ Test Files  1 failed (1)
+      Tests  1 failed | 78 skipped (79)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: expected [ Array(1) ] to deeply equal [ Array(1) ]
+Vitest exit: 1
+
+advance by normalized length: resumes scanning after its raw end
+     × checks a normalized destination once and resumes scanning after its raw end 20ms
+ Test Files  1 failed (1)
+      Tests  1 failed | 78 skipped (79)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: expected [ …(4) ] to deeply equal [ …(3) ]
+Vitest exit: 1
+
+candidate after controls: raw destination line|bare protocol-relative|normalized destination
+ Test Files  1 passed (1)
+      Tests  8 passed | 71 skipped (79)
+Vitest exit: 0
