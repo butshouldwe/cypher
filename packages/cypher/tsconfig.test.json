@@ -10,6 +10,7 @@
     "src",
     "scripts/families.ts",
     "test/perf/**/*.ts",
+    "test/perf/hot-components.bench.tsx",
     "test/perf/manifest.json",
     "vitest.config.ts"
   ]
