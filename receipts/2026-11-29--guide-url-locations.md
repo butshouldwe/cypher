@@ -1,6 +1,6 @@
 ---
 slice: guide-url-locations
-pr: 0
+pr: 34
 repository: butshouldwe/cypher
 created: 2026-11-29
 files:
