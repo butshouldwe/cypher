@@ -120,14 +120,11 @@ def fail_unrunnable(repo: str, token: str, head: str, reason: str) -> int:
     return 2
 
 
-def fingerprints(pieces: list[tuple[str, str]]) -> str:
-    digest = hashlib.sha256()
-    for place, text in pieces:
-        digest.update(place.encode("utf-8", "replace"))
-        digest.update(b"\x00")
-        digest.update(text.encode("utf-8", "replace"))
-        digest.update(b"\x01")
-    return digest.hexdigest()
+def fingerprints(pieces: list[scan.ThreadPiece]) -> str:
+    # Bind the verdict to the effective exemption as well as the original text.
+    snapshot = [(place, text, link.pattern if link else None)
+                for place, text, link in pieces]
+    return hashlib.sha256(json.dumps(snapshot).encode("ascii")).hexdigest()
 
 
 def head_pulls(repo: str, token: str, head: str) -> list[int]:
@@ -144,7 +141,8 @@ def head_pulls(repo: str, token: str, head: str) -> list[int]:
 
 def scan_issue(repo: str, token: str, number: int, private: list) -> int:
     pieces = list(scan.thread_texts(repo, number, token))
-    hits = [hit for place, text in pieces for hit in scan.text_hits(text, place, private)]
+    hits = [hit for place, text, link in pieces
+            for hit in scan.text_hits(text, place, private, link)]
     for hit in hits:
         print(f"HIT {hit.pattern} {hit.place}")
     print(f"thread={number} is not a pull request; no check to post")
@@ -199,7 +197,7 @@ def main(argv: list[str] | None = None) -> int:
         return fail_unrunnable(repo, token, head,
                                f"could not list the pull requests on this head ({type(exc).__name__})")
 
-    pieces: dict[int, list[tuple[str, str]]] = {}
+    pieces: dict[int, list[scan.ThreadPiece]] = {}
     for number in numbers:
         try:
             pieces[number] = list(scan.thread_texts(repo, number, token))
@@ -207,8 +205,8 @@ def main(argv: list[str] | None = None) -> int:
             return fail_unrunnable(repo, token, head,
                                    f"read failed for pull request {number} ({type(exc).__name__})")
 
-    hits = [hit for number in numbers for place, text in pieces[number]
-            for hit in scan.text_hits(text, place, private)]
+    hits = [hit for number in numbers for place, text, link in pieces[number]
+            for hit in scan.text_hits(text, place, private, link)]
     for hit in hits:
         print(f"HIT {hit.pattern} {hit.place}")
 

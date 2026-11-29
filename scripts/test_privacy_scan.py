@@ -1,11 +1,16 @@
 """Tests for scripts/privacy_scan.py. Run: python3 -m unittest scripts/test_privacy_scan.py"""
 
 import os
+import random
+import re
 import subprocess
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
+
+from scripts import privacy_scan
 
 SCANNER = Path(__file__).resolve().parent / "privacy_scan.py"
 GIT_ENV = {
@@ -337,6 +342,76 @@ class CommitMode(unittest.TestCase):
 class ThreadMode(unittest.TestCase):
     def test_missing_credentials_exit_2(self):
         self.assertEqual(scan("--thread", "1").returncode, 2)
+
+    def test_report_link_exception_is_bound_to_app_pr_and_path(self):
+        repo, word = "example/project", "zebralantern"
+        ref = f"{word}/benchmarks"
+        link = f"https://app.codspeed.io/{repo}/branches/{word}%2Fbenchmarks"
+        comment = {
+            "id": 2, "user": {"login": "codspeed[bot]", "type": "Bot"},
+            "performed_via_github_app": {"slug": "codspeed"},
+        }
+        head = {"ref": ref, "repo": {"full_name": repo, "private": False}}
+        markdown = f"[Measurement]({link}?runnerMode=Simulation): 10 ms"
+        html = f'<a href="{link}?utm_source=github">Report</a>'
+        secret = DIRTY["api-key-literal"]
+        cases = [
+            (markdown, {}, {}, True, set()),
+            (html, {}, {}, True, set()),
+            (markdown + f" {word}", {}, {}, True, {"private-pattern"}),
+            (markdown.replace("Simulation", word), {}, {}, True, {"private-pattern"}),
+            (markdown.replace("Simulation", secret), {}, {}, True, {"api-key-literal"}),
+            (markdown.replace("app.codspeed.io", "app.codspeed.io.example.com"),
+             {}, {}, True, {"private-pattern"}),
+            (markdown.replace("app.codspeed.io", "app.codspeed.io@example.com"),
+             {}, {}, True, {"private-pattern"}),
+            (markdown.replace("benchmarks?", "benchmarks-extra?"),
+             {}, {}, True, {"private-pattern"}),
+            (markdown, {"performed_via_github_app": None}, {}, True, {"private-pattern"}),
+            (markdown, {"user": {"login": "other[bot]", "type": "Bot"}},
+             {}, True, {"private-pattern"}),
+            (markdown, {}, {"ref": "other/benchmarks"}, True, {"private-pattern"}),
+            (markdown, {}, {"repo": {"full_name": repo, "private": True}},
+             True, {"private-pattern"}),
+            (markdown, {}, {"repo": {"full_name": "fork/project", "private": False}},
+             True, {"private-pattern"}),
+            (markdown, {}, {}, False, {"private-pattern"}),
+        ]
+        seed = int(os.environ.get("REPORT_LINK_PROP_SEED", "35"))
+        print(f"report link test seed={seed}", file=sys.stderr)
+        rng = random.Random(seed)
+        for _ in range(int(os.environ.get("REPORT_LINK_PROP_CASES", "100"))):
+            suffix = str(rng.randrange(10**10))
+            valid = rng.choice((True, False))
+            url = link if valid else link + suffix
+            cases.append((f"[Report {suffix}]({url}?run={suffix})", {}, {}, True,
+                          set() if valid else {"private-pattern"}))
+        for index, case in enumerate(cases):
+            body, comment_overrides, head_overrides, is_pr, expected = case
+            with self.subTest(case=index):
+                issue = {"title": "Benchmark", **({"pull_request": {}} if is_pr else {})}
+
+                def pages(url, _):
+                    endpoint = url.split(f"/repos/{repo}/", 1)[1].split("?", 1)[0]
+                    report = {**comment, **comment_overrides, "body": body}
+                    return iter({
+                        "issues/35": [issue],
+                        "issues/35/comments": [report],
+                        "pulls/35": [{"head": {**head, **head_overrides}}],
+                        "pulls/35/reviews": [],
+                        "pulls/35/comments": [],
+                    }[endpoint])
+
+                with patch.object(privacy_scan, "github_pages", side_effect=pages), \
+                     patch("builtins.print"):
+                    count, hits = privacy_scan.scan_thread(
+                        35, [re.compile(rf"\b{word}\b")],
+                        {"GITHUB_REPOSITORY": repo, "GITHUB_TOKEN": "fixture"},
+                    )
+                self.assertEqual(count, 3)
+                self.assertEqual({hit.pattern for hit in hits}, expected)
+                for hit in hits:
+                    self.assertEqual(hit.place, "thread=35 comment=2 line=1")
 
 
 if __name__ == "__main__":
