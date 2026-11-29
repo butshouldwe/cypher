@@ -1,9 +1,9 @@
 # Hot-component budgets
 
-[`manifest.json`](manifest.json) is shared by the jsdom render tests and
-Size Limit. It lives under `test/` so Turbo invalidates the test cache when
-ceilings change, without treating the inventory as a library export or
-shipping it in the tarball.
+[`manifest.json`](manifest.json) is shared by the jsdom render tests,
+Size Limit, and the speed benchmarks. It lives under `test/` so Turbo
+invalidates the test cache when ceilings change, without treating the
+inventory as a library export or shipping it in the tarball.
 
 ## Selection and provenance
 
@@ -75,3 +75,15 @@ run src/perf/hot-components.test.tsx --reporter=verbose` (run as one line).
 Inspect exact sizes with `pnpm -C packages/cypher size --json` after building.
 If an intentional interaction changes a ceiling, explain why and repeat the
 scenario ten times; do not raise the ceiling to absorb nondeterminism.
+
+## What reports
+
+Run `pnpm -C packages/cypher exec vitest bench --run` to measure React
+mount and unmount work in jsdom. Each sample mounts 16 component instances,
+except CommandPalette and TableOfContents, which mount one surface with 16
+rows or links. The suite checks that actual DOM output scales from one to
+16 before timing the batch. It does not measure CSS layout, paint, scroll
+animation, or browser interaction latency. Local timings are not CI budgets.
+
+The separate CodSpeed job in Quality runs the same benchmarks in simulation
+mode. Benchmark or upload failures do not fail the required Quality job.

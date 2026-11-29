@@ -14,8 +14,7 @@ permissions: {}
 jobs:
   resolve:
     name: Resolve pnpm-lock.yaml without scripts
-    # Jog while cypher is private; set CI_RUNNER=ubuntu-latest at the flip (D16).
-    runs-on: ${{ vars.CI_RUNNER || 'jog' }}
+    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
     permissions:
       contents: read
     steps:
@@ -40,8 +39,7 @@ jobs:
   commit:
     name: Commit the resolved lockfile
     needs: resolve
-    # Jog while cypher is private; set CI_RUNNER=ubuntu-latest at the flip (D16).
-    runs-on: ${{ vars.CI_RUNNER || 'jog' }}
+    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
     permissions:
       contents: write
     steps:
