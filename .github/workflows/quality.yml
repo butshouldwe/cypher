@@ -18,8 +18,7 @@ permissions:
 jobs:
   quality:
     name: Lint, types, tests, size
-    # Jog while cypher is private; set CI_RUNNER=ubuntu-latest at the flip (D16).
-    runs-on: ${{ vars.CI_RUNNER || 'jog' }}
+    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

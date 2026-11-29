@@ -32,8 +32,7 @@ jobs:
     concurrency:
       group: privacy-text-publisher
       queue: max
-    # Jog while cypher is private; set CI_RUNNER=ubuntu-latest at the flip (D16).
-    runs-on: ${{ vars.CI_RUNNER || 'jog' }}
+    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
     timeout-minutes: 5
     steps:
       - name: Resolve the thread and mark the status pending

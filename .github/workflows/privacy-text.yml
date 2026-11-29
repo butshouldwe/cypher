@@ -13,7 +13,7 @@ permissions: {}
 jobs:
   review-signal:
     name: Signal text rescan
-    runs-on: ${{ vars.CI_RUNNER || 'jog' }}
+    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
     timeout-minutes: 5
     steps:
       - run: echo 'The default-branch publisher scans this review event.'
