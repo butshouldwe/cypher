@@ -1,0 +1,71 @@
+name: Chromatic PR publish
+
+on:
+  workflow_run:
+    workflows: [Chromatic PR build, Chromatic PR build (argus)]
+    types: [completed]
+
+permissions:
+  actions: read
+  contents: read
+  pull-requests: read
+
+jobs:
+  publish:
+    if: >-
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # For workflow_run, github.sha is the default branch's commit.
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Verify the run artifact and current PR
+        id: artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -I scripts/chromatic_pr.py
+      - name: Publish docs Storybook
+        if: steps.artifact.outputs.project == 'docs'
+        id: docs
+        uses: chromaui/action@0a7067e5ffc663a631b14db505d8a94b26e1bf2f # v18.15.3
+        with:
+          projectToken: ${{ secrets.CHROMATIC_PROJECT_TOKEN }}
+          storybookBuildDir: ${{ steps.artifact.outputs.path }}
+          chromaticSha: ${{ steps.artifact.outputs.sha }}
+          branchName: ${{ steps.artifact.outputs.ref }}
+          repositorySlug: ${{ steps.artifact.outputs.repo }}
+          ignoreLastBuildOnBranch: true
+          exitZeroOnChanges: true
+          junitReport: true
+      - name: Publish argus Storybook
+        if: steps.artifact.outputs.project == 'argus'
+        id: argus
+        uses: chromaui/action@0a7067e5ffc663a631b14db505d8a94b26e1bf2f # v18.15.3
+        with:
+          projectToken: ${{ secrets.CHROMATIC_ARGUS_PROJECT_TOKEN }}
+          storybookBuildDir: ${{ steps.artifact.outputs.path }}
+          chromaticSha: ${{ steps.artifact.outputs.sha }}
+          branchName: ${{ steps.artifact.outputs.ref }}
+          repositorySlug: ${{ steps.artifact.outputs.repo }}
+          ignoreLastBuildOnBranch: true
+          exitZeroOnChanges: true
+      - name: Summarize the visual result
+        if: always() && steps.artifact.outputs.project != ''
+        env:
+          BUILD_URL: ${{ steps.docs.outputs.buildUrl || steps.argus.outputs.buildUrl }}
+          PREVIEW: >-
+            ${{ steps.docs.outputs.storybookUrl || steps.argus.outputs.storybookUrl }}
+          CHANGES: ${{ steps.docs.outputs.changeCount || steps.argus.outputs.changeCount }}
+          ERRORS: ${{ steps.docs.outputs.errorCount || steps.argus.outputs.errorCount }}
+        run: python3 -I scripts/chromatic_pr.py summary
+      - if: always() && steps.artifact.outputs.project == 'docs'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: chromatic-junit-report
+          path: chromatic-build-*.xml
+          if-no-files-found: ignore
