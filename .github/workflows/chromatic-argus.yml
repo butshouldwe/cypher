@@ -9,10 +9,6 @@ on:
     paths:
       - 'packages/argus/**'
       - 'apps/argus-demo/**'
-  pull_request:
-    paths:
-      - 'packages/argus/**'
-      - 'apps/argus-demo/**'
 
 concurrency:
   group: chromatic-argus-${{ github.ref }}
@@ -49,7 +45,7 @@ jobs:
         with:
           projectToken: ${{ secrets.CHROMATIC_ARGUS_PROJECT_TOKEN }}
           storybookBuildDir: apps/argus-demo/storybook-static
-          exitZeroOnChanges: true # PR reports visual changes; accept them in Chromatic's UI
+          exitZeroOnChanges: true
           autoAcceptChanges: main # main is the baseline — its changes auto-accept
       - if: always()
         run: |

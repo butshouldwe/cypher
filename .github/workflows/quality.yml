@@ -35,6 +35,10 @@ jobs:
         run: node --test scripts/release-npm.test.mjs
       - name: Changed-file lint regression tests
         run: node --test scripts/lint-changed.test.mjs
+      - name: Chromatic workflow boundary tests
+        run: |
+          python3 -B -m unittest scripts/test_chromatic_gates.py \
+            scripts/test_chromatic_pr.py
       - run: pnpm lint
         env:
           LINT_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}

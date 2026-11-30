@@ -3,9 +3,7 @@ name: Chromatic
 on:
   push:
     branches: [main]
-  pull_request:
 
-# Cancel superseded runs on the same ref so PRs don't queue stale builds.
 concurrency:
   group: chromatic-${{ github.ref }}
   cancel-in-progress: true
@@ -39,10 +37,10 @@ jobs:
         with:
           projectToken: ${{ secrets.CHROMATIC_PROJECT_TOKEN }}
           storybookBuildDir: apps/docs/storybook-static
-          exitZeroOnChanges: true # PR reports visual changes; accept them in Chromatic's UI
+          exitZeroOnChanges: true
           autoAcceptChanges: main # main is the baseline — its changes auto-accept
           junitReport: true # emit a machine-readable report of the interaction tests
-      # Surface the build result on the PR headlessly (no Chromatic UI needed):
+      # Surface the baseline build result headlessly (no Chromatic UI needed):
       # change/error counts + the deep link to the diffs. See docs/CHROMATIC.md.
       - if: always()
         run: |

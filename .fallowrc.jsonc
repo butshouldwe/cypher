@@ -1,6 +1,7 @@
 {
   // These tools are invoked by CI, config loading or the standalone visual harness.
   "supportEntry": [
+    "apps/docs/scripts/chromatic-baseline.cjs",
     "apps/docs/scripts/verify-storybook.mjs",
     "apps/docs/visual/core.check.mjs",
     "apps/docs/visual/run.mjs",
