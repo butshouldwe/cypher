@@ -1,38 +1,44 @@
 # Contributing
 
-Thanks for wanting to improve Cypher. Two rules up front:
+Thanks for wanting to improve Cypher. Everyone who takes part agrees to the
+[code of conduct](.github/CODE_OF_CONDUCT.md). Two rules up front:
 
 1. **The gates are the contract.** `pnpm lint`, `pnpm format:check`,
    `pnpm typecheck`, `pnpm test`, and `pnpm -C packages/cypher size` all run
    in CI, alongside the Chromatic visual gate and a "typecheck is real" check
-   (a typecheck resolving zero files is a silent no-op — it has hidden 715
-   errors once). Keep every gate green; a red gate is not a discussion.
+   (a typecheck that resolves zero files passes silently, and once hid 715
+   errors). Keep every gate green; a red gate is not a discussion.
 2. **Tokens and themes are generated.** `src/tokens/*.gen.*` files come from
    the token pipeline (`pnpm -C packages/cypher generate:tokens`); edit the
    source, re-generate, and commit the output. Never hand-edit generated
    files.
 
+## Bugs, requests and questions
+
+Open an issue with the matching form: bug report, feature or component
+request, or docs gap and question. Report security problems privately, as
+[SECURITY.md](SECURITY.md) describes.
+
 ## Proposing a change
 
-1. Branch from `main` and keep the PR focused — one concern per pull request.
+1. Fork the repository, branch from `main`, and keep each pull request to one
+   concern.
 2. Describe what changed, why, and how you verified it (commands with observed
    output beat prose).
-3. Run the full gate chain locally before pushing — CI re-runs what you
-   already proved, it does not gamble.
-4. Include the commands and observed results in the pull request. Maintainers
-   also retain internal reasoning receipts on the canonical forge; those
-   records are not required from public contributors.
+3. Run the full gate chain locally before pushing. CI re-runs what you
+   already proved; it does not gamble.
+4. Include the commands and observed results in the pull request.
 
 Commit messages: conventional prefixes (`feat:`, `fix:`, `docs:`, `ci:`,
 `chore:`, `refactor:`) with a short imperative subject.
 
 ## Workspace layout
 
-- `packages/cypher` — the design system (`@butshouldwe/cypher`): tokens,
+- `packages/cypher`: the design system (`@butshouldwe/cypher`): tokens,
   themes, components, diagrams, motion.
-- `packages/argus`, `packages/argus-base` — lightbox primitives. Cypher
+- `packages/argus`, `packages/argus-base`: lightbox primitives. Cypher
   depends on `argus`.
-- `apps/*` — demos and Storybook docs. Not published; they prove the library
+- `apps/*`: demos and Storybook docs. Not published; they prove the library
   in real surfaces.
 
 ## Linting changed files
@@ -62,7 +68,7 @@ predates adoption, it uses the current strict config for both trees.
   `packages/cypher/src/components/ui/`; export it from the package barrel.
 - Stories live with the component; the Chromatic gate publishes them.
 - Accessibility is a gate: the vitest suite includes a package-wide axe
-  audit — ship accessible semantics, keyboard paths, and focus behavior.
+  audit. Ship accessible semantics, keyboard paths, and focus behavior.
 
 ## Release notes
 

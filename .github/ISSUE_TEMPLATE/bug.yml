@@ -1,0 +1,72 @@
+name: Bug report
+description: A published component, theme or token renders or behaves wrong.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. A minimal reproduction gets the fastest fix.
+        For a security problem, do not open an issue: [report it privately][advisory].
+
+        [advisory]: https://github.com/butshouldwe/cypher/security/advisories/new
+  - type: dropdown
+    id: package
+    attributes:
+      label: Package
+      options:
+        - '@butshouldwe/cypher'
+        - '@butshouldwe/argus'
+        - '@butshouldwe/argus-base'
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Package version
+      description: From your lockfile, for example `pnpm why @butshouldwe/cypher`.
+      placeholder: '0.3.9'
+    validations:
+      required: true
+  - type: input
+    id: component
+    attributes:
+      label: Component, theme or token
+      description: The `data-theme` value matters for most visual bugs.
+      placeholder: 'Badge, data-theme="riso-proof"'
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: What happened
+      description: Screenshots help for anything visual.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+  - type: input
+    id: reproduction
+    attributes:
+      label: Reproduction link
+      description: >-
+        A StackBlitz, CodeSandbox or small repository. A Storybook story link also
+        works.
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: Browser and OS, plus React, Tailwind CSS and bundler versions.
+      placeholder: |
+        Browser: Safari 26 on iOS
+        React 19.2, Tailwind CSS 4.3, Vite 8
+  - type: checkboxes
+    id: search
+    attributes:
+      label: Before you submit
+      options:
+        - label: I searched the open and closed issues for this bug.
+          required: true

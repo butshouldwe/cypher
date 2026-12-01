@@ -1,0 +1,4 @@
+$ d=$(mktemp -d) && scripts/public-export.sh "$d/export" && scripts/public-export-check.sh "$d/export"; rc=$?; rm -rf "$d"; exit $rc
+public-export: exported HEAD (1184 archive entries) to path-sha256:eb01528e29f3
+public-export-check: PASS (1084 files; gitleaks clean)
+# exit: 0
