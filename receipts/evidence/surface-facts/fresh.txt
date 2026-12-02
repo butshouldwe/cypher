@@ -1,0 +1,2 @@
+$ cd packages/cypher&&node --run generate:surface-facts -- --stdout|cmp *facts.json
+# exit: 0
