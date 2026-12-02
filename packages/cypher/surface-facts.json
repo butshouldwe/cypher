@@ -1,0 +1,72 @@
+{
+  "components": {
+    "publicExports": {
+      "count": 224,
+      "definition": "Distinct PascalCase React component names across public JS exports."
+    },
+    "storybookTitles": {
+      "count": 157,
+      "definition": "Distinct titles with at least one story in the local Storybook index."
+    },
+    "uiModules": {
+      "count": 59,
+      "definition": "UI modules re-exported as values from src/index.ts, excluding variants."
+    }
+  },
+  "fonts": {
+    "count": 8
+  },
+  "links": {
+    "docs": {
+      "status": "planned",
+      "url": "https://butshouldwe.com/cypher"
+    },
+    "npm": {
+      "url": "https://www.npmjs.com/package/@butshouldwe/cypher"
+    },
+    "repository": {
+      "url": "https://github.com/butshouldwe/cypher"
+    },
+    "storybook": {
+      "url": "https://storybook.butshouldwe.com"
+    },
+    "storybookMcp": {
+      "status": "local",
+      "url": "http://localhost:6006/mcp"
+    }
+  },
+  "package": {
+    "name": "@butshouldwe/cypher",
+    "version": "0.3.9"
+  },
+  "tagline": "TAGLINE PENDING",
+  "themes": {
+    "count": 24,
+    "ids": [
+      "architect",
+      "argument-transit",
+      "audit-planetarium",
+      "blood-cathedral",
+      "bubblegum",
+      "core",
+      "creation-engine",
+      "crt-rain",
+      "cypher",
+      "daydream",
+      "deco-pixel-engine",
+      "field-systems",
+      "frequency-cloister",
+      "hermes",
+      "living-protocol",
+      "marble-circuit",
+      "masque-of-knives",
+      "pearl-protocol",
+      "riso-proof",
+      "single-source",
+      "tapestry-of-claims",
+      "teaching",
+      "tension-press",
+      "warchiefs-table"
+    ]
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "$schema": "https://turbo.build/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "test": {
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/apps/docs/.storybook/**",
+        "$TURBO_ROOT$/apps/docs/src/**/*.mdx",
+        "$TURBO_ROOT$/apps/docs/package.json"
+      ]
+    }
+  }
+}
