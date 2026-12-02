@@ -1,0 +1,19 @@
+name: Docs gap or question
+description: >-
+  Something in the docs is missing, wrong or unclear, or you have a usage
+  question.
+labels: [documentation]
+body:
+  - type: input
+    id: page
+    attributes:
+      label: Page or story
+      description: A link to the Storybook page, README section or guide.
+      placeholder: https://storybook.butshouldwe.com/?path=/docs/...
+  - type: textarea
+    id: question
+    attributes:
+      label: What is missing, wrong or unclear
+      description: For a usage question, show what you tried and what happened.
+    validations:
+      required: true

@@ -1,0 +1,6 @@
+$ cd apps/docs && node -e 'const Y=require("yaml"),fs=require("fs"),D="../../.github/ISSUE_TEMPLATE/";for(const f of fs.readdirSync(D).sort()){const d=Y.parse(fs.readFileSync(D+f,"utf8")),b=d.body||[],ids=b.map(x=>x.id).filter(Boolean);console.log(f,"elements="+(d.body||d.contact_links).length,"required="+b.filter(x=>x.validations&&x.validations.required).length,"unique_ids="+(new Set(ids).size===ids.length))}'
+bug.yml elements=9 required=5 unique_ids=true
+config.yml elements=2 required=0 unique_ids=true
+docs.yml elements=2 required=1 unique_ids=true
+feature.yml elements=6 required=2 unique_ids=true
+# exit: 0

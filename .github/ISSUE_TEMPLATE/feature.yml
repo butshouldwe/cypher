@@ -1,0 +1,47 @@
+name: Feature or component request
+description: >-
+  Propose a new component, a variant, a theme capability or better agent
+  tooling.
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: >
+        Start from the problem. A clear use case moves a request faster than a
+        finished design.
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Kind of change
+      options:
+        - New component
+        - Variant or prop on an existing component
+        - Theme, token or motion
+        - Docs, Storybook or MCP tooling for agents
+        - Something else
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: The problem
+      description: What are you building, and where does Cypher fall short today?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Your proposal
+      description: The API or behaviour you want. Sketches and links to prior art help.
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: What you tried instead
+      description: Workarounds, other libraries, or composition of existing components.
+  - type: checkboxes
+    id: search
+    attributes:
+      label: Before you submit
+      options:
+        - label: I searched the open and closed issues for this request.
+          required: true

@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security vulnerability
+    url: https://github.com/butshouldwe/cypher/security/advisories/new
+    about: Report privately. Do not open a public issue for a suspected vulnerability.
+  - name: Browse the component docs
+    url: https://storybook.butshouldwe.com
+    about: Every component in every theme, live.
