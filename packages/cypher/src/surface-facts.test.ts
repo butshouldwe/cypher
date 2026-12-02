@@ -11,6 +11,6 @@ it('commits the exact generated surface facts', () => {
   );
   const committed = readFileSync('surface-facts.json');
 
-  const refresh = 'Run pnpm -C packages/cypher generate:surface-facts after building Cypher';
+  const refresh = 'Build Cypher, then run pnpm -C packages/cypher generate:surface-facts';
   assert.deepEqual(committed, generated, refresh);
 }, 45_000);

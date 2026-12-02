@@ -10,7 +10,7 @@
     },
     "uiModules": {
       "count": 59,
-      "definition": "UI modules re-exported as values from src/index.ts, excluding variants."
+      "definition": "UI modules re-exported as values by src/index.ts, excluding variants."
     }
   },
   "fonts": {
