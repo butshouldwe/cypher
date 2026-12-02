@@ -26,8 +26,8 @@ probes:
 
 ## Interpretation
 
-Public-surfaces stage S0 for `butshouldwe/cypher` supplies one generated facts
-file to later consumers. It does not rewrite the existing public surfaces.
+The generated facts file gives `butshouldwe/cypher` consumers one source for
+package metadata and counts. It does not rewrite the existing public surfaces.
 Base: `933b8f672d20db8977723a358dcc84a440459dd3`.
 
 ## Decision
@@ -42,8 +42,8 @@ record `http://localhost:6006/mcp` as local, not as a hosted MCP endpoint.
 
 - **59 UI modules:** distinct value re-export paths in `src/index.ts` under
   `components/ui`, excluding variants.
-- **224 public exports:** distinct PascalCase React component names on public
-  JavaScript paths, including the legacy wildcard.
+- **225 public exports:** distinct PascalCase React component names on public
+  Cypher JavaScript paths, including shared runtime bindings behind the wildcard.
 - **157 Storybook titles:** distinct titles with a story in the local index,
   excluding docs-only entries.
 - **24 themes:** theme directories with `tokens.json`, as selected by the CSS
@@ -57,10 +57,17 @@ count but literally writes `140 components`. `apps/docs/src/Welcome.mdx:125`
 carries the literal `~170 components` estimate from the initial public tree.
 Neither 140 nor ~170 is reproduced by the current inventories.
 
+The JavaScript entries map to source files in the same layout as the unbundled
+build. The wildcard inventory follows shared imports and re-exports from those
+entries and applies the manifest's exclusions. Compared with the build-output
+scan, this adds `IdleStage` (a nullable portal) and `MenuEntries` (a shared
+runtime export missing from the emitted declaration). It no longer counts
+`ArgusContext`, a bundled dependency context rather than a Cypher component.
+
 ## Invariants
 
-- The committed file matches the generator after the package build. Storybook
-  indexes local sources with telemetry disabled; no live URL is queried.
+- The committed file matches generation from source with or without build
+  outputs. Storybook indexes local sources with telemetry disabled.
   probe: `pnpm -C packages/cypher exec vitest run surface-facts`
 - The package has an explicit JSON export. The original wildcard alone resolves
   the subpath to the nonexistent `dist/surface-facts.json.js`.
@@ -68,28 +75,36 @@ Neither 140 nor ~170 is reproduced by the current inventories.
 ## Verification
 
 - Base Cypher build, Size Limit and package publish check passed.
-- In a clean export of implementation `99521051520f6c40e848895a6290ee14cf93b0cd`,
+- In a clean export of implementation `eb2c5c274b63733ba38217dae2dba5c9da571bd1`,
   `packages/cypher/scripts/generate-surface-facts.mjs` regenerated identical bytes
-  after an offline install and build. `cmp` passed; SHA-256 before and after:
-  `f1fa5167c50641cb9219f02539312701c3b2abe85e8586a81df53477d8064492`.
+  with installed dependencies and no build outputs. SHA-256 before and after:
+  `5f04987dca518a2095811c685578a6f2f64a8418b688d192a0766d969a3e4632`.
 - In that copy, `packages/cypher/src/surface-facts.test.ts` passed, then failed
-  with `AssertionError: Build Cypher, then run pnpm -C packages/cypher` (excerpt)
-  and `Tests  1 failed (1)` after planting `themes.count` 24 to 25. Regeneration
-  restored identical bytes and `Tests  1 passed (1)`.
+  with `AssertionError: Run pnpm -C packages/cypher generate:surface-facts`
+  after planting `themes.count` 24 to 25. Regeneration restored identical bytes
+  and the focused test passed again (exit codes 0, 1, 0).
+- `packages/cypher/src/surface-facts.test.ts`: four tests passed. The source
+  alias incremented the count without a rebuild, and adding an orphan under
+  `dist` did not change any bytes. Reinstating the one-way element check in
+  the archive made the portal fixture fail (`224 !== 226`); the fixed test
+  passed. The pre-repair generator required dist, ignored an added source
+  alias against an old build, and counted an orphan in that build.
 - `packages/cypher/package.json`: `pnpm pack` included `package/surface-facts.json`
   and excluded the source JSON. ESM import with `with { type: 'json' }` from the
-  unpacked tarball printed `@butshouldwe/cypher@0.3.9, 24 themes`.
+  unpacked tarball printed `@butshouldwe/cypher@0.3.9, 24 themes, 225 exports`.
 - Root `package.json` gates passed: lint (against the pinned base), format check,
-  typecheck, test (13/13 Turbo tasks; 2,412 Cypher tests), and publish check. Size
+  typecheck, test (13/13 Turbo tasks; 2,415 Cypher tests), and publish check. Size
   Limit passed; the publish report covered the new subpath as JSON.
-- `packages/cypher/turbo.json`: dry-run showed the build dependency and the facts,
-  generator and Storybook config in the test hash. No workflow change is needed.
+- `packages/cypher/turbo.json`: dry-run showed the generator, JSON, Cypher sources
+  and compiler config, dependency sources, and Storybook config in the test hash.
+  It did not include files from `dist`; no workflow change is needed.
 
 ## Accepted risks
 
-- The public export count is a named, static inventory, not a unique component
-  identity count. The type check includes callable React element returns and
-  classes with an element-returning `render`; matches are deduped by export name.
+- The public export count is a static inventory, not a unique component identity
+  count or a tree-shaker simulation. It uses element, portal and element-list
+  return types, including class `render`, and dedupes names. The wildcard
+  considers shared source bindings, not incidental bundled dependency exports.
 - The Storybook metric counts catalog titles, including demos with stories,
   not variants or a guaranteed one-to-one list of exported components.
 - Version bumps require regeneration. The tagline stays `TAGLINE PENDING` until
@@ -97,12 +112,12 @@ Neither 140 nor ~170 is reproduced by the current inventories.
 
 ## Confidence
 
-The negative control isolates stale JSON from the generator and test wiring.
-The clean archive and installed-tarball probes separately verify regeneration
-and consumer resolution, including the real npm package layout.
+The stale-JSON control tests the byte comparison separately from the inventory.
+The source checkout and packed-tarball probes verify independent boundaries:
+generation without a build and consumer resolution in the npm package layout.
 
 ## Reviewer Guidance
 
-Check the intended distinction between the three component counts and the JSON
-subpath resolution. Regenerate after editing the tagline or package version;
-`pnpm -C packages/cypher generate:surface-facts` expects a current Cypher build.
+Check the three count definitions independently. Inspect `IdleStage` and the
+wildcard shared bindings separately from exact entry barrels. Regenerate after
+editing the tagline or version with `pnpm -C packages/cypher generate:surface-facts`.
