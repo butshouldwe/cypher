@@ -2,8 +2,8 @@ import { execFileSync } from 'node:child_process';
 import * as fs from 'node:fs';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
-import { join, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { join, relative, resolve, sep } from 'node:path';
+
 import ts from 'typescript-ast';
 import { readThemeIds } from './lib/theme-emitter-output.mjs';
 
@@ -14,71 +14,131 @@ const readJson = (path) => JSON.parse(fs.readFileSync(path, 'utf8'));
 const pkg = readJson(join(packageRoot, 'package.json'));
 const source = readJson(join(packageRoot, 'surface-facts.source.json'));
 
-function publicModules() {
-  const paths = new Set();
-  for (const [key, entry] of Object.entries(pkg.exports)) {
-    const target = entry?.import ?? entry;
-    if (!target?.endsWith?.('.js')) continue;
+const srcRoot = join(packageRoot, 'src');
+const slash = (path) => path.split(sep).join('/');
+const jsTarget = (entry) => {
+  const target = entry?.import ?? entry;
+  return target?.endsWith?.('.js') ? target : null;
+};
 
-    // Node export patterns match across directories; resolve each concrete path
-    // again so exact overrides and null exclusions take precedence.
-    const candidates = key.includes('*')
-      ? fs.globSync(target.replace('*', '**/*'), { cwd: packageRoot }).map((path) => {
-          const [prefix, suffix] = target.slice(2).split('*');
-          return key.replace('*', path.slice(prefix.length, path.length - suffix.length));
-        })
-      : [key];
-    for (const candidate of candidates) {
-      const specifier = candidate === '.' ? pkg.name : `${pkg.name}/${candidate.slice(2)}`;
-      let jsPath;
-      try {
-        jsPath = fileURLToPath(import.meta.resolve(specifier));
-      } catch (error) {
-        if (error.code !== 'ERR_PACKAGE_PATH_NOT_EXPORTED') throw error;
-        continue;
+function sourceEntry(target) {
+  // The unbundled build mirrors src/ paths in dist/.
+  if (!target.startsWith('./dist/')) {
+    throw new Error(`Cannot map JavaScript export ${target} to src/`);
+  }
+  const stem = join(srcRoot, target.slice('./dist/'.length, -'.js'.length));
+  const path = ['.ts', '.tsx', '.js', '.jsx']
+    .map((extension) => stem + extension)
+    .find((file) => fs.existsSync(file));
+  if (!path) throw new Error(`No source entry for ${target}`);
+  return path;
+}
+
+function patternMatch(pattern, path) {
+  const [prefix, suffix] = pattern.split('*');
+  if (path.length < prefix.length + suffix.length) return null;
+  if (!path.startsWith(prefix) || !path.endsWith(suffix)) return null;
+  return path.slice(prefix.length, path.length - suffix.length);
+}
+
+function isPublicWildcardPath(outputPath, patterns) {
+  return patterns.some(([key, target]) => {
+    if (!target) return false;
+    const part = patternMatch(target, outputPath);
+    if (!part) return false;
+    const subpath = key.replace('*', part);
+    // Exact entries take priority, then the most specific wildcard (including null).
+    if (Object.hasOwn(pkg.exports, subpath)) return false;
+    const match = patterns.find(([pattern]) => patternMatch(pattern, subpath) !== null);
+    return match?.[0] === key;
+  });
+}
+
+function runtimeBindings(files, checker) {
+  const byModule = new Map();
+  for (const file of files) {
+    for (const statement of file.statements) {
+      const importing = ts.isImportDeclaration(statement);
+      if (!importing && !ts.isExportDeclaration(statement)) continue;
+      const clause = importing ? statement.importClause : statement;
+      if (!clause || clause.isTypeOnly || !statement.moduleSpecifier) continue;
+      const module = checker.getSymbolAtLocation(statement.moduleSpecifier);
+      if (!module) continue;
+      const bindings = importing ? clause.namedBindings : clause.exportClause;
+      const names = byModule.get(module) ?? new Set();
+      if (bindings && (ts.isNamedImports(bindings) || ts.isNamedExports(bindings))) {
+        for (const item of bindings.elements) {
+          if (!item.isTypeOnly) names.add((item.propertyName ?? item.name).text);
+        }
+      } else if (bindings || !importing) {
+        names.add('*');
       }
-      if (!jsPath.endsWith('.js')) continue;
-      const declaration = jsPath.replace(/\.js$/, '.d.ts');
-      if (!fs.existsSync(jsPath)) {
-        throw new Error(`Build Cypher first: missing output for ${specifier}`);
-      }
-      paths.add(fs.existsSync(declaration) ? declaration : jsPath);
+      byModule.set(module, names);
     }
   }
-  return [...paths].toSorted(compareKeys);
+  return byModule;
 }
 
 function publicComponentCount() {
-  const paths = publicModules();
-  const reactTypePath = join(packageRoot, 'surface-facts-react-type.d.ts');
+  const roots = new Set();
+  const patterns = [];
+  for (const [key, entry] of Object.entries(pkg.exports)) {
+    const target = jsTarget(entry);
+    if (key.includes('*')) patterns.push([key, target]);
+    else if (target) roots.add(slash(sourceEntry(target)));
+  }
+  patterns.sort(([a], [b]) => b.indexOf('*') - a.indexOf('*') || b.length - a.length);
+
+  const reactTypePath = slash(join(packageRoot, 'surface-facts-react-type.d.ts'));
+  const reactTypes = `import type { ReactElement, ReactNode, ReactPortal } from 'react';
+    export type { ReactElement, ReactNode, ReactPortal };
+    export type ElementList = Iterable<ReactElement>;`;
+  const config = readJson(join(packageRoot, 'tsconfig.app.json'));
   const options = {
+    ...ts.convertCompilerOptionsFromJson(config.compilerOptions, packageRoot).options,
     allowJs: true,
-    module: ts.ModuleKind.ESNext,
-    moduleResolution: ts.ModuleResolutionKind.Bundler,
-    strict: true,
     noEmit: true,
-    skipLibCheck: true,
+    paths: {
+      ...config.compilerOptions.paths,
+      '@butshouldwe/argus': ['../argus/src/index.ts'],
+    },
   };
   const host = ts.createCompilerHost(options);
   const getSourceFile = host.getSourceFile.bind(host);
   host.getSourceFile = (path, ...args) =>
     path === reactTypePath
-      ? ts.createSourceFile(path, "export type { ReactElement } from 'react';", args[0])
+      ? ts.createSourceFile(path, reactTypes, args[0])
       : getSourceFile(path, ...args);
-  const program = ts.createProgram([...paths, reactTypePath], options, host);
+  const program = ts.createProgram([...roots, reactTypePath], options, host);
   const checker = program.getTypeChecker();
-  const exportsOf = (path) =>
-    checker.getExportsOfModule(checker.getSymbolAtLocation(program.getSourceFile(path)));
-  const reactElement = checker.getDeclaredTypeOfSymbol(
-    checker.getAliasedSymbol(exportsOf(reactTypePath)[0]),
+  const moduleOf = (file) => checker.getSymbolAtLocation(file);
+  const exportsOf = (file) => checker.getExportsOfModule(moduleOf(file));
+  const react = Object.fromEntries(
+    exportsOf(program.getSourceFile(reactTypePath)).map((symbol) => [
+      symbol.name,
+      checker.getDeclaredTypeOfSymbol(
+        symbol.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(symbol) : symbol,
+      ),
+    ]),
   );
-  if (reactElement.flags & ts.TypeFlags.Any) {
-    throw new Error('Cannot resolve ReactElement.');
+  if (Object.values(react).some((type) => type.flags & ts.TypeFlags.Any)) {
+    throw new Error('Cannot resolve React render types.');
   }
 
+  const srcPrefix = `${slash(srcRoot)}/`;
+  const files = program.getSourceFiles().filter((file) => {
+    return !file.isDeclarationFile && file.fileName.startsWith(srcPrefix);
+  });
+  const bindings = runtimeBindings(files, checker);
   const names = new Set();
-  for (const path of paths) {
-    for (const symbol of exportsOf(path)) {
+  for (const file of files) {
+    const exact = roots.has(file.fileName);
+    const stem = slash(relative(srcRoot, file.fileName)).replace(/\.[jt]sx?$/, '');
+    if (!exact && !isPublicWildcardPath(`./dist/${stem}.js`, patterns)) continue;
+    const imported = bindings.get(moduleOf(file));
+    for (const symbol of exportsOf(file)) {
+      // The build retains shared runtime bindings, not every source export.
+      if (!exact && !imported?.has('*') && !imported?.has(symbol.name)) continue;
       if (!/^[A-Z][a-zA-Z0-9]*$/.test(symbol.name)) continue;
       if (checker.getTypeOnlyAliasDeclaration(symbol)) continue;
       const isAlias = symbol.flags & ts.SymbolFlags.Alias;
@@ -86,11 +146,19 @@ function publicComponentCount() {
       if (!(value.flags & ts.SymbolFlags.Value)) continue;
       const type = checker.getTypeOfSymbol(value);
       const rendersElement = (signature) => {
-        const result = signature.getReturnType();
-        // ReactNode and JSX.Element both accept a ReactElement; strings do not.
-        return (
-          !(result.flags & (ts.TypeFlags.Any | ts.TypeFlags.Unknown)) &&
-          checker.isTypeAssignableTo(reactElement, result)
+        const result = checker.getAwaitedType(signature.getReturnType());
+        const uncertain = ts.TypeFlags.Any | ts.TypeFlags.Unknown;
+        if (!result || result.flags & uncertain) return false;
+        if (!checker.isTypeAssignableTo(result, react.ReactNode)) return false;
+        // A data helper returning only primitives is not a component.
+        const members = result.isUnion() ? result.types : [result];
+        return [react.ReactElement, react.ReactPortal, react.ElementList].some(
+          (element) =>
+            checker.isTypeAssignableTo(element, result) ||
+            members.some((member) => {
+              if (member.flags & ts.TypeFlags.Never) return false;
+              return checker.isTypeAssignableTo(member, element);
+            }),
         );
       };
       const rendersAsClass = type.getConstructSignatures().some((signature) => {
@@ -153,7 +221,7 @@ const facts = {
   components: {
     publicExports: {
       count: publicComponentCount(),
-      definition: 'Distinct PascalCase React component names across public JS exports.',
+      definition: 'Distinct PascalCase React component names on public Cypher JS paths.',
     },
     storybookTitles: {
       count: storybookTitleCount(),

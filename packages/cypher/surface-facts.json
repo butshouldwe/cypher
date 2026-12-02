@@ -1,8 +1,8 @@
 {
   "components": {
     "publicExports": {
-      "count": 224,
-      "definition": "Distinct PascalCase React component names across public JS exports."
+      "count": 225,
+      "definition": "Distinct PascalCase React component names on public Cypher JS paths."
     },
     "storybookTitles": {
       "count": 157,
