@@ -30,8 +30,8 @@ function withSourceCheckout(check: (root: string) => void) {
   try {
     mkdirSync(cypher, { recursive: true });
     mkdirSync(docs, { recursive: true });
-    const inputs = ['fonts', 'package.json', 'scripts', 'src', 'surface-facts.source.json'];
-    for (const path of [...inputs, 'themes']) {
+    const inputs = ['fonts', 'package.json', 'scripts', 'src', 'themes'];
+    for (const path of [...inputs, 'surface-facts.source.json']) {
       cpSync(path, join(cypher, path), { recursive: true });
     }
     for (const path of ['.storybook', 'package.json', 'public', 'src']) {
