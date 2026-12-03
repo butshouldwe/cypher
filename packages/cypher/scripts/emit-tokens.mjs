@@ -7,12 +7,12 @@
  * The var-name mapping is explicit so generated CSS stays byte-compatible
  * with the names components already consume. Run: pnpm generate:tokens
  */
-import { existsSync } from 'node:fs';
-import { readdir, readFile } from 'node:fs/promises';
+import { readFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
   canonicalColor,
+  readThemeIds,
   validateEmitterInputs,
   writeGenerated,
 } from './lib/theme-emitter-output.mjs';
@@ -41,13 +41,9 @@ const springCssValues = (options) => {
   };
 };
 
-const ids = (await readdir(THEMES_DIR, { withFileTypes: true }))
-  .filter((entry) => entry.isDirectory())
-  .map((entry) => entry.name)
-  // Skip generated skin-output dirs (vscode/, webui/) — only real themes
-  // carry a tokens.json.
-  .filter((name) => existsSync(join(THEMES_DIR, name, 'tokens.json')))
-  .sort((a, b) => (a === 'core' ? -1 : b === 'core' ? 1 : a.localeCompare(b)));
+const ids = (await readThemeIds(THEMES_DIR)).toSorted((a, b) =>
+  a === 'core' ? -1 : b === 'core' ? 1 : a.localeCompare(b),
+);
 
 const themes = {};
 const blocks = [];

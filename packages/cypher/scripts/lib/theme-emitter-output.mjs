@@ -1,7 +1,19 @@
-import { writeFile } from 'node:fs/promises';
+import { existsSync } from 'node:fs';
+import { readdir, writeFile } from 'node:fs/promises';
 import { basename, join } from 'node:path';
 import { checkThemeTokens } from '../check-theme-tokens.mjs';
 import { lowercaseHex, numericRgba, parseComponents } from './theme-css-values.mjs';
+
+export async function readThemeIds(themesDir) {
+  return (
+    (await readdir(themesDir, { withFileTypes: true }))
+      .filter((entry) => entry.isDirectory())
+      .map((entry) => entry.name)
+      // Generated skin-output directories do not have a token source.
+      .filter((id) => existsSync(join(themesDir, id, 'tokens.json')))
+      .toSorted((a, b) => (a < b ? -1 : Number(a > b)))
+  );
+}
 
 export async function validateEmitterInputs(packageRoot) {
   const { diagnostics } = await checkThemeTokens(join(packageRoot, 'themes'));

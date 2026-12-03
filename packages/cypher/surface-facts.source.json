@@ -1,0 +1,10 @@
+{
+  "links": {
+    "docs": { "status": "planned", "url": "https://butshouldwe.com/cypher" },
+    "npm": { "url": "https://www.npmjs.com/package/@butshouldwe/cypher" },
+    "repository": { "url": "https://github.com/butshouldwe/cypher" },
+    "storybook": { "url": "https://storybook.butshouldwe.com" },
+    "storybookMcp": { "status": "local", "url": "http://localhost:6006/mcp" }
+  },
+  "tagline": "Change the theme, keep the components."
+}

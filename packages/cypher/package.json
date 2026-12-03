@@ -20,7 +20,8 @@
     "themes/favicons",
     "themes/schema.md",
     "themes/*/tokens.json",
-    "fonts"
+    "fonts",
+    "surface-facts.json"
   ],
   "type": "module",
   "sideEffects": [
@@ -43,6 +44,7 @@
     "./themes.css": "./src/tokens/themes.gen.css",
     "./favicons/*": "./themes/favicons/*",
     "./fonts.css": "./src/fonts.css",
+    "./surface-facts.json": "./surface-facts.json",
     "./ui": {
       "types": "./dist/entries/ui.d.ts",
       "import": "./dist/entries/ui.js"
@@ -118,6 +120,7 @@
   "scripts": {
     "build": "node scripts/emit-tokens.mjs && tsdown && cp src/styles.css dist/styles.css && mkdir -p dist/tokens && cp src/tokens/themes.gen.css src/tokens/tailwind-theme.gen.css dist/tokens/",
     "generate:tokens": "node scripts/emit-tokens.mjs",
+    "generate:surface-facts": "node scripts/generate-surface-facts.mjs",
     "check:theme-tokens": "node scripts/check-theme-tokens.mjs",
     "generate:entries": "node scripts/generate-entries.ts && oxfmt src/entries package.json",
     "dev": "tsdown --watch",
