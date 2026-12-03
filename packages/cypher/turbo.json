@@ -5,7 +5,6 @@
     "test": {
       "inputs": [
         "$TURBO_DEFAULT$",
-        "$TURBO_ROOT$/packages/argus/src/**",
         "$TURBO_ROOT$/apps/docs/.storybook/**",
         "$TURBO_ROOT$/apps/docs/src/**/*.mdx",
         "$TURBO_ROOT$/apps/docs/package.json"

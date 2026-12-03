@@ -6,5 +6,5 @@
     "storybook": { "url": "https://storybook.butshouldwe.com" },
     "storybookMcp": { "status": "local", "url": "http://localhost:6006/mcp" }
   },
-  "tagline": "TAGLINE PENDING"
+  "tagline": "Change the theme, keep the components."
 }
