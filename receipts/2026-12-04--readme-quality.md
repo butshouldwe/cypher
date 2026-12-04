@@ -33,6 +33,11 @@ files:
   - receipts/evidence/readme-quality/review-gates.txt
   - receipts/evidence/readme-quality/structure-gates.txt
   - receipts/evidence/readme-quality/tests.txt
+  - receipts/evidence/readme-quality/verified-link-regressions.txt
+  - receipts/evidence/readme-quality/verified-links.txt
+  - receipts/evidence/readme-quality/verified-quickstart-regressions.txt
+  - receipts/evidence/readme-quality/verified-quickstart.txt
+  - receipts/evidence/readme-quality/verified-tests.txt
 depends_on: []
 supersedes: []
 gate_config:
@@ -40,29 +45,31 @@ gate_config:
   - .public-export-binaries
 probes:
   - name: packed-quickstart
-    run: node apps/docs/src/check-readme-quickstart.mjs ../readme-approved-screenshots
-    transcript: receipts/evidence/readme-quality/approved-gates.txt
+    run: node apps/docs/src/check-readme-quickstart.mjs ../readme-screenshots-verified
+    transcript: receipts/evidence/readme-quality/verified-quickstart.txt
   - name: quickstart-structure
     run: node --test packages/cypher/scripts/readme-quickstart.test.mjs
-    transcript: receipts/evidence/readme-quality/boundary-controls.txt
+    transcript: receipts/evidence/readme-quality/verified-quickstart-regressions.txt
   - name: readme-links
     run: node packages/cypher/scripts/check-readme-links.mjs
-    transcript: receipts/evidence/readme-quality/approved-gates.txt
+    transcript: receipts/evidence/readme-quality/verified-links.txt
   - name: readme-link-regressions
     run: node --test packages/cypher/scripts/check-readme-links.test.mjs
-    transcript: receipts/evidence/readme-quality/approved-gates.txt
+    transcript: receipts/evidence/readme-quality/verified-link-regressions.txt
   - name: repository-tests
     run: pnpm test
-    transcript: receipts/evidence/readme-quality/approved-gates.txt
+    transcript: receipts/evidence/readme-quality/verified-tests.txt
 ---
 
 ## Interpretation
 
 The repository and npm READMEs are two surfaces for the same package. The
 repository gives contributor context; the npm page gives the consumer quickstart.
-Both READMEs match the approved copy byte for byte. The npm README gives the
-gallery its own Themes section. The Argus pages change seven punctuation marks
-and have no relative link destinations to replace.
+Both Cypher READMEs preserve the approved copy: the root uses reference badges,
+and both wrap the image attributes. The gallery caption starts an HTML block so
+CommonMark recognizes the multiline image. The npm README gives the gallery its
+own Themes section. The Argus pages change seven punctuation marks, rewrap one
+paragraph, and have no relative link destinations to replace.
 
 ## Decision
 
@@ -93,7 +100,7 @@ The badge still points to the human-facing page; no failed request is allowliste
 ## Invariants
 
 - Both quickstarts match, the npm README is packed, and the button uses theme tokens.
-  probe: `node apps/docs/src/check-readme-quickstart.mjs ../readme-approved-screenshots`
+  probe: `node apps/docs/src/check-readme-quickstart.mjs ../readme-screenshots-verified`
 - Extra code, raw HTML code, and reordered examples fail even if both READMEs
   contain the same change. Formatted duplicate headings and npm gallery code
   blocks also fail.
@@ -115,7 +122,7 @@ The badge still points to the human-facing page; no failed request is allowliste
 - `apps/docs/src/check-readme-quickstart.mjs` passed at 390px and 1280px. Keyboard
   Tab reached the button in Chromium. The screenshot output is separate from Git.
 - `packages/cypher/scripts/check-readme-links.mjs` passed all 13 destinations
-  with the literal draft, including the matching npm registry record. All eight
+  with the formatted copy, including the matching npm registry record. All eight
   focused tests passed, including a tombstone and a dangling `latest` tag.
 - The controls transcript records four failures: a missing import, a wrong
   count, an ordinary HTTP 404, and a nonexistent package name (registry 404).
@@ -138,10 +145,13 @@ The badge still points to the human-facing page; no failed request is allowliste
   rejects each mutation and accepts the untouched copy again. The gallery case
   covers both the previous and the approved gallery layouts.
 
-See `receipts/evidence/readme-quality/approved-gates.txt` for the latest run.
-The added README checks took 23.265 seconds locally with Chromium installed.
-This excludes browser setup and artifact upload. Hosted CI wall time is
-unmeasured because nothing was pushed.
+- CommonMark plus GFM produced equal whitespace-normalized HTML for each Cypher
+  README before and after reflow, and the Quickstart sections stayed byte-identical.
+  The rewrapped Argus Base README also rendered to equal normalized HTML.
+- The five recorded probes retain their commands and exit codes. The transcripts
+  wrap long output and omit machine-specific paths; the suite log is excerpted.
+  The four added README checks took 8.819 seconds locally with Chromium already
+  installed. Hosted CI time and artifact upload remain unmeasured.
 
 ## Accepted risks
 

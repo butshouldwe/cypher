@@ -1,0 +1,23 @@
+$ node --test packages/cypher/scripts/readme-quickstart.test.mjs
+✔ extracts three snippets up to the next level-two heading (6.558122ms)
+✔ rejects an extra tilde fence (3.072989ms)
+✔ rejects an extra backtick fence with trailing opener whitespace (2.714532ms)
+✔ rejects a whitespace-only change to the npm README opener (2.071722ms)
+✔ rejects an indented code block (2.188292ms)
+✔ rejects reordered snippets (1.291563ms)
+✔ compares prose as well as code (0.60989ms)
+✔ rejects a fence after the gallery if no heading ended the Quickstart (0.560085ms)
+✔ rejects a fence after the gallery in the npm Themes section (1.066318ms)
+✔ rejects raw HTML code even when both Quickstarts match (0.900336ms)
+✔ rejects inline HTML and a block comment followed by a tag (1.631534ms)
+✔ allows complete block and inline HTML comments (1.341005ms)
+✔ rejects duplicate headings by their rendered inline text (4.537968ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 101.04787
+# exit: 0

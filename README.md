@@ -1,6 +1,13 @@
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/butshouldwe/cypher/main/docs/images/cypher-lockup-dark.svg">
-  <img src="https://raw.githubusercontent.com/butshouldwe/cypher/main/docs/images/cypher-lockup-light.svg" width="474" alt="Cypher by butshouldwe">
+  <source
+    media="(prefers-color-scheme: dark)"
+    srcset="https://raw.githubusercontent.com/butshouldwe/cypher/main/docs/images/cypher-lockup-dark.svg"
+  >
+  <img
+    src="https://raw.githubusercontent.com/butshouldwe/cypher/main/docs/images/cypher-lockup-light.svg"
+    width="474"
+    alt="Cypher by butshouldwe"
+  >
 </picture>
 
 # Cypher
@@ -12,9 +19,16 @@ set of semantic tokens, and each theme fills that same set. Set `data-theme` on
 the page root and every component restyles at runtime. Your markup does not
 change.
 
-[![npm](https://img.shields.io/npm/v/@butshouldwe/cypher)](https://www.npmjs.com/package/@butshouldwe/cypher)
-[![License: MIT](https://img.shields.io/npm/l/@butshouldwe/cypher)](https://github.com/butshouldwe/cypher/blob/main/LICENSE)
-[![Storybook](https://img.shields.io/badge/Storybook-components-ff4785)](https://storybook.butshouldwe.com)
+[![npm][npm-badge]][npm]
+[![License: MIT][license-badge]][license]
+[![Storybook][storybook-badge]][storybook]
+
+[npm-badge]: https://img.shields.io/npm/v/@butshouldwe/cypher
+[npm]: https://www.npmjs.com/package/@butshouldwe/cypher
+[license-badge]: https://img.shields.io/npm/l/@butshouldwe/cypher
+[license]: https://github.com/butshouldwe/cypher/blob/main/LICENSE
+[storybook-badge]: https://img.shields.io/badge/Storybook-components-ff4785
+[storybook]: https://storybook.butshouldwe.com
 
 ## Quickstart
 
@@ -57,9 +71,13 @@ React DOM 19.
 
 ## Themes
 
-The same card, with the same markup, in eight of the shipped themes:
-
-<img src="https://raw.githubusercontent.com/butshouldwe/cypher/main/docs/images/theme-gallery.png" width="840" alt="The same small card, with a heading, a line of text, two buttons and a switch, rendered in eight Cypher themes: butshouldwe Core, Cypher, Riso Proof, CRT Rain, Pearl Protocol, Blood Cathedral, Tension Press, Frequency Cloister.">
+<p>The same card, with the same markup, in eight of the shipped themes:</p>
+<img
+  src="https://raw.githubusercontent.com/butshouldwe/cypher/main/docs/images/theme-gallery.png"
+  width="840"
+  alt="The same small card, with a heading, a line of text, two buttons and a switch,
+  rendered in eight Cypher themes: butshouldwe Core, Cypher, Riso Proof, CRT Rain, Pearl
+  Protocol, Blood Cathedral, Tension Press, Frequency Cloister.">
 
 **Theme inventory:** 24 complete themes.
 

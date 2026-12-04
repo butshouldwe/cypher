@@ -1,6 +1,13 @@
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/butshouldwe/cypher/main/docs/images/cypher-lockup-dark.svg">
-  <img src="https://raw.githubusercontent.com/butshouldwe/cypher/main/docs/images/cypher-lockup-light.svg" width="474" alt="Cypher by butshouldwe">
+  <source
+    media="(prefers-color-scheme: dark)"
+    srcset="https://raw.githubusercontent.com/butshouldwe/cypher/main/docs/images/cypher-lockup-dark.svg"
+  >
+  <img
+    src="https://raw.githubusercontent.com/butshouldwe/cypher/main/docs/images/cypher-lockup-light.svg"
+    width="474"
+    alt="Cypher by butshouldwe"
+  >
 </picture>
 
 # @butshouldwe/cypher
@@ -53,9 +60,13 @@ React DOM 19.
 
 ## Themes
 
-The same card, with the same markup, in eight of the shipped themes:
-
-<img src="https://raw.githubusercontent.com/butshouldwe/cypher/main/docs/images/theme-gallery.png" width="840" alt="The same small card, with a heading, a line of text, two buttons and a switch, rendered in eight Cypher themes: butshouldwe Core, Cypher, Riso Proof, CRT Rain, Pearl Protocol, Blood Cathedral, Tension Press, Frequency Cloister.">
+<p>The same card, with the same markup, in eight of the shipped themes:</p>
+<img
+  src="https://raw.githubusercontent.com/butshouldwe/cypher/main/docs/images/theme-gallery.png"
+  width="840"
+  alt="The same small card, with a heading, a line of text, two buttons and a switch,
+  rendered in eight Cypher themes: butshouldwe Core, Cypher, Riso Proof, CRT Rain, Pearl
+  Protocol, Blood Cathedral, Tension Press, Frequency Cloister.">
 
 ## For agents
 

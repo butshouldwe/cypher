@@ -1,0 +1,58 @@
+$ node apps/docs/src/check-readme-quickstart.mjs ../readme-screenshots-verified
+Both READMEs have identical Quickstart sections with bash, ts, and tsx fences
+[WARN] Failed to replace env in config: ${GITHUB_TOKEN}
+[WARN] Failed to replace env in config: ${GITHUB_TOKEN} in .npmrc key "_authToken"
+Verified package/README.md in butshouldwe-cypher-0.3.9.tgz
+Progress: resolved 0, reused 1, downloaded 0, added 0
+Packages are hard linked from the content-addressable store to the virtual store.
+  Content-addressable store is at: <home>/.local/share/pnpm/store/v11
+  Virtual store is at:             node_modules/.pnpm
+Packages: +19
++++++++++++++++++++
+Progress: resolved 19, reused 19, downloaded 0, added 19, done
+
+dependencies:
++ @vitejs/plugin-react 6.3.1
++ react 19.3.1
++ react-dom 19.3.1
++ vite 8.4.1
+
+Done in 210ms using pnpm v12.6.0
+Progress: resolved 0, reused 1, downloaded 0, added 0
+✓ Lockfile passes supply-chain policies (verified 346ms ago)
+Packages: +107
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+Progress: resolved 107, reused 115, downloaded 1, added 107, done
+
+dependencies:
++ @butshouldwe/cypher 0.3.9
++ tailwindcss 4.3.5
+
+Done in 946ms using pnpm v12.6.0
+Progress: resolved 0, reused 1, downloaded 0, added 0
+✓ Lockfile passes supply-chain policies (verified 424ms ago)
+Packages: +17 -2
++++++++++++++++++--
+Progress: resolved 17, reused 127, downloaded 0, added 17, done
+
+devDependencies:
++ @tailwindcss/vite 4.3.5
+
+Done in 400ms using pnpm v12.6.0
+vite v8.4.1 building client environment for production...
+transforming...
+✓ 2043 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.31 kB │ gzip:  0.23 kB
+dist/assets/index-DkLmuMZj.css  398.64 kB │ gzip: 60.88 kB
+dist/assets/index-C3nS0iTN.js   298.97 kB │ gzip: 87.38 kB
+
+✓ built in 1.83s
+390px {"riso":{"accent":"#1f4fd8","background":"rgb(31, 79,
+    216)","radius":"4px","theme":"riso-proof"},"core":{"accent":"#2352c8","background":"rgb
+    (35, 82, 200)","radius":"999px","theme":"core"}}
+1280px {"riso":{"accent":"#1f4fd8","background":"rgb(31, 79,
+    216)","radius":"4px","theme":"riso-proof"},"core":{"accent":"#2352c8","background":"rgb
+    (35, 82, 200)","radius":"999px","theme":"core"}}
+# exit: 0

@@ -2,9 +2,9 @@
 
 A platform-native, zero-runtime-dependency lightbox primitive for React 19. `argus-base` follows
 Base UI's conventions (compound parts, a `render` prop, `data-*` state attributes,
-controlled/uncontrolled state) without taking a dependency on Base UI itself. The `Viewer` is a
-native `<dialog>` element opened with `showModal()`: top-layer membership, `::backdrop`, and
-background inertness come from the platform, not a library.
+controlled/uncontrolled state) without taking a dependency on Base UI itself.
+The `Viewer` is a native `<dialog>` element opened with `showModal()`: top-layer
+membership, `::backdrop`, and background inertness come from the platform, not a library.
 
 ## Install
 
