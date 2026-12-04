@@ -89,6 +89,8 @@ jobs:
       # turbo runs package builds first (test dependsOn build), which the
       # size step needs anyway.
       - run: pnpm test
+      - name: README quickstart regression tests
+        run: node --test packages/cypher/scripts/readme-quickstart.test.mjs
       - name: Install Chromium for the README quickstart
         run: pnpm -C apps/docs exec playwright install --with-deps --only-shell chromium
       - name: Run the README quickstart from the packed package

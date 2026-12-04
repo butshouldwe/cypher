@@ -6,6 +6,7 @@ import { tmpdir } from 'node:os';
 import { extname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
+import { quickstartSnippets } from '../../../packages/cypher/scripts/readme-quickstart.mjs';
 
 const repo = await realpath(fileURLToPath(new URL('../../../', import.meta.url)));
 const pkg = join(repo, 'packages/cypher');
@@ -17,30 +18,11 @@ assert(
   'Use a temp dir outside the repo',
 );
 
-async function readQuickstart(path) {
-  const readme = await readFile(join(repo, path), 'utf8');
-  const quickstart = readme.split(/^## Quickstart\s*$/m)[1]?.split(/^## /m)[0];
-  assert(quickstart, `${path} must include a Quickstart section`);
-  return Object.fromEntries(
-    ['bash', 'ts', 'tsx'].map((language) => {
-      const fence = new RegExp(`^\x60{3}${language}\\n([\\s\\S]*?)^\x60{3}$`, 'gm');
-      const blocks = [...quickstart.matchAll(fence)];
-      assert.equal(blocks.length, 1, `${path}: expected one ${language} Quickstart fence`);
-      return [language, blocks[0][1]];
-    }),
-  );
-}
-
-const quickstart = await readQuickstart('README.md');
-const packageReadme = 'packages/cypher/README.md';
-const packageQuickstart = await readQuickstart(packageReadme);
-for (const [language, text] of Object.entries(quickstart)) {
-  assert(
-    packageQuickstart[language] === text,
-    `${packageReadme}: ${language} Quickstart fence differs from README.md`,
-  );
-}
-console.log('Both READMEs have identical bash, ts, and tsx Quickstart fences');
+const quickstart = quickstartSnippets(
+  await readFile(join(repo, 'README.md'), 'utf8'),
+  await readFile(join(pkg, 'README.md'), 'utf8'),
+);
+console.log('Both READMEs have identical Quickstart sections with bash, ts, and tsx fences');
 
 const app = await mkdtemp(join(temporaryParent, 'cypher-readme-'));
 try {
