@@ -1,0 +1,5 @@
+$ pnpm -C apps/argus-demo build
+[Outcome excerpt from the probe transcript.]
+│  Vite ✓ built in 1.70s
+└  Storybook build completed successfully
+# exit: 0

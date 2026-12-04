@@ -1,0 +1,7 @@
+$ pnpm lint
+[Outcome excerpt from the probe transcript.]
+ Tasks:    3 successful, 3 total
+Cached:    2 cached, 3 total
+  Time:    975ms
+✓ No issues found (0.28s)
+# exit: 0

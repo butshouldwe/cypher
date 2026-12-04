@@ -1,0 +1,7 @@
+$ pnpm -C packages/cypher size --json
+[Outcome excerpt from the probe transcript.]
+    "name": "CommandPalette via /ui",
+    "passed": true,
+    "size": 64574,
+    "sizeLimit": 66512
+# exit: 0

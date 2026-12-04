@@ -1,0 +1,9 @@
+$ pnpm publish:check
+[Outcome excerpt from the probe transcript.]
+@butshouldwe/argus-base:publish:check: All good!
+@butshouldwe/argus:publish:check: All good!
+@butshouldwe/cypher:publish:check: All good!
+ Tasks:    11 successful, 11 total
+Cached:    8 cached, 11 total
+  Time:    6.866s
+# exit: 0

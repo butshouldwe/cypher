@@ -1,0 +1,17 @@
+$ pnpm visual:check --base 9bc2e267c1f15a965267f3abd7002df66c7042fd --all
+[Outcome excerpt from the probe transcript.]
+Visual scope: 57 eligible stories; 57 affected; 570 compared; 570 base renders.
+visual-regression-navigation--snapshot / core: 715 diff pixels
+visual-regression-navigation--snapshot / cypher: 727 diff pixels
+visual-regression-navigation--snapshot / architect: 727 diff pixels
+visual-regression-navigation--snapshot / hermes: 721 diff pixels
+visual-regression-navigation--snapshot / teaching: 715 diff pixels
+visual-regression-navigation--snapshot / creation-engine: 721 diff pixels
+visual-regression-navigation--snapshot / crt-rain: 717 diff pixels
+visual-regression-navigation--snapshot / marble-circuit: 715 diff pixels
+visual-regression-navigation--snapshot / bubblegum: 492 diff pixels
+visual-regression-navigation--snapshot / daydream: 492 diff pixels
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+# exit: 1

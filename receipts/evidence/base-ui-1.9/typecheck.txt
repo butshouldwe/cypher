@@ -1,0 +1,6 @@
+$ pnpm typecheck
+[Outcome excerpt from the probe transcript.]
+ Tasks:    11 successful, 11 total
+Cached:    4 cached, 11 total
+  Time:    6.724s
+# exit: 0
