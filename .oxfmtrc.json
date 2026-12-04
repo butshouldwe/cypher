@@ -20,6 +20,7 @@
     "*.md",
     "**/__fixtures__",
     "**/*.gen.*",
+    "scripts/public-export-corpus.json",
     "packages/cypher/themes/*/tokens.json"
   ]
 }
