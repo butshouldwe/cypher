@@ -6,48 +6,73 @@ const parser = unified().use(remarkParse);
 const languages = ['bash', 'ts', 'tsx'];
 
 function isSectionHeading(node) {
-  return node.type === 'heading' && node.depth <= 2;
+  return node.type === 'heading' && node.depth === 2;
 }
 
-function quickstartSection(markdown, path) {
-  const { children } = parser.parse(markdown);
+function headingText(node) {
+  if (node.type === 'text' || node.type === 'inlineCode') return node.value;
+  return (node.children ?? []).map(headingText).join('');
+}
+
+function sectionEnd(children, start) {
+  const next = children.findIndex((node, i) => i > start && isSectionHeading(node));
+  return next === -1 ? children.length : next;
+}
+
+function quickstartSection(markdown, children, path) {
   const headings = children.filter(
-    (node) =>
-      isSectionHeading(node) &&
-      node.depth === 2 &&
-      node.children.length === 1 &&
-      node.children[0].type === 'text' &&
-      node.children[0].value === 'Quickstart',
+    (node) => isSectionHeading(node) && headingText(node).trim() === 'Quickstart',
   );
   assert.equal(headings.length, 1, `${path}: expected one Quickstart heading`);
   const [heading] = headings;
-  const after = children.slice(children.indexOf(heading) + 1);
-  const end = after.find(
-    (node) =>
-      isSectionHeading(node) ||
-      (node.type === 'html' && /^<img\s[^>]*\bsrc="[^"]*\/theme-gallery\.png"/.test(node.value)),
-  );
-  return markdown.slice(heading.position.start.offset, end?.position.start.offset);
+  const start = children.indexOf(heading);
+  const end = sectionEnd(children, start);
+  return {
+    source: markdown.slice(heading.position.start.offset, children[end]?.position.start.offset),
+    nodes: children.slice(start, end),
+  };
 }
 
-function* codeBlocks(node) {
-  if (node.type === 'code') yield node;
-  for (const child of node.children ?? []) yield* codeBlocks(child);
+function* walk(nodes) {
+  for (const node of nodes) {
+    yield node;
+    yield* walk(node.children ?? []);
+  }
 }
 
 export function quickstartSnippets(rootReadme, packageReadme) {
-  const rootSection = quickstartSection(rootReadme, 'README.md');
-  const packageSection = quickstartSection(packageReadme, 'packages/cypher/README.md');
+  const root = parser.parse(rootReadme).children;
+  const pkg = parser.parse(packageReadme).children;
+  const rootSection = quickstartSection(rootReadme, root, 'README.md');
+  const packageSection = quickstartSection(packageReadme, pkg, 'packages/cypher/README.md');
   assert(
-    rootSection === packageSection,
+    rootSection.source === packageSection.source,
     'packages/cypher/README.md: Quickstart differs from README.md',
   );
 
-  const tree = parser.parse(rootSection);
-  const blocks = [...codeBlocks(tree)];
+  // The npm gallery is illustrative; runnable examples belong in Quickstart.
+  for (const [i, node] of pkg.entries()) {
+    if (!isSectionHeading(node) || headingText(node).trim() !== 'Themes') continue;
+    for (const child of walk(pkg.slice(i + 1, sectionEnd(pkg, i)))) {
+      assert(
+        child.type !== 'code',
+        'packages/cypher/README.md: Themes must not contain code blocks',
+      );
+    }
+  }
+
+  const blocks = [];
+  const comments = /^(?:<!--(?:(?!-->)[\s\S])*-->\s*)+$/;
+  for (const node of walk(rootSection.nodes)) {
+    assert(
+      node.type !== 'html' || comments.test(node.value.trim()),
+      'README.md: Quickstart cannot contain raw HTML other than comments',
+    );
+    if (node.type === 'code') blocks.push(node);
+  }
   assert(
     blocks.length === languages.length &&
-      blocks.every((block, i) => block.lang === languages[i] && tree.children.includes(block)),
+      blocks.every((block, i) => block.lang === languages[i] && rootSection.nodes.includes(block)),
     'README.md: Quickstart must contain exactly three fenced code blocks: bash, ts, tsx in order',
   );
   return Object.fromEntries(blocks.map(({ lang, value }) => [lang, `${value}\n`]));

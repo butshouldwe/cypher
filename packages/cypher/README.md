@@ -51,6 +51,10 @@ Change `riso-proof` to any other theme id and the button restyles. The package
 exports the `ThemeId` type with every valid id. Cypher also needs React 19 and
 React DOM 19.
 
+## Themes
+
+The same card, with the same markup, in eight of the shipped themes:
+
 <img src="https://raw.githubusercontent.com/butshouldwe/cypher/main/docs/images/theme-gallery.png" width="840" alt="The same small card, with a heading, a line of text, two buttons and a switch, rendered in eight Cypher themes: butshouldwe Core, Cypher, Riso Proof, CRT Rain, Pearl Protocol, Blood Cathedral, Tension Press, Frequency Cloister.">
 
 ## For agents
