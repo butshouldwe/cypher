@@ -1,0 +1,7 @@
+$ pnpm -C packages/cypher size
+[Outcome excerpt from the probe transcript.]
+$ size-limit
+  CommandPalette via /ui
+  Size limit: 66.51 kB
+  Size:       64.57 kB with all dependencies, minified and brotlied
+# exit: 0

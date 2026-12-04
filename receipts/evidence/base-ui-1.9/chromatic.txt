@@ -1,0 +1,5 @@
+$ python3 -B -m unittest scripts/test_chromatic_{gates,pr}.py
+[Outcome excerpt from the probe transcript.]
+Ran 10 tests in 1.745s
+OK
+# exit: 0

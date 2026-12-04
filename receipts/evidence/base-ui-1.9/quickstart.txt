@@ -1,0 +1,6 @@
+$ node apps/docs/src/check-readme-quickstart.mjs ../quickstart-images
+[Outcome excerpt from the probe transcript.]
+Both READMEs have identical Quickstart sections with bash, ts, and tsx fences
+Verified package/README.md in butshouldwe-cypher-0.3.9.tgz
+✓ built in 2.69s
+# exit: 0

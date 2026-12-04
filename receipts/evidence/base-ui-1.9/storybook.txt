@@ -1,0 +1,5 @@
+$ pnpm -C apps/docs build
+[Outcome excerpt from the probe transcript.]
+│  Vite ✓ built in 4.35s
+└  Storybook build completed successfully
+# exit: 0

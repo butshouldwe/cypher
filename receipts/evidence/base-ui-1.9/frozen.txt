@@ -1,0 +1,5 @@
+$ pnpm install --frozen-lockfile
+[Outcome excerpt from the probe transcript.]
+Lockfile is up to date, resolution step is skipped
+Done in 37ms using pnpm v12.6.0
+# exit: 0

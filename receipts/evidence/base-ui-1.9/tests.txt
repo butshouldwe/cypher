@@ -1,0 +1,16 @@
+$ pnpm test
+[Outcome excerpt from the probe transcript.]
+@butshouldwe/argus-base:test:  Test Files  18 passed (18)
+@butshouldwe/argus-base:test:       Tests  261 passed (261)
+@cypher/tokens:test:  Test Files  6 passed (6)
+@cypher/tokens:test:       Tests  29 passed (29)
+@butshouldwe/argus:test:  Test Files  16 passed (16)
+@butshouldwe/argus:test:       Tests  154 passed (154)
+@cypher/docs:test:  Test Files  3 passed (3)
+@cypher/docs:test:       Tests  81 passed (81)
+@butshouldwe/cypher:test:  Test Files  169 passed (169)
+@butshouldwe/cypher:test:       Tests  2418 passed (2418)
+ Tasks:    13 successful, 13 total
+Cached:    5 cached, 13 total
+  Time:    1m20.983s
+# exit: 0
