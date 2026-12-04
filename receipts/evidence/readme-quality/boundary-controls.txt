@@ -1,0 +1,46 @@
+Command: node --test packages/cypher/scripts/readme-quickstart.test.mjs
+
+New assertions against the previous parser:
+not ok 8 - rejects a fence after the gallery if no heading ended the Quickstart
+  error: 'Missing expected exception.'
+not ok 9 - rejects a fence after the gallery in the npm Themes section
+  error: 'Missing expected exception.'
+not ok 10 - rejects raw HTML code even when both Quickstarts match
+  error: 'Missing expected exception.'
+not ok 11 - rejects inline HTML and a block comment followed by a tag
+  error: 'Missing expected exception.'
+not ok 13 - rejects duplicate headings by their rendered inline text
+  error: 'Missing expected exception.'
+# tests 13
+# pass 8
+# fail 5
+
+Same assertions against the candidate:
+ok 8 - rejects a fence after the gallery if no heading ended the Quickstart
+ok 9 - rejects a fence after the gallery in the npm Themes section
+ok 10 - rejects raw HTML code even when both Quickstarts match
+ok 11 - rejects inline HTML and a block comment followed by a tag
+ok 12 - allows complete block and inline HTML comments
+ok 13 - rejects duplicate headings by their rendered inline text
+# tests 13
+# pass 13
+# fail 0
+
+Reproductions on in-memory mutations of the actual README bytes:
+Previous revision: 6eea7ca835b2ff0f1e4d47c30e7ec6dcadfa32fd
+Candidate revision: 8c8f1926729ed5fb321edad0fc5fe3e91491f1ab
+Fence after gallery (previous layout): previous checker accepted mutation
+  candidate rejected: packages/cypher/README.md: Quickstart differs from README.md
+  approved copy: accepted
+Fence after gallery (approved layout): previous checker accepted mutation
+  candidate rejected: packages/cypher/README.md: Themes must not contain code blocks
+  approved copy: accepted
+Raw HTML code in both Quickstarts: previous checker accepted mutation
+  candidate rejected: README.md: Quickstart cannot contain raw HTML other than comments
+  approved copy: accepted
+Formatted duplicate heading in npm README: previous checker accepted mutation
+  candidate rejected: packages/cypher/README.md: expected one Quickstart heading
+
+2 !== 1
+
+  approved copy: accepted

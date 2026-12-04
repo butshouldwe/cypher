@@ -21,6 +21,8 @@ files:
   - packages/cypher/src/tokens/readme-facts.test.ts
   - packages/cypher/turbo.json
   - receipts/2026-12-04--readme-quality.md
+  - receipts/evidence/readme-quality/approved-gates.txt
+  - receipts/evidence/readme-quality/boundary-controls.txt
   - receipts/evidence/readme-quality/controls.txt
   - receipts/evidence/readme-quality/link-regressions.txt
   - receipts/evidence/readme-quality/links.txt
@@ -38,36 +40,39 @@ gate_config:
   - .public-export-binaries
 probes:
   - name: packed-quickstart
-    run: node apps/docs/src/check-readme-quickstart.mjs ../readme-structure-screenshots
-    transcript: receipts/evidence/readme-quality/structure-gates.txt
+    run: node apps/docs/src/check-readme-quickstart.mjs ../readme-approved-screenshots
+    transcript: receipts/evidence/readme-quality/approved-gates.txt
   - name: quickstart-structure
     run: node --test packages/cypher/scripts/readme-quickstart.test.mjs
-    transcript: receipts/evidence/readme-quality/quickstart-structure.txt
+    transcript: receipts/evidence/readme-quality/boundary-controls.txt
   - name: readme-links
     run: node packages/cypher/scripts/check-readme-links.mjs
-    transcript: receipts/evidence/readme-quality/structure-gates.txt
+    transcript: receipts/evidence/readme-quality/approved-gates.txt
   - name: readme-link-regressions
     run: node --test packages/cypher/scripts/check-readme-links.test.mjs
-    transcript: receipts/evidence/readme-quality/structure-gates.txt
+    transcript: receipts/evidence/readme-quality/approved-gates.txt
   - name: repository-tests
     run: pnpm test
-    transcript: receipts/evidence/readme-quality/structure-gates.txt
+    transcript: receipts/evidence/readme-quality/approved-gates.txt
 ---
 
 ## Interpretation
 
 The repository and npm READMEs are two surfaces for the same package. The
 repository gives contributor context; the npm page gives the consumer quickstart.
-Both drafts are byte-for-byte unchanged. The Argus pages change seven punctuation
-marks and have no relative link destinations to replace.
+Both READMEs match the approved copy byte for byte. The npm README gives the
+gallery its own Themes section. The Argus pages change seven punctuation marks
+and have no relative link destinations to replace.
 
 ## Decision
 
 The browser probe compares the complete Quickstart sections before running the
-root example. Markdown node offsets delimit the original text at the next
-section heading or gallery image. The existing CommonMark parser requires
-exactly three fenced blocks in order: bash, ts, tsx. It sees alternate fences
-and indented code, so neither can silently add a fourth example. The Vite
+root example. The next level-two Markdown heading ends Quickstart; the image
+does not. The parser joins heading text across inline formatting, and rejects
+duplicate Quickstart headings and raw HTML other than complete comments. It
+requires exactly three fenced blocks in order: bash, ts, tsx. It sees alternate
+fences and indented code, so neither can silently add a fourth example. The npm
+Themes section allows the image but rejects Markdown code blocks. The Vite
 consumer is outside the checkout and uses the packed Cypher tarball instead of
 the registry's previous release. No export map or dependency was changed.
 
@@ -88,8 +93,10 @@ The badge still points to the human-facing page; no failed request is allowliste
 ## Invariants
 
 - Both quickstarts match, the npm README is packed, and the button uses theme tokens.
-  probe: `node apps/docs/src/check-readme-quickstart.mjs ../readme-structure-screenshots`
-- Extra code and reordered examples fail even if both READMEs contain the same change.
+  probe: `node apps/docs/src/check-readme-quickstart.mjs ../readme-approved-screenshots`
+- Extra code, raw HTML code, and reordered examples fail even if both READMEs
+  contain the same change. Formatted duplicate headings and npm gallery code
+  blocks also fail.
   probe: `node --test packages/cypher/scripts/readme-quickstart.test.mjs`
 - The root README's counts and the npm README's theme count match the generated
   facts. The package draft does not make a numeric UI-module claim.
@@ -125,10 +132,16 @@ The badge still points to the human-facing page; no failed request is allowliste
   changes and fail structural validation when both READMEs contain the same
   mutation. The untouched drafts pass and render from the tarball.
 
-See `receipts/evidence/readme-quality/structure-gates.txt` for the latest run.
-The four README steps took 9.352 seconds in a warm local run, excluding browser
-setup and artifact upload. Hosted CI wall time is unmeasured because nothing
-was pushed.
+- `receipts/evidence/readme-quality/boundary-controls.txt` shows that the
+  previous checker accepted a fence after the npm gallery, matching raw HTML
+  code, and a formatted duplicate heading with a broken fence. The new checker
+  rejects each mutation and accepts the untouched copy again. The gallery case
+  covers both the previous and the approved gallery layouts.
+
+See `receipts/evidence/readme-quality/approved-gates.txt` for the latest run.
+The added README checks took 23.265 seconds locally with Chromium installed.
+This excludes browser setup and artifact upload. Hosted CI wall time is
+unmeasured because nothing was pushed.
 
 ## Accepted risks
 
@@ -144,8 +157,8 @@ versus `999px` and `#2352c8` in `core`. This does not measure a hosted CI run.
 
 ## Reviewer Guidance
 
-Review the Quickstart section boundaries and the equal-but-invalid controls,
-as well as the package-level Turbo inputs and registry response cases.
+Review the Quickstart section boundaries, the npm gallery control, and the
+equal-but-invalid controls, as well as the Turbo inputs and registry cases.
 Confirm that the pull request uses checkout images, that main uses live URLs
 after merge, and that the hosted run uploads four quickstart screenshots.
 Record the hosted duration when that job runs; the transcript times only local
