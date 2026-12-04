@@ -1,0 +1,35 @@
+$ node apps/docs/src/check-readme-quickstart.mjs ../readme-screenshots
+
+Verified package/README.md in butshouldwe-cypher-0.3.9.tgz
+vite v8.4.1 building client environment for production...
+✓ built in 1.52s
+390px
+{
+  "riso": {
+    "accent": "#1f4fd8",
+    "background": "rgb(31, 79, 216)",
+    "radius": "4px",
+    "theme": "riso-proof"
+  },
+  "core": {
+    "accent": "#2352c8",
+    "background": "rgb(35, 82, 200)",
+    "radius": "999px",
+    "theme": "core"
+  }
+}
+1280px
+{
+  "riso": {
+    "accent": "#1f4fd8",
+    "background": "rgb(31, 79, 216)",
+    "radius": "4px",
+    "theme": "riso-proof"
+  },
+  "core": {
+    "accent": "#2352c8",
+    "background": "rgb(35, 82, 200)",
+    "radius": "999px",
+    "theme": "core"
+  }
+}

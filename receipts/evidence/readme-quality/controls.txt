@@ -1,0 +1,29 @@
+quickstart-broken-import
+  ['node', 'apps/docs/src/check-readme-quickstart.mjs', '../readme-screenshots']
+  observed: MissingButton
+  observed: is not exported
+  exit 1; 4.567s
+quickstart-restored
+  ['node', 'apps/docs/src/check-readme-quickstart.mjs', '../readme-screenshots']
+  observed: Verified package/README.md
+  observed: "theme":"core"
+  exit 0; 4.972s
+count-wrong
+  ['pnpm', '-C', 'packages/cypher', 'exec', 'vitest', 'run', 'src/tokens/readme-
+facts.test.ts']
+  observed: expected '58' to be '59'
+  exit 1; 1.247s
+count-restored
+  ['pnpm', '-C', 'packages/cypher', 'exec', 'vitest', 'run', 'src/tokens/readme-
+facts.test.ts']
+  observed: 4 passed (4)
+  exit 0; 1.152s
+link-broken-fixture
+  ['node', 'packages/cypher/scripts/check-readme-links.mjs']
+  observed: docs/nonexistent-readme-link-control.md: HTTP 404
+  exit 1; 2.271s
+link-restored-fixture
+  ['node', 'packages/cypher/scripts/check-readme-links.mjs']
+  observed: 13/13 README destinations passed
+  exit 0; 1.353s
+Restored the draft verbatim.
