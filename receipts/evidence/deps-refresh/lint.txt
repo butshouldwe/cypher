@@ -1,14 +1,15 @@
 $ pnpm lint
 [Excerpt: outcome lines from the probe transcript]
 Scope: all 9 workspace projects
-✓ Lockfile passes supply-chain policies (verified 12m ago)
+✓ Lockfile passes supply-chain policies (verified 19s ago)
 . prepare: Done
-Done in 1.2s using pnpm v12.6.0
+Done in 749ms using pnpm v12.6.0
 $ node scripts/lint-changed.mjs && turbo lint && pnpm lint:compiler && pnpm deadcode
-argus-demo:lint: Found 0 warnings and 0 errors.
-@butshouldwe/argus:lint: Found 0 warnings and 0 errors.
+Lint delta: 0 new error(s), 0 new warning(s), 3233 inherited finding(s).
 argus-base-demo:lint: Found 0 warnings and 0 errors.
+@butshouldwe/argus:lint: Found 0 warnings and 0 errors.
+argus-demo:lint: Found 0 warnings and 0 errors.
  Tasks:    3 successful, 3 total
 $ eslint --config eslint.config.mjs --max-warnings 0 packages/cypher/src
-✓ No issues found (0.16s)
+✓ No issues found (0.13s)
 # exit: 0

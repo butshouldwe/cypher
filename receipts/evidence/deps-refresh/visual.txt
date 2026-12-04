@@ -1,9 +1,5 @@
 $ pnpm visual:check --base cad9b77fed5d470af7d037df91752027ba1186ed --all
 [Excerpt: outcome lines from the probe transcript]
-Scope: all 9 workspace projects
-✓ Lockfile passes supply-chain policies (983 entries in 1.9s)
-. prepare: Done
-Done in 4.1s using pnpm v12.6.0
 $ node apps/docs/visual/cli.mjs --base cad9b77fed5d470af7d037df91752027ba1186ed --all
 Visual scope: 57 eligible stories; 57 affected; 570 compared; 0 base renders.
  Test Files  1 passed (1)

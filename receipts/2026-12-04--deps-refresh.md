@@ -26,6 +26,7 @@ files:
   - receipts/evidence/deps-refresh/quickstart-tests.txt
   - receipts/evidence/deps-refresh/quickstart.txt
   - receipts/evidence/deps-refresh/size.txt
+  - receipts/evidence/deps-refresh/storybook-react.txt
   - receipts/evidence/deps-refresh/storybook.txt
   - receipts/evidence/deps-refresh/tests.txt
   - receipts/evidence/deps-refresh/typecheck.txt
@@ -64,11 +65,14 @@ probes:
   - name: storybook
     run: pnpm -C apps/docs build
     transcript: receipts/evidence/deps-refresh/storybook.txt
+  - name: storybook-react
+    run: grep -c \^\ \ \'@storybook/react@.\*\( pnpm-lock.yaml
+    transcript: receipts/evidence/deps-refresh/storybook-react.txt
   - name: quickstart-tests
     run: node --test packages/cypher/scripts/readme-quickstart.test.mjs
     transcript: receipts/evidence/deps-refresh/quickstart-tests.txt
   - name: quickstart
-    run: node apps/docs/src/check-readme-quickstart.mjs ../verified-gates/quickstart-images
+    run: node apps/docs/src/check-readme-quickstart.mjs ../round2/quickstart-images
     transcript: receipts/evidence/deps-refresh/quickstart.txt
   - name: visual
     run: pnpm visual:check --base cad9b77fed5d470af7d037df91752027ba1186ed --all
@@ -82,10 +86,11 @@ probes:
 
 ## Interpretation
 
-Repository: `butshouldwe/cypher`. S3 Q1 limits the pre-release refresh to
+Repository: `butshouldwe/cypher`. The maintainer limits this pre-release refresh to
 minor and patch updates, with 0.x minor bumps treated as breaking. The base
 is `cad9b77fed5d470af7d037df91752027ba1186ed`. The refresh stays local for
-the publication and review gates.
+publication and review. The limit applies to direct dependencies; required
+transitive major moves are recorded below.
 
 ## Decision
 
@@ -94,6 +99,8 @@ pnpm pin, release-age policy and range prefixes. Takes Storybook 11.0.1 GA
 across its coupled add-ons and apps; leaves the isolated visual runner fixed
 so the comparison uses one browser toolchain. Existing React peer ranges and
 the TypeScript 7 CLI and TypeScript 6 AST aliases remain unchanged.
+Docs declares `@types/react-dom` at `^19.3.0` to match Cypher and resolve
+one `@storybook/react` peer snapshot rather than two.
 
 Cypher's Tailwind Merge range is the only published runtime manifest change;
 it carries a patch changeset. Argus and Argus Base get no changeset because
@@ -147,20 +154,35 @@ that exact file; reformatting it would fail the copy contract instead.
 | `turbo` | 2.10.8 | 2.11.13 |
 | `vite` | 8.2.0 | 8.4.1 |
 
+## Transitive major moves
+
+Base and head show the versions on the named dependency path. Other paths
+can retain earlier versions. The ranges are from upstream package manifests;
+the workspace adds no overrides for these moves.
+
+| Package | Base | Head | Required by | Registry range |
+| --- | --- | --- | --- | --- |
+| `scheduler` | 0.27.0 | 0.28.0 | `react-dom` 19.3.1 | `^0.28.0` |
+| `magic-string` | 0.30.21 | 1.4.5 | `@tailwindcss/node` 4.3.5 | `^1.1.0` |
+| `@oxc-project/types` | 0.142.0 | 0.160.0 | `rolldown` 1.3.4 | `=0.160.0` |
+
+Vite 8.4.1 requires Rolldown `~1.3.4`; Vite 8.2.0 used Rolldown 1.2.1.
+
 ## Skipped compatible updates
 
-| Package | Current | Tried | Why it was dropped |
-| --- | --- | --- | --- |
-| `@base-ui/react` | 1.6.0 | 1.9.0 | `CommandPalette` exceeds cap by 260 B. |
-| `oxlint` | 1.94.0 | 1.96.0 | Effect patch rejects its native binding. |
-| `oxlint-tsgolint` | 7.0.2007 | 7.0.2009 | Effect patch rejects its binary. |
-| `ultracite` | 8.0.1 | 8.3.2 | New Oxlint and shared-preset peer mismatches. |
+| Package | Current | Tried | Why it was dropped | Follow-up |
+| --- | --- | --- | --- | --- |
+| `@base-ui/react` | 1.6.0 | 1.9.0 | Palette over cap by 260 B | Base UI 1.9 PR |
+| `oxlint` | 1.94.0 | 1.96.0 | Effect rejects binding | Shared lint-preset refresh |
+| `oxlint-tsgolint` | 7.0.2007 | 7.0.2009 | Binary mismatch | Shared lint-preset refresh |
+| `ultracite` | 8.0.1 | 8.3.2 | Peer mismatches | Shared lint-preset refresh |
 
 With Base UI 1.9 and old Tailwind Merge, `CommandPalette` still hit 64.57 kB
 against 64.31 kB. Reverting Base UI and restoring Tailwind Merge 3.7.3 gave
 62.44 kB. Both exact Base UI pins stay aligned to avoid two copies. The
 Ultracite candidate wants newer Oxlint and Oxfmt; the shared preset pins
-Ultracite 8.0.1. Revisit those four updates with the named follow-up work.
+Ultracite 8.0.1. The Base UI 1.9 PR waits for a size-cap decision. The lint
+trio waits for the next shared lint-preset release before its refresh PR.
 
 ## Held major lines
 
@@ -174,7 +196,7 @@ Variants remains assigned to OSS hygiene bite 7.
 | `@tanstack/react-table` | 8.21.3 | 9.3.1 | [ESM-only][table] | Table v9 |
 | `@chenglou/pretext` | 0.0.8 | 1.0.0 | [Line args reordered][pretext] | Pretext 1 |
 | `typescript` | 6.0.3 | 7.0.2 | [Native port][ts]; AST consumers | TS AST |
-| `vitest` | 4.1.10 | 5.1.2 | [Removes deprecated entries][vitest] | Vitest 5 |
+| `vitest`, `@vitest/browser-playwright` | 4.1.10 | 5.1.2 | [Removals][vitest] | Vitest 5 |
 | `@vitejs/plugin-react` | 5.2.0 | 6.3.1 | [Drops Babel options][vite] | Vite React |
 | `jsdom` | 29.1.1 | 31.0.1 | [Canvas switches to Skia][jsdom] | jsdom 31 |
 | `size-limit` | 13.0.3 | 14.3.0 | [New bundler baseline][size] | Size Limit 14 |
@@ -204,19 +226,22 @@ was already 7.0.2 at the base. No aliases were collapsed or upgraded.
 
 ## Verification
 
-Tested implementation: `47b41799d5ef60e037566f2eb2e220c8aaf78a67`.
+Tested implementation: `b4ece05aba511ab5b2cdd1bfe56699a55b01faee`.
 Only this receipt and its transcript excerpts follow that revision.
 - `pnpm install --frozen-lockfile`; lint, format and typecheck all pass.
 - `pnpm test` passes all 2,943 tests across 212 files, including token a11y.
 - `pnpm -C packages/cypher size` passes without moving any budget.
 - `pnpm publish:check` passes publint and ATTW on all published packages.
 - `pnpm -C apps/docs build` builds Storybook 11.0.1.
+- `pnpm-lock.yaml` contains one `@storybook/react` peer snapshot, down from
+  two at `06ca2fb2`. Docs and Cypher resolve to the same installed directory.
 - `scripts/test_shared_corpus.py` passes against the synced export tool.
 - `node apps/docs/src/check-readme-quickstart.mjs` passes from the packed
   tarball at 390 and 1280 CSS px, including keyboard focus in Core; quickstart
   regression tests also pass.
-- `pnpm visual:check` renders both revisions in one Chromium:
-  570 comparisons across 57 eligible stories and 10 themes.
+- `pnpm visual:check` compares the fresh head renders with the cached base
+  renders from the same Chromium build: 570 comparisons across 57 eligible
+  stories and 10 themes.
   Changed Storybook captures: none. The full report and selected PNGs stay
   out of the repo and are attached to the local handoff.
 

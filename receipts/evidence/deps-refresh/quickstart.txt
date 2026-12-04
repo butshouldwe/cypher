@@ -1,11 +1,11 @@
-$ node apps/docs/src/check-readme-quickstart.mjs ../verified-gates/quickstart-images
+$ node apps/docs/src/check-readme-quickstart.mjs ../round2/quickstart-images
 [Excerpt: outcome lines from the probe transcript]
 Both READMEs have identical Quickstart sections with bash, ts, and tsx fences
 Verified package/README.md in butshouldwe-cypher-0.3.9.tgz
-Done in 109ms using pnpm v12.6.0
-✓ Lockfile passes supply-chain policies (verified 309ms ago)
-Done in 224ms using pnpm v12.6.0
-✓ Lockfile passes supply-chain policies (verified 311ms ago)
-Done in 236ms using pnpm v12.6.0
-✓ built in 1.38s
+Done in 178ms using pnpm v12.6.0
+✓ Lockfile passes supply-chain policies (verified 299ms ago)
+Done in 226ms using pnpm v12.6.0
+✓ Lockfile passes supply-chain policies (verified 283ms ago)
+Done in 249ms using pnpm v12.6.0
+✓ built in 1.40s
 # exit: 0

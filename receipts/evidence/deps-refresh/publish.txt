@@ -3,12 +3,15 @@ $ pnpm publish:check
 $ turbo publish:check
 argus-base-demo:build: │  Vite ✓ built in 5.36s
 argus-base-demo:build: └  Storybook build completed successfully
+@butshouldwe/argus-base:publish:check: Packing files with `pnpm pack`...
+@butshouldwe/argus-base:publish:check: All good!
+@butshouldwe/argus:publish:check: Packing files with `pnpm pack`...
+@butshouldwe/argus:publish:check: All good!
 argus-demo:build: │  Vite ✓ built in 5.83s
 argus-demo:build: └  Storybook build completed successfully
-@butshouldwe/argus:publish:check: All good!
-@butshouldwe/argus-base:publish:check: All good!
-@cypher/docs:build: │  Vite ✓ built in 10.58s
+@cypher/docs:build: │  Vite ✓ built in 7.60s
 @cypher/docs:build: └  Storybook build completed successfully
+@butshouldwe/cypher:publish:check: Packing files with `pnpm pack`...
 @butshouldwe/cypher:publish:check: All good!
  Tasks:    11 successful, 11 total
 # exit: 0

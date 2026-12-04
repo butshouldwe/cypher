@@ -1,17 +1,17 @@
 $ pnpm test
 [Excerpt: outcome lines from the probe transcript]
 $ turbo test
-@cypher/tokens:test:  Test Files  6 passed (6)
-@cypher/tokens:test:       Tests  29 passed (29)
 @butshouldwe/argus-base:test:  Test Files  18 passed (18)
 @butshouldwe/argus-base:test:       Tests  261 passed (261)
-@butshouldwe/argus:test:  Test Files  16 passed (16)
-@butshouldwe/argus:test:       Tests  154 passed (154)
 argus-base-demo:build: │  Vite ✓ built in 5.36s
 argus-base-demo:build: └  Storybook build completed successfully
 argus-demo:build: │  Vite ✓ built in 5.83s
 argus-demo:build: └  Storybook build completed successfully
-@cypher/docs:build: │  Vite ✓ built in 10.58s
+@butshouldwe/argus:test:  Test Files  16 passed (16)
+@butshouldwe/argus:test:       Tests  154 passed (154)
+@cypher/tokens:test:  Test Files  6 passed (6)
+@cypher/tokens:test:       Tests  29 passed (29)
+@cypher/docs:build: │  Vite ✓ built in 7.60s
 @cypher/docs:build: └  Storybook build completed successfully
 @cypher/docs:test:  Test Files  3 passed (3)
 @cypher/docs:test:       Tests  81 passed (81)
