@@ -22,7 +22,7 @@
     "@tailwindcss/postcss": "^4.3.5",
     "@tailwindcss/vite": "^4.3.5",
     "@types/react-dom": "^19.3.0",
-    "chromatic": "18.15.6",
+    "chromatic": "18.15.3",
     "playwright": "^1.65.2",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
