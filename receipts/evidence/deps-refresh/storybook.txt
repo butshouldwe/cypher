@@ -1,6 +1,6 @@
 $ pnpm -C apps/docs build
 [Excerpt: outcome lines from the probe transcript]
 $ storybook build
-│  Vite ✓ built in 3.11s
+│  Vite ✓ built in 3.03s
 └  Storybook build completed successfully
 # exit: 0

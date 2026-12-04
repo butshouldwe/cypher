@@ -18,6 +18,7 @@ files:
   - packages/tokens/package.json
   - pnpm-lock.yaml
   - receipts/2026-12-04--deps-refresh.md
+  - receipts/evidence/deps-refresh/chromatic-boundaries.txt
   - receipts/evidence/deps-refresh/exporter-corpus.txt
   - receipts/evidence/deps-refresh/format.txt
   - receipts/evidence/deps-refresh/frozen.txt
@@ -56,6 +57,9 @@ probes:
   - name: tests
     run: pnpm test
     transcript: receipts/evidence/deps-refresh/tests.txt
+  - name: chromatic-boundaries
+    run: python3 -B -m unittest scripts/test_chromatic_{gates,pr}.py
+    transcript: receipts/evidence/deps-refresh/chromatic-boundaries.txt
   - name: size
     run: pnpm -C packages/cypher size
     transcript: receipts/evidence/deps-refresh/size.txt
@@ -66,13 +70,13 @@ probes:
     run: pnpm -C apps/docs build
     transcript: receipts/evidence/deps-refresh/storybook.txt
   - name: storybook-react
-    run: grep -c \^\ \ \'@storybook/react@.\*\( pnpm-lock.yaml
+    run: /usr/bin/grep -c \^\ \ \'@storybook/react@.\*\( pnpm-lock.yaml
     transcript: receipts/evidence/deps-refresh/storybook-react.txt
   - name: quickstart-tests
     run: node --test packages/cypher/scripts/readme-quickstart.test.mjs
     transcript: receipts/evidence/deps-refresh/quickstart-tests.txt
   - name: quickstart
-    run: node apps/docs/src/check-readme-quickstart.mjs ../round2/quickstart-images
+    run: node apps/docs/src/check-readme-quickstart.mjs ../round3/quickstart-images
     transcript: receipts/evidence/deps-refresh/quickstart.txt
   - name: visual
     run: pnpm visual:check --base cad9b77fed5d470af7d037df91752027ba1186ed --all
@@ -101,6 +105,7 @@ so the comparison uses one browser toolchain. Existing React peer ranges and
 the TypeScript 7 CLI and TypeScript 6 AST aliases remain unchanged.
 Docs declares `@types/react-dom` at `^19.3.0` to match Cypher and resolve
 one `@storybook/react` peer snapshot rather than two.
+Keeps Chromatic at 18.15.3 to match the action pins and the baseline script.
 
 Cypher's Tailwind Merge range is the only published runtime manifest change;
 it carries a patch changeset. Argus and Argus Base get no changeset because
@@ -142,7 +147,6 @@ that exact file; reformatting it would fail the copy contract instead.
 | `@types/node` | 26.1.2 | 26.6.11 |
 | `@types/react` | 19.2.18 | 19.3.3 |
 | `@types/react-dom` | 19.2.4 | 19.3.0 |
-| `chromatic` | 18.15.3 | 18.15.6 |
 | `eslint` | 10.15.0 | 10.16.0 |
 | `fallow` | 3.49.0 | 3.52.0 |
 | `playwright` | 1.62.1 | 1.65.2 |
@@ -176,6 +180,7 @@ Vite 8.4.1 requires Rolldown `~1.3.4`; Vite 8.2.0 used Rolldown 1.2.1.
 | `oxlint` | 1.94.0 | 1.96.0 | Effect rejects binding | Shared lint-preset refresh |
 | `oxlint-tsgolint` | 7.0.2007 | 7.0.2009 | Binary mismatch | Shared lint-preset refresh |
 | `ultracite` | 8.0.1 | 8.3.2 | Peer mismatches | Shared lint-preset refresh |
+| `chromatic` | 18.15.3 | 18.15.6 | Internal dist pinned | Chromatic CLI and action PR |
 
 With Base UI 1.9 and old Tailwind Merge, `CommandPalette` still hit 64.57 kB
 against 64.31 kB. Reverting Base UI and restoring Tailwind Merge 3.7.3 gave
@@ -183,6 +188,8 @@ against 64.31 kB. Reverting Base UI and restoring Tailwind Merge 3.7.3 gave
 Ultracite candidate wants newer Oxlint and Oxfmt; the shared preset pins
 Ultracite 8.0.1. The Base UI 1.9 PR waits for a size-cap decision. The lint
 trio waits for the next shared lint-preset release before its refresh PR.
+The baseline script pins the CLI's internal dist file. The Chromatic CLI
+and action PR must also remove that internal-path pin.
 
 ## Held major lines
 
@@ -226,10 +233,13 @@ was already 7.0.2 at the base. No aliases were collapsed or upgraded.
 
 ## Verification
 
-Tested implementation: `b4ece05aba511ab5b2cdd1bfe56699a55b01faee`.
-Only this receipt and its transcript excerpts follow that revision.
+Tested implementation: `01b6171619c3f5bc2def209a5ba392a9a38fe4fb`.
+Only this receipt and its probe transcripts follow that revision.
 - `pnpm install --frozen-lockfile`; lint, format and typecheck all pass.
 - `pnpm test` passes all 2,943 tests across 212 files, including token a11y.
+- `scripts/test_chromatic_gates.py` and `scripts/test_chromatic_pr.py` pass
+  all 10 tests with 18.15.3. With 18.15.6, the publisher boundary test failed
+  opening the pinned internal file (`ENOENT`).
 - `pnpm -C packages/cypher size` passes without moving any budget.
 - `pnpm publish:check` passes publint and ATTW on all published packages.
 - `pnpm -C apps/docs build` builds Storybook 11.0.1.
@@ -239,7 +249,8 @@ Only this receipt and its transcript excerpts follow that revision.
 - `node apps/docs/src/check-readme-quickstart.mjs` passes from the packed
   tarball at 390 and 1280 CSS px, including keyboard focus in Core; quickstart
   regression tests also pass.
-- `pnpm visual:check` compares the fresh head renders with the cached base
+- `pnpm visual:check` compared the peer-alignment revision (`b4ece05a`)
+  with the cached base
   renders from the same Chromium build: 570 comparisons across 57 eligible
   stories and 10 themes.
   Changed Storybook captures: none. The full report and selected PNGs stay
