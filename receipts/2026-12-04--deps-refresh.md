@@ -105,7 +105,7 @@ so the comparison uses one browser toolchain. Existing React peer ranges and
 the TypeScript 7 CLI and TypeScript 6 AST aliases remain unchanged.
 Docs declares `@types/react-dom` at `^19.3.0` to match Cypher and resolve
 one `@storybook/react` peer snapshot rather than two.
-Keeps Chromatic at 18.15.3 to match the action pins and the baseline script.
+Keeps Chromatic at 18.15.3 to match the PR publisher and its baseline script.
 
 Cypher's Tailwind Merge range is the only published runtime manifest change;
 it carries a patch changeset. Argus and Argus Base get no changeset because
@@ -249,10 +249,9 @@ Only this receipt and its probe transcripts follow that revision.
 - `node apps/docs/src/check-readme-quickstart.mjs` passes from the packed
   tarball at 390 and 1280 CSS px, including keyboard focus in Core; quickstart
   regression tests also pass.
-- `pnpm visual:check` compared the peer-alignment revision (`b4ece05a`)
-  with the cached base
+- `pnpm visual:check` compared rendered head `2d602a1a` with cached base
   renders from the same Chromium build: 570 comparisons across 57 eligible
-  stories and 10 themes.
+  stories and 10 themes. Receipt text alone changed since that render.
   Changed Storybook captures: none. The full report and selected PNGs stay
   out of the repo and are attached to the local handoff.
 
