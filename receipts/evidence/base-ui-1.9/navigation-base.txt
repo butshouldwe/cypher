@@ -1,0 +1,6 @@
+$ node ../evidence/navigation-actions.mjs ../base-render 1.6.0
+Built Cypher with Base UI 1.6.0
+NavigationMenu opt-in=false: portal=true; complete=0
+NavigationMenu after unmount(): portal=false; complete=1
+Combobox close=prop: listbox=true; callback=none
+# exit: 0
