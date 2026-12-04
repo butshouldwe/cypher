@@ -17,16 +17,30 @@ assert(
   'Use a temp dir outside the repo',
 );
 
-const readme = await readFile(join(repo, 'README.md'), 'utf8');
-const quickstart = readme.split(/^## Quickstart\s*$/m)[1]?.split(/^## /m)[0];
-assert(quickstart, 'README.md must include a Quickstart section');
-function snippet(language) {
-  const blocks = [
-    ...quickstart.matchAll(new RegExp(`^\x60{3}${language}\\n([\\s\\S]*?)^\x60{3}$`, 'gm')),
-  ];
-  assert.equal(blocks.length, 1, `Expected one ${language} fence in Quickstart`);
-  return blocks[0][1];
+async function readQuickstart(path) {
+  const readme = await readFile(join(repo, path), 'utf8');
+  const quickstart = readme.split(/^## Quickstart\s*$/m)[1]?.split(/^## /m)[0];
+  assert(quickstart, `${path} must include a Quickstart section`);
+  return Object.fromEntries(
+    ['bash', 'ts', 'tsx'].map((language) => {
+      const fence = new RegExp(`^\x60{3}${language}\\n([\\s\\S]*?)^\x60{3}$`, 'gm');
+      const blocks = [...quickstart.matchAll(fence)];
+      assert.equal(blocks.length, 1, `${path}: expected one ${language} Quickstart fence`);
+      return [language, blocks[0][1]];
+    }),
+  );
 }
+
+const quickstart = await readQuickstart('README.md');
+const packageReadme = 'packages/cypher/README.md';
+const packageQuickstart = await readQuickstart(packageReadme);
+for (const [language, text] of Object.entries(quickstart)) {
+  assert(
+    packageQuickstart[language] === text,
+    `${packageReadme}: ${language} Quickstart fence differs from README.md`,
+  );
+}
+console.log('Both READMEs have identical bash, ts, and tsx Quickstart fences');
 
 const app = await mkdtemp(join(temporaryParent, 'cypher-readme-'));
 try {
@@ -60,7 +74,7 @@ try {
   const pnpm = (...args) => execFileSync('pnpm', args, { cwd: app, env, stdio: 'inherit' });
   pnpm('add', 'react@19', 'react-dom@19', 'vite', '@vitejs/plugin-react');
   let substitutions = 0;
-  for (const line of snippet('bash').trim().split('\n')) {
+  for (const line of quickstart.bash.trim().split('\n')) {
     const [command, verb, ...args] = line.trim().split(/\s+/);
     assert(command === 'pnpm' && verb === 'add', `Expected pnpm add: ${line}`);
     pnpm(
@@ -73,8 +87,8 @@ try {
     );
   }
   assert.equal(substitutions, 1, 'Quickstart must install Cypher once');
-  await writeFile(join(app, 'vite.config.ts'), snippet('ts'));
-  await writeFile(join(app, 'App.tsx'), snippet('tsx'));
+  await writeFile(join(app, 'vite.config.ts'), quickstart.ts);
+  await writeFile(join(app, 'App.tsx'), quickstart.tsx);
   await writeFile(
     join(app, 'index.html'),
     `<!doctype html>

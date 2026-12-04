@@ -17,12 +17,15 @@ files:
   - packages/cypher/scripts/check-readme-links.mjs
   - packages/cypher/scripts/check-readme-links.test.mjs
   - packages/cypher/src/tokens/readme-facts.test.ts
+  - packages/cypher/turbo.json
   - receipts/2026-12-04--readme-quality.md
   - receipts/evidence/readme-quality/controls.txt
   - receipts/evidence/readme-quality/link-regressions.txt
   - receipts/evidence/readme-quality/links.txt
   - receipts/evidence/readme-quality/public-export.txt
   - receipts/evidence/readme-quality/quickstart.txt
+  - receipts/evidence/readme-quality/review-controls.txt
+  - receipts/evidence/readme-quality/review-gates.txt
   - receipts/evidence/readme-quality/tests.txt
 depends_on: []
 supersedes: []
@@ -31,17 +34,17 @@ gate_config:
   - .public-export-binaries
 probes:
   - name: packed-quickstart
-    run: node apps/docs/src/check-readme-quickstart.mjs ../readme-screenshots-final
-    transcript: receipts/evidence/readme-quality/quickstart.txt
+    run: node apps/docs/src/check-readme-quickstart.mjs ../readme-review-screenshots
+    transcript: receipts/evidence/readme-quality/review-gates.txt
   - name: readme-links
     run: node packages/cypher/scripts/check-readme-links.mjs
-    transcript: receipts/evidence/readme-quality/links.txt
+    transcript: receipts/evidence/readme-quality/review-gates.txt
   - name: readme-link-regressions
     run: node --test packages/cypher/scripts/check-readme-links.test.mjs
-    transcript: receipts/evidence/readme-quality/link-regressions.txt
+    transcript: receipts/evidence/readme-quality/review-gates.txt
   - name: repository-tests
     run: pnpm test
-    transcript: receipts/evidence/readme-quality/tests.txt
+    transcript: receipts/evidence/readme-quality/review-gates.txt
 ---
 
 ## Interpretation
@@ -53,26 +56,33 @@ marks and have no relative link destinations to replace.
 
 ## Decision
 
-The browser probe reads the three root quickstart fences and uses the packed
+The browser probe reads the three quickstart fences from both READMEs and
+requires identical contents before running the root example. It uses the packed
 Cypher tarball instead of the registry's previous release. The Vite consumer is
 outside the checkout. No export map or workspace dependency was changed.
+
+Cypher's package-level Turbo test config includes the root README. The existing
+default inputs already cover the package README and generated facts. This keeps
+README-only edits from replaying stale count assertions.
 
 The link check tests PNG and SVG assets in the checkout before merge rather
 than allowing their HTTP 404s. A push to main tests those same URLs over HTTPS.
 Remote destinations require HTTP 200 and images require an image MIME type.
 For npm package landing pages, the checker requests the matching public registry
 record instead: npm's human-facing site blocks automated requests. The record
-must return HTTP 200 with a JSON `name` equal to the linked package name. The
-badge still points to the human-facing page; no failed request is allowlisted.
+must return HTTP 200 with a JSON `name` equal to the linked package name and
+`dist-tags.latest` pointing to an entry in `versions`. A fully unpublished
+package can retain its registry record but does not pass the version check.
+The badge still points to the human-facing page; no failed request is allowlisted.
 
 ## Invariants
 
-- The npm README is in the tarball and the documented button uses theme tokens.
-  probe: `node apps/docs/src/check-readme-quickstart.mjs ../readme-screenshots-final`
+- Both quickstarts match, the npm README is packed, and the button uses theme tokens.
+  probe: `node apps/docs/src/check-readme-quickstart.mjs ../readme-review-screenshots`
 - The root README's counts and the npm README's theme count match the generated
   facts. The package draft does not make a numeric UI-module claim.
   probe: `pnpm -C packages/cypher exec vitest run src/tokens/readme-facts.test.ts`
-- Registry records must identify the exact npm package named by the link.
+- Registry records must identify the named npm package and its latest version.
   probe: `node --test packages/cypher/scripts/check-readme-links.test.mjs`
 
 ## Verification
@@ -86,17 +96,21 @@ badge still points to the human-facing page; no failed request is allowlisted.
 - `apps/docs/src/check-readme-quickstart.mjs` passed at 390px and 1280px. Keyboard
   Tab reached the button in Chromium. The screenshot output is separate from Git.
 - `packages/cypher/scripts/check-readme-links.mjs` passed all 13 destinations
-  with the literal draft, including the matching npm registry record. The six
-  focused tests also passed, including malformed and wrong-name records.
+  with the literal draft, including the matching npm registry record. All eight
+  focused tests passed, including a tombstone and a dangling `latest` tag.
 - The controls transcript records four failures: a missing import, a wrong
-  count, an ordinary HTTP 404, and an unpublished package name (registry 404).
+  count, an ordinary HTTP 404, and a nonexistent package name (registry 404).
   Each check passed again on the unchanged copy. The link controls mutated
   one URL at a time in disposable copies, not in the working checkout.
+- `receipts/evidence/readme-quality/review-controls.txt` records the old gaps:
+  the tombstone and dangling tag were accepted, a broken npm README import
+  still rendered the root example, and a wrong root count replayed a cache hit.
+  The revised checks reject those cases and pass again on the untouched inputs.
+  A changed npm theme count also invalidates the cache and fails the assertion.
 
-The final warm local samples add up to 7.5 seconds: 6.094s for the packed
-quickstart, 0.443s for the link regression tests, and 0.963s for the real link
-check. This excludes cold browser setup and artifact upload. Hosted CI wall time
-is unmeasured because nothing was pushed.
+See `receipts/evidence/readme-quality/review-gates.txt` for warm local step
+timings. They exclude cold browser setup and artifact upload. Hosted CI wall
+time is unmeasured because nothing was pushed.
 
 ## Accepted risks
 
@@ -112,6 +126,7 @@ versus `999px` and `#2352c8` in `core`. This does not measure a hosted CI run.
 
 ## Reviewer Guidance
 
+Review the package-level Turbo inputs and the two new registry response cases.
 Confirm that the pull request uses checkout images, that main uses live URLs
 after merge, and that the hosted run uploads four quickstart screenshots.
 Record the hosted duration when that job runs; the transcript times only local

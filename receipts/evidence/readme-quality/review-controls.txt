@@ -1,0 +1,73 @@
+Control output excerpts (absolute paths and timing noise omitted).
+
+Reviewed baseline: cd339a9fb69a2b8191e5547c8eb5dd324af7e33a
+
+Registry fixtures against the old checker (exit 1, expected):
+✖ rejects a fully unpublished package with a registry tombstone (1.943991ms)
+✖ rejects a latest tag that points to a missing version (0.497006ms)
+ℹ tests 8
+ℹ pass 6
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+  AssertionError [ERR_ASSERTION]: Missing expected rejection.
+
+Registry fixtures against the revised checker (exit 0):
+ok 2 - rejects a fully unpublished package with a registry tombstone
+ok 3 - rejects a latest tag that points to a missing version
+# tests 8
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+
+Cache and quickstart controls in a disposable checkout:
+before/cache/baseline: exit 0; 59.090s
+13 successful, 13 total
+before/cache/warm: exit 0; 2.835s
+13 successful, 13 total
+@butshouldwe/cypher:test: cache hit, replaying logs ebfe15a1ddbe60d0
+before/cache/wrong-root-count: exit 0; 2.176s
+13 successful, 13 total
+@butshouldwe/cypher:test: cache hit, replaying logs ebfe15a1ddbe60d0
+before/snippet/baseline: exit 0; 6.959s
+Verified package/README.md in butshouldwe-cypher-0.3.9.tgz
+before/snippet/mutated: exit 0; 5.099s
+Verified package/README.md in butshouldwe-cypher-0.3.9.tgz
+
+after/cache/baseline: exit 0; 58.180s
+13 successful, 13 total
+after/cache/warm: exit 0; 2.766s
+13 successful, 13 total
+@butshouldwe/cypher:test: cache hit, replaying logs 50350e1a57d78be2
+after/cache/wrong-root-count: exit 1; 42.063s
+@butshouldwe/cypher:test: cache miss, executing 157d90a06883fce9
+expected '58' to be '59'
+after/cache/wrong-npm-count: exit 1; 47.100s
+@butshouldwe/cypher:test: cache miss, executing 8735a8d55a056134
+expected '23' to be '24'
+after/cache/restored: exit 0; 2.450s
+13 successful, 13 total
+@butshouldwe/cypher:test: cache hit, replaying logs 50350e1a57d78be2
+after/snippet/baseline: exit 0; 8.771s
+Verified package/README.md in butshouldwe-cypher-0.3.9.tgz
+after/snippet/mutated: exit 1; 0.212s
+packages/cypher/README.md: tsx Quickstart fence differs
+after/snippet/restored: exit 0; 4.733s
+Verified package/README.md in butshouldwe-cypher-0.3.9.tgz
+
+Link controls in the disposable checkout:
+after/links/baseline: exit 0; 1.305s
+13/13 README destinations passed
+after/links/ordinary-404: exit 1; 1.280s
+README-LINK-CONTROL-NOT-FOUND: HTTP 404
+12/13 README destinations passed
+after/links/ordinary-404-restored: exit 0; 0.758s
+13/13 README destinations passed
+after/links/missing-npm-name: exit 1; 0.739s
+cypher-does-not-exist: registry HTTP 404
+12/13 README destinations passed
+after/links/missing-npm-name-restored: exit 0; 0.905s
+13/13 README destinations passed

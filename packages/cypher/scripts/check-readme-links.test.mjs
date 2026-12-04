@@ -13,12 +13,34 @@ function respond(t, status, body, headers) {
 }
 
 await test('checks a package page against the matching registry record', async (t) => {
-  const fetch = respond(t, 200, JSON.stringify({ name }));
+  const fetch = respond(
+    t,
+    200,
+    JSON.stringify({ name, versions: { '1.0.0': {} }, 'dist-tags': { latest: '1.0.0' } }),
+  );
   await checkRemote(new URL(page), false);
   assert.deepEqual(
     fetch.mock.calls.map(({ arguments: [url] }) => String(url)),
     [metadata],
   );
+});
+
+await test('rejects a fully unpublished package with a registry tombstone', async (t) => {
+  respond(
+    t,
+    200,
+    JSON.stringify({ name, versions: {}, time: { unpublished: { versions: ['1.0.0'] } } }),
+  );
+  await assert.rejects(checkRemote(new URL(page), false), /no published latest version/);
+});
+
+await test('rejects a latest tag that points to a missing version', async (t) => {
+  respond(
+    t,
+    200,
+    JSON.stringify({ name, versions: { '1.0.0': {} }, 'dist-tags': { latest: '2.0.0' } }),
+  );
+  await assert.rejects(checkRemote(new URL(page), false), /no published latest version/);
 });
 
 await test('rejects a missing registry record', async (t) => {

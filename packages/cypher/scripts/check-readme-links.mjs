@@ -68,7 +68,7 @@ async function get(url, metadata = false, delays = [0, 500, 1_500]) {
   const { status, headers } = response;
   if (metadata && status === 200) {
     try {
-      return { status, name: (await response.json())?.name };
+      return { status, record: await response.json() };
     } catch (error) {
       if (error instanceof SyntaxError) {
         throw new Error('registry response is not JSON', { cause: error });
@@ -108,10 +108,23 @@ export async function checkRemote(url, image) {
     /^\/package\/((?:@[a-z0-9._-]+\/)?[a-z0-9._-]+)$/.exec(url.pathname);
   if (npmPackage) {
     const [, expected] = npmPackage;
-    const { status, name } = await get(`https://registry.npmjs.org/${expected}`, true);
+    const { status, record } = await get(`https://registry.npmjs.org/${expected}`, true);
     if (status !== 200) throw new Error(`registry HTTP ${status}`);
-    if (name !== expected) throw new Error(`registry name does not match ${expected}`);
-    return 'registry HTTP 200 (name verified)';
+    if (record?.name !== expected) {
+      throw new Error(`registry name does not match ${expected}`);
+    }
+    // A fully unpublished package can still have a registry record.
+    const latest = record['dist-tags']?.latest;
+    const { versions } = record;
+    if (
+      !latest ||
+      !versions ||
+      Object.getPrototypeOf(versions) !== Object.prototype ||
+      !Object.keys(versions).includes(latest)
+    ) {
+      throw new Error(`registry has no published latest version of ${expected}`);
+    }
+    return 'registry HTTP 200 (name and latest verified)';
   }
 
   const { status, type } = await get(url);
