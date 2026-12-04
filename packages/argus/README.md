@@ -17,7 +17,7 @@ npm install @butshouldwe/argus
 Argus is a headless, unstyled lightbox primitive: it owns focus
 management, keyboard navigation, and accessible state, and hands you
 compound components to render however you like. No visual CSS ships
-with the package — bring your own styles, or wire it into a design
+with the package. Bring your own styles, or wire it into a design
 system.
 
 The API follows the Base UI compound-component convention: a `Root`
@@ -29,7 +29,7 @@ import * as Argus from '@butshouldwe/argus'
 function Gallery({ items }) {
   return (
     <Argus.Root items={items}>
-      {/* triggers, viewport, filmstrip, captions — composed by you */}
+      {/* triggers, viewport, filmstrip, captions, composed by you */}
     </Argus.Root>
   )
 }

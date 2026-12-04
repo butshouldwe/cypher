@@ -1,0 +1,18 @@
+$ node --test packages/cypher/scripts/check-readme-links.test.mjs
+✔ checks a package page against the matching registry record (2.826805ms)
+✔ rejects a fully unpublished package with a registry tombstone (0.660424ms)
+✔ rejects a latest tag that points to a missing version (0.587626ms)
+✔ rejects a missing registry record (0.673218ms)
+✔ rejects a registry record for a different package (0.422055ms)
+✔ rejects a registry response that is not JSON (0.507887ms)
+✔ still checks a package subpage directly (0.42522ms)
+✔ does not substitute registry metadata for an image (0.542332ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 438.956956
+# exit: 0

@@ -1,0 +1,62 @@
+Implementation revision: 8c8f1926729ed5fb321edad0fc5fe3e91491f1ab
+Local Quality steps (not a hosted CI run):
+frozen-install: exit 0 (0.672s)
+release-regressions: exit 0 (10.199s)
+lint-regressions: exit 0 (16.130s)
+chromatic-boundaries: exit 0 (1.389s)
+lint: exit 0 (16.958s)
+format: exit 0 (0.655s)
+theme-contract: exit 0 (0.507s)
+theme-regressions: exit 0 (114.834s)
+generated-token-check: exit 0 (0.600s)
+generated-theme-check: exit 0 (1.652s)
+typecheck: exit 0 (4.939s)
+typecheck-files: exit 0 (1.877s)
+tests: exit 0 (49.072s)
+quickstart-regressions: exit 0 (0.134s)
+quickstart: exit 0 (12.430s)
+link-regressions: exit 0 (0.498s)
+links: exit 0 (10.203s)
+size: exit 0 (3.482s)
+publish-check: exit 0 (7.178s)
+export-checksums: exit 0 (0.004s)
+diff-check: exit 0 (0.007s)
+cypher typecheck resolves 1602 files
+
+pnpm test:
+@butshouldwe/argus: 154 passed
+@butshouldwe/argus-base: 261 passed
+@cypher/tokens: 29 passed
+@cypher/docs: 81 passed
+@butshouldwe/cypher: 2418 passed
+Tasks:    13 successful, 13 total
+
+Consumer:
+Both READMEs have identical Quickstart sections with bash, ts, and tsx fences
+Verified package/README.md in butshouldwe-cypher-0.3.9.tgz
+390px riso: #1f4fd8, rgb(31, 79, 216), 4px
+390px core: #2352c8, rgb(35, 82, 200), 999px
+1280px riso: #1f4fd8, rgb(31, 79, 216), 4px
+1280px core: #2352c8, rgb(35, 82, 200), 999px
+Keyboard Tab reached the button at each width; no page errors.
+
+Quickstart regressions: 13/13.
+Link regressions: 8/8.
+13/13 README destinations passed
+
+Link controls (ordinary HTTP 404, then missing npm package):
+12/13 README destinations passed
+exit 1; 1.470s
+13/13 README destinations passed
+exit 0; 1.206s
+12/13 README destinations passed
+exit 1; 1.159s
+13/13 README destinations passed
+exit 0; 0.875s
+Ran 33 tests in 2.993s
+OK
+note: no private pattern list; private names were not checked
+clean: 7 commit(s) scanned, 0 hits
+Both READMEs match the approved copy byte for byte.
+
+Added README steps: 23.265s locally, excluding browser setup and artifact upload.

@@ -1,0 +1,20 @@
+$ node packages/cypher/scripts/check-readme-links.mjs
+checkout image https://raw.githubusercontent.com/butshouldwe/cypher/main/docs/images/cypher
+  -lockup-light.svg
+checkout image
+  https://raw.githubusercontent.com/butshouldwe/cypher/main/docs/images/theme-gallery.png
+checkout image https://raw.githubusercontent.com/butshouldwe/cypher/main/docs/images/cypher
+  -lockup-dark.svg
+HTTP 200 https://img.shields.io/npm/v/@butshouldwe/cypher
+HTTP 200 https://img.shields.io/badge/Storybook-components-ff4785
+HTTP 200 https://img.shields.io/npm/l/@butshouldwe/cypher
+registry HTTP 200 (name verified) https://www.npmjs.com/package/@butshouldwe/cypher
+HTTP 200 https://github.com/butshouldwe/cypher/blob/main/docs/PUBLIC-EXPORT.md
+HTTP 200 https://github.com/butshouldwe/cypher/blob/main/CONTRIBUTING.md
+HTTP 200 https://github.com/butshouldwe/cypher/blob/main/LICENSE
+HTTP 200 https://github.com/butshouldwe/cypher
+HTTP 200 https://github.com/butshouldwe/cypher/blob/main/SECURITY.md
+HTTP 200 https://storybook.butshouldwe.com/
+13/13 README destinations passed
+
+real	0m2.435s

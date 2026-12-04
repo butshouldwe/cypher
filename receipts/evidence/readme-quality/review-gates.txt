@@ -1,0 +1,93 @@
+Successful local gate run (wall seconds per command):
+
+pnpm install --frozen-lockfile
+frozen-install: exit 0 (0.307s)
+node --test scripts/release-npm.test.mjs
+release-regressions: exit 0 (9.547s)
+node --test scripts/lint-changed.test.mjs
+lint-regressions: exit 0 (17.496s)
+python3 -B -m unittest scripts/test_chromatic_gates.py scripts/test_chromatic_pr.py
+chromatic-boundaries: exit 0 (1.368s)
+pnpm lint
+lint: exit 0 (14.974s)
+pnpm format:check
+format: exit 0 (0.630s)
+pnpm -C packages/cypher check:theme-tokens
+theme-contract: exit 0 (0.470s)
+node --test packages/cypher/scripts/check-theme-tokens.test.mjs
+theme-regressions: exit 0 (89.728s)
+node packages/tokens/scripts/check-generated.mjs
+generated-token-check: exit 0 (0.467s)
+bash -euo pipefail -c
+  for emitter in packages/cypher/scripts/emit-*.mjs; do node "$emitter"; done
+  outputs=(packages/cypher/DESIGN.md
+    packages/cypher/src/tokens/{themes.gen.css,tailwind-theme.gen.css,tokens.gen.ts}
+    packages/cypher/themes/{dashboard,hermes}/*.yaml
+    packages/cypher/themes/favicons/*.svg
+    packages/cypher/themes/vscode/*.json
+    packages/cypher/themes/webui/*.css)
+  pnpm exec oxfmt "${outputs[@]}"
+  git diff --exit-code HEAD -- "${outputs[@]}"
+  test -z "$(git ls-files --others --exclude-standard -- "${outputs[@]}")"
+
+generated-theme-check: exit 0 (1.561s)
+pnpm typecheck
+typecheck: exit 0 (6.340s)
+bash -euo pipefail -c
+  cd packages/cypher
+  count=$(pnpm exec tsc --noEmit -p tsconfig.app.json --listFiles | wc -l)
+  printf "cypher typecheck resolves %s files\n" "$count"
+  test "$count" -gt 100
+
+typecheck-files: exit 0 (1.832s)
+pnpm test
+tests: exit 0 (53.472s)
+node apps/docs/src/check-readme-quickstart.mjs ../readme-review-screenshots
+quickstart: exit 0 (10.131s)
+node --test --test-reporter=tap packages/cypher/scripts/check-readme-links.test.mjs
+link-regressions: exit 0 (0.696s)
+node packages/cypher/scripts/check-readme-links.mjs
+links: exit 0 (1.611s)
+pnpm -C packages/cypher size
+size: exit 0 (2.952s)
+pnpm publish:check
+publish-check: exit 0 (12.025s)
+sha256sum --strict -c .public-export-source
+export-checksums: exit 0 (0.103s)
+git diff --check
+diff-check: exit 0 (0.006s)
+
+cypher typecheck resolves 1602 files
+@butshouldwe/argus:test: [2m Test Files [22m [1m[32m16 passed[39m[22m[90m (16)[39m
+@butshouldwe/argus-base:test: [2m Test Files [22m [1m[32m18 passed[39m[22m[90m
+  (18)[39m
+@cypher/tokens:test:  Test Files  6 passed (6)
+@cypher/docs:test:  Test Files  3 passed (3)
+@butshouldwe/cypher:test:  Test Files  169 passed (169)
+Tasks:    13 successful, 13 total
+Both READMEs have identical bash, ts, and tsx Quickstart fences
+Verified package/README.md in butshouldwe-cypher-0.3.9.tgz
+390px, riso: accent #1f4fd8, radius 4px,
+  background rgb(31, 79, 216)
+390px, core: accent #2352c8, radius 999px,
+  background rgb(35, 82, 200)
+1280px, riso: accent #1f4fd8, radius 4px,
+  background rgb(31, 79, 216)
+1280px, core: accent #2352c8, radius 999px,
+  background rgb(35, 82, 200)
+# tests 8
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+registry HTTP 200 (name and latest verified)
+  https://www.npmjs.com/package/@butshouldwe/cypher
+13/13 README destinations passed
+Ran 49 tests in 3.043s
+OK
+Both Cypher READMEs compare byte-for-byte with their supplied drafts.
+The original PNG is intact (232,355 bytes); SVG geometry is unchanged.
+
+Readme-only checks: 12.438s locally (warm toolchain).
+Cold Chromium setup, upload, and hosted job duration are not included.

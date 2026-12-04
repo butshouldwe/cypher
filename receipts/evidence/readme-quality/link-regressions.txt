@@ -1,0 +1,17 @@
+$ node --test packages/cypher/scripts/check-readme-links.test.mjs
+✔ checks a package page against the matching registry record (2.839247ms)
+✔ rejects a missing registry record (0.981147ms)
+✔ rejects a registry record for a different package (0.394944ms)
+✔ rejects a registry response that is not JSON (0.406486ms)
+✔ still checks a package subpage directly (0.458493ms)
+✔ does not substitute registry metadata for an image (0.50505ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 415.5546
+
+real	0m0.443s
