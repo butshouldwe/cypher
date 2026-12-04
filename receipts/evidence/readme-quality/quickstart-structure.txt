@@ -1,0 +1,55 @@
+Command: node --test packages/cypher/scripts/readme-quickstart.test.mjs
+
+Before: 65d294d93f29afad1ab44aba8a40b21ad4258ed2, exit 1.
+The old extraction and equality logic ran against inline fixtures.
+ok 1 - extracts three snippets before the heading or the gallery image
+not ok 2 - rejects an extra tilde fence
+  code: 'ERR_ASSERTION'
+not ok 3 - rejects an extra backtick fence with trailing opener whitespace
+  code: 'ERR_ASSERTION'
+not ok 4 - rejects a whitespace-only change to the npm README opener
+  code: 'ERR_ASSERTION'
+not ok 5 - rejects an indented code block
+  code: 'ERR_ASSERTION'
+not ok 6 - rejects reordered snippets
+  code: 'ERR_ASSERTION'
+not ok 7 - compares prose as well as code
+  code: 'ERR_ASSERTION'
+# tests 7
+# pass 1
+# fail 6
+
+After: 707f3b174b3ed0c5aa734ff047d8612e46015b76, exit 0.
+ok 1 - extracts three snippets before the heading or the gallery image
+ok 2 - rejects an extra tilde fence
+ok 3 - rejects an extra backtick fence with trailing opener whitespace
+ok 4 - rejects a whitespace-only change to the npm README opener
+ok 5 - rejects an indented code block
+ok 6 - rejects reordered snippets
+ok 7 - compares prose as well as code
+# tests 7
+# pass 7
+# fail 0
+
+Command: node apps/docs/src/check-readme-quickstart.mjs
+Each mutation runs in its own disposable copy of the two READMEs and runner.
+extra tilde fence (npm only): exit 1
+packages/cypher/README.md: Quickstart differs from README.md
+extra tilde fence (both): exit 1
+README.md: Quickstart must contain exactly three fenced code blocks: bash, ts, tsx in order
+extra opener with trailing space (npm only): exit 1
+packages/cypher/README.md: Quickstart differs from README.md
+extra opener with trailing space (both): exit 1
+README.md: Quickstart must contain exactly three fenced code blocks: bash, ts, tsx in order
+indented code block (npm only): exit 1
+packages/cypher/README.md: Quickstart differs from README.md
+indented code block (both): exit 1
+README.md: Quickstart must contain exactly three fenced code blocks: bash, ts, tsx in order
+reordered bash and ts (npm only): exit 1
+packages/cypher/README.md: Quickstart differs from README.md
+reordered bash and ts (both): exit 1
+README.md: Quickstart must contain exactly three fenced code blocks: bash, ts, tsx in order
+opener-only whitespace (npm only): exit 1
+packages/cypher/README.md: Quickstart differs from README.md
+broken npm import (npm only): exit 1
+packages/cypher/README.md: Quickstart differs from README.md

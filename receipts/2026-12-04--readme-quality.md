@@ -16,6 +16,8 @@ files:
   - packages/cypher/README.md
   - packages/cypher/scripts/check-readme-links.mjs
   - packages/cypher/scripts/check-readme-links.test.mjs
+  - packages/cypher/scripts/readme-quickstart.mjs
+  - packages/cypher/scripts/readme-quickstart.test.mjs
   - packages/cypher/src/tokens/readme-facts.test.ts
   - packages/cypher/turbo.json
   - receipts/2026-12-04--readme-quality.md
@@ -23,9 +25,11 @@ files:
   - receipts/evidence/readme-quality/link-regressions.txt
   - receipts/evidence/readme-quality/links.txt
   - receipts/evidence/readme-quality/public-export.txt
+  - receipts/evidence/readme-quality/quickstart-structure.txt
   - receipts/evidence/readme-quality/quickstart.txt
   - receipts/evidence/readme-quality/review-controls.txt
   - receipts/evidence/readme-quality/review-gates.txt
+  - receipts/evidence/readme-quality/structure-gates.txt
   - receipts/evidence/readme-quality/tests.txt
 depends_on: []
 supersedes: []
@@ -34,17 +38,20 @@ gate_config:
   - .public-export-binaries
 probes:
   - name: packed-quickstart
-    run: node apps/docs/src/check-readme-quickstart.mjs ../readme-review-screenshots
-    transcript: receipts/evidence/readme-quality/review-gates.txt
+    run: node apps/docs/src/check-readme-quickstart.mjs ../readme-structure-screenshots
+    transcript: receipts/evidence/readme-quality/structure-gates.txt
+  - name: quickstart-structure
+    run: node --test packages/cypher/scripts/readme-quickstart.test.mjs
+    transcript: receipts/evidence/readme-quality/quickstart-structure.txt
   - name: readme-links
     run: node packages/cypher/scripts/check-readme-links.mjs
-    transcript: receipts/evidence/readme-quality/review-gates.txt
+    transcript: receipts/evidence/readme-quality/structure-gates.txt
   - name: readme-link-regressions
     run: node --test packages/cypher/scripts/check-readme-links.test.mjs
-    transcript: receipts/evidence/readme-quality/review-gates.txt
+    transcript: receipts/evidence/readme-quality/structure-gates.txt
   - name: repository-tests
     run: pnpm test
-    transcript: receipts/evidence/readme-quality/review-gates.txt
+    transcript: receipts/evidence/readme-quality/structure-gates.txt
 ---
 
 ## Interpretation
@@ -56,10 +63,13 @@ marks and have no relative link destinations to replace.
 
 ## Decision
 
-The browser probe reads the three quickstart fences from both READMEs and
-requires identical contents before running the root example. It uses the packed
-Cypher tarball instead of the registry's previous release. The Vite consumer is
-outside the checkout. No export map or workspace dependency was changed.
+The browser probe compares the complete Quickstart sections before running the
+root example. Markdown node offsets delimit the original text at the next
+section heading or gallery image. The existing CommonMark parser requires
+exactly three fenced blocks in order: bash, ts, tsx. It sees alternate fences
+and indented code, so neither can silently add a fourth example. The Vite
+consumer is outside the checkout and uses the packed Cypher tarball instead of
+the registry's previous release. No export map or dependency was changed.
 
 Cypher's package-level Turbo test config includes the root README. The existing
 default inputs already cover the package README and generated facts. This keeps
@@ -78,7 +88,9 @@ The badge still points to the human-facing page; no failed request is allowliste
 ## Invariants
 
 - Both quickstarts match, the npm README is packed, and the button uses theme tokens.
-  probe: `node apps/docs/src/check-readme-quickstart.mjs ../readme-review-screenshots`
+  probe: `node apps/docs/src/check-readme-quickstart.mjs ../readme-structure-screenshots`
+- Extra code and reordered examples fail even if both READMEs contain the same change.
+  probe: `node --test packages/cypher/scripts/readme-quickstart.test.mjs`
 - The root README's counts and the npm README's theme count match the generated
   facts. The package draft does not make a numeric UI-module claim.
   probe: `pnpm -C packages/cypher exec vitest run src/tokens/readme-facts.test.ts`
@@ -107,10 +119,16 @@ The badge still points to the human-facing page; no failed request is allowliste
   still rendered the root example, and a wrong root count replayed a cache hit.
   The revised checks reject those cases and pass again on the untouched inputs.
   A changed npm theme count also invalidates the cache and fails the assertion.
+- `receipts/evidence/readme-quality/quickstart-structure.txt` compares the old
+  fence matcher with the structural check. Extra tilde and backtick fences,
+  indented code, and reordered blocks fail parity when only the npm README
+  changes and fail structural validation when both READMEs contain the same
+  mutation. The untouched drafts pass and render from the tarball.
 
-See `receipts/evidence/readme-quality/review-gates.txt` for warm local step
-timings. They exclude cold browser setup and artifact upload. Hosted CI wall
-time is unmeasured because nothing was pushed.
+See `receipts/evidence/readme-quality/structure-gates.txt` for the latest run.
+The four README steps took 9.352 seconds in a warm local run, excluding browser
+setup and artifact upload. Hosted CI wall time is unmeasured because nothing
+was pushed.
 
 ## Accepted risks
 
@@ -126,7 +144,8 @@ versus `999px` and `#2352c8` in `core`. This does not measure a hosted CI run.
 
 ## Reviewer Guidance
 
-Review the package-level Turbo inputs and the two new registry response cases.
+Review the Quickstart section boundaries and the equal-but-invalid controls,
+as well as the package-level Turbo inputs and registry response cases.
 Confirm that the pull request uses checkout images, that main uses live URLs
 after merge, and that the hosted run uploads four quickstart screenshots.
 Record the hosted duration when that job runs; the transcript times only local

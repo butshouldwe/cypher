@@ -1,0 +1,48 @@
+Implementation revision: 707f3b174b3ed0c5aa734ff047d8612e46015b76
+Warm local gates (not a hosted CI run):
+frozen-install: exit 0 (0.362s)
+release-regressions: exit 0 (9.079s)
+lint-regressions: exit 0 (17.126s)
+chromatic-boundaries: exit 0 (1.378s)
+lint: exit 0 (14.946s)
+format: exit 0 (0.568s)
+theme-contract: exit 0 (0.412s)
+theme-regressions: exit 0 (83.069s)
+generated-token-check: exit 0 (0.438s)
+generated-theme-check: exit 0 (1.450s)
+typecheck: exit 0 (4.225s)
+typecheck-files: exit 0 (1.693s)
+tests: exit 0 (41.303s)
+quickstart-regressions: exit 0 (0.108s)
+quickstart: exit 0 (4.243s)
+link-regressions: exit 0 (0.416s)
+links: exit 0 (4.585s)
+size: exit 0 (2.449s)
+publish-check: exit 0 (5.424s)
+export-checksums: exit 0 (0.002s)
+diff-check: exit 0 (0.006s)
+
+pnpm test:
+@butshouldwe/argus:test: 154 passed
+@butshouldwe/argus-base:test: 261 passed
+@cypher/tokens:test: 29 passed
+@cypher/docs:test: 81 passed
+@butshouldwe/cypher:test: 2418 passed
+Tasks: 13 successful, 13 total
+
+Typecheck: cypher typecheck resolves 1602 files
+
+Packed quickstart:
+Both READMEs have identical Quickstart sections with bash, ts, and tsx fences
+Verified package/README.md in butshouldwe-cypher-0.3.9.tgz
+390px riso-proof: #1f4fd8, rgb(31, 79, 216), 4px
+390px core: #2352c8, rgb(35, 82, 200), 999px
+1280px riso-proof: #1f4fd8, rgb(31, 79, 216), 4px
+1280px core: #2352c8, rgb(35, 82, 200), 999px
+
+README quickstart regressions: 7/7. Link regressions: 8/8.
+13/13 README destinations passed
+PNG unchanged (232355 bytes); SVG payload lines match the originals.
+Both README drafts compare byte-for-byte with their source files.
+
+Added README steps: 9.352s local, excluding browser setup and artifact upload.
