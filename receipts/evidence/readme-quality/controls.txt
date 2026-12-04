@@ -18,12 +18,23 @@ count-restored
 facts.test.ts']
   observed: 4 passed (4)
   exit 0; 1.152s
-link-broken-fixture
-  ['node', 'packages/cypher/scripts/check-readme-links.mjs']
-  observed: docs/nonexistent-readme-link-control.md: HTTP 404
-  exit 1; 2.271s
-link-restored-fixture
-  ['node', 'packages/cypher/scripts/check-readme-links.mjs']
-  observed: 13/13 README destinations passed
-  exit 0; 1.353s
-Restored the draft verbatim.
+
+$ node packages/cypher/scripts/check-readme-links.mjs
+Two disposable copies; selected output:
+Control: docs/nonexistent-readme-link-control.md
+12/13 README destinations passed
+README.md:
+  https://github.com/butshouldwe/cypher/blob/main/docs/nonexistent-readme-link-control.md:
+  HTTP 404
+exit 1; 1.392s
+Recheck the unchanged README
+13/13 README destinations passed
+exit 0; 1.184s
+Control: https://www.npmjs.com/package/@butshouldwe/cypher-does-not-exist)
+12/13 README destinations passed
+README.md: https://www.npmjs.com/package/@butshouldwe/cypher-does-not-exist: registry HTTP
+  404
+exit 1; 1.252s
+Recheck the unchanged README
+13/13 README destinations passed
+exit 0; 1.284s

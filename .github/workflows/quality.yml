@@ -103,6 +103,7 @@ jobs:
       - name: Check README links and image types
         shell: bash
         run: |
+          node --test packages/cypher/scripts/check-readme-links.test.mjs
           args=()
           if [[ "$GITHUB_REF" == refs/heads/main && "$GITHUB_EVENT_NAME" == push ]]; then
             args+=(--live)

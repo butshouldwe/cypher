@@ -49,20 +49,37 @@ function destinations(markdown) {
   return links;
 }
 
-async function get(url, delays = [0, 500, 1_500]) {
+async function get(url, metadata = false, delays = [0, 500, 1_500]) {
   const [delay, ...remaining] = delays;
   if (delay) await setTimeout(delay);
   let response;
   try {
-    response = await fetch(url, { signal: AbortSignal.timeout(10_000) });
+    response = await fetch(url, {
+      signal: AbortSignal.timeout(10_000),
+      ...(metadata && {
+        redirect: 'manual',
+        headers: { accept: 'application/vnd.npm.install-v1+json' },
+      }),
+    });
   } catch (error) {
     if (remaining.length === 0) throw error;
-    return get(url, remaining);
+    return get(url, metadata, remaining);
   }
   const { status, headers } = response;
+  if (metadata && status === 200) {
+    try {
+      return { status, name: (await response.json())?.name };
+    } catch (error) {
+      if (error instanceof SyntaxError) {
+        throw new Error('registry response is not JSON', { cause: error });
+      }
+      if (remaining.length === 0) throw error;
+      return get(url, metadata, remaining);
+    }
+  }
   await response.body?.cancel();
   if (remaining.length && (status === 408 || status === 429 || status >= 500)) {
-    return get(url, remaining);
+    return get(url, metadata, remaining);
   }
   return { status, type: headers.get('content-type') };
 }
@@ -78,6 +95,25 @@ async function check(url, image) {
     if (!valid) throw new Error('checkout file does not match the image format');
     return 'checkout image';
   }
+  return checkRemote(url, image);
+}
+
+export async function checkRemote(url, image) {
+  // npm package pages can block robots. Verify the named package through the
+  // public registry instead; keep the human-facing link in the README.
+  const npmPackage =
+    !image &&
+    url.origin === 'https://www.npmjs.com' &&
+    url.href === `${url.origin}${url.pathname}` &&
+    /^\/package\/((?:@[a-z0-9._-]+\/)?[a-z0-9._-]+)$/.exec(url.pathname);
+  if (npmPackage) {
+    const [, expected] = npmPackage;
+    const { status, name } = await get(`https://registry.npmjs.org/${expected}`, true);
+    if (status !== 200) throw new Error(`registry HTTP ${status}`);
+    if (name !== expected) throw new Error(`registry name does not match ${expected}`);
+    return 'registry HTTP 200 (name verified)';
+  }
+
   const { status, type } = await get(url);
   if (status !== 200) throw new Error(`HTTP ${status}`);
   if (image && !type?.toLowerCase().startsWith('image/')) {
@@ -86,41 +122,44 @@ async function check(url, image) {
   return 'HTTP 200';
 }
 
-const checks = new Map();
-const sources = await Promise.all(
-  readmes.map(async (path) => [path, await readFile(new URL(path, repo), 'utf8')]),
-);
-for (const [path, text] of sources) {
-  for (const { url, image } of destinations(text)) {
-    if (!url) throw new Error(`${path}: missing URL`);
-    if (path !== 'README.md' && !URL.canParse(url)) {
-      throw new Error(`${path}: package README URL must be absolute: ${url}`);
+if (import.meta.main) {
+  const checks = new Map();
+  const sources = await Promise.all(
+    readmes.map(async (path) => [path, await readFile(new URL(path, repo), 'utf8')]),
+  );
+  for (const [path, text] of sources) {
+    for (const { url, image } of destinations(text)) {
+      if (!url) throw new Error(`${path}: missing URL`);
+      if (path !== 'README.md' && !URL.canParse(url)) {
+        throw new Error(`${path}: package README URL must be absolute: ${url}`);
+      }
+      const destination = new URL(url, image ? raw : github);
+      const { protocol, username, password } = destination;
+      if (protocol !== 'https:' || username || password) {
+        throw new Error(`${path}: expected a public HTTPS URL: ${url}`);
+      }
+      destination.hash = '';
+      const key = `${image}:${destination.href}`;
+      const entry = checks.get(key) ?? { destination, image, paths: new Set() };
+      entry.paths.add(path);
+      checks.set(key, entry);
     }
-    const destination = new URL(url, image ? raw : github);
-    if (destination.protocol !== 'https:' || destination.username || destination.password) {
-      throw new Error(`${path}: expected a public HTTPS URL: ${url}`);
-    }
-    destination.hash = '';
-    const key = `${image}:${destination.href}`;
-    const entry = checks.get(key) ?? { destination, image, paths: new Set() };
-    entry.paths.add(path);
-    checks.set(key, entry);
   }
+  if (checks.size === 0) throw new Error('No README links found');
+  const results = await Promise.allSettled(
+    [...checks.values()].map(async (entry) => {
+      const { destination, image, paths } = entry;
+      try {
+        console.log(`${await check(destination, image)} ${destination.href}`);
+      } catch (error) {
+        const source = `${[...paths].join(', ')}: ${destination.href}`;
+        throw new Error(`${source}: ${error.message}`, { cause: error });
+      }
+    }),
+  );
+  const failures = results.filter(({ status }) => status === 'rejected');
+  for (const { reason } of failures) console.error(reason.message);
+  const passed = checks.size - failures.length;
+  console.log(`${passed}/${checks.size} README destinations passed`);
+  if (failures.length > 0) process.exitCode = 1;
 }
-if (checks.size === 0) throw new Error('No README links found');
-const results = await Promise.allSettled(
-  [...checks.values()].map(async (entry) => {
-    const { destination, image, paths } = entry;
-    try {
-      console.log(`${await check(destination, image)} ${destination.href}`);
-    } catch (error) {
-      throw new Error(`${[...paths].join(', ')}: ${destination.href}: ${error.message}`, {
-        cause: error,
-      });
-    }
-  }),
-);
-const failures = results.filter(({ status }) => status === 'rejected');
-for (const { reason } of failures) console.error(reason.message);
-console.log(`${checks.size - failures.length}/${checks.size} README destinations passed`);
-if (failures.length > 0) process.exitCode = 1;

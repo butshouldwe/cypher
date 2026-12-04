@@ -15,9 +15,11 @@ files:
   - packages/argus/README.md
   - packages/cypher/README.md
   - packages/cypher/scripts/check-readme-links.mjs
+  - packages/cypher/scripts/check-readme-links.test.mjs
   - packages/cypher/src/tokens/readme-facts.test.ts
   - receipts/2026-12-04--readme-quality.md
   - receipts/evidence/readme-quality/controls.txt
+  - receipts/evidence/readme-quality/link-regressions.txt
   - receipts/evidence/readme-quality/links.txt
   - receipts/evidence/readme-quality/public-export.txt
   - receipts/evidence/readme-quality/quickstart.txt
@@ -29,11 +31,14 @@ gate_config:
   - .public-export-binaries
 probes:
   - name: packed-quickstart
-    run: node apps/docs/src/check-readme-quickstart.mjs ../readme-screenshots
+    run: node apps/docs/src/check-readme-quickstart.mjs ../readme-screenshots-final
     transcript: receipts/evidence/readme-quality/quickstart.txt
   - name: readme-links
     run: node packages/cypher/scripts/check-readme-links.mjs
     transcript: receipts/evidence/readme-quality/links.txt
+  - name: readme-link-regressions
+    run: node --test packages/cypher/scripts/check-readme-links.test.mjs
+    transcript: receipts/evidence/readme-quality/link-regressions.txt
   - name: repository-tests
     run: pnpm test
     transcript: receipts/evidence/readme-quality/tests.txt
@@ -54,15 +59,21 @@ outside the checkout. No export map or workspace dependency was changed.
 
 The link check tests PNG and SVG assets in the checkout before merge rather
 than allowing their HTTP 404s. A push to main tests those same URLs over HTTPS.
-All checkable destinations require HTTP 200 and images require an image MIME type.
+Remote destinations require HTTP 200 and images require an image MIME type.
+For npm package landing pages, the checker requests the matching public registry
+record instead: npm's human-facing site blocks automated requests. The record
+must return HTTP 200 with a JSON `name` equal to the linked package name. The
+badge still points to the human-facing page; no failed request is allowlisted.
 
 ## Invariants
 
 - The npm README is in the tarball and the documented button uses theme tokens.
-  probe: `node apps/docs/src/check-readme-quickstart.mjs ../readme-screenshots`
+  probe: `node apps/docs/src/check-readme-quickstart.mjs ../readme-screenshots-final`
 - The root README's counts and the npm README's theme count match the generated
   facts. The package draft does not make a numeric UI-module claim.
   probe: `pnpm -C packages/cypher exec vitest run src/tokens/readme-facts.test.ts`
+- Registry records must identify the exact npm package named by the link.
+  probe: `node --test packages/cypher/scripts/check-readme-links.test.mjs`
 
 ## Verification
 
@@ -74,23 +85,24 @@ All checkable destinations require HTTP 200 and images require an image MIME typ
   recompressed. The two SVGs keep the original geometry bytes after the comments.
 - `apps/docs/src/check-readme-quickstart.mjs` passed at 390px and 1280px. Keyboard
   Tab reached the button in Chromium. The screenshot output is separate from Git.
-- `packages/cypher/scripts/check-readme-links.mjs` passed 12 of 13 destinations
-  with the literal draft. The npm badge destination returned HTTP 403.
-- The controls transcript records a missing import, a wrong count, and an HTTP
-  404, each rejected. For the link control only, a disposable draft used the
-  public registry URL instead of the HTTP 403 destination. The fixture passed
-  all 13 checks after restoring its one broken link; the real copy is unchanged.
+- `packages/cypher/scripts/check-readme-links.mjs` passed all 13 destinations
+  with the literal draft, including the matching npm registry record. The six
+  focused tests also passed, including malformed and wrong-name records.
+- The controls transcript records four failures: a missing import, a wrong
+  count, an ordinary HTTP 404, and an unpublished package name (registry 404).
+  Each check passed again on the unchanged copy. The link controls mutated
+  one URL at a time in disposable copies, not in the working checkout.
 
-Local incremental timings are in the controls transcript. The production
-quickstart took under five seconds and the all-green link fixture about a second
-on a warm local machine. Actual CI wall time, browser setup, and upload time are
-unmeasured because nothing was pushed.
+The final warm local samples add up to 7.5 seconds: 6.094s for the packed
+quickstart, 0.443s for the link regression tests, and 0.963s for the real link
+check. This excludes cold browser setup and artifact upload. Hosted CI wall time
+is unmeasured because nothing was pushed.
 
 ## Accepted risks
 
-The link check is not green with the literal draft on the verification host.
-The npm badge URL must return HTTP 200 on the CI runner or the copy needs an
-approved replacement. The check does not special-case the HTTP 403.
+The registry record proves package identity and availability, not that npm's
+interactive page will load for every reader or automated client. The three
+new raw image URLs will only be verifiable over HTTPS once on main.
 
 ## Confidence
 
@@ -100,7 +112,7 @@ versus `999px` and `#2352c8` in `core`. This does not measure a hosted CI run.
 
 ## Reviewer Guidance
 
-Check the badge URL before publication. Confirm that the pull request uses
-checkout images, that main uses live URLs after merge, and that the hosted run
-uploads four quickstart screenshots. Read the controls transcript alongside the
-link transcript: the fixture pass is not a pass for the literal draft.
+Confirm that the pull request uses checkout images, that main uses live URLs
+after merge, and that the hosted run uploads four quickstart screenshots.
+Record the hosted duration when that job runs; the transcript times only local
+execution with existing browser binaries and a warm dependency cache.
