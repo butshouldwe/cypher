@@ -1,0 +1,8 @@
+$ pnpm install --frozen-lockfile
+[Excerpt: outcome lines from the probe transcript]
+Scope: all 9 workspace projects
+✓ Lockfile passes supply-chain policies (verified 7s ago)
+Lockfile is up to date, resolution step is skipped
+. prepare: Done
+Done in 787ms using pnpm v12.6.0
+# exit: 0

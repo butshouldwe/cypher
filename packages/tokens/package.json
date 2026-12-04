@@ -12,11 +12,11 @@
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
-    "@csstools/css-tokenizer": "4.0.0",
+    "@csstools/css-tokenizer": "4.0.3",
     "@humanwhocodes/momoa": "3.3.13",
-    "@terrazzo/cli": "2.8.0",
-    "@terrazzo/parser": "2.8.0",
-    "@types/node": "26.1.2",
+    "@terrazzo/cli": "2.11.0",
+    "@terrazzo/parser": "2.11.0",
+    "@types/node": "26.6.11",
     "tsdown": "0.22.14",
     "typescript": "7.0.2",
     "vitest": "4.1.10"

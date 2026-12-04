@@ -1,0 +1,7 @@
+$ node --test packages/cypher/scripts/readme-quickstart.test.mjs
+[Excerpt: outcome lines from the probe transcript]
+ℹ tests 13
+ℹ pass 13
+ℹ fail 0
+ℹ skipped 0
+# exit: 0

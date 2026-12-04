@@ -1,0 +1,23 @@
+$ python3 -B -m unittest scripts/test_chromatic_{gates,pr}.py
+.......baseline selection: default=B, docs=A, argus=A
+...
+----------------------------------------------------------------------
+Ran 10 tests in 1.270s
+
+OK
+red control: secret in PR workflow -> PR workflow references a secret
+red control: upstream branch -> trusted checkout
+red control: PR head -> trusted checkout
+red control: node -> unapproved command
+red control: npm -> unapproved command
+red control: pnpm -> unapproved command
+red control: token in env -> secret outside
+red control: YAML continuation -> unapproved command
+red control: NODE_OPTIONS -> execution environment
+red control: workflow defaults -> top-level settings
+red control: command directory -> unapproved command
+red control: unknown action input -> Chromatic inputs
+ancestry control: shared ancestor found, main-only commit excluded
+red control: bad digest -> digest mismatch
+red control: moved ref -> PR ref moved
+# exit: 0

@@ -1,0 +1,5 @@
+$ pnpm typecheck
+[Excerpt: outcome lines from the probe transcript]
+$ turbo typecheck
+ Tasks:    11 successful, 11 total
+# exit: 0

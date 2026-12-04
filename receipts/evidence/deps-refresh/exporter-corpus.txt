@@ -1,0 +1,5 @@
+$ python3 -B -m unittest discover -s scripts -p test_shared_corpus.py
+[Excerpt: outcome lines from the probe transcript]
+Ran 1 test in 0.336s
+OK
+# exit: 0
