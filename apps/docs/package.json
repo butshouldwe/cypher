@@ -21,6 +21,7 @@
     "@storybook/react-vite": "11.0.1",
     "@tailwindcss/postcss": "^4.3.5",
     "@tailwindcss/vite": "^4.3.5",
+    "@types/react-dom": "^19.3.0",
     "chromatic": "18.15.6",
     "playwright": "^1.65.2",
     "react": "^19.3.1",
