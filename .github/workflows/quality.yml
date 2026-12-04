@@ -89,6 +89,25 @@ jobs:
       # turbo runs package builds first (test dependsOn build), which the
       # size step needs anyway.
       - run: pnpm test
+      - name: Install Chromium for the README quickstart
+        run: pnpm -C apps/docs exec playwright install --with-deps --only-shell chromium
+      - name: Run the README quickstart from the packed package
+        run: |
+          node apps/docs/src/check-readme-quickstart.mjs "$RUNNER_TEMP/readme-screenshots"
+      - name: Upload README quickstart screenshots
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: readme-quickstart
+          path: ${{ runner.temp }}/readme-screenshots/*.png
+          if-no-files-found: error
+      - name: Check README links and image types
+        shell: bash
+        run: |
+          args=()
+          if [[ "$GITHUB_REF" == refs/heads/main && "$GITHUB_EVENT_NAME" == push ]]; then
+            args+=(--live)
+          fi
+          node packages/cypher/scripts/check-readme-links.mjs "${args[@]}"
       - run: pnpm -C packages/cypher size
       # Verify-the-verifier for packaging: publint + attw across the
       # publishable packages. The script existed since before this gate —

@@ -1,47 +1,110 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/butshouldwe/cypher/main/docs/images/cypher-lockup-dark.svg">
+  <img src="https://raw.githubusercontent.com/butshouldwe/cypher/main/docs/images/cypher-lockup-light.svg" width="474" alt="Cypher by butshouldwe">
+</picture>
+
 # Cypher
 
-The butshouldwe design system: theme worlds over one token spine, React 19
-components, a diagram grammar, and CSS-first motion.
+**Change the theme, keep the components.**
 
-Cypher ships as `@butshouldwe/cypher` — components built on semantic CSS
-custom properties (`--cy-*`) mapped through Tailwind CSS v4. Swap
-`data-theme` on `:root` and every surface re-resolves at runtime.
+Cypher is a React 19 design system from butshouldwe. Every component reads one
+set of semantic tokens, and each theme fills that same set. Set `data-theme` on
+the page root and every component restyles at runtime. Your markup does not
+change.
 
-## What's here
+[![npm](https://img.shields.io/npm/v/@butshouldwe/cypher)](https://www.npmjs.com/package/@butshouldwe/cypher)
+[![License: MIT](https://img.shields.io/npm/l/@butshouldwe/cypher)](https://github.com/butshouldwe/cypher/blob/main/LICENSE)
+[![Storybook](https://img.shields.io/badge/Storybook-components-ff4785)](https://storybook.butshouldwe.com)
 
-- `packages/cypher` — the design system: tokens, themes, components,
-  diagrams, motion. The published package.
-- `packages/argus`, `packages/argus-base` — the data-viz and primitive
-  layers the components build on.
-- `packages/tokens` — token pipeline internals.
-- `apps/*`: demos and docs. These apps are not published to npm.
+## Quickstart
 
-The public tree is a subset of the source repository. See
-[the public export guide](docs/PUBLIC-EXPORT.md) for what it includes.
-
-## Using the package
+Cypher's stylesheet is Tailwind CSS 4 source, so your build compiles it. With
+Vite, install the package and the Tailwind plugin:
 
 ```bash
-pnpm add @butshouldwe/cypher
+pnpm add @butshouldwe/cypher tailwindcss
+pnpm add -D @tailwindcss/vite
 ```
+
+Add the plugin to `vite.config.ts`:
+
+```ts
+import { defineConfig } from 'vite';
+import react from '@vitejs/plugin-react';
+import tailwindcss from '@tailwindcss/vite';
+
+export default defineConfig({
+  plugins: [react(), tailwindcss()],
+});
+```
+
+Then import the stylesheet once and pick a theme:
 
 ```tsx
-import { Button } from '@butshouldwe/cypher';
 import '@butshouldwe/cypher/styles.css';
+import { Button } from '@butshouldwe/cypher';
+
+document.documentElement.dataset.theme = 'riso-proof';
+
+export function App() {
+  return <Button>Ship it</Button>;
+}
 ```
 
-Peer dependencies: React 19, React DOM 19, Tailwind CSS v4.
-`@butshouldwe/cypher/themes.css` carries the generated theme worlds; set
-`data-theme` to a `ThemeId` (exported from the package).
+Change `riso-proof` to any other theme id and the button restyles. The package
+exports the `ThemeId` type with every valid id. Cypher also needs React 19 and
+React DOM 19.
 
-For a client island that only renders scroll progress, import `ScrollProgress`
-from `@butshouldwe/cypher/reading` instead of `/ui`. This keeps the rest of the UI
-family out of that island's entry. The `/ui` and root imports remain supported.
+## Themes
+
+The same card, with the same markup, in eight of the shipped themes:
+
+<img src="https://raw.githubusercontent.com/butshouldwe/cypher/main/docs/images/theme-gallery.png" width="840" alt="The same small card, with a heading, a line of text, two buttons and a switch, rendered in eight Cypher themes: butshouldwe Core, Cypher, Riso Proof, CRT Rain, Pearl Protocol, Blood Cathedral, Tension Press, Frequency Cloister.">
+
+**Theme inventory:** 24 complete themes.
+
+Every theme fills the same token contract, which ships in the package as
+`themes/schema.md`. A check in CI holds all 24 themes to it.
+
+## Components
+
+**Public component inventory:** 59 `components/ui` modules;
+barrel families: `ai`, `brand`, `charts`, `diagrams`, `experimental`,
+`expressive`, `idle`, `layout`, `media`, `stretch`, `teaching`, `ui`.
+
+Browse every component, with live controls, in
+[Storybook](https://storybook.butshouldwe.com).
+
+Each family also has its own entry point. For example, a client island that
+only renders scroll progress can import `ScrollProgress` from
+`@butshouldwe/cypher/reading` and leave the rest of the library out of that
+bundle.
+
+## For agents
+
+- `@butshouldwe/cypher/surface-facts.json` ships in the package. It holds the
+  version, the theme ids, the component counts and the canonical links. It is
+  generated from source, and a test fails when it drifts.
+- `themes/schema.md` in the package is the token contract every theme fills.
+- From a checkout, `pnpm dev` serves Storybook with its MCP server at
+  `http://localhost:6006/mcp`. Point your agent there to read component docs
+  and stories.
+
+## Repository
+
+- `packages/cypher`: the design system and the published package.
+- `packages/argus`, `packages/argus-base`: Argus, the accessible lightbox
+  primitive, and its zero-dependency base layer. Both publish to npm.
+- `packages/tokens`: token pipeline internals.
+- `apps/*`: demos and the Storybook docs. These are not published to npm.
+
+The public tree is a subset of the source repository.
+[docs/PUBLIC-EXPORT.md](docs/PUBLIC-EXPORT.md) describes what it includes.
 
 ## Development
 
-Requirements: Node.js 26 (matching CI), pnpm 12.6.0 (pinned via
-`packageManager`), and Python 3.12+ for the public-export tooling.
+Requirements: Node.js 26 (matching CI), pnpm 12.6.0 (pinned through
+`packageManager`), and Python 3.12 or later for the public-export tooling.
 
 ```bash
 pnpm install
@@ -49,41 +112,26 @@ pnpm build          # turbo: packages before apps
 pnpm test           # vitest, includes the package-wide axe audit
 pnpm lint           # oxlint
 pnpm typecheck
-pnpm format:check   # formatting is a gate, not a suggestion
+pnpm format:check   # formatting is a gate
 pnpm -C packages/cypher size     # size budgets
 pnpm publish:check  # publint + attw across the publishable packages
 ```
 
-`pnpm dev` starts Vite for `apps/demo` and Storybook for `apps/docs`
-(port 6006) and the Argus demos.
-The visual gate is Chromatic — stories are published from the component
-library and the demo apps.
+`pnpm dev` starts Vite for `apps/demo`, Storybook for `apps/docs` on port 6006,
+and the Argus demos. Chromatic is the visual gate.
 
-Token and theme CSS is generated: edit the token sources and re-run
-`pnpm -C packages/cypher generate:tokens`; never hand-edit `*.gen.*` files.
-
-**Theme inventory:** 24 complete themes.
-
-**Public component inventory:** 59 `components/ui` modules;
-barrel families: `ai`, `brand`, `charts`, `diagrams`, `experimental`,
-`expressive`, `idle`, `layout`, `media`, `stretch`, `teaching`, `ui`.
-
-These claims are checked against generated tokens and `src/index.ts` by the
-package test suite. The UI count excludes variants and type-only helpers.
+Token and theme CSS is generated. Edit the token sources and run
+`pnpm -C packages/cypher generate:tokens`. Do not edit `*.gen.*` files by hand.
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md). One concern per pull request, all
-gates green, and verification evidence in the pull request.
-
-The public source snapshot is built from committed files without private
-planning records or host configuration. See [docs/PUBLIC-EXPORT.md](docs/PUBLIC-EXPORT.md)
-for the export contract, public npm setup, and maintainer release notes.
+Read [CONTRIBUTING.md](CONTRIBUTING.md). Keep one concern per pull request, keep
+every gate green, and put the verification evidence in the pull request.
 
 ## Security
 
-See [SECURITY.md](SECURITY.md).
+Read [SECURITY.md](SECURITY.md).
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+MIT. See [LICENSE](LICENSE).
