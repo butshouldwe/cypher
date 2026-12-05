@@ -1,6 +1,6 @@
 {
   "name": "@butshouldwe/argus-base",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "A platform-native, zero-dependency lightbox primitive — Base UI conventions without the dependency.",
   "homepage": "https://github.com/butshouldwe/cypher#readme",
   "bugs": {
@@ -13,6 +13,7 @@
     "directory": "packages/argus-base"
   },
   "files": [
+    "CHANGELOG.md",
     "dist"
   ],
   "type": "module",

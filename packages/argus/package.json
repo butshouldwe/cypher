@@ -1,6 +1,6 @@
 {
   "name": "@butshouldwe/argus",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Argus — a focused, accessible, headless lightbox primitive. From glance to gaze.",
   "homepage": "https://github.com/butshouldwe/cypher#readme",
   "bugs": {
@@ -13,6 +13,7 @@
     "directory": "packages/argus"
   },
   "files": [
+    "CHANGELOG.md",
     "dist"
   ],
   "type": "module",

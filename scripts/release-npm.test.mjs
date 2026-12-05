@@ -1,7 +1,7 @@
 // Tests for scripts/release-npm.mjs and the policy of .github/workflows/publish.yml.
 // Run: node --test scripts/release-npm.test.mjs
 //
-// The publish tests put a stub `npm` first on PATH. The stub records every
+// The staging tests put a stub `npm` first on PATH. The stub records every
 // call and answers `view` from a state file, so no test reaches a registry.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -49,7 +49,9 @@ function run(args, { env = {}, cwd = root } = {}) {
           NPM_CONFIG_USERCONFIG: join(fixtureHome, '.npmrc'),
           NPM_CONFIG_GLOBALCONFIG: join(fixtureHome, 'global.npmrc'),
           GITHUB_STEP_SUMMARY: '',
-          GITHUB_ACTIONS: '',
+          GITHUB_ACTIONS: 'true',
+          GITHUB_REF: 'refs/heads/main',
+          GITHUB_WORKFLOW_REF: `${REPO}/.github/workflows/publish.yml@refs/heads/main`,
           ...env,
         },
       },
@@ -92,26 +94,23 @@ async function packTwo() {
 }
 
 // A stub npm. State maps "<name>@<version>" to a view answer:
-// { present: {integrity, tarball, attestations} } | "E404" | "EBROKEN".
-// On publish it marks the spec present, using `onPublish` to decide what the
-// registry then reports (honest bytes and provenance unless told otherwise).
-function stubNpm(base, { version = '11.6.0', state = {}, onPublish = {} } = {}) {
+// { present: {integrity, tarball} } | "E404" | "EBROKEN".
+// Staging does not change what an anonymous registry read returns.
+function stubNpm(base, { version = '11.15.0', state = {}, failStage = false } = {}) {
   const bin = join(base, 'bin');
   mkdirSync(bin, { recursive: true });
   const statePath = join(base, 'npm-state.json');
   const logPath = join(base, 'npm-calls.jsonl');
-  writeFileSync(statePath, JSON.stringify({ state, onPublish }));
+  writeFileSync(statePath, JSON.stringify(state));
   writeFileSync(logPath, '');
   const stub = `#!${process.execPath}
 const fs = require('node:fs');
-const crypto = require('node:crypto');
-const path = require('node:path');
 const args = process.argv.slice(2);
 fs.appendFileSync(${JSON.stringify(logPath)}, JSON.stringify({ args, cwd: process.cwd() }) + '\\n');
 const db = JSON.parse(fs.readFileSync(${JSON.stringify(statePath)}, 'utf8'));
 if (args[0] === '--version') { console.log(${JSON.stringify(version)}); process.exit(0); }
 if (args[0] === 'view') {
-  const answer = db.state[args[1]];
+  const answer = db[args[1]];
   if (answer === undefined || answer === 'E404') {
     console.error('npm error code E404');
     console.log(JSON.stringify({ error: { code: 'E404', summary: 'Not Found' } }));
@@ -121,21 +120,11 @@ if (args[0] === 'view') {
   console.log(JSON.stringify([answer.present]));
   process.exit(0);
 }
-if (args[0] === 'publish') {
-  if (args.includes('--dry-run')) process.exit(0);
-  const file = path.resolve(args[1]);
-  const bytes = fs.readFileSync(file);
-  const tgz = path.basename(file);
-  const m = /^(.*)-(\\d+\\.\\d+\\.\\d+)\\.tgz$/.exec(tgz);
-  const spec = Object.keys(db.state).find((k) => k.endsWith('@' + m[2]) && db.state[k] === 'E404' && k.replace(/[@/]/g, (c) => c === '@' ? '' : '-').startsWith(m[1]));
-  const how = db.onPublish[spec] || {};
-  if (how.fail) { console.error('npm error code E403'); process.exit(1); }
-  db.state[spec] = { present: {
-    integrity: how.integrity || 'sha512-' + crypto.createHash('sha512').update(bytes).digest('base64'),
-    tarball: (how.tarballBase || db.onPublish.tarballBase) + tgz,
-    attestations: how.noProvenance ? undefined : { url: 'x', provenance: { predicateType: 'https://slsa.dev/provenance/v1' } },
-  } };
-  fs.writeFileSync(${JSON.stringify(statePath)}, JSON.stringify(db));
+if (args[0] === 'stage' && args[1] === 'publish') {
+  if (${JSON.stringify(failStage)}) { console.error('npm error code E403'); process.exit(1); }
+  const file = require('node:path').basename(args[2]);
+  const name = '@butshouldwe/' + file.replace(/^butshouldwe-|-1\\.2\\.3\\.tgz$/g, '');
+  console.log(JSON.stringify({ [name]: { stageId: 'stage-fixture-id' } }));
   process.exit(0);
 }
 console.error('stub npm: unexpected call ' + args.join(' '));
@@ -169,7 +158,7 @@ async function tarballServer(dir, corruptFile) {
   return { registry, close: () => new Promise((r) => server.close(r)) };
 }
 
-const publishCalls = (calls) => calls().filter((a) => a[0] === 'publish');
+const stageCalls = (calls) => calls().filter((a) => a[0] === 'stage' && a[1] === 'publish');
 
 // ---------------------------------------------------------------- pack
 
@@ -227,18 +216,18 @@ test('pack refuses an output directory that already holds files', async () => {
 
 // ------------------------------------------------------------- publish
 
-test('publish fixtures ignore ambient setup-node credentials but explicit tokens still fail', async () => {
+test('stage fixtures ignore ambient setup-node credentials but explicit tokens still fail', async () => {
   const { base, out, manifest } = await packTwo();
   const npm = stubNpm(base);
   const prior = process.env.NODE_AUTH_TOKEN;
   try {
     process.env.NODE_AUTH_TOKEN = 'XXXXX-setup-node-placeholder';
-    const r = await run(['publish', out, '--dry-run'], {
+    const r = await run(['stage', out, '--dry-run'], {
       env: { ...npm.env, RELEASE_MANIFEST: JSON.stringify(manifest) },
     });
     assert.equal(r.code, 0, r.stderr);
-    assert.equal(publishCalls(npm.calls).length, 2);
-    const denied = await run(['publish', out, '--dry-run'], {
+    assert.equal(npm.calls().length, 0);
+    const denied = await run(['stage', out, '--dry-run'], {
       env: {
         ...npm.env,
         RELEASE_MANIFEST: JSON.stringify(manifest),
@@ -247,14 +236,14 @@ test('publish fixtures ignore ambient setup-node credentials but explicit tokens
     });
     assert.notEqual(denied.code, 0);
     assert.match(denied.stderr, /stored npm token forbidden \(NODE_AUTH_TOKEN\)/);
-    assert.equal(publishCalls(npm.calls).length, 2);
+    assert.equal(npm.calls().length, 0);
   } finally {
     if (prior === undefined) delete process.env.NODE_AUTH_TOKEN;
     else process.env.NODE_AUTH_TOKEN = prior;
   }
 });
 
-test('publish refuses malformed successful registry dist answers before publishing', async () => {
+test('stage refuses malformed successful registry dist answers before publishing', async () => {
   const { base, out, manifest } = await packTwo();
   for (const present of [
     null,
@@ -271,97 +260,95 @@ test('publish refuses malformed successful registry dist answers before publishi
     const npm = stubNpm(base, {
       state: { '@butshouldwe/alpha@1.2.3': { present }, '@butshouldwe/beta@1.2.3': 'E404' },
     });
-    const r = await run(['publish', out], {
+    const r = await run(['stage', out], {
       env: { ...npm.env, RELEASE_MANIFEST: JSON.stringify(manifest) },
     });
     assert.notEqual(r.code, 0, JSON.stringify(present));
     assert.match(r.stderr, /registry (state unknown|integrity mismatch)/, JSON.stringify(present));
-    assert.equal(publishCalls(npm.calls).length, 0, JSON.stringify(present));
+    assert.equal(stageCalls(npm.calls).length, 0, JSON.stringify(present));
   }
 });
 
-test('publish stops before later packages when matching metadata downloads corrupt bytes', async () => {
+test('stage sends each absent package in order without approving or reading it back', async () => {
   const { base, out, manifest } = await packTwo();
-  const srv = await tarballServer(out, manifest[0].file);
-  try {
-    const npm = stubNpm(base, {
-      state: { '@butshouldwe/alpha@1.2.3': 'E404', '@butshouldwe/beta@1.2.3': 'E404' },
-      onPublish: { tarballBase: srv.registry },
-    });
-    const r = await run(['publish', out, '--registry', srv.registry], {
-      env: { ...npm.env, RELEASE_MANIFEST: JSON.stringify(manifest) },
-    });
-    assert.notEqual(r.code, 0);
-    assert.match(r.stderr, /@butshouldwe\/alpha@1\.2\.3 downloadable tarball integrity mismatch/);
-    assert.deepEqual(
-      publishCalls(npm.calls).map((a) => basename(a[1])),
-      [manifest[0].file],
-    );
-  } finally {
-    await srv.close();
-  }
+  const npm = stubNpm(base);
+  const r = await run(['stage', out], {
+    env: { ...npm.env, RELEASE_MANIFEST: JSON.stringify(manifest) },
+  });
+  assert.equal(r.code, 0, r.stderr);
+  assert.deepEqual(npm.calls(), [
+    ['--version'],
+    ...manifest.flatMap((e) => [
+      [
+        'view',
+        `${e.name}@${e.version}`,
+        'dist',
+        '--json',
+        '--registry',
+        'https://registry.npmjs.org/',
+      ],
+      [
+        'stage',
+        'publish',
+        join(out, e.file),
+        '--ignore-scripts',
+        '--access',
+        'public',
+        '--registry',
+        'https://registry.npmjs.org/',
+        '--json',
+      ],
+    ]),
+  ]);
+  assert.match(r.stdout, /staged @butshouldwe\/beta@1\.2\.3: stage-fixture-id/);
+  assert.match(r.stdout, /staged=2 skipped=0 dry_run=false/);
 });
 
-test('publish sends each absent package with --provenance, in order, then verifies it', async () => {
+test('stage stops on a rejected upload without trying later packages', async () => {
   const { base, out, manifest } = await packTwo();
-  const srv = await tarballServer(out);
-  try {
-    const npm = stubNpm(base, {
-      state: { '@butshouldwe/alpha@1.2.3': 'E404', '@butshouldwe/beta@1.2.3': 'E404' },
-      onPublish: { tarballBase: srv.registry },
-    });
-    const r = await run(['publish', out, '--registry', srv.registry], {
-      env: { ...npm.env, RELEASE_MANIFEST: JSON.stringify(manifest) },
-    });
-    assert.equal(r.code, 0, r.stderr + r.stdout);
-    const pubs = publishCalls(npm.calls);
-    assert.deepEqual(
-      pubs.map((a) => basename(a[1])),
-      manifest.map((e) => e.file),
-    );
-    for (const a of pubs) {
-      assert.ok(a.includes('--provenance'), `missing --provenance: ${a.join(' ')}`);
-      assert.ok(a.includes('--access') && a[a.indexOf('--access') + 1] === 'public');
-      assert.ok(!a.includes('--dry-run'));
-    }
-    assert.match(r.stdout, /verified @butshouldwe\/beta@1\.2\.3/);
-  } finally {
-    await srv.close();
-  }
+  const npm = stubNpm(base, { failStage: true });
+  const r = await run(['stage', out], {
+    env: { ...npm.env, RELEASE_MANIFEST: JSON.stringify(manifest) },
+  });
+  assert.notEqual(r.code, 0);
+  assert.deepEqual(
+    stageCalls(npm.calls).map((a) => basename(a[2])),
+    [manifest[0].file],
+  );
 });
 
-test('publish refuses every package when one tarball does not match the build digest', async () => {
+test('stage refuses every package when one tarball does not match the build digest', async () => {
   const { base, out, manifest } = await packTwo();
   writeFileSync(join(out, manifest[1].file), 'tampered');
   const npm = stubNpm(base, {
     state: { '@butshouldwe/alpha@1.2.3': 'E404', '@butshouldwe/beta@1.2.3': 'E404' },
   });
-  const r = await run(['publish', out], {
+  const r = await run(['stage', out], {
     env: { ...npm.env, RELEASE_MANIFEST: JSON.stringify(manifest) },
   });
   assert.notEqual(r.code, 0);
   assert.match(r.stderr, /sha256/);
-  assert.equal(publishCalls(npm.calls).length, 0);
+  assert.equal(stageCalls(npm.calls).length, 0);
 });
 
-test('publish refuses a tarball whose package.json disagrees with the manifest', async () => {
+test('stage refuses a tarball whose package.json disagrees with the manifest', async () => {
   const { base, out, manifest } = await packTwo();
   const lying = manifest.map((e, i) => (i === 0 ? { ...e, name: '@butshouldwe/gamma' } : e));
   const npm = stubNpm(base);
-  const r = await run(['publish', out], {
+  const r = await run(['stage', out], {
     env: { ...npm.env, RELEASE_MANIFEST: JSON.stringify(lying) },
   });
   assert.notEqual(r.code, 0);
   assert.match(r.stderr, /package\.json/);
-  assert.equal(publishCalls(npm.calls).length, 0);
+  assert.equal(stageCalls(npm.calls).length, 0);
 });
 
-test('publish refuses a manifest file name that leaves the release directory', async () => {
+test('stage refuses a manifest file name that leaves the release directory', async () => {
   const { base, out, manifest } = await packTwo();
   copyFileSync(join(out, manifest[0].file), join(base, 'alpha.tgz'));
   const escaping = manifest.map((e, i) => (i === 0 ? { ...e, file: '../alpha.tgz' } : e));
   const npm = stubNpm(base);
-  const r = await run(['publish', out], {
+  const r = await run(['stage', out], {
     env: { ...npm.env, RELEASE_MANIFEST: JSON.stringify(escaping) },
   });
   assert.notEqual(r.code, 0);
@@ -369,10 +356,10 @@ test('publish refuses a manifest file name that leaves the release directory', a
   assert.equal(npm.calls().length, 0);
 });
 
-test('publish refuses to run without the build manifest', async () => {
+test('stage refuses to run without the build manifest', async () => {
   const { base, out } = await packTwo();
   const npm = stubNpm(base);
-  const r = await run(['publish', out], { env: { ...npm.env, RELEASE_MANIFEST: '' } });
+  const r = await run(['stage', out], { env: { ...npm.env, RELEASE_MANIFEST: '' } });
   assert.notEqual(r.code, 0);
   assert.match(r.stderr, /RELEASE_MANIFEST/);
   assert.equal(npm.calls().length, 0);
@@ -383,33 +370,33 @@ for (const name of [
   'NPM_TOKEN',
   'npm_config_//registry.npmjs.org/:_authToken',
 ]) {
-  test(`publish refuses a long-lived token in ${name}`, async () => {
+  test(`stage refuses a long-lived token in ${name}`, async () => {
     const { base, out, manifest } = await packTwo();
     const npm = stubNpm(base, {
       state: { '@butshouldwe/alpha@1.2.3': 'E404', '@butshouldwe/beta@1.2.3': 'E404' },
     });
-    const r = await run(['publish', out], {
+    const r = await run(['stage', out], {
       env: { ...npm.env, RELEASE_MANIFEST: JSON.stringify(manifest), [name]: 'npm_canary_value' },
     });
     assert.notEqual(r.code, 0);
     assert.match(r.stderr, /token/i);
     assert.doesNotMatch(r.stderr + r.stdout, /npm_canary_value/);
-    assert.equal(publishCalls(npm.calls).length, 0);
+    assert.equal(stageCalls(npm.calls).length, 0);
   });
 }
 
-test('publish refuses an npm older than trusted publishing needs', async () => {
+test('stage refuses an npm older than trusted publishing needs', async () => {
   const { base, out, manifest } = await packTwo();
-  const npm = stubNpm(base, { version: '11.5.0', state: { '@butshouldwe/alpha@1.2.3': 'E404' } });
-  const r = await run(['publish', out], {
+  const npm = stubNpm(base, { version: '11.14.9', state: { '@butshouldwe/alpha@1.2.3': 'E404' } });
+  const r = await run(['stage', out], {
     env: { ...npm.env, RELEASE_MANIFEST: JSON.stringify(manifest) },
   });
   assert.notEqual(r.code, 0);
-  assert.match(r.stderr, /11\.5\.1/);
-  assert.equal(publishCalls(npm.calls).length, 0);
+  assert.match(r.stderr, /11\.15\.0/);
+  assert.equal(stageCalls(npm.calls).length, 0);
 });
 
-test('publish skips a version already on the registry and publishes the rest', async () => {
+test('stage skips a version already on the registry and stages the rest', async () => {
   const { base, out, manifest } = await packTwo();
   const srv = await tarballServer(out);
   try {
@@ -420,14 +407,13 @@ test('publish skips a version already on the registry and publishes the rest', a
         },
         '@butshouldwe/beta@1.2.3': 'E404',
       },
-      onPublish: { tarballBase: srv.registry },
     });
-    const r = await run(['publish', out, '--registry', srv.registry], {
-      env: { ...npm.env, RELEASE_MANIFEST: JSON.stringify(manifest) },
+    const r = await run(['stage', out, '--registry', srv.registry], {
+      env: { ...npm.env, GITHUB_ACTIONS: '', RELEASE_MANIFEST: JSON.stringify(manifest) },
     });
     assert.equal(r.code, 0, r.stderr);
     assert.deepEqual(
-      publishCalls(npm.calls).map((a) => basename(a[1])),
+      stageCalls(npm.calls).map((a) => basename(a[2])),
       [manifest[1].file],
     );
     assert.match(r.stdout, /@butshouldwe\/alpha@1\.2\.3 already published \(same bytes\)/);
@@ -436,85 +422,81 @@ test('publish skips a version already on the registry and publishes the rest', a
   }
 });
 
-test('publish stops when the registry state is unknown, not absent', async () => {
+test('stage stops when the registry state is unknown, not absent', async () => {
   const { base, out, manifest } = await packTwo();
   const npm = stubNpm(base, { state: { '@butshouldwe/alpha@1.2.3': 'EBROKEN' } });
-  const r = await run(['publish', out], {
+  const r = await run(['stage', out], {
     env: { ...npm.env, RELEASE_MANIFEST: JSON.stringify(manifest) },
   });
   assert.notEqual(r.code, 0);
-  assert.equal(publishCalls(npm.calls).length, 0);
+  assert.equal(stageCalls(npm.calls).length, 0);
 });
 
-test('publish fails when the registry holds the version without provenance', async () => {
-  const { base, out, manifest } = await packTwo();
-  const srv = await tarballServer(out);
-  try {
-    const npm = stubNpm(base, {
-      state: { '@butshouldwe/alpha@1.2.3': 'E404', '@butshouldwe/beta@1.2.3': 'E404' },
-      onPublish: { tarballBase: srv.registry, '@butshouldwe/alpha@1.2.3': { noProvenance: true } },
-    });
-    const r = await run(['publish', out, '--registry', srv.registry], {
-      env: { ...npm.env, RELEASE_MANIFEST: JSON.stringify(manifest) },
-    });
-    assert.notEqual(r.code, 0);
-    assert.match(r.stderr, /provenance/);
-    // The first failure stops the run: the umbrella package is not published
-    // on top of a dependency that failed verification.
-    assert.equal(publishCalls(npm.calls).length, 1);
-  } finally {
-    await srv.close();
-  }
-});
-
-test('publish fails when the registry serves bytes other than the built tarball', async () => {
-  const { base, out, manifest } = await packTwo();
-  const srv = await tarballServer(out);
-  try {
-    const npm = stubNpm(base, {
-      state: { '@butshouldwe/alpha@1.2.3': 'E404', '@butshouldwe/beta@1.2.3': 'E404' },
-      onPublish: {
-        tarballBase: srv.registry,
-        '@butshouldwe/alpha@1.2.3': { integrity: manifest[1].integrity },
-      },
-    });
-    const r = await run(['publish', out, '--registry', srv.registry], {
-      env: { ...npm.env, RELEASE_MANIFEST: JSON.stringify(manifest) },
-    });
-    assert.notEqual(r.code, 0);
-    assert.match(r.stderr, /integrity/);
-  } finally {
-    await srv.close();
-  }
-});
-
-test('publish fails when the tarball URL is not on the publish registry', async () => {
-  const { base, out, manifest } = await packTwo();
-  const npm = stubNpm(base, {
-    state: { '@butshouldwe/alpha@1.2.3': 'E404', '@butshouldwe/beta@1.2.3': 'E404' },
-    onPublish: { tarballBase: 'https://example.invalid/' },
+for (const mismatch of ['metadata', 'bytes', 'origin']) {
+  test(`stage refuses an existing version with mismatched ${mismatch}`, async () => {
+    const { base, out, manifest } = await packTwo();
+    const [first, second] = manifest;
+    const srv = await tarballServer(out, mismatch === 'bytes' ? first.file : undefined);
+    try {
+      const npm = stubNpm(base, {
+        state: {
+          '@butshouldwe/alpha@1.2.3': {
+            present: {
+              integrity: mismatch === 'metadata' ? second.integrity : first.integrity,
+              tarball:
+                (mismatch === 'origin' ? 'https://example.invalid/' : srv.registry) + first.file,
+            },
+          },
+        },
+      });
+      const r = await run(['stage', out, '--registry', srv.registry], {
+        env: { ...npm.env, GITHUB_ACTIONS: '', RELEASE_MANIFEST: JSON.stringify(manifest) },
+      });
+      assert.notEqual(r.code, 0);
+      assert.match(r.stderr, mismatch === 'origin' ? /tarball URL/ : /integrity mismatch/);
+      assert.equal(stageCalls(npm.calls).length, 0);
+    } finally {
+      await srv.close();
+    }
   });
-  const r = await run(['publish', out], {
-    env: { ...npm.env, RELEASE_MANIFEST: JSON.stringify(manifest) },
-  });
-  assert.notEqual(r.code, 0);
-  assert.match(r.stderr, /tarball URL/);
-});
+}
 
-test('dry run publishes nothing and asks for no provenance', async () => {
+test('dry run checks the tarballs locally without invoking npm', async () => {
   const { base, out, manifest } = await packTwo();
-  const npm = stubNpm(base, {
-    state: { '@butshouldwe/alpha@1.2.3': 'E404', '@butshouldwe/beta@1.2.3': 'E404' },
-  });
-  const r = await run(['publish', out, '--dry-run'], {
+  const npm = stubNpm(base);
+  const r = await run(['stage', out, '--dry-run'], {
     env: { ...npm.env, RELEASE_MANIFEST: JSON.stringify(manifest) },
   });
   assert.equal(r.code, 0, r.stderr);
-  const pubs = publishCalls(npm.calls);
-  assert.equal(pubs.length, 2);
-  for (const a of pubs) {
-    assert.ok(a.includes('--dry-run'));
-    assert.ok(!a.includes('--provenance'));
+  assert.deepEqual(npm.calls(), []);
+  assert.match(r.stdout, /staged=0 skipped=0 dry_run=true/);
+});
+
+test('legacy direct publishing mode is not available', async () => {
+  const { base, out, manifest } = await packTwo();
+  const npm = stubNpm(base);
+  const r = await run(['publish', out], {
+    env: { ...npm.env, RELEASE_MANIFEST: JSON.stringify(manifest) },
+  });
+  assert.notEqual(r.code, 0);
+  assert.match(r.stderr, /usage/);
+  assert.deepEqual(npm.calls(), []);
+});
+
+test('real staging to public npm is confined to the main release workflow', async () => {
+  const { base, out, manifest } = await packTwo();
+  const npm = stubNpm(base);
+  for (const context of [
+    { GITHUB_ACTIONS: '' },
+    { GITHUB_REF: 'refs/heads/release-branch' },
+    { GITHUB_WORKFLOW_REF: `${REPO}/.github/workflows/other.yml@refs/heads/main` },
+  ]) {
+    const r = await run(['stage', out], {
+      env: { ...npm.env, ...context, RELEASE_MANIFEST: JSON.stringify(manifest) },
+    });
+    assert.notEqual(r.code, 0);
+    assert.match(r.stderr, /main release workflow/);
+    assert.deepEqual(npm.calls(), []);
   }
 });
 
@@ -562,10 +544,16 @@ test('workflow: only the gated publish job can mint an OIDC token', () => {
   assert.doesNotMatch(jobBlock('build'), /id-token|environment:/);
 });
 
-test('workflow: the token-holding job installs and builds nothing', () => {
+test('workflow: the token-holding job installs only pinned npm and stages the inspected bytes', () => {
   const publish = jobBlock('publish');
-  assert.doesNotMatch(publish, /pnpm|npm (ci|install)|install-run-rush|action-setup/);
-  assert.match(publish, /node scripts\/release-npm\.mjs publish "\$RUNNER_TEMP\/release"$/m);
+  assert.match(publish, /npm install --global --ignore-scripts npm@11\.21\.3$/m);
+  assert.doesNotMatch(
+    publish.replace('npm install --global --ignore-scripts npm@11.21.3', ''),
+    /pnpm|npm (ci|install)|install-run-rush|action-setup/,
+  );
+  assert.doesNotMatch(code, /\bnpm (?:publish|dist-tags?)\b/);
+  assert.match(jobBlock('build'), /release-npm\.mjs stage .* --dry-run$/m);
+  assert.match(publish, /node scripts\/release-npm\.mjs stage "\$RUNNER_TEMP\/release"$/m);
   assert.match(publish, /RELEASE_MANIFEST: \$\{\{ needs\.build\.outputs\.manifest \}\}/);
 });
 

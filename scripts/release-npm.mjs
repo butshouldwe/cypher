@@ -1,5 +1,5 @@
-// Release the exact tarballs inspected by the build job, without npm tokens.
-// Node 26, npm >=11.5.1. No third-party imports or package lifecycle scripts.
+// Stage the exact tarballs inspected by the build job, without stored npm tokens.
+// No third-party imports or package lifecycle scripts.
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
@@ -8,7 +8,8 @@ import { basename, join, resolve } from 'node:path';
 const [mode, output, ...args] = process.argv.slice(2);
 const registryIndex = args.indexOf('--registry');
 // A loopback registry is supported for local refusal probes, never in CI.
-const registry = registryIndex < 0 ? 'https://registry.npmjs.org/' : args[registryIndex + 1];
+const publicRegistry = 'https://registry.npmjs.org/';
+const registry = registryIndex < 0 ? publicRegistry : args[registryIndex + 1];
 const dry = args.includes('--dry-run');
 const hash = (bytes, algorithm, encoding) => createHash(algorithm).update(bytes).digest(encoding);
 const sri = (bytes) => 'sha512-' + hash(bytes, 'sha512', 'base64');
@@ -59,7 +60,7 @@ function view(spec) {
     fail(`registry state unknown for ${spec}`);
   }
 }
-async function verify(entry, dist, provenance) {
+async function verify(entry, dist) {
   const spec = `${entry.name}@${entry.version}`;
   if (dist?.integrity !== entry.integrity) fail(`${spec} registry integrity mismatch`);
   const url = new URL(dist.tarball);
@@ -72,8 +73,6 @@ async function verify(entry, dist, provenance) {
   ) {
     fail(`${spec} tarball URL is not on the publish registry`);
   }
-  if (provenance && !dist.attestations?.provenance?.predicateType)
-    fail(`${spec} provenance missing`);
   const response = await fetch(url, { redirect: 'error', signal: AbortSignal.timeout(30000) });
   if (!response.ok || sri(Buffer.from(await response.arrayBuffer())) !== entry.integrity) {
     fail(`${spec} downloadable tarball integrity mismatch`);
@@ -82,10 +81,22 @@ async function verify(entry, dist, provenance) {
 }
 
 try {
-  if (!output || !['pack', 'publish'].includes(mode))
-    fail('usage: release-npm.mjs pack|publish <directory>');
-  if (process.env.GITHUB_ACTIONS && registry !== 'https://registry.npmjs.org/')
-    fail('CI requires public npm');
+  if (!output || !['pack', 'stage'].includes(mode))
+    fail('usage: release-npm.mjs pack|stage <directory>');
+  if (registry !== publicRegistry) {
+    if (process.env.GITHUB_ACTIONS) fail('CI requires public npm');
+    if (!/^http:\/\/127\.0\.0\.1:\d+\/$/.test(registry)) fail('test registry must be loopback');
+  }
+  if (
+    mode === 'stage' &&
+    !dry &&
+    registry === publicRegistry &&
+    (process.env.GITHUB_ACTIONS !== 'true' ||
+      process.env.GITHUB_REF !== 'refs/heads/main' ||
+      process.env.GITHUB_WORKFLOW_REF !==
+        'butshouldwe/cypher/.github/workflows/publish.yml@refs/heads/main')
+  )
+    fail('public staging requires the main release workflow');
   const dir = resolve(output);
   if (mode === 'pack') {
     const i = args.indexOf('--repository');
@@ -139,57 +150,46 @@ try {
       if (value && /^(NODE_AUTH_TOKEN|NPM_TOKEN|NPM_AUTH_TOKEN)$|authToken/i.test(key))
         fail(`stored npm token forbidden (${key})`);
     }
-    const v = npm(['--version']).trim().split('.').map(Number);
-    if (!(v[0] > 11 || (v[0] === 11 && (v[1] > 5 || (v[1] === 5 && v[2] >= 1)))))
-      fail('npm >=11.5.1 required');
-    let published = 0,
-      skipped = 0;
-    for (const e of entries) {
-      const spec = `${e.name}@${e.version}`;
-      if (dry) {
-        console.log(
+    let staged = 0;
+    let skipped = 0;
+    if (!dry) {
+      const [major, minor] = npm(['--version']).trim().split('.').map(Number);
+      if (!(major > 11 || (major === 11 && minor >= 15))) fail('npm >=11.15.0 required');
+      for (const e of entries) {
+        const spec = `${e.name}@${e.version}`;
+        const dist = view(spec);
+        if (dist) {
+          await verify(e, dist);
+          console.log(`${spec} already published (same bytes); skipped, OIDC not exercised`);
+          skipped++;
+          continue;
+        }
+        const stagedPackages = json(
           npm([
+            'stage',
             'publish',
             join(dir, e.file),
-            '--dry-run',
             '--ignore-scripts',
             '--access',
             'public',
             '--registry',
             registry,
+            '--json',
           ]),
         );
-        continue;
+        const stageId = stagedPackages?.[e.name]?.stageId;
+        if (typeof stageId !== 'string' || !stageId) fail(`${spec}: staging returned no ID`);
+        console.log(`staged ${spec}: ${stageId}`);
+        staged++;
       }
-      const dist = view(spec);
-      if (dist) {
-        // First interactive publish has no provenance. A skip proves bytes,
-        // not OIDC authorization, and makes that limitation visible.
-        await verify(e, dist, false);
-        console.log(`${spec} already published (same bytes); skipped, OIDC not exercised`);
-        skipped++;
-        continue;
-      }
-      npm([
-        'publish',
-        join(dir, e.file),
-        '--ignore-scripts',
-        '--access',
-        'public',
-        '--registry',
-        registry,
-        '--provenance',
-      ]);
-      published++;
-      await verify(e, view(spec), true);
     }
-    const summary = `published=${published} skipped=${skipped} dry_run=${dry}\n`;
+    const summary = `staged=${staged} skipped=${skipped} dry_run=${dry}\n`;
     console.log(summary);
     if (process.env.GITHUB_STEP_SUMMARY) writeFileSync(process.env.GITHUB_STEP_SUMMARY, summary);
   }
 } catch (e) {
   // Child-process failures can carry auth headers. Report the operation,
-  // not stdout/stderr from a failed authenticated publish.
+  // not stdout/stderr from a failed authenticated stage.
   console.error(e.status === undefined ? e.message : 'npm/tar command failed; release stopped');
   process.exitCode = 1;
 }
