@@ -72,6 +72,7 @@ predates adoption, it uses the current strict config for both trees.
 
 ## Release notes
 
-CI stages releases; a maintainer approves them with npm 2FA and verifies the
-public tarballs. See [Public npm release](docs/NPM-RELEASE.md). Coordinate
+CI stages releases; a maintainer approves them with npm 2FA, verifies the
+public tarballs, and tags every released version. See
+[Public npm release](docs/NPM-RELEASE.md). Coordinate
 version bumps for `@butshouldwe/cypher` with consumers.
