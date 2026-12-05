@@ -1,6 +1,6 @@
 ---
 slice: release-tagging
-pr: 0
+pr: 45
 created: '2026-12-05'
 files:
   - CONTRIBUTING.md
