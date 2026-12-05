@@ -3,6 +3,7 @@
   "private": true,
   "scripts": {
     "build": "turbo build",
+    "version:packages": "changeset version",
     "dev": "turbo dev",
     "test": "turbo test",
     "lint": "node scripts/lint-changed.mjs && turbo lint && pnpm lint:compiler && pnpm deadcode",
@@ -20,6 +21,7 @@
     "@babel/core": "8.1.5",
     "@babel/eslint-parser": "8.1.5",
     "@butshouldwe/oxlint-config": "0.3.0",
+    "@changesets/cli": "3.1.0",
     "@effect/tsgo": "0.70.0",
     "eslint": "10.16.0",
     "eslint-plugin-react-hooks": "7.1.1",

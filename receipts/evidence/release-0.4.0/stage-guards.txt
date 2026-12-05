@@ -1,0 +1,71 @@
+$ python3 -B scripts/probe-release-guards.py
+baseline: 38 tests pass
+killed private (exit 1, ERR_ASSERTION):
+  pack refuses a private package
+killed registry-pin (exit 1, ERR_ASSERTION):
+  pack refuses a pinned publish registry
+killed access (exit 1, ERR_ASSERTION):
+  pack refuses restricted access
+killed repository (exit 1, ERR_ASSERTION):
+  pack refuses a repository other than the one publishing
+killed dependency-scheme (exit 1, ERR_ASSERTION):
+  pack refuses a workspace: dependency
+  pack refuses a file: peer dependency
+killed minimum-npm (exit 1, ERR_ASSERTION):
+  stage refuses an npm older than trusted publishing needs
+killed prerelease (exit 1, ERR_ASSERTION):
+  pack refuses a prerelease version
+killed manifest-required (exit 1, ERR_ASSERTION):
+  stage refuses to run without the build manifest
+killed filename (exit 1, ERR_ASSERTION):
+  stage refuses a manifest file name that leaves the release directory
+killed output-empty (exit 1, ERR_ASSERTION):
+  pack refuses an output directory that already holds files
+killed sha256 (exit 1, ERR_ASSERTION):
+  stage refuses every package when one tarball does not match the build digest
+killed tarball-name (exit 1, ERR_ASSERTION):
+  stage refuses a tarball whose package.json disagrees with the manifest
+killed token (exit 1, ERR_ASSERTION):
+  stage refuses a long-lived token in NODE_AUTH_TOKEN
+  stage refuses a long-lived token in NPM_TOKEN
+  stage refuses a long-lived token in npm_config_//registry.npmjs.org/:_authToken
+killed registry-error (exit 1, ERR_ASSERTION):
+  stage stops when the registry state is unknown, not absent
+killed registry-shape (exit 1, ERR_ASSERTION):
+  stage refuses malformed successful registry dist answers before publishing
+killed downloaded-integrity (exit 1, ERR_ASSERTION):
+  stage refuses an existing version with mismatched bytes
+killed registry-integrity (exit 1, ERR_ASSERTION):
+  stage refuses an existing version with mismatched metadata
+killed stage-command (exit 1, ERR_ASSERTION):
+  stage sends each absent package in order without approving or reading it back
+killed stage-no-scripts (exit 1, ERR_ASSERTION):
+  stage sends each absent package in order without approving or reading it back
+killed stage-id (exit 1, ERR_ASSERTION):
+  stage sends each absent package in order without approving or reading it back
+killed stage-id-rejection (exit 1, ERR_ASSERTION):
+  stage stops before the next package when the stage ID is missing
+  stage stops before the next package when the stage ID is empty
+  stage stops before the next package when the stage ID is non-string
+killed dry-no-npm (exit 1, ERR_ASSERTION):
+  dry run checks the tarballs locally without invoking npm
+killed environment (exit 1, ERR_ASSERTION):
+  workflow: only the gated publish job can mint an OIDC token
+killed oidc (exit 1, ERR_ASSERTION):
+  workflow: only the gated publish job can mint an OIDC token
+killed main-only (exit 1, ERR_ASSERTION):
+  workflow: only the gated publish job can mint an OIDC token
+killed dry-default (exit 1, ERR_ASSERTION):
+  workflow: manual trigger only, dry run by default
+killed credentials (exit 1, ERR_ASSERTION):
+  workflow: no caches and every action pinned to a commit
+killed npm-pin (exit 1, ERR_ASSERTION):
+  workflow: the token-holding job installs only pinned npm and stages the inspected bytes
+killed direct-publish (exit 1, ERR_ASSERTION):
+  workflow: the token-holding job installs only pinned npm and stages the inspected bytes
+killed dist-tag (exit 1, ERR_ASSERTION):
+  workflow: the token-holding job installs only pinned npm and stages the inspected bytes
+killed fixture-credentials (exit 1, ERR_ASSERTION):
+  stage fixtures ignore ambient setup-node credentials but explicit tokens still fail
+31 mutants killed by named assertions; no registry uploads
+# exit: 0

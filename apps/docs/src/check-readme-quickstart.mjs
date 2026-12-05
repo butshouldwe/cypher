@@ -37,6 +37,24 @@ try {
   );
   console.log(`Verified package/README.md in ${tarballs[0]}`);
 
+  // The exact Argus version may not be public until this release is approved.
+  // Install its packed sibling, not workspace source or a different version.
+  const argus = join(repo, 'packages/argus');
+  const { name, version } = JSON.parse(await readFile(join(argus, 'package.json'), 'utf8'));
+  const packedCypher = JSON.parse(execFileSync('tar', ['-xOf', tarball, 'package/package.json']));
+  if (packedCypher.dependencies?.[name] === version) {
+    const argusPacks = join(app, 'argus-pack');
+    await mkdir(argusPacks);
+    execFileSync('pnpm', ['pack', '--pack-destination', argusPacks], { cwd: argus });
+    const [argusTarball, ...others] = (await readdir(argusPacks)).filter((file) =>
+      file.endsWith('.tgz'),
+    );
+    assert(argusTarball && !others.length, 'Expected one packed Argus tarball');
+    const overrides = { [`${name}@${version}`]: `file:./argus-pack/${argusTarball}` };
+    await writeFile(join(app, 'pnpm-workspace.yaml'), `overrides: ${JSON.stringify(overrides)}\n`);
+    console.log(`Using packed dependency ${name}@${version}: ${argusTarball}`);
+  }
+
   const { packageManager } = JSON.parse(await readFile(join(repo, 'package.json'), 'utf8'));
   await writeFile(
     join(app, 'package.json'),

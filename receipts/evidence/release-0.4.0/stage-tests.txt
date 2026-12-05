@@ -1,0 +1,48 @@
+$ node --test scripts/release-npm.test.mjs
+✔ pack writes tarballs, a manifest and SHA256SUMS in the given order (10314.881029ms)
+✔ pack refuses a private package (29.943824ms)
+✔ pack refuses a workspace: dependency (34.04684ms)
+✔ pack refuses a file: peer dependency (27.750635ms)
+✔ pack refuses a pinned publish registry (31.871795ms)
+✔ pack refuses restricted access (27.483261ms)
+✔ pack refuses a repository other than the one publishing (30.874758ms)
+✔ pack refuses a prerelease version (34.702085ms)
+✔ pack refuses an output directory that already holds files (24.43421ms)
+✔ stage fixtures ignore ambient setup-node credentials but explicit tokens still fail (681.971887ms)
+✔ stage refuses malformed successful registry dist answers before publishing (2874.050966ms)
+✔ stage sends each absent package in order without approving or reading it back (498.907163ms)
+✔ stage stops on a rejected upload without trying later packages (512.932884ms)
+✔ stage stops before the next package when the stage ID is missing (463.016991ms)
+✔ stage stops before the next package when the stage ID is empty (466.330129ms)
+✔ stage stops before the next package when the stage ID is non-string (442.335517ms)
+✔ stage refuses every package when one tarball does not match the build digest (395.095002ms)
+✔ stage refuses a tarball whose package.json disagrees with the manifest (435.072671ms)
+✔ stage refuses a manifest file name that leaves the release directory (467.3661ms)
+✔ stage refuses to run without the build manifest (437.574904ms)
+✔ stage refuses a long-lived token in NODE_AUTH_TOKEN (453.222328ms)
+✔ stage refuses a long-lived token in NPM_TOKEN (535.550084ms)
+✔ stage refuses a long-lived token in npm_config_//registry.npmjs.org/:_authToken (422.566763ms)
+✔ stage refuses an npm older than trusted publishing needs (433.771292ms)
+✔ stage skips a version already on the registry and stages the rest (509.739261ms)
+✔ stage stops when the registry state is unknown, not absent (461.437497ms)
+✔ stage refuses an existing version with mismatched metadata (447.946915ms)
+✔ stage refuses an existing version with mismatched bytes (499.569681ms)
+✔ stage refuses an existing version with mismatched origin (445.266619ms)
+✔ dry run checks the tarballs locally without invoking npm (403.468491ms)
+✔ legacy direct publishing mode is not available (392.657793ms)
+✔ real staging to public npm is confined to the main release workflow (444.650149ms)
+✔ workflow: no stored npm credential of any kind (0.310304ms)
+✔ workflow: only the gated publish job can mint an OIDC token (0.348395ms)
+✔ workflow: the token-holding job installs only pinned npm and stages the inspected bytes (0.190479ms)
+✔ workflow: manual trigger only, dry run by default (0.150403ms)
+✔ workflow: no caches and every action pinned to a commit (0.349348ms)
+✔ workflow: packs exactly the release packages, in dependency order (0.222639ms)
+ℹ tests 38
+ℹ suites 0
+ℹ pass 38
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 23806.23578
+# exit: 0

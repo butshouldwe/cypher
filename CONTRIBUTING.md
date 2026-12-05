@@ -72,5 +72,6 @@ predates adoption, it uses the current strict config for both trees.
 
 ## Release notes
 
-Publishing is maintainer-run (see `.github/workflows/publish.yml`); version
-bumps for `@butshouldwe/cypher` are coordinated with the consumers.
+CI stages releases; a maintainer approves them with npm 2FA and verifies the
+public tarballs. See [Public npm release](docs/NPM-RELEASE.md). Coordinate
+version bumps for `@butshouldwe/cypher` with consumers.
