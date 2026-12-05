@@ -122,8 +122,8 @@ are on GitHub. Tag only after the anonymous reads pass for every package.
    eval "$(ssh-agent -s)"
    <command that prints the private key> | ssh-add -t 900 -
    ssh-add -l
-   GIT_SSH_COMMAND='ssh -F /dev/null -o StrictHostKeyChecking=yes' \
-     git push git@github.com:butshouldwe/cypher.git \
+   GIT_SSH_COMMAND='ssh -F /dev/null -o User=git -o StrictHostKeyChecking=yes' \
+     git push ssh://github.com/butshouldwe/cypher.git \
      'refs/tags/@butshouldwe/cypher@0.4.0'
    ssh-agent -k
    ```
