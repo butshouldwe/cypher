@@ -19,6 +19,7 @@ PINNED_NPM = (
     'workflow: the token-holding job installs only pinned npm '
     'and stages the inspected bytes'
 )
+NPM_INSTALL = '        run: npm install --global --ignore-scripts npm@11.21.3\n'
 
 # The tests replace npm on PATH for staging and serve fixtures only on loopback.
 MUTANTS = {
@@ -66,6 +67,11 @@ MUTANTS = {
         ('stage-no-scripts', "            '--ignore-scripts',\n", '', STAGE_ORDER),
         ('stage-id', 'stagedPackages?.[e.name]?.stageId', 'stagedPackages?.stageId',
          STAGE_ORDER),
+        ('stage-id-rejection',
+         "        if (typeof stageId !== 'string' || !stageId) "
+         'fail(`${spec}: staging returned no ID`);\n', '',
+         tuple(f'stage stops before the next package when the stage ID is {label}'
+               for label in ('missing', 'empty', 'non-string'))),
         ('dry-no-npm', '    if (!dry) {', '    if (true) {',
          'dry run checks the tarballs locally without invoking npm'),
     ],
@@ -80,6 +86,11 @@ MUTANTS = {
          '          persist-credentials: true',
          'workflow: no caches and every action pinned to a commit'),
         ('npm-pin', 'npm@11.21.3', 'npm@11', PINNED_NPM),
+        ('direct-publish', NPM_INSTALL,
+         NPM_INSTALL + '      - run: npm publish\n', PINNED_NPM),
+        ('dist-tag', NPM_INSTALL,
+         NPM_INSTALL + '      - run: npm dist-tag add @butshouldwe/cypher@0.4.0 latest\n',
+         PINNED_NPM),
     ],
     TESTS: [
         ('fixture-credentials',

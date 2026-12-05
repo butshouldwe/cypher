@@ -1,5 +1,5 @@
 $ python3 -B scripts/probe-release-guards.py
-baseline: 35 tests pass
+baseline: 38 tests pass
 killed private (exit 1, ERR_ASSERTION):
   pack refuses a private package
 killed registry-pin (exit 1, ERR_ASSERTION):
@@ -43,6 +43,10 @@ killed stage-no-scripts (exit 1, ERR_ASSERTION):
   stage sends each absent package in order without approving or reading it back
 killed stage-id (exit 1, ERR_ASSERTION):
   stage sends each absent package in order without approving or reading it back
+killed stage-id-rejection (exit 1, ERR_ASSERTION):
+  stage stops before the next package when the stage ID is missing
+  stage stops before the next package when the stage ID is empty
+  stage stops before the next package when the stage ID is non-string
 killed dry-no-npm (exit 1, ERR_ASSERTION):
   dry run checks the tarballs locally without invoking npm
 killed environment (exit 1, ERR_ASSERTION):
@@ -57,7 +61,11 @@ killed credentials (exit 1, ERR_ASSERTION):
   workflow: no caches and every action pinned to a commit
 killed npm-pin (exit 1, ERR_ASSERTION):
   workflow: the token-holding job installs only pinned npm and stages the inspected bytes
+killed direct-publish (exit 1, ERR_ASSERTION):
+  workflow: the token-holding job installs only pinned npm and stages the inspected bytes
+killed dist-tag (exit 1, ERR_ASSERTION):
+  workflow: the token-holding job installs only pinned npm and stages the inspected bytes
 killed fixture-credentials (exit 1, ERR_ASSERTION):
   stage fixtures ignore ambient setup-node credentials but explicit tokens still fail
-28 mutants killed by named assertions; no registry uploads
+31 mutants killed by named assertions; no registry uploads
 # exit: 0

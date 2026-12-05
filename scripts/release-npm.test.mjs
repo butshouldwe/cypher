@@ -96,7 +96,7 @@ async function packTwo() {
 // A stub npm. State maps "<name>@<version>" to a view answer:
 // { present: {integrity, tarball} } | "E404" | "EBROKEN".
 // Staging does not change what an anonymous registry read returns.
-function stubNpm(base, { version = '11.15.0', state = {}, failStage = false } = {}) {
+function stubNpm(base, { version = '11.15.0', state = {}, failStage = false, staged = {} } = {}) {
   const bin = join(base, 'bin');
   mkdirSync(bin, { recursive: true });
   const statePath = join(base, 'npm-state.json');
@@ -124,7 +124,8 @@ if (args[0] === 'stage' && args[1] === 'publish') {
   if (${JSON.stringify(failStage)}) { console.error('npm error code E403'); process.exit(1); }
   const file = require('node:path').basename(args[2]);
   const name = '@butshouldwe/' + file.replace(/^butshouldwe-|-1\\.2\\.3\\.tgz$/g, '');
-  console.log(JSON.stringify({ [name]: { stageId: 'stage-fixture-id' } }));
+  const staged = ${JSON.stringify(staged)};
+  console.log(JSON.stringify({ [name]: staged[name] ?? { stageId: 'stage-fixture-id' } }));
   process.exit(0);
 }
 console.error('stub npm: unexpected call ' + args.join(' '));
@@ -316,6 +317,27 @@ test('stage stops on a rejected upload without trying later packages', async () 
     [manifest[0].file],
   );
 });
+
+for (const [label, response] of [
+  ['missing', {}],
+  ['empty', { stageId: '' }],
+  ['non-string', { stageId: 123 }],
+]) {
+  test(`stage stops before the next package when the stage ID is ${label}`, async () => {
+    const { base, out, manifest } = await packTwo();
+    const [first] = manifest;
+    const npm = stubNpm(base, { staged: { [first.name]: response } });
+    const r = await run(['stage', out], {
+      env: { ...npm.env, RELEASE_MANIFEST: JSON.stringify(manifest) },
+    });
+    assert.deepEqual(
+      stageCalls(npm.calls).map((a) => basename(a[2])),
+      [first.file],
+    );
+    assert.notEqual(r.code, 0);
+    assert.match(r.stderr, /@butshouldwe\/alpha@1\.2\.3: staging returned no ID/);
+  });
+}
 
 test('stage refuses every package when one tarball does not match the build digest', async () => {
   const { base, out, manifest } = await packTwo();
