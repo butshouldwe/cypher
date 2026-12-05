@@ -108,14 +108,21 @@ All three publishable packages (`@butshouldwe/argus-base`, `@butshouldwe/argus`,
 `@butshouldwe/cypher`) include license, repository, bugs, homepage, and public
 access metadata. Tokens and apps are private workspace packages.
 
-The GitHub publish workflow is manual, defaults to dry run, checks packaging,
-publishes dependencies first, and verifies registry metadata and tarball reads.
-A real release uses npm OIDC Trusted Publishing, the protected `npm-release`
-environment, and `--provenance`, with no stored npm write token. See
-[NPM-RELEASE.md](NPM-RELEASE.md) for the first interactive publish,
-2FA, environment protection, and per-package trusted publisher settings.
-Dry run and source verification do not prove that authorization exists. Never
-invoke a real publish as part of export verification. Consumers cannot install
-the release from public npm until maintainers publish the package family.
+The manual GitHub workflow defaults to dry run. It packs and checks the release
+tarballs, then keeps the exact bytes for inspection. A real run uses npm OIDC
+Trusted Publishing and the protected `npm-release` environment to stage those
+tarballs without a stored npm write token. GitHub approval does not make a
+version public.
+
+A maintainer approves staged versions in dependency order (Argus Base, Argus,
+then Cypher) with `npm stage approve` or on npmjs.com, using npm 2FA. After each
+approval, the maintainer reads the version metadata and downloads the published
+tarball anonymously, then compares both with the build record before approving
+the next version. Do not assume a public provenance attestation exists. See
+[NPM-RELEASE.md](NPM-RELEASE.md) for settings and the approval and readback steps.
+
+Dry runs and source verification do not prove that npm has authorized staging.
+Do not stage or approve versions as part of export verification.
+
 Chromatic CI separately needs its project secrets; no paid visual run is part
 of the local export proof.
