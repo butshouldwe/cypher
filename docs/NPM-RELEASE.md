@@ -93,6 +93,58 @@ processes this repository's packages in this order:
    If npm is still processing the approval, retry the anonymous read before
    proceeding. Do not approve the next package if verification fails.
 
+## Tag every release
+
+Every public version gets a git tag. A release is not complete until its tags
+are on GitHub. Tag only after the anonymous reads pass for every package.
+
+1. Tag the commit that the workflow ran from. Create one annotated tag for
+   each released package version, named `<package>@<version>`:
+
+   ```sh
+   git tag -a '@butshouldwe/cypher@0.4.0' <source-commit> \
+     -m '@butshouldwe/cypher@0.4.0'
+   ```
+
+2. Push the tags with the repository's write deploy key. A tag ruleset blocks
+   tag creation, update and deletion for everyone else, administrators
+   included. Before the first SSH push, check that `ssh-keygen -F github.com`
+   finds GitHub's host key. If it does not, add the key only after you compare
+   its fingerprint with the `ssh_key_fingerprints` that GitHub publishes at
+   `https://api.github.com/meta`.
+
+   Start a separate agent and pipe the private key from your secret store into
+   it, so the key is never written to disk. Confirm that the fingerprint
+   `ssh-add -l` prints matches the deploy key in Settings > Deploy keys. Push
+   every tag of the release in one command, then stop the agent:
+
+   ```sh
+   eval "$(ssh-agent -s)"
+   <command that prints the private key> | ssh-add -t 900 -
+   ssh-add -l
+   GIT_SSH_COMMAND='ssh -F /dev/null -o User=git -o StrictHostKeyChecking=yes' \
+     git push ssh://github.com/butshouldwe/cypher.git \
+     'refs/tags/@butshouldwe/cypher@0.4.0'
+   ssh-agent -k
+   ```
+
+   Push to the SSH URL itself. Do not add an SSH push URL to a remote that
+   already has one: git then pushes to both, and the token push is refused.
+
+3. Create the GitHub Release on the `@butshouldwe/cypher` tag. Use
+   `--verify-tag`, so the command stops if the tag is not on GitHub:
+
+   ```sh
+   gh release create '@butshouldwe/cypher@0.4.0' --repo butshouldwe/cypher \
+     --verify-tag --title 'Cypher 0.4.0' --notes-file <notes> --latest
+   ```
+
+   The notes name the other packages released with it. Their tags have no
+   separate GitHub Release.
+4. Run `git ls-remote --tags https://github.com/butshouldwe/cypher`. Confirm
+   that each released version has a tag and that each tag peels (`^{}`) to
+   the source commit.
+
 ## Handle a failed or bad release
 
 1. After a partial failure, check both staged and public versions before

@@ -1,0 +1,8 @@
+$ git ls-remote --tags https://github.com/butshouldwe/cypher
+cac52e99d7977639a63cedcbde3f7ed368ec946d	refs/tags/@butshouldwe/argus-base@0.1.2
+b623fe6ac05cc7d07587673fa45a740f977765a4	refs/tags/@butshouldwe/argus-base@0.1.2^{}
+162e1b0257d62329b10c2043db054e51a3da73a0	refs/tags/@butshouldwe/argus@0.1.2
+b623fe6ac05cc7d07587673fa45a740f977765a4	refs/tags/@butshouldwe/argus@0.1.2^{}
+ee2047ee98a3fb50e5f5d09386cf84dc23962b04	refs/tags/@butshouldwe/cypher@0.4.0
+b623fe6ac05cc7d07587673fa45a740f977765a4	refs/tags/@butshouldwe/cypher@0.4.0^{}
+# exit: 0
