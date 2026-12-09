@@ -32,6 +32,16 @@ request, or docs gap and question. Report security problems privately, as
 Commit messages: conventional prefixes (`feat:`, `fix:`, `docs:`, `ci:`,
 `chore:`, `refactor:`) with a short imperative subject.
 
+Contributions are accepted under the repository's [MIT license](LICENSE); no
+Contributor License Agreement (CLA) or Developer Certificate of Origin (DCO)
+sign-off is required.
+
+## AI-assisted contributions
+
+AI-assisted contributions are welcome. You must disclose any AI assistance in
+the pull request. You own the change and are responsible for verifying it.
+The same review and checks apply as for any other contribution.
+
 ## Workspace layout
 
 - `packages/cypher`: the design system (`@butshouldwe/cypher`): tokens,
