@@ -8,12 +8,14 @@ on:
   pull_request_review_comment:
     types: [created, edited]
 
-permissions: {}
+permissions:
+  contents: read
 
 jobs:
   review-signal:
     name: Signal text rescan
-    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
+    runs-on: ubuntu-latest
+    permissions: {}
     timeout-minutes: 5
     steps:
       - run: echo 'The default-branch publisher scans this review event.'

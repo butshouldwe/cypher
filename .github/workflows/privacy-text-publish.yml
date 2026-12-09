@@ -16,9 +16,6 @@ on:
 
 permissions:
   contents: read
-  issues: read
-  pull-requests: read
-  statuses: write
 
 jobs:
   publish:
@@ -32,7 +29,12 @@ jobs:
     concurrency:
       group: privacy-text-publisher
       queue: max
-    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: read
+      pull-requests: read
+      statuses: write
     timeout-minutes: 5
     steps:
       - name: Resolve the thread and mark the status pending
