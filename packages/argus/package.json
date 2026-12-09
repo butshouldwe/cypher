@@ -31,9 +31,6 @@
       "import": "./dist/*.js"
     }
   },
-  "engines": {
-    "node": ">=26"
-  },
   "publishConfig": {
     "access": "public"
   },
