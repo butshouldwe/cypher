@@ -5,8 +5,7 @@
     "node": ">=26"
   },
   "publishConfig": {
-    "access": "public",
-    "registry": "https://registry.npmjs.org/"
+    "access": "public"
   },
   "scripts": {
     "build": "turbo build",

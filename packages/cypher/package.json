@@ -119,8 +119,7 @@
     "node": ">=26"
   },
   "publishConfig": {
-    "access": "public",
-    "registry": "https://registry.npmjs.org/"
+    "access": "public"
   },
   "scripts": {
     "build": "node scripts/emit-tokens.mjs && tsdown && cp src/styles.css dist/styles.css && mkdir -p dist/tokens && cp src/tokens/themes.gen.css src/tokens/tailwind-theme.gen.css dist/tokens/",
