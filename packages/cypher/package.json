@@ -115,8 +115,12 @@
       "import": "./dist/entries/reading.js"
     }
   },
+  "engines": {
+    "node": ">=26"
+  },
   "publishConfig": {
-    "access": "public"
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
   },
   "scripts": {
     "build": "node scripts/emit-tokens.mjs && tsdown && cp src/styles.css dist/styles.css && mkdir -p dist/tokens && cp src/tokens/themes.gen.css src/tokens/tailwind-theme.gen.css dist/tokens/",

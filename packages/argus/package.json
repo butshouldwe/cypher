@@ -31,8 +31,12 @@
       "import": "./dist/*.js"
     }
   },
+  "engines": {
+    "node": ">=26"
+  },
   "publishConfig": {
-    "access": "public"
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
   },
   "scripts": {
     "build": "tsdown",
