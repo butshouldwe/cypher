@@ -12,7 +12,14 @@ vulnerability" under the Security tab at
 [github.com/butshouldwe/cypher/security/advisories/new](https://github.com/butshouldwe/cypher/security/advisories/new).
 Do not open a public issue for a suspected vulnerability.
 
-Expect an acknowledgment within 7 days.
+## Response timeline
+
+All timelines start when we receive the report.
+
+- We will acknowledge the report within 7 days.
+- For high and critical reports, we will provide a fix or mitigation plan
+  within 30 days.
+- We will coordinate public disclosure with the reporter within 90 days.
 
 ## Scope
 

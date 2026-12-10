@@ -14,7 +14,7 @@ permissions: {}
 jobs:
   resolve:
     name: Resolve pnpm-lock.yaml without scripts
-    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
+    runs-on: ubuntu-latest
     permissions:
       contents: read
     steps:
@@ -39,7 +39,7 @@ jobs:
   commit:
     name: Commit the resolved lockfile
     needs: resolve
-    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
+    runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:

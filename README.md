@@ -23,6 +23,8 @@ change.
 [![License: MIT][license-badge]][license]
 [![Storybook][storybook-badge]][storybook]
 
+Status: maintained
+
 [npm-badge]: https://img.shields.io/npm/v/@butshouldwe/cypher
 [npm]: https://www.npmjs.com/package/@butshouldwe/cypher
 [license-badge]: https://img.shields.io/npm/l/@butshouldwe/cypher

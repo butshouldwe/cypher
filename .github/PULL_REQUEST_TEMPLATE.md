@@ -6,6 +6,10 @@
 ## Evidence
 <!-- Storybook/Chromatic links, screenshots (375px + desktop), before/after. No claims without evidence. -->
 
+## AI assistance
+<!-- Check the box if you used AI assistance. -->
+- [ ] I used AI assistance for this pull request.
+
 ---
 ## Reviewer checklist
 
