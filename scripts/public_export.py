@@ -374,9 +374,10 @@ class RepoPolicy:
         for record in self.emails:
             if not valid_domain(record.get("domain")):
                 raise PolicyError("invalid policy email domain")
+            scoped = {"local", "domain", "prefix", "suffix", "exclude"}
             if set(record) == {"domain"}:
                 identity = (record["domain"].lower(),)
-            elif set(record) == {"local", "domain", "prefix", "suffix", "exclude"}:
+            elif set(record) == scoped or set(record) == scoped | {"may_be_unused"}:
                 local = record["local"]
                 prefix, suffix = record["prefix"], record["suffix"]
                 if (not isinstance(local, str) or not re.fullmatch(r"[A-Za-z0-9._%+-]+", local)
@@ -384,7 +385,8 @@ class RepoPolicy:
                         or not valid_path(prefix[:-1])
                         or not isinstance(suffix, str) or not suffix.startswith(".")
                         or not re.fullmatch(r"[.][A-Za-z0-9]+", suffix)
-                        or record["exclude"] != "!"):
+                        or record["exclude"] != "!"
+                        or record.get("may_be_unused", True) is not True):
                     raise PolicyError("invalid policy email scope")
                 identity = (local, record["domain"], prefix, suffix, "!")
             else:
@@ -420,7 +422,11 @@ class RepoPolicy:
     def finish(self):
         if len(self.used_text) != len(self.reviewed):
             raise PolicyError("unused reviewed-text policy entry (path, bytes or rule did not match)")
-        if len(self.used_email) != len(self.emails):
+        # A scoped entry marked may_be_unused covers files that come and go,
+        # such as change files a release consumes; every other entry must match.
+        required = {index for index, record in enumerate(self.emails)
+                    if record.get("may_be_unused") is not True}
+        if not required <= self.used_email:
             raise PolicyError("unused email policy entry")
 
 
