@@ -1,0 +1,8 @@
+$ python3 -B scripts/test_shared_corpus.py
+test_corpus (__main__.SharedCorpusTests.test_corpus) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.408s
+
+OK
+# exit: 0

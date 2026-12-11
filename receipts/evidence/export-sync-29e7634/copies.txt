@@ -1,0 +1,8 @@
+$ sha256sum --strict -c .public-export-source
+scripts/public-export-check.sh: OK
+scripts/public-export-corpus.json: OK
+scripts/public-export-drift.py: OK
+scripts/public-export.sh: OK
+scripts/public_export.py: OK
+scripts/test_shared_corpus.py: OK
+# exit: 0
