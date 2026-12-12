@@ -5779,39 +5779,4 @@ export type ThemeId = keyof typeof themes
 
 export const themeIds = Object.keys(themes) as ThemeId[]
 
-/**
- * Themes without an experimental tier flag — the set default theme cyclers
- * and pickers offer. Experimental (Theme Frontier) themes stay reachable by
- * explicit id only until promoted.
- */
-export const stableThemeIds = themeIds.filter(
-  id => (themes[id] as { tier?: string }).tier !== 'experimental',
-)
-
-/** Web fonts each theme needs loaded before a data-theme switch lands. */
-export const themeFonts: Record<ThemeId, readonly { family: string; styles: readonly string[] }[]> = {
-  "core": [{"family":"Literata","styles":["normal","italic"]},{"family":"Red Hat Mono","styles":["normal","italic"]}],
-  "architect": [{"family":"Red Hat Mono","styles":["normal","italic"]},{"family":"Literata","styles":["normal","italic"]}],
-  "argument-transit": [{"family":"Red Hat Mono","styles":["normal"]},{"family":"Literata","styles":["normal","italic"]}],
-  "audit-planetarium": [{"family":"Literata","styles":["normal","italic"]},{"family":"Red Hat Mono","styles":["normal"]}],
-  "blood-cathedral": [{"family":"Literata","styles":["normal","italic"]},{"family":"Red Hat Mono","styles":["normal","italic"]}],
-  "bubblegum": [{"family":"Red Hat Mono","styles":["normal","italic"]}],
-  "creation-engine": [{"family":"Literata","styles":["normal","italic"]},{"family":"Red Hat Mono","styles":["normal","italic"]}],
-  "crt-rain": [{"family":"Red Hat Mono","styles":["normal","italic"]},{"family":"Literata","styles":["normal","italic"]}],
-  "cypher": [{"family":"Red Hat Mono","styles":["normal","italic"]},{"family":"Literata","styles":["normal","italic"]}],
-  "daydream": [{"family":"Red Hat Mono","styles":["normal","italic"]}],
-  "deco-pixel-engine": [{"family":"Red Hat Mono","styles":["normal"]},{"family":"Literata","styles":["normal","italic"]}],
-  "field-systems": [{"family":"Red Hat Mono","styles":["normal"]},{"family":"Literata","styles":["normal","italic"]}],
-  "frequency-cloister": [{"family":"Literata","styles":["normal","italic"]},{"family":"Red Hat Mono","styles":["normal"]}],
-  "hermes": [{"family":"Literata","styles":["normal","italic"]},{"family":"Red Hat Mono","styles":["normal","italic"]}],
-  "living-protocol": [{"family":"Literata","styles":["normal","italic"]},{"family":"Red Hat Mono","styles":["normal"]}],
-  "marble-circuit": [{"family":"Literata","styles":["normal","italic"]},{"family":"Red Hat Mono","styles":["normal","italic"]}],
-  "masque-of-knives": [{"family":"Literata","styles":["normal","italic"]},{"family":"Red Hat Mono","styles":["normal"]}],
-  "pearl-protocol": [{"family":"Literata","styles":["normal","italic"]},{"family":"Red Hat Mono","styles":["normal"]}],
-  "riso-proof": [{"family":"Red Hat Mono","styles":["normal"]},{"family":"Literata","styles":["normal","italic"]}],
-  "single-source": [{"family":"Literata","styles":["normal","italic"]},{"family":"Red Hat Mono","styles":["normal"]}],
-  "tapestry-of-claims": [{"family":"Literata","styles":["normal","italic"]},{"family":"Red Hat Mono","styles":["normal"]}],
-  "teaching": [{"family":"Literata","styles":["normal","italic"]},{"family":"Red Hat Mono","styles":["normal","italic"]}],
-  "tension-press": [{"family":"Literata","styles":["normal","italic"]},{"family":"Red Hat Mono","styles":["normal"]}],
-  "warchiefs-table": [{"family":"Literata","styles":["normal","italic"]},{"family":"Red Hat Mono","styles":["normal","italic"]}],
-}
+export { stableThemeIds, themeFonts } from './switch-data.gen'

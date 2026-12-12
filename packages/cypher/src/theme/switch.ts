@@ -1,4 +1,5 @@
-import { themeFonts, type ThemeId } from '../tokens/tokens.gen';
+import { themeFonts } from '../tokens/switch-data.gen';
+import type { ThemeId } from '../tokens/tokens.gen';
 
 export interface SwitchThemeOptions {
   /** Element carrying data-theme; defaults to <html>. */
