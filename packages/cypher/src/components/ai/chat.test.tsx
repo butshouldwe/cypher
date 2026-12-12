@@ -1,4 +1,4 @@
-import { render, screen, fireEvent } from '@testing-library/react';
+import { createEvent, render, screen, fireEvent } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { Actions } from './chat/actions';
 import { Conversation } from './chat/conversation';
@@ -8,7 +8,24 @@ import { Tool } from './chat/tool';
 import { Suggestions } from './chat/suggestions';
 
 describe('PromptInput', () => {
-  it('submits on Enter and blocks empty/busy', () => {
+  it.each([
+    { isComposing: true, keyCode: 13 },
+    { isComposing: false, keyCode: 229 },
+  ])('leaves Enter to the IME (isComposing=$isComposing, keyCode=$keyCode)', (ime) => {
+    const onSubmit = vi.fn<(value: string) => void>();
+    render(<PromptInput value=" 日本 " onValueChange={() => {}} onSubmit={onSubmit} />);
+    const area = screen.getByRole('textbox', { name: 'Message' });
+    const confirm = createEvent.keyDown(area, { key: 'Enter', ...ime });
+    fireEvent(area, confirm);
+    expect.soft(onSubmit).not.toHaveBeenCalled();
+    expect(confirm.defaultPrevented).toBe(false);
+
+    const enter = createEvent.keyDown(area, { key: 'Enter', keyCode: 13 });
+    fireEvent(area, enter);
+    expect(enter.defaultPrevented).toBe(true);
+    expect(onSubmit).toHaveBeenCalledExactlyOnceWith('日本');
+  });
+  it('submits on Enter and leaves IME confirmation alone while busy', () => {
     const onSubmit = vi.fn<(value: string) => void>();
     const { rerender } = render(
       <PromptInput value="hi" onValueChange={() => {}} onSubmit={onSubmit} />,
@@ -18,14 +35,28 @@ describe('PromptInput', () => {
     expect(onSubmit).toHaveBeenCalledWith('hi');
     rerender(<PromptInput value="hi" onValueChange={() => {}} onSubmit={onSubmit} busy />);
     expect(screen.getByRole('button', { name: 'Stop' })).toBeDefined();
+    fireEvent.keyDown(area, { key: 'Enter' });
+    const confirm = createEvent.keyDown(area, { key: 'Enter', isComposing: true });
+    fireEvent(area, confirm);
+    expect(onSubmit).toHaveBeenCalledTimes(1);
+    expect(confirm.defaultPrevented).toBe(false);
   });
+  it.each([{ value: 'hi', disabled: true }, { value: '' }, { value: '   ' }])(
+    'blocks Enter for disabled or empty input %j',
+    (props) => {
+      const onSubmit = vi.fn<(value: string) => void>();
+      render(<PromptInput {...props} onValueChange={() => {}} onSubmit={onSubmit} />);
+      fireEvent.keyDown(screen.getByRole('textbox', { name: 'Message' }), { key: 'Enter' });
+      expect(onSubmit).not.toHaveBeenCalled();
+    },
+  );
   it('Shift+Enter does not submit', () => {
     const onSubmit = vi.fn<(value: string) => void>();
     render(<PromptInput value="x" onValueChange={() => {}} onSubmit={onSubmit} />);
-    fireEvent.keyDown(screen.getByRole('textbox', { name: 'Message' }), {
-      key: 'Enter',
-      shiftKey: true,
-    });
+    const area = screen.getByRole('textbox', { name: 'Message' });
+    const newline = createEvent.keyDown(area, { key: 'Enter', shiftKey: true });
+    fireEvent(area, newline);
+    expect(newline.defaultPrevented).toBe(false);
     expect(onSubmit).not.toHaveBeenCalled();
   });
 });
