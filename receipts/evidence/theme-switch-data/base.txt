@@ -1,0 +1,10 @@
+$ ( cp -RP "$INSTALLED_TREE/node_modules" . && cp -RP "$INSTALLED_TREE/packages/cypher/node_modules" packages/cypher/ && git show 3330a8d73543f7c89b7af062dc813fb229e5bd96:packages/cypher/scripts/check-theme-tokens.test.mjs > packages/cypher/scripts/check-theme-tokens.test.mjs ) && ( set -o pipefail; cd packages/cypher && node --test --test-name-pattern='runtime bundle excludes' scripts/check-theme-tokens.test.mjs 2>&1 | awk '/bundled tokens.gen.ts|runtime bundle excludes|pass [0-9]|fail [0-9]/{print}' )
+✖ ThemeSwitcher runtime bundle excludes the full token registry (180.111732ms)
+✖ switchTheme runtime bundle excludes the full token registry (35.772237ms)
+ℹ pass 0
+ℹ fail 2
+✖ ThemeSwitcher runtime bundle excludes the full token registry (180.111732ms)
+  AssertionError [ERR_ASSERTION]: ThemeSwitcher bundled tokens.gen.ts
+✖ switchTheme runtime bundle excludes the full token registry (35.772237ms)
+  AssertionError [ERR_ASSERTION]: switchTheme bundled tokens.gen.ts
+# exit: 1
