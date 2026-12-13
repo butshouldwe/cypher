@@ -2,7 +2,7 @@ import { Graticule, Mercator } from '@visx/geo';
 import { useState, type ComponentPropsWithoutRef, type ReactNode } from 'react';
 import * as topojson from 'topojson-client';
 import type { Topology, GeometryCollection } from 'topojson-specification';
-import world from 'world-atlas/land-110m.json';
+import world from 'world-atlas/land-110m.json' with { type: 'json' };
 import { cn } from '@/lib/cn';
 import { ChartContainer } from '../charts/chart-container';
 import { ChartTooltip } from '../charts/chart-tooltip';

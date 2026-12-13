@@ -130,7 +130,7 @@
     "lint:all": "oxlint",
     "typecheck": "tsc --noEmit -p tsconfig.app.json",
     "format": "oxfmt",
-    "publish:check": "node ../../scripts/publish-check.mjs",
+    "publish:check": "node --test scripts/native-import.test.mjs && node ../../scripts/publish-check.mjs",
     "size": "size-limit",
     "generate:favicons": "node scripts/emit-favicons.mjs"
   },
