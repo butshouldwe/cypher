@@ -1,0 +1,12 @@
+$ ( set -o pipefail; cd -P "${DISPOSABLE_TREE:?}" && [[ $PWD == "${TMPDIR:?}/"* && ! -e .git ]] && { (cd packages/argus && node --run build) && cd packages/cypher && node --run build && node --test --test-reporter=tap scripts/native-import.test.mjs; } 2>&1 | awk '/^(not )?ok [0-9]+ - native ESM renders |^# (tests|pass|fail) /{print} /TypeError .*ERR_IMPORT_ATTRIBUTE_MISSING/{print $1, $2}' )
+ok 1 - native ESM renders Button from @butshouldwe/cypher/ui
+not ok 2 - native ESM renders Button from @butshouldwe/cypher
+TypeError [ERR_IMPORT_ATTRIBUTE_MISSING]:
+not ok 3 - native ESM renders CypherMap from @butshouldwe/cypher
+TypeError [ERR_IMPORT_ATTRIBUTE_MISSING]:
+not ok 4 - native ESM renders CypherMap from @butshouldwe/cypher/stretch
+TypeError [ERR_IMPORT_ATTRIBUTE_MISSING]:
+# tests 4
+# pass 1
+# fail 3
+# exit: 1
