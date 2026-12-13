@@ -1,5 +1,6 @@
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { themeIds, themes, type ThemeId } from '../../tokens/tokens.gen';
 import { ThemeSwitcher } from './theme-switcher';
 
 afterEach(() => {
@@ -8,6 +9,22 @@ afterEach(() => {
 });
 
 describe('ThemeSwitcher', () => {
+  it('offers the stable themes in registry order and applies the selected theme', () => {
+    const stable: ThemeId[] = [];
+    for (const id of themeIds) {
+      const theme = themes[id];
+      if (!('tier' in theme) || theme.tier !== 'experimental') stable.push(id);
+    }
+
+    render(<ThemeSwitcher />);
+    fireEvent.click(screen.getByRole('button', { name: 'cypher' }));
+    return waitFor(() => {
+      expect(document.documentElement.dataset['theme']).toBe('cypher');
+      const labels = Array.from(screen.getAllByRole('button'), (button) => button.textContent);
+      expect(labels).toEqual(stable);
+    });
+  });
+
   it('renders the full picker as a labeled group and moves aria-pressed', async () => {
     render(<ThemeSwitcher themes={['core', 'cypher']} />);
     expect(screen.getByRole('group', { name: 'Theme' })).toBeDefined();

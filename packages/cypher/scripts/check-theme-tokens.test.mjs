@@ -16,6 +16,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
+import { build } from 'tsdown';
 import './check-theme-tokens.property.test.mjs';
 import { DENSITY_SCALED } from './lib/theme-token-map.mjs';
 
@@ -30,6 +31,39 @@ const count = readdirSync(themes, { withFileTypes: true }).filter(
 test('checks every existing theme file', () => {
   console.log(green(themes));
 });
+
+for (const [name, entry] of [
+  ['ThemeSwitcher', 'src/components/ui/theme-switcher.tsx'],
+  ['switchTheme', 'src/theme/switch.ts'],
+]) {
+  void test(`${name} runtime bundle excludes the full token registry`, () => {
+    const cwd = join(import.meta.dirname, '..');
+    return build({
+      cwd,
+      entry: [entry],
+      config: false,
+      tsconfig: 'tsconfig.lib.json',
+      platform: 'browser',
+      dts: false,
+      clean: false,
+      write: false,
+    }).then((bundles) => {
+      const modules = new Set();
+      for (const { chunks } of bundles) {
+        for (const chunk of chunks) {
+          if (chunk.type !== 'chunk') continue;
+          for (const id of chunk.moduleIds) modules.add(id);
+        }
+      }
+      assert.ok(modules.has(join(cwd, entry)), `Missing entry: ${entry}`);
+      assert.ok(
+        !modules.has(join(cwd, 'src/tokens/tokens.gen.ts')),
+        `${name} bundled tokens.gen.ts`,
+      );
+      assert.ok(modules.has(join(cwd, 'src/tokens/switch-data.gen.ts')));
+    });
+  });
+}
 
 const schema = readFileSync(join(themes, 'schema.md'), 'utf8');
 const firstField = '| `$schema` | Required | schema link | 24 |';
@@ -583,7 +617,12 @@ const emitterOutputs = new Map([
   ['emit-hermes-skins.mjs', ['themes/hermes']],
   [
     'emit-tokens.mjs',
-    ['src/tokens/themes.gen.css', 'src/tokens/tailwind-theme.gen.css', 'src/tokens/tokens.gen.ts'],
+    [
+      'src/tokens/themes.gen.css',
+      'src/tokens/tailwind-theme.gen.css',
+      'src/tokens/tokens.gen.ts',
+      'src/tokens/switch-data.gen.ts',
+    ],
   ],
 ]);
 const scripts = fileURLToPath(new URL('./', import.meta.url));

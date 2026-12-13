@@ -1,7 +1,8 @@
 import { useEffect, useState, type ComponentPropsWithoutRef } from 'react';
 import { cn } from '@/lib/cn';
 import { switchTheme } from '../../theme/switch';
-import { stableThemeIds, type ThemeId } from '../../tokens/tokens.gen';
+import { stableThemeIds } from '../../tokens/switch-data.gen';
+import type { ThemeId } from '../../tokens/tokens.gen';
 import { themeSwitcher } from './theme-switcher.variants';
 
 export interface ThemeSwitcherProps extends ComponentPropsWithoutRef<'div'> {

@@ -63,7 +63,7 @@ jobs:
           done
           outputs=(
             packages/cypher/DESIGN.md
-            packages/cypher/src/tokens/{themes.gen.css,tailwind-theme.gen.css,tokens.gen.ts}
+            packages/cypher/src/tokens/{themes.gen.css,tailwind-theme.gen.css,tokens.gen.ts,switch-data.gen.ts}
             packages/cypher/themes/{dashboard,hermes}/*.yaml
             packages/cypher/themes/favicons/*.svg
             packages/cypher/themes/vscode/*.json
