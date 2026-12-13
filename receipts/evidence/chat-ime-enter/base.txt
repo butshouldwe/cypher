@@ -1,0 +1,10 @@
+$ ( cp -RP "$INSTALLED_TREE/node_modules" . && cp -RP "$INSTALLED_TREE/packages/cypher/node_modules" packages/cypher/ && git show 52981ecfd7e027e777828aa4af5ad72dcf1ce4e0:packages/cypher/src/components/ai/chat.test.tsx > packages/cypher/src/components/ai/chat.test.tsx ) && ( set -o pipefail; cd packages/cypher && node_modules/.bin/vitest run src/components/ai/chat.test.tsx --maxWorkers=1 --no-cache --retry=0 --reporter=json 2>/dev/null | jq -er '[.numTotalTests,.numPassedTests,.numFailedTests],(.testResults[].assertionResults[]|select(.status=="failed")|.fullName)' )
+[
+  12,
+  9,
+  3
+]
+PromptInput leaves Enter to the IME (isComposing=true, keyCode=13)
+PromptInput leaves Enter to the IME (isComposing=false, keyCode=229)
+PromptInput submits on Enter and leaves IME confirmation alone while busy
+# exit: 1
