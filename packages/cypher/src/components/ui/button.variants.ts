@@ -10,7 +10,10 @@ export const button = tv({
      */
     root: [
       'relative inline-flex max-w-full cursor-pointer items-center justify-center select-none',
-      'font-mono font-medium leading-[1.15] tracking-[0.04em] no-underline',
+      // Control typography: a theme may set --cy-control-*; absent, the fallbacks keep
+      // mono / 500 / 0.04em and the inherited case (no fallback = inherit).
+      'font-[family-name:var(--cy-control-font,var(--font-mono))] font-[weight:var(--cy-control-weight,500)] leading-[1.15] tracking-[var(--cy-control-tracking,0.04em)]',
+      '[text-transform:var(--cy-control-case)] no-underline',
       'rounded-control border border-transparent',
       'outline-none focus-visible:shadow-[var(--cy-focus-ring)]',
       // Productive motion (Carbon): button feedback should get out of the way.

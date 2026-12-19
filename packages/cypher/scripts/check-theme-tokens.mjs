@@ -217,6 +217,23 @@ const shadowFields = new Set([
   'shadow.focusRing',
 ]);
 
+const isFontWeight = (value) =>
+  value === 'normal' ||
+  value === 'bold' ||
+  (/^\d+(?:\.\d+)?$/.test(value) && Number(value) >= 1 && Number(value) <= 1000);
+const weightRule = [isFontWeight, 'expected a font weight from 1 to 1000, normal, or bold'];
+const controlKeywords = new Map([
+  ['typography.control.weight', weightRule],
+  ['typography.control.weightPressed', weightRule],
+  [
+    'typography.control.case',
+    [
+      (value) => ['none', 'uppercase', 'lowercase', 'capitalize'].includes(value),
+      'expected none, uppercase, lowercase, or capitalize',
+    ],
+  ],
+]);
+
 function validateString(type, value, path, context) {
   const { id, fail } = context;
   if (typeof value !== 'string') {
@@ -243,6 +260,9 @@ function validateString(type, value, path, context) {
     if (valid && property) context.composites.push({ property, value, path });
     if (valid && path === 'shadow.color' && !isRgbTriplet(value))
       fail(path, 'expected comma-separated RGB channels');
+    // A bad keyword would not fall back: var() makes it invalid at computed time.
+    const keyword = controlKeywords.get(path);
+    if (valid && keyword && !keyword[0](value)) fail(path, keyword[1]);
     return;
   }
   if (forbiddenStringParts.some((part) => value.includes(part))) {

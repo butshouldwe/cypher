@@ -14,7 +14,9 @@ export const badge = tv({
     root: [
       'inline-flex max-w-full items-center gap-1.5 align-middle',
       'rounded-control border px-2.5 py-0.5',
-      'font-mono text-[0.66rem] leading-[1.35] font-medium tracking-[0.08em] uppercase',
+      // Control typography: --cy-control-* when a theme sets it; else mono / 500 / 0.08em / uppercase.
+      'font-[family-name:var(--cy-control-font,var(--font-mono))] text-[0.66rem] leading-[1.35] font-[weight:var(--cy-control-weight,500)]',
+      'tracking-[var(--cy-control-tracking,0.08em)] [text-transform:var(--cy-control-case,uppercase)]',
     ],
     /** Holds the label so long copy wraps inside the chip instead of overflowing. */
     label: 'min-w-0 [overflow-wrap:anywhere]',
