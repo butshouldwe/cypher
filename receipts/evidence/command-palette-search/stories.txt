@@ -1,0 +1,7 @@
+$ ( set -o pipefail; CI=true pnpm -C apps/docs test:stories command-palette.stories.tsx 2>&1 | awk '/^   +(✓|×)|Test Files|  Tests |stories; expected|^Expected failure/{print}' )
+   ✓ Open  348ms
+   ✓ Keyboard Flow  610ms
+ Test Files  1 passed (1)
+      Tests  5 passed (5)
+5 stories; expected failures: 0; axe (report only): 2 violations in 5 audits
+# exit: 0

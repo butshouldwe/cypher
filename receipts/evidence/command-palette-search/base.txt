@@ -1,0 +1,16 @@
+$ ( set -o pipefail; git show c43fb559e7d25a87de39df67fbb4b98bbf7b0c40:packages/cypher/src/components/ui/command-palette.test.tsx > packages/cypher/src/components/ui/command-palette.test.tsx && NO_COLOR=1 pnpm -C packages/cypher exec vitest run command-palette.test.tsx --reporter=verbose --retry=0 2>&1 | awk '/^ +(✓|×)|Test Files|  Tests /{print}' )
+ ✓ src/components/ui/command-palette.test.tsx > CommandPalette > exposes the dialog, combobox, listbox and option roles 153ms
+ ✓ src/components/ui/command-palette.test.tsx > CommandPalette > filters commands and runs the selection 114ms
+ ✓ src/components/ui/command-palette.test.tsx > CommandPalette > toggles from the ⌘K hotkey 2ms
+ ✓ src/components/ui/command-palette.test.tsx > CommandPalette > ignores the hotkey when hotkey={false} 1ms
+ ✓ src/components/ui/command-palette.test.tsx > CommandPalette > gives the input a search-friendly type 19ms
+ ✓ src/components/ui/command-palette.test.tsx > CommandPalette > renders group headings 18ms
+ ✓ src/components/ui/command-palette.test.tsx > CommandPalette > renders a leading icon, a hint and keycap shortcut on a command 27ms
+ × src/components/ui/command-palette.test.tsx > CommandPalette > shows only the matching group and restores the command order when cleared 32ms
+ × src/components/ui/command-palette.test.tsx > CommandPalette > finds an ungrouped command by keyword alone 24ms
+ × src/components/ui/command-palette.test.tsx > CommandPalette > announces the empty message when the query matches nothing 31ms
+ ✓ src/components/ui/command-palette.test.tsx > CommandPalette > renders a disabled command but never runs it 29ms
+ ✓ src/components/ui/command-palette.test.tsx > CommandPalette > roves with the arrow keys, wraps at the ends, and runs the highlight on Enter 30ms
+ Test Files  1 failed (1)
+      Tests  3 failed | 9 passed (12)
+# exit: 1

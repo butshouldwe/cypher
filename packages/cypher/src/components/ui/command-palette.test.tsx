@@ -81,10 +81,36 @@ describe('CommandPalette', () => {
     expect(within(option).getByText('N')).toBeTruthy();
   });
 
-  // Base UI recomputes the filtered set in a real browser; headlessly the option
-  // nodes persist, but the role=status empty region still flips to its message,
-  // which is what a screen-reader user hears. The narrowing itself is asserted
-  // in the Storybook `play`.
+  it('shows only the matching group and restores the command order when cleared', () => {
+    render(<CommandPalette open onOpenChange={vi.fn<(open: boolean) => void>()} items={items} />);
+    const input = screen.getByRole('combobox');
+    fireEvent.change(input, { target: { value: 'theme' } });
+    expect(screen.getByRole('option').textContent).toBe('Switch theme');
+    expect(screen.queryByText('Ledger')).toBeNull();
+    expect(screen.getByText('Workspace')).toBeTruthy();
+
+    fireEvent.change(input, { target: { value: '' } });
+    expect(screen.getAllByRole('option')).toMatchObject([
+      { textContent: 'New ledger entry' },
+      { textContent: 'Switch theme' },
+    ]);
+  });
+
+  it('finds an ungrouped command by keyword alone', () => {
+    render(
+      <CommandPalette
+        open
+        onOpenChange={vi.fn<(open: boolean) => void>()}
+        items={[
+          { id: 'new', label: 'New entry' },
+          { id: 'attach', label: 'Attach evidence', keywords: 'source cite' },
+        ]}
+      />,
+    );
+    fireEvent.change(screen.getByRole('combobox'), { target: { value: 'cite' } });
+    expect(screen.getByRole('option').textContent).toBe('Attach evidence');
+  });
+
   it('announces the empty message when the query matches nothing', async () => {
     render(
       <CommandPalette
@@ -97,6 +123,8 @@ describe('CommandPalette', () => {
     const input = screen.getByRole('combobox', { name: 'Search commands' });
     fireEvent.change(input, { target: { value: 'zzzznomatch' } });
     expect(await screen.findByText('No commands found')).toBeTruthy();
+    expect(screen.getByRole('status').textContent).toContain('No commands found');
+    expect(screen.queryAllByRole('option')).toHaveLength(0);
   });
 
   it('renders a disabled command but never runs it', async () => {
@@ -109,8 +137,11 @@ describe('CommandPalette', () => {
         items={[{ id: 'x', label: 'Archive workspace', disabled: true, onSelect }]}
       />,
     );
+    const input = screen.getByRole('combobox');
+    fireEvent.change(input, { target: { value: 'archive' } });
     const option = await screen.findByRole('option', { name: /Archive workspace/ });
     expect(option.getAttribute('aria-disabled')).toBe('true');
+    fireEvent.keyDown(input, { key: 'Enter' });
     fireEvent.click(option);
     expect(onSelect).not.toHaveBeenCalled();
     expect(onOpenChange).not.toHaveBeenCalledWith(false);
