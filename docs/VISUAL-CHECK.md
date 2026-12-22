@@ -59,6 +59,10 @@ settings revision. Later checks render only missing base captures. The cache
 can be discarded; it is not an approval record. Review intentional differences
 with the maintainer. Chromatic remains the sole approved baseline.
 
+Chromatic captures only the default `cypher` theme and uses a per-pixel YIQ
+color distance threshold of `0.045` to catch subtle changes like the solid
+warning Badge fill.
+
 Both revisions build and render in disposable trees outside the checkout.
 The Vitest and Storybook caches used for the run stay there too. An interrupt
 or termination signal stops the owned preview process group, with a two-second
