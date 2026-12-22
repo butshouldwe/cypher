@@ -230,6 +230,7 @@ function drawParticles(
  *   confetti.current?.burst()      // a moment
  *   confetti.current?.celebrate()  // the full show
  */
+/** @summary Celebrates an event with a burst of animated particles. */
 export const Confetti = forwardRef<ConfettiHandle, ConfettiProps>(
   (
     {

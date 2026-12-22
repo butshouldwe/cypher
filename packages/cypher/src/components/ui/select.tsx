@@ -59,7 +59,10 @@ function Options({ entries }: { entries: (SelectOption | SelectGroup)[] }) {
   );
 }
 
-/** Data-driven dropdown select (flat API). Groups and disabled options. */
+/**
+ * Data-driven dropdown select (flat API). Groups and disabled options.
+ * @summary Chooses an option from a dropdown with optional grouping.
+ */
 export const Select = forwardRef<HTMLButtonElement, SelectProps>(
   (
     {

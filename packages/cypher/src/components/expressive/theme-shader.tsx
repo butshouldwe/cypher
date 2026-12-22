@@ -18,6 +18,7 @@ export interface ThemeShaderProps
  * the runtime re-reads tokens on theme flips. One canvas per mount: the
  * signature is a surface dressing, not a particle system to multiply.
  */
+/** @summary Displays the shader associated with a theme. */
 export const ThemeShader = forwardRef<HTMLDivElement, ThemeShaderProps>(
   ({ theme: forced, ...props }, ref) => {
     const [observed, setObserved] = useState<ThemeId | undefined>(undefined);

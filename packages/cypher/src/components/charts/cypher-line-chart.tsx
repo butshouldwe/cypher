@@ -22,7 +22,10 @@ export interface CypherLineChartProps extends Omit<ComponentPropsWithoutRef<'div
   error?: string;
 }
 
-/** Live traces: monotone lines over quiet grid rows. */
+/**
+ * Live traces: monotone lines over quiet grid rows.
+ * @summary Plots series as lines with an optional area fill.
+ */
 export const CypherLineChart = forwardRef<HTMLDivElement, CypherLineChartProps>(
   ({ series, area = false, height = 280, loading, error, ...props }, ref) => {
     const xDomain = series[0]?.points.map((p) => p.x) ?? [];

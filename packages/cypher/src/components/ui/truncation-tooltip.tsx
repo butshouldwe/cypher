@@ -18,6 +18,7 @@ export interface TruncationTooltipProps extends ComponentPropsWithoutRef<'div'> 
  * expands to the full text. Engines without style queries degrade to the
  * title-attribute tooltip.
  */
+/** @summary Offers the full text when its visible label is truncated. */
 export function TruncationTooltip({ text, className, ...props }: TruncationTooltipProps) {
   const lineRef = useRef<HTMLDivElement>(null);
   const [expanded, setExpanded] = useState(false);

@@ -21,6 +21,7 @@ const GLYPHS = '01<>/\\{}[]#$%&?*+=—·▚▞░▒';
  * definition (Cypher = cipher), reduced-motion shows the plain text
  * instantly, and the real string is always in the DOM for a11y/SEO.
  */
+/** @summary Reveals text one letter at a time from scrambled characters. */
 export function DecryptedText({
   text,
   speed = 38,

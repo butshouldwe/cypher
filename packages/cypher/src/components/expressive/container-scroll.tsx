@@ -13,6 +13,7 @@ export interface ContainerScrollProps extends ComponentPropsWithoutRef<'section'
  * readers get the upright plate from the start. The card is real content,
  * not decoration — it stays in the accessibility tree untouched.
  */
+/** @summary Moves a tilted panel upright as it scrolls into view. */
 export const ContainerScroll = forwardRef<HTMLElement, ContainerScrollProps>(
   ({ header, className, children, ...props }, ref) => (
     <section ref={ref} className={cn('relative', className)} {...props}>

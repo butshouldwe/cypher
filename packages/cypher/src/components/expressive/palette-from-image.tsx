@@ -27,6 +27,7 @@ const SWATCHES = [
  * all). The warm/cool needle rides --live-img-temp. Cross-origin sources
  * without CORS no-op: swatches fall back to the theme's pressed surface.
  */
+/** @summary Displays an image alongside colors sampled from it. */
 export function PaletteFromImage({
   src,
   alt,

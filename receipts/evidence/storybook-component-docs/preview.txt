@@ -1,0 +1,11 @@
+$ cd packages/cypher && node_modules/.bin/vitest run --reporter=tap-flat src/stories/preview.test.tsx
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - `__dirname` (vitest.config.ts:11:20). Use `import.meta.dirname` instead
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+(node:3482396) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+TAP version 13
+1..2
+ok 1 - src/stories/preview.test.tsx > R2: a composed specimen preserves the theme of the outer canvas # time=188.24ms
+ok 2 - src/stories/preview.test.tsx > R2: the preview runs accessibility checks after rendering # time=23.74ms
+# exit: 0

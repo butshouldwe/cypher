@@ -26,6 +26,7 @@ export interface AutocompleteProps extends Omit<
  * Free-text field with filtered suggestions — Base UI Autocomplete. Unlike
  * Combobox (pick from a closed list), this accepts any text and merely
  * suggests, which is what a destination/search field wants.
+ * @summary Suggests matches while allowing free-form text.
  */
 export const Autocomplete = forwardRef<HTMLInputElement, AutocompleteProps>(
   (

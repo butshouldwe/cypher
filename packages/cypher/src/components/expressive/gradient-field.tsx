@@ -30,6 +30,7 @@ const LAYER_B: CSSProperties = {
  * the same field holds still. Decorative only (aria-hidden). Mount inside
  * a `position: relative` container, content above it.
  */
+/** @summary Layers rotating gradients behind content. */
 export const GradientField = forwardRef<HTMLDivElement, GradientFieldProps>(
   ({ intensity, speed = 48, className, style, ...props }, ref) => {
     const slots = gradientField({ intensity });

@@ -4,7 +4,10 @@ import { prose } from './prose.variants';
 
 export interface ProseProps extends ComponentPropsWithoutRef<'div'> {}
 
-/** Reading rhythm for markup you don't author: MDX, CMS, or rendered Markdown. */
+/**
+ * Reading rhythm for markup you don't author: MDX, CMS, or rendered Markdown.
+ * @summary Styles rendered Markdown or other article markup as a reading column.
+ */
 export const Prose = forwardRef<HTMLDivElement, ProseProps>(({ className, ...props }, ref) => {
   const rootRef = useRef<HTMLDivElement | null>(null);
   const setRef = useCallback(

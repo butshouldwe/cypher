@@ -7,7 +7,10 @@ export interface CalloutProps extends ComponentPropsWithoutRef<'aside'>, Callout
   question: ReactNode;
 }
 
-/** "But should we?" The argument pauses to interrogate itself. */
+/**
+ * "But should we?" The argument pauses to interrogate itself.
+ * @summary Highlights an aside or question within an article.
+ */
 export const Callout = forwardRef<HTMLElement, CalloutProps>(
   ({ tone = 'curious', question, className, children, ...props }, ref) => {
     const slots = callout({ tone });

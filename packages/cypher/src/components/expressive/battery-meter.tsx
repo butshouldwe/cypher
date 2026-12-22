@@ -29,6 +29,7 @@ function hasBatteryStatusApi(): boolean {
  * EmptyState grammar at instrument scale: a dashed reserve and a ghost `?`,
  * never a blank apology and never a comfortable lie.
  */
+/** @summary Displays the reported battery level as a filled cell. */
 export function BatteryMeter({ label, className, ...props }: BatteryMeterProps) {
   const ref = useRef<HTMLSpanElement>(null);
   useLiveProps(['battery'], { plugins: [battery], ref, global: true });

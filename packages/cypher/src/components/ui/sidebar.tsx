@@ -85,6 +85,7 @@ function NavList({
 /**
  * The operations-room chrome: sticky rail on desktop (collapsible to an
  * icon strip), drawer overlay on mobile. Theme-aware by construction.
+ * @summary Combines responsive navigation with the main application workspace.
  */
 export function AppShell({
   header,

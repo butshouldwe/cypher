@@ -15,7 +15,10 @@ export interface HoverCardProps extends Omit<
   className?: string;
 }
 
-/** A preview on hover: the citation card before the click. */
+/**
+ * A preview on hover: the citation card before the click.
+ * @summary Previews related content when the user hovers over a trigger.
+ */
 export const HoverCard = forwardRef<HTMLDivElement, HoverCardProps>(
   ({ children, content, side = 'bottom', className, ...props }, ref) => {
     const slots = hoverCard();

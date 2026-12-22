@@ -14,7 +14,10 @@ export interface ChartContainerProps extends Omit<ComponentPropsWithoutRef<'div'
   children: (size: { width: number; height: number }) => ReactNode;
 }
 
-/** Responsive chart frame with honest loading/empty/error states. */
+/**
+ * Responsive chart frame with honest loading/empty/error states.
+ * @summary Measures the plot area and handles loading, error and empty states.
+ */
 export const ChartContainer = forwardRef<HTMLDivElement, ChartContainerProps>(
   ({ height = 280, loading, error, empty, isEmpty, className, children, ...props }, ref) => {
     const slots = chartContainer();

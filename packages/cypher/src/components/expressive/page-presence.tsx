@@ -14,6 +14,7 @@ export interface PagePresenceProps extends ComponentPropsWithoutRef<'div'> {}
  * The fade drops under reduced motion (only the animation, not the rest
  * state). Focused by default, so it starts fully present.
  */
+/** @summary Changes the appearance of content when the page loses focus. */
 export const PagePresence = forwardRef<HTMLDivElement, PagePresenceProps>(
   ({ className, style, children, ...props }, ref) => {
     useLiveProps(['page-focused'], { plugins: [pageFocused], global: true });

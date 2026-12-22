@@ -7,7 +7,10 @@ const tickLabelBase = {
   fill: 'var(--cy-ink-muted)',
 } as const;
 
-/** Bottom axis in the theme's instrument voice. */
+/**
+ * Bottom axis in the theme's instrument voice.
+ * @summary Labels the horizontal scale along the bottom of an SVG plot.
+ */
 export function ChartAxisBottom<Scale extends AxisScale>(props: SharedAxisProps<Scale>) {
   return (
     <AxisBottom
@@ -21,7 +24,10 @@ export function ChartAxisBottom<Scale extends AxisScale>(props: SharedAxisProps<
 
 const compact = new Intl.NumberFormat('en', { notation: 'compact' });
 
-/** Left axis in the theme's instrument voice; big numbers render compact. */
+/**
+ * Left axis in the theme's instrument voice; big numbers render compact.
+ * @summary Labels a vertical scale with compact numbers on the left of an SVG plot.
+ */
 export function ChartAxisLeft<Scale extends AxisScale>(props: SharedAxisProps<Scale>) {
   return (
     <AxisLeft

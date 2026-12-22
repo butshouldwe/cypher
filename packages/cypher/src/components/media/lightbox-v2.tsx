@@ -80,6 +80,7 @@ function CaptionText({ text, className }: { text: string; className?: string }) 
  * `Argus.Trigger`'s click handler, not to `open` transitions in general — a
  * fully controlled consumer like this one never drives it, so opening is a
  * plain settle-in, not a thumbnail morph, until Gallery integration lands.
+ * @summary Presents media in the Argus-based lightbox with Cypher styling.
  */
 export const LightboxV2 = ({
   items,

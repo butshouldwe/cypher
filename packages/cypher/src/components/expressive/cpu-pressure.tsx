@@ -33,6 +33,7 @@ function hasComputePressureApi(): boolean {
  * the honest-absence state (dashed step, ghost `?`, an accessible name that
  * says "unknown" — never "nominal") when the source API is missing.
  */
+/** @summary Indicates the browser's current compute pressure level. */
 export function CpuPressure({ label, className, ...props }: CpuPressureProps) {
   const ref = useRef<HTMLSpanElement>(null);
   useLiveProps(['cpu-pressure'], { plugins: [cpuPressure], ref, global: true });

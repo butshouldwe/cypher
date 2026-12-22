@@ -43,6 +43,7 @@ export interface RefrainProps extends Omit<ComponentPropsWithoutRef<'section'>, 
  * WCAG 2.2.2: the pause control is a real always-visible button, not a
  * hover-only affordance.
  */
+/** @summary Scrolls lines across a band that users can pause to read. */
 export const Refrain = forwardRef<HTMLElement, RefrainProps>(
   ({ items, duration = 26, gap = 2.5, label = 'Refrain', className, ...props }, ref) => {
     const [index, setIndex] = useState(0);

@@ -27,6 +27,7 @@ export interface LensProps extends ComponentPropsWithoutRef<'div'> {
  * just occlude the spot they magnify, so non-mouse pointers keep the
  * plain, fully readable content (no lens, no scroll interference).
  */
+/** @summary Magnifies content beneath a movable lens. */
 export function Lens({ zoom = 1.8, size = 176, className, style, children, ...props }: LensProps) {
   const rootRef = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(false);

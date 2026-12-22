@@ -60,6 +60,7 @@ function isRange(value: unknown): value is DateRange {
  * (month) and Shift+Page (year) walk the grid and carry real DOM focus with
  * them. Enter/Space select. Every date computation is DST-safe field
  * arithmetic (see addDays), never raw millisecond math.
+ * @summary Selects dates in a keyboard-navigable month grid.
  */
 export const Calendar = forwardRef<HTMLDivElement, CalendarProps>(
   (

@@ -11,7 +11,10 @@ export interface AvatarProps
   fallback?: string;
 }
 
-/** Identity mark with image → initials fallback (flat API over Base UI). */
+/**
+ * Identity mark with image → initials fallback (flat API over Base UI).
+ * @summary Shows a profile image with an initials fallback.
+ */
 export const Avatar = forwardRef<HTMLSpanElement, AvatarProps>(
   ({ src, alt, fallback, size, className, ...props }, ref) => {
     const slots = avatar({ size });

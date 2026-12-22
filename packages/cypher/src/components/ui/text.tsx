@@ -10,6 +10,7 @@ export interface TextProps extends ComponentPropsWithoutRef<'p'>, TextVariants {
 /**
  * The system's typographic voice. Roles resolve from the active theme's
  * type scale (--cy-type-*), so the same markup re-voices per data-theme.
+ * @summary Applies the theme's type scale by text role.
  */
 export const Text = forwardRef<HTMLElement, TextProps>(
   ({ as: Tag = 'p', variant, tone, className, ...props }, ref) => {

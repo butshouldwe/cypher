@@ -58,6 +58,7 @@ export interface RevealProps extends ComponentPropsWithoutRef<'div'>, RevealVari
  * Reduced motion: content is simply there — every hidden state is
  * overridden, the panel never renders.
  */
+/** @summary Brings content into view as the reader scrolls. */
 export function Reveal({
   effect,
   once = true,

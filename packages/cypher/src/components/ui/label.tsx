@@ -7,7 +7,10 @@ export interface LabelProps extends ComponentPropsWithoutRef<'label'>, LabelVari
   required?: boolean;
 }
 
-/** The field's printed name — mono, tracked, unambiguous. */
+/**
+ * The field's printed name — mono, tracked, unambiguous.
+ * @summary Names a form control.
+ */
 export const Label = forwardRef<HTMLLabelElement, LabelProps>(
   ({ required, disabled, className, children, ...props }, ref) => {
     const slots = label({ disabled });

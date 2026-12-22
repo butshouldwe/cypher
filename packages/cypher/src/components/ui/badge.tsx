@@ -26,6 +26,7 @@ export interface BadgeProps
  * icon) always carries the signal, and soft labels are ink-deepened to hold AA
  * contrast across all ten themes. Pass onDismiss to make it a removable chip
  * with a real, touch-sized control.
+ * @summary Labels an item with a status, count or category.
  */
 export const Badge = forwardRef<HTMLSpanElement, BadgeProps>(
   (

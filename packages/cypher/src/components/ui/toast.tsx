@@ -147,7 +147,10 @@ export interface ToastProviderProps {
   timeout?: number;
 }
 
-/** Mount once near the app root; hosts the viewport in a portal. */
+/**
+ * Mount once near the app root; hosts the viewport in a portal.
+ * @summary Hosts transient notifications for the application.
+ */
 export function ToastProvider({ children, timeout = 5000 }: ToastProviderProps) {
   return (
     <BaseToast.Provider timeout={timeout}>

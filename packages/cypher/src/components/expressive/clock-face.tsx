@@ -49,6 +49,7 @@ const MARKS = [
  * time is the system clock, so the face is aria-hidden. Without the source the
  * hands rest at twelve.
  */
+/** @summary Displays the time on an analog dial. */
 export function ClockFace({ size = 72, className, style, ...props }: ClockFaceProps) {
   const ref = useRef<HTMLSpanElement>(null);
   useLiveProps(['clock'], { plugins: [clock], ref, global: true });

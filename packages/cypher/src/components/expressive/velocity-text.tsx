@@ -16,6 +16,7 @@ export interface VelocityTextProps extends ComponentPropsWithoutRef<'span'> {
  * clamped CSS calc gated by --cy-motion (reduced motion never leans).
  * One copy of real text, transform-only.
  */
+/** @summary Tilts text in response to scroll speed. */
 export function VelocityText({
   text,
   maxSkew = 12,

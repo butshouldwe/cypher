@@ -48,6 +48,7 @@ export function fitGrid(aspect: number, maxTiles: number): { cols: number; rows:
  * (static fallback), no cascade. Cross-origin sources without CORS simply
  * never activate — the image stays untouched.
  */
+/** @summary Breaks an image into raised tiles around a pointer or touch. */
 export const Pixelate = forwardRef<HTMLDivElement, PixelateProps>(
   ({ src, alt, maxTiles = 400, crossOrigin, className, style, ...props }, ref) => {
     const [grid, setGrid] = useState<TileGrid | null>(null);

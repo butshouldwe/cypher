@@ -120,6 +120,7 @@ const readUrlIndex = (param: string | undefined, count: number): number | undefi
  * the point: progress as themed apparatus (dots / etched ticks / plate
  * counter), opt-in scroll-driven parallax and Ken-Burns ambience in CSS.
  */
+/** @summary Browses a sequence of items with native scroll snapping. */
 export const Carousel = forwardRef<HTMLDivElement, CarouselProps>(
   (
     {

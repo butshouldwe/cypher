@@ -112,6 +112,7 @@ function compile(gl: WebGLRenderingContext, type: number, source: string): WebGL
   return shader;
 }
 
+/** @summary Renders a fragment shader on a canvas. */
 export const ShaderCanvas = forwardRef<HTMLDivElement, ShaderCanvasProps>(
   (
     {

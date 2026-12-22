@@ -15,6 +15,7 @@ export interface CardFooterProps extends ComponentPropsWithoutRef<'div'> {}
  * on hover and keyboard focus, settle on press, and hold flat under reduced
  * motion. Set `accent` for the filed-sheet spine on the inline-start edge.
  * Padding follows the runtime `data-density` mode.
+ * @summary Groups related content on a surface with optional interaction and accent styles.
  */
 const CardRoot = forwardRef<HTMLDivElement, CardProps>(
   ({ className, variant, interactive, accent, ...props }, ref) => {

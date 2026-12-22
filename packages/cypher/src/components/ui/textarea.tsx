@@ -4,7 +4,10 @@ import { textarea, type TextareaVariants } from './textarea.variants';
 
 export interface TextareaProps extends ComponentPropsWithoutRef<'textarea'>, TextareaVariants {}
 
-/** Long-form intake with the same printed-border grammar as Input. */
+/**
+ * Long-form intake with the same printed-border grammar as Input.
+ * @summary Accepts multiple lines of text.
+ */
 export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
   ({ resize, className, ...props }, ref) => (
     <textarea

@@ -36,6 +36,7 @@ export const masonrySpan = (height: number, gapPx: number) =>
  * ships, the observer and span math delete wholesale — this exact markup is
  * the one the native property expects.
  */
+/** @summary Balances items across columns while preserving reading order. */
 export const Masonry = forwardRef<HTMLDivElement, MasonryProps>(
   (
     { columnWidth = '16rem', gap = 'var(--cy-stack)', className, style, children, ...props },

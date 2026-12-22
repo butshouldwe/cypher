@@ -7,6 +7,7 @@ export interface RailProps extends ComponentPropsWithoutRef<'div'>, RailVariants
 /**
  * The margin rail — the annotator's column on reading surfaces, the
  * inspector on operational ones. Sticky with a printed top rule.
+ * @summary Places annotations or tools beside the main content.
  */
 export const Rail = forwardRef<HTMLDivElement, RailProps>(
   ({ offset, className, ...props }, ref) => (

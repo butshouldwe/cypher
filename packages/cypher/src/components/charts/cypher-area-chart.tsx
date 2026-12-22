@@ -19,7 +19,10 @@ export interface CypherAreaChartProps extends Omit<ComponentPropsWithoutRef<'div
   error?: string;
 }
 
-/** Stacked composition over time — printed, no gradients. */
+/**
+ * Stacked composition over time — printed, no gradients.
+ * @summary Shows how contributions to a total change over time.
+ */
 export const CypherAreaChart = forwardRef<HTMLDivElement, CypherAreaChartProps>(
   ({ data, keys, height = 280, loading, error, ...props }, ref) => {
     const maxY = Math.max(

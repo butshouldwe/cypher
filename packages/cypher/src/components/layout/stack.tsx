@@ -4,7 +4,10 @@ import { stack, type StackVariants } from './stack.variants';
 
 export interface StackProps extends ComponentPropsWithoutRef<'div'>, StackVariants {}
 
-/** Vertical flow with theme-token rhythm — the workshop's default column. */
+/**
+ * Vertical flow with theme-token rhythm — the workshop's default column.
+ * @summary Arranges children vertically with consistent gaps.
+ */
 export const Stack = forwardRef<HTMLDivElement, StackProps>(
   ({ gap, align, className, ...props }, ref) => (
     <div ref={ref} className={cn(stack({ gap, align }), className)} {...props} />

@@ -18,6 +18,7 @@ export interface ButtonProps extends ComponentPropsWithoutRef<typeof BaseButton>
  * hover lifts by `--cy-hover-lift`, press settles by `--cy-press-shift`, both
  * gated on `--cy-motion` so reduced-motion holds it flat. Focus draws the
  * theme's `--cy-focus-ring`; `loading` reports busy without shifting layout.
+ * @summary Triggers an action and can show progress while it runs.
  */
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
   ({ className, intent, size, loading = false, disabled, children, ...props }, ref) => {

@@ -19,6 +19,7 @@ export interface ThemeSwitcherProps extends ComponentPropsWithoutRef<'div'> {
  * The five-worlds switch, extracted. Reads the live data-theme, drives
  * switchTheme (font staging + View Transition), and optionally persists.
  * Compact cycles; full is a segmented picker.
+ * @summary Lets readers cycle through themes or choose one from a list.
  */
 export function ThemeSwitcher({
   themes = stableThemeIds,

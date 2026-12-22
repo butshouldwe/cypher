@@ -7,7 +7,10 @@ import { radioGroup, type RadioGroupVariants } from './radio-group.variants';
 export interface RadioGroupProps
   extends ComponentPropsWithoutRef<typeof BaseRadioGroup>, RadioGroupVariants {}
 
-/** Single-select group; compose with RadioItem children. */
+/**
+ * Single-select group; compose with RadioItem children.
+ * @summary Lets users choose one option from a set of radio buttons.
+ */
 export const RadioGroup = forwardRef<HTMLDivElement, RadioGroupProps>(
   ({ orientation, className, ...props }, ref) => {
     const slots = radioGroup({ orientation });

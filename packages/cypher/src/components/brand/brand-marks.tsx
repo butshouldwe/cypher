@@ -280,7 +280,10 @@ export interface BrandMarkProps extends Omit<ComponentPropsWithoutRef<'svg'>, 'c
   label?: string;
 }
 
-/** One mark from the exploration, dressed by the live theme's tokens. */
+/**
+ * One mark from the exploration, dressed by the live theme's tokens.
+ * @summary Draws a selected brand mark in the current theme.
+ */
 export const BrandMark = forwardRef<SVGSVGElement, BrandMarkProps>(
   ({ variant, size = 48, label, className, ...props }, ref) => {
     const mark = brandMarks.find((entry) => entry.id === variant) ?? brandMarks[0];

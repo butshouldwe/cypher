@@ -54,7 +54,10 @@ const severity: Record<Tone, { word: string; glyph: ReactNode }> = {
   },
 };
 
-/** Inline notice: a severity mark, plain words, no shouting. */
+/**
+ * Inline notice: a severity mark, plain words, no shouting.
+ * @summary Calls attention to a message with a severity indicator.
+ */
 export const Alert = forwardRef<HTMLDivElement, AlertProps>(
   (
     { tone = 'info', title, onDismiss, dismissLabel = 'Dismiss', className, children, ...props },

@@ -19,7 +19,10 @@ export interface NavigationMenuProps extends ComponentPropsWithoutRef<typeof Bas
   items: NavigationMenuItem[];
 }
 
-/** Site navigation row: link items and rich panels, one flat model. */
+/**
+ * Site navigation row: link items and rich panels, one flat model.
+ * @summary Combines site links and expandable navigation panels.
+ */
 export const NavigationMenu = forwardRef<HTMLElement, NavigationMenuProps>(
   ({ items, className, ...props }, ref) => {
     const slots = navigationMenu();

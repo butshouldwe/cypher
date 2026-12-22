@@ -5,7 +5,10 @@ import { accordion } from './accordion.variants';
 
 export interface AccordionProps extends ComponentPropsWithoutRef<typeof BaseAccordion.Root> {}
 
-/** Ruled ledger of collapsible entries; compose with AccordionItem. */
+/**
+ * Ruled ledger of collapsible entries; compose with AccordionItem.
+ * @summary Expands and collapses sections of related content.
+ */
 export const Accordion = forwardRef<HTMLDivElement, AccordionProps>(
   ({ className, ...props }, ref) => {
     const slots = accordion();

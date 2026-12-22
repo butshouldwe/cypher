@@ -13,7 +13,10 @@ export interface BreadcrumbProps extends ComponentPropsWithoutRef<'nav'> {
   separator?: string;
 }
 
-/** The trail back — mono path row; the last item is the current page. */
+/**
+ * The trail back — mono path row; the last item is the current page.
+ * @summary Shows the path from an ancestor page to the current page.
+ */
 export const Breadcrumb = forwardRef<HTMLElement, BreadcrumbProps>(
   ({ items, separator = '/', className, ...props }, ref) => {
     const slots = breadcrumb();

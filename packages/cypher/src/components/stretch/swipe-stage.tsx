@@ -27,6 +27,7 @@ const reducedMotion = () =>
  * reporting. Reduced motion: snaps land instantly (scroll-auto + behavior
  * auto), nothing autoplays, everything still works.
  */
+/** @summary Pages vertically through full-screen sections with scroll snapping. */
 export const SwipeStage = forwardRef<HTMLDivElement, SwipeStageProps>(
   ({ label = 'Stages', onIndexChange, className, children, ...props }, ref) => {
     const slots = swipeStage();

@@ -30,6 +30,7 @@ export interface DialogProps
  * on the theme easing, or rises as a bottom sheet on a narrow viewport. Long
  * bodies scroll between a pinned header and footer, and reduced motion snaps
  * it all flat. Focus trapping, restore, ARIA and dismissal are Base UI's.
+ * @summary Opens a modal with a title, content and optional footer actions.
  */
 export const Dialog = forwardRef<HTMLDivElement, DialogProps>(
   (

@@ -37,6 +37,7 @@ interface ColorRGB {
  * flourish that never fights the work. Mount once near the root of an
  * expressive surface.
  */
+/** @summary Simulates fluid motion along the pointer's path. */
 export function FluidCursor({
   simResolution = 128,
   dyeResolution = 1024,

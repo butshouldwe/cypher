@@ -56,6 +56,7 @@ export interface LivingMarkProps extends ComponentPropsWithoutRef<'svg'> {
 const CURL =
   'M 32 50 C 30 27 39 14 51 14 C 66 14 78 26 78 41 C 78 55 68 61 59 66 C 53 70 50 77 50 88 L 50 100';
 
+/** @summary Animates the mark in response to scroll, page focus or a CSS variable. */
 export const LivingMark = forwardRef<SVGSVGElement, LivingMarkProps>(
   (
     {

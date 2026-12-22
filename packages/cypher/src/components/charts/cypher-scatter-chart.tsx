@@ -19,7 +19,10 @@ export interface CypherScatterChartProps extends Omit<ComponentPropsWithoutRef<'
   error?: string;
 }
 
-/** Scatter / bubble plot — correlation at a glance, theme-series fills. */
+/**
+ * Scatter / bubble plot — correlation at a glance, theme-series fills.
+ * @summary Plots pairs of numbers with an optional weight for bubble size.
+ */
 export const CypherScatterChart = forwardRef<HTMLDivElement, CypherScatterChartProps>(
   ({ points, height = 280, loading, error, ...props }, ref) => {
     const maxR = Math.max(1, ...points.map((p) => p.r ?? 1));

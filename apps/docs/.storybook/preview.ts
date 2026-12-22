@@ -1,4 +1,8 @@
-import type { Preview } from '@storybook/react';
+/// <reference path="./styles.d.ts" />
+import performancePanel from '@github-ui/storybook-addon-performance-panel';
+import a11y from '@storybook/addon-a11y';
+import docs from '@storybook/addon-docs';
+import { definePreview } from '@storybook/react-vite';
 import '../../../packages/cypher/src/styles.css';
 // Registers the theme faces under the names the token layer uses
 // ('Literata' / 'Red Hat Mono' — fontsource's own CSS would register
@@ -8,9 +12,24 @@ import '../../../packages/cypher/src/styles.css';
 // and its contract test at packages/cypher/src/fonts.test.ts.
 import '../../../packages/cypher/src/fonts.css';
 
-const preview: Preview = {
+// The panel tracks one story per page. Portable specimens must not replace
+// its active story or start observers while waiting for a canvas of their own.
+function canvasPanel(): ReturnType<typeof performancePanel> {
+  const panel = performancePanel();
+  const decorators = [panel.decorators ?? []].flat();
+  return {
+    ...panel,
+    decorators: decorators.map(
+      (decorate) => (Story, context) =>
+        context.canvasElement ? decorate(Story, context) : Story(),
+    ),
+  };
+}
+
+const preview = definePreview({
+  addons: [docs(), a11y(), canvasPanel()],
   parameters: {
-    backgrounds: { disabled: true },
+    backgrounds: { disable: true },
     docs: { codePanel: false },
     controls: { matchers: { color: /(background|color)$/i } },
     // test:'error' fails the story-test run on any violation. target-size
@@ -43,11 +62,14 @@ const preview: Preview = {
   initialGlobals: { theme: 'cypher' },
   decorators: [
     (Story, context) => {
-      document.documentElement.dataset.theme = context.globals.theme ?? 'cypher';
+      // Nested composeStory specimens have no canvas and only know the default theme.
+      if (context.canvasElement) {
+        document.documentElement.dataset['theme'] = context.globals['theme'] ?? 'cypher';
+      }
       return Story();
     },
   ],
   tags: ['autodocs'],
-};
+});
 
 export default preview;

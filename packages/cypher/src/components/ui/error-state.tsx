@@ -11,7 +11,10 @@ export interface ErrorStateProps extends Omit<ComponentPropsWithoutRef<'div'>, '
   actions?: ReactNode;
 }
 
-/** Failure gets a red flag and a repair path, never a dead end. */
+/**
+ * Failure gets a red flag and a repair path, never a dead end.
+ * @summary Describes a failure and offers a recovery action.
+ */
 export const ErrorState = forwardRef<HTMLDivElement, ErrorStateProps>(
   ({ flag, title, description, actions, className, children, ...props }, ref) => {
     const slots = errorState();

@@ -35,6 +35,7 @@ const swipeDirectionBySide = { right: 'right', left: 'left', bottom: 'down', top
  * and footer bracket a body that scrolls on its own, every exposed edge holds
  * the safe-area clear, and reduced motion snaps it flat. Focus trapping,
  * restore, ARIA and dismissal are Base UI's.
+ * @summary Slides a panel into view from a chosen edge of the screen.
  */
 export const Drawer = forwardRef<HTMLDivElement, DrawerProps>(
   (

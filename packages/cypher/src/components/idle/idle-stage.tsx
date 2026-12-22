@@ -97,6 +97,7 @@ export interface IdleStageProps {
  * use-idle-theatre.ts can carve it out: operating it must never itself
  * count as the wake that would dismiss the thing it's trying to pause.
  */
+/** @summary Displays idle visuals in a portal without blocking page input. */
 export function IdleStage({ children, stage: forced, exitMs = 400, className }: IdleStageProps) {
   const [observed, setObserved] = useState<IdleStageName>('none');
 

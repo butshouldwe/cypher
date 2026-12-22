@@ -24,7 +24,10 @@ function formatValue(value: Date | DateRange | null | undefined, locale: string)
   return `${fmt.format(value.from)} – ${value.to ? fmt.format(value.to) : '…'}`;
 }
 
-/** Calendar in a popover behind a printed-border trigger field. */
+/**
+ * Calendar in a popover behind a printed-border trigger field.
+ * @summary Opens a calendar from a date field.
+ */
 export function DatePicker({
   mode = 'single',
   value: valueProp,

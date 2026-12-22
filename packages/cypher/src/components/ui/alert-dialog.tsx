@@ -26,6 +26,7 @@ export interface AlertDialogProps
 /**
  * The consequential ask (role=alertdialog): same sheet grammar as Dialog,
  * but nothing dismisses it except an explicit choice.
+ * @summary Asks for an explicit response to a consequential action.
  */
 export const AlertDialog = forwardRef<HTMLDivElement, AlertDialogProps>(
   ({ trigger, title, description, footer, size, className, children, ...props }, ref) => {

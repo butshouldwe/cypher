@@ -7,7 +7,10 @@ export interface BoxProps extends ComponentPropsWithoutRef<'div'>, BoxVariants {
   as?: ElementType;
 }
 
-/** The bare surface primitive: token-resolved background, border, padding. */
+/**
+ * The bare surface primitive: token-resolved background, border, padding.
+ * @summary Applies themed padding, borders and background to a semantic element.
+ */
 export const Box = forwardRef<HTMLElement, BoxProps>(
   ({ as: Tag = 'div', surface, bordered, padding, className, ...props }, ref) => (
     // oxlint-disable-next-line @typescript-eslint/no-explicit-any -- polymorphic ref

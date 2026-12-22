@@ -19,7 +19,10 @@ export interface CypherBarChartProps extends Omit<ComponentPropsWithoutRef<'div'
   error?: string;
 }
 
-/** Token bars: hard edges, tabular scale, theme-series fills. */
+/**
+ * Token bars: hard edges, tabular scale, theme-series fills.
+ * @summary Compares categories with grouped or stacked bars.
+ */
 export const CypherBarChart = forwardRef<HTMLDivElement, CypherBarChartProps>(
   ({ data, series, mode = 'grouped', height = 280, loading, error, ...props }, ref) => {
     const seriesCount = data[0]?.values.length ?? 0;

@@ -37,6 +37,7 @@ export interface CommandPaletteProps {
  * Keyboard-first command surface: Dialog chrome, Base UI filtering and roving
  * highlight, Enter runs the command. Arrows rove across every group; ⌘K opens
  * it. Icons, keycap shortcuts and grouped sections are optional per command.
+ * @summary Finds and runs commands from a searchable dialog.
  */
 export function CommandPalette({
   open,
