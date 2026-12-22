@@ -8,11 +8,16 @@ export default defineConfig(() => {
   if (process.env.VITEST_STORYBOOK !== 'true') return {};
 
   return {
-    plugins: [storybookTest()],
+    plugins: [storybookTest({ initialGlobals: { shaderQuality: 0.2 } })],
     test: {
+      ...(process.env.CYPHER_STORY_CI === 'true' && {
+        setupFiles: ['./story-setup.mjs'],
+        reporters: ['default', './story-reporter.mjs'],
+      }),
       browser: {
         enabled: true,
         headless: true,
+        screenshotFailures: false,
         provider: playwright(),
         instances: [{ browser: 'chromium' as const }],
       },

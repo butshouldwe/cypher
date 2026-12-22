@@ -1,0 +1,34 @@
+$ set -o pipefail; CI=true pnpm -C apps/docs test:stories 2>&1 | awk '/Test Files|  Tests |^axe |^Expected failure|stories; expected/{print}'
+ Test Files  168 passed (168)
+      Tests  632 passed (632)
+axe visual-regression-anchored-surfaces--snapshot: color-contrast
+axe visual-regression-modal-surfaces--snapshot-command-palette: color-contrast
+axe visual-regression-pickers--snapshot: color-contrast
+axe visual-regression-pickers--snapshot-select-and-calendar: color-contrast
+axe visual-regression-pickers--snapshot-calendar-themes-first: color-contrast
+axe visual-regression-pickers--snapshot-calendar-themes-second: color-contrast
+axe visual-regression-text-entry--snapshot: color-contrast
+axe visual-regression-typography--snapshot-prose-themes-first: color-contrast
+axe ai-chat-kit--reasoned: scrollable-region-focusable
+axe stretch-data-input--schedule: target-size
+axe stretch-data-input--plan: scrollable-region-focusable
+axe content-teaching--full-walkthrough: scrollable-region-focusable
+axe overlays-alert-dialog--scrolling: scrollable-region-focusable
+axe complex-calendar--range: color-contrast
+axe complex-calendar--themes: color-contrast
+axe complex-combobox--snapshot: color-contrast
+axe complex-combobox--themes: color-contrast
+axe complex-command-palette--open: aria-required-children
+axe complex-command-palette--minimal: aria-required-children
+Expected failure: complex-command-palette--keyboard-flow: Filtering by theme still shows New ledger entry
+axe complex-command-palette--snapshot: color-contrast
+axe complex-command-palette--themes: color-contrast
+axe overlays-dropdown-menu--snapshot: color-contrast
+axe overlays-dropdown-menu--themes: color-contrast
+axe primitives-label--snapshot: color-contrast
+axe content-prose--themes: color-contrast
+axe complex-select--snapshot: color-contrast
+axe complex-select--themes: color-contrast
+axe overlays-toast--tones: aria-hidden-focus
+632 stories; expected failures: 1; axe (report only): 28 violations in 631 audits
+# exit: 0

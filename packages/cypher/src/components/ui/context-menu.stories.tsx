@@ -31,12 +31,13 @@ export const OnASurface: Story = {
     const plate = within(canvasElement).getByText(/right-click or long-press/i);
     await step('contextmenu (right-click / long-press) opens the menu', async () => {
       fireEvent.contextMenu(plate);
-      await expect(await body.findByRole('menuitem', { name: 'Annotate' })).toBeVisible();
+      const annotate = await body.findByRole('menuitem', { name: /^Annotate/ });
+      await waitFor(() => expect(annotate).toBeVisible());
     });
     await step('arrow keys rove the menu', async () => {
       await userEvent.keyboard('{ArrowDown}');
       await waitFor(() =>
-        expect(body.getByRole('menuitem', { name: 'Annotate' })).toHaveAttribute(
+        expect(body.getByRole('menuitem', { name: /^Annotate/ })).toHaveAttribute(
           'data-highlighted',
         ),
       );

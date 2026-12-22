@@ -54,7 +54,7 @@ export const Full: Story = {
     const trigger = canvas.getByRole('button', { name: /entry actions/i });
     await step('opens up from the trigger', async () => {
       await userEvent.click(trigger);
-      await expect(await body.findByRole('menu')).toBeVisible();
+      await waitFor(() => expect(body.getByRole('menu')).toBeVisible());
     });
     await step('arrow keys rove the items', async () => {
       await userEvent.keyboard('{ArrowDown}');
@@ -105,9 +105,8 @@ export const Selections: Story = {
     const body = within(document.body);
     await step('opens the options', async () => {
       await userEvent.click(canvas.getByRole('button', { name: /view options/i }));
-      await expect(
-        await body.findByRole('menuitemcheckbox', { name: /wrap long lines/i }),
-      ).toBeVisible();
+      const wrap = await body.findByRole('menuitemcheckbox', { name: /wrap long lines/i });
+      await waitFor(() => expect(wrap).toBeVisible());
     });
     await step('toggling a checkbox keeps the menu open', async () => {
       const gutters = body.getByRole('menuitemcheckbox', { name: /show line gutters/i });

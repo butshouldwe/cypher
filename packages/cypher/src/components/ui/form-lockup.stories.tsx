@@ -78,6 +78,7 @@ function BookingForm() {
 
   return (
     <form
+      noValidate
       ref={formRef}
       onSubmit={submit}
       className="flex w-full max-w-[30rem] flex-col gap-5 rounded-surface border border-line bg-paper-raised p-6 shadow-card"

@@ -129,10 +129,8 @@ export const Keyboard: Story = {
     });
     await step('Enter commits the focused day', async () => {
       await userEvent.keyboard('{Enter}');
-      const selected = canvas.getByRole('gridcell', { selected: true });
-      await expect(within(selected).getByRole('button').getAttribute('aria-label')).toMatch(
-        /January 23, 2020/,
-      );
+      const day = canvas.getByRole('button', { name: /January 23, 2020/ });
+      await expect(day.closest('td')).toHaveAttribute('aria-selected', 'true');
     });
   },
 };

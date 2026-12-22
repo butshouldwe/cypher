@@ -82,7 +82,10 @@ export const LivingMark = forwardRef<SVGSVGElement, LivingMarkProps>(
     const resolvedSize = size ?? (background ? '80vmin' : '4rem');
 
     useEffect(() => {
-      if (process.env['NODE_ENV'] !== 'production' && isControl && !hasName) {
+      // SAFETY: Vite supplies a boolean DEV at the consumer boundary. The
+      // optional chain also handles native ESM without a bundler environment.
+      const dev = (import.meta as ImportMeta & { env?: { DEV: boolean } }).env?.DEV;
+      if (dev && isControl && !hasName) {
         console.warn(
           'LivingMark: an interactive mark needs an accessible name. Pass `aria-label` (or `aria-labelledby`); falling back to the brand "?".',
         );

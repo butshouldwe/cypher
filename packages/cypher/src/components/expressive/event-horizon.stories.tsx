@@ -1,4 +1,4 @@
-// TODO(token): allow #0a0a0c, #0a0a0c — specimen and fixture values have no semantic token equivalent.
+// TODO(token): allow #0a0a0c — specimen and fixture values have no semantic token equivalent.
 import type { Meta, StoryObj } from '@storybook/react';
 import { EventHorizon } from './event-horizon';
 
@@ -11,6 +11,15 @@ import { EventHorizon } from './event-horizon';
 const meta = {
   title: 'Expressive/Ambient/Event Horizon',
   component: EventHorizon,
+  // Keep the ray tracer running on software WebGL without filling a desktop
+  // framebuffer on every tick. Interactive previews keep the component default.
+  render: (args, { globals }) => (
+    <EventHorizon
+      quality={globals['shaderQuality']}
+      {...args}
+      className="h-screen w-full bg-[#0a0a0c]"
+    />
+  ),
   parameters: { chromatic: { disableSnapshot: true }, layout: 'fullscreen' },
   tags: ['autodocs'],
 } satisfies Meta<typeof EventHorizon>;
@@ -18,21 +27,19 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 /** The black hole. Drag to tilt and orbit; the photon ring holds. */
-export const TheBlackHole: Story = {
-  render: (args) => <EventHorizon {...args} className="h-screen w-full bg-[#0a0a0c]" />,
-};
+export const TheBlackHole: Story = {};
 
 /** Spectral dispersion up: ring bands take visible-spectrum hues. */
 export const Chromatic: Story = {
   args: { chromatic: 0.8, diskIntensity: 1.15 },
-  render: (args) => <EventHorizon {...args} className="h-screen w-full bg-[#0a0a0c]" />,
 };
 
 /** As a contained plate — the hero-card use, not just full bleed. */
 export const AsPlate: Story = {
-  render: (args) => (
+  render: (args, { globals }) => (
     <div className="bg-canvas p-10">
       <EventHorizon
+        quality={globals['shaderQuality']}
         {...args}
         className="h-[26rem] w-full rounded-surface border border-line-strong"
       />

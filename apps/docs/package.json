@@ -7,6 +7,7 @@
     "dev": "storybook dev -p 6006",
     "build": "storybook build",
     "test": "node src/check-guide-imports.mjs && vitest run",
+    "test:stories": "VITEST_STORYBOOK=true CYPHER_STORY_CI=true vitest run --maxWorkers=1",
     "chromatic": "chromatic --build-script-name=build --junit-report=chromatic-report.xml",
     "chromatic:errors": "node ../../scripts/chromatic-errors.mjs chromatic-report.xml"
   },
