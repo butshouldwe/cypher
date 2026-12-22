@@ -33,6 +33,25 @@ export interface CommandPaletteProps {
   className?: string;
 }
 
+// Combobox.Empty consumes Escape even with no results. A live status outside
+// the listbox announces the same message and lets the dialog dismiss instead.
+function EmptyResults({ message }: { message: string }) {
+  const slots = commandPalette();
+  const groups = BaseCombobox.useFilteredItems();
+  return (
+    <BaseCombobox.Status className={slots.empty()}>
+      {groups.length === 0 && (
+        <div className={slots.emptyBox()}>
+          <span aria-hidden="true" className={slots.emptyMark()}>
+            ?
+          </span>
+          <p className={slots.emptyText()}>{message}</p>
+        </div>
+      )}
+    </BaseCombobox.Status>
+  );
+}
+
 /**
  * Keyboard-first command surface: Dialog chrome, Base UI filtering and roving
  * highlight, Enter runs the command. Arrows rove across every group; ⌘K opens
@@ -116,16 +135,9 @@ export function CommandPalette({
                 className={slots.input()}
               />
             </div>
+            <EmptyResults message={emptyMessage} />
             <BaseCombobox.List className={slots.list()}>
-              <BaseCombobox.Empty className={slots.empty()}>
-                <div className={slots.emptyBox()}>
-                  <span aria-hidden="true" className={slots.emptyMark()}>
-                    ?
-                  </span>
-                  <p className={slots.emptyText()}>{emptyMessage}</p>
-                </div>
-              </BaseCombobox.Empty>
-              {grouped.map((group) => (
+              {(group: (typeof grouped)[number]) => (
                 <BaseCombobox.Group key={group.value || 'ungrouped'} items={group.items}>
                   {group.value && (
                     <BaseCombobox.GroupLabel className={slots.groupLabel()}>
@@ -157,7 +169,7 @@ export function CommandPalette({
                     )}
                   </BaseCombobox.Collection>
                 </BaseCombobox.Group>
-              ))}
+              )}
             </BaseCombobox.List>
           </BaseCombobox.Root>
           <div className={slots.footer()}>
