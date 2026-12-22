@@ -80,7 +80,8 @@ export const Tones: Story = {
     const body = within(document.body);
     await step('an error toast surfaces and announces assertively', async () => {
       await userEvent.click(canvas.getByRole('button', { name: 'error' }));
-      await expect(await body.findByText('Red flag raised.')).toBeInTheDocument();
+      const toast = await body.findByRole('alertdialog', { hidden: true });
+      await expect(within(toast).getByText('Red flag raised.')).toBeInTheDocument();
       // Base UI mirrors high-priority toasts into an assertive alert live region.
       await expect(await body.findByRole('alert')).toHaveTextContent('Red flag raised.');
     });

@@ -3,6 +3,9 @@
   "supportEntry": [
     "apps/docs/scripts/chromatic-baseline.cjs",
     "apps/docs/scripts/verify-storybook.mjs",
+    "apps/docs/src/living-mark-consumer.mjs",
+    "apps/docs/story-reporter.mjs",
+    "apps/docs/story-setup.mjs",
     "apps/docs/visual/core.check.mjs",
     "apps/docs/visual/run.mjs",
     "eslint.config.mjs",

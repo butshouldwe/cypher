@@ -30,8 +30,15 @@ MCP server. To run Hover Card’s **Citation Preview**, pass
 `files` matches story file paths, not story IDs. Every story in a matching
 file runs, including its play function if it has one. Check the selected count,
 component test results and accessibility findings. With no arguments, `test-run`
-runs the full inventory. These browser tests are separate from `pnpm test`,
-which needs no browser and remains the test command in CI.
+runs the full inventory.
+
+On pull requests and pushes to `main`, **Storybook stories (Chromium)** builds the
+library, checks LivingMark in development and production consumer builds, then
+runs `pnpm -C apps/docs test:stories`. Render errors and failed play assertions
+fail the job. The specific known failure in `apps/docs/story-failures.mjs` still
+runs; remove its entry when it passes or the story goes away. Browser axe
+findings are reported separately, not gated. The existing `pnpm test` job
+still runs the unit tests and jsdom axe audit without a browser.
 
 ## The rule for agents
 

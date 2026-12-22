@@ -195,10 +195,14 @@ export const KeyboardFlow: Story = {
 
     await step('typing narrows the list', async () => {
       await userEvent.type(input, 'theme');
+      await expect(input).toHaveValue('theme');
       await expect(await screen.findByRole('option', { name: /Switch theme/ })).toBeInTheDocument();
-      await expect(
-        screen.queryByRole('option', { name: /New ledger entry/ }),
-      ).not.toBeInTheDocument();
+      await waitFor(() =>
+        expect(
+          screen.queryByRole('option', { name: /New ledger entry/ }),
+          'Filtering by theme still shows New ledger entry',
+        ).not.toBeInTheDocument(),
+      );
     });
 
     await step('arrow then Enter runs the highlight', async () => {

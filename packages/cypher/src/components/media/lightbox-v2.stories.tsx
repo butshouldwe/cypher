@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react';
-import { expect, userEvent, within } from 'storybook/test';
+import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { PLATES } from '@/stories/plates';
 import { Gallery, Specimen } from '@/stories/snapshot';
 import { MediaFrame } from './media-frame';
@@ -109,9 +109,7 @@ export const Default: Story = {
     });
     await step('Escape closes and returns to the wall', async () => {
       await userEvent.keyboard('{Escape}');
-      await expect(
-        screen.queryByRole('dialog', { name: 'Media lightbox' }),
-      ).not.toBeInTheDocument();
+      await waitFor(() => expect(dialog).not.toBeInTheDocument());
     });
   },
 };

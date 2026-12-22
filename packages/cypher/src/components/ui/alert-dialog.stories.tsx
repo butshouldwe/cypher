@@ -107,7 +107,8 @@ export const Scrolling: Story = {
         within(canvasElement).getByRole('button', { name: 'Purge the thread' }),
       );
       const popup = await body.findByRole('alertdialog');
-      await expect(within(popup).getByRole('button', { name: 'Purge it all' })).toBeVisible();
+      const purge = within(popup).getByRole('button', { name: 'Purge it all' });
+      await waitFor(() => expect(purge).toBeVisible());
     });
   },
 };
