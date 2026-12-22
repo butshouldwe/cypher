@@ -1,5 +1,30 @@
 # @butshouldwe/cypher
 
+## 0.4.1
+
+### Patch Changes
+
+- 7db2e1e: Lets callers name the Dialog close button (`closeLabel`) and Popover body
+  (`bodyLabel`), and choose an AccordionItem heading level (`headingLevel`). Tabs now
+  applies `aria-label` and `aria-labelledby` to the tab list instead of the root.
+- 9023d08: Command Palette search now shows only commands that match by label or keyword.
+  Pressing Enter runs the highlighted match instead of the first unfiltered command.
+- 7db2e1e: Adds “(opens in a new tab)” to the accessible name of external Links that open
+  a new tab. Set `externalLabel` to localize the suffix.
+- 7db2e1e: Keeps the Field hint visible during validation errors so both parts of the
+  accessible description resolve.
+- 347aa27: LivingMark's missing accessible name warning no longer appears in production.
+  It now runs only when the bundler sets `import.meta.env.DEV`, as Vite does in
+  development.
+- Fixes importing `@butshouldwe/cypher` and `@butshouldwe/cypher/stretch` in Node without
+  a bundler. In 0.4.0 both failed with `ERR_IMPORT_ATTRIBUTE_MISSING`.
+- PromptInput no longer sends the message when Enter confirms text in an input method
+  editor (IME), such as Japanese or Chinese input.
+- 7db2e1e: Brings solid warning Badges to at least 4.5:1 contrast in every theme. The fill
+  color shifts slightly in all themes. Shared status colors do not change.
+- `ThemeSwitcher` and `switchTheme` no longer pull in the full token registry. Existing
+  exports do not change.
+
 ## 0.4.0
 
 ### Minor Changes
