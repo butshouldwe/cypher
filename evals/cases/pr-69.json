@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "pr-69",
+  "title": "Keep the token registry out of theme switching",
+  "sourcePr": "https://github.com/butshouldwe/cypher/pull/69",
+  "baseSha": "dc070a569d5151a4119001d12f6961a25d24e770",
+  "mergeSha": "54a97e339fe1264c6263c429dc5be4a719640ee3",
+  "componentFamily": "theme",
+  "taskPrompt": "The theme switcher pulls the full token registry into browser bundles that only need theme selection and font loading. For each standalone browser bundle for `ThemeSwitcher` in `packages/cypher/src/components/ui/theme-switcher.tsx` and `switchTheme` in `packages/cypher/src/theme/switch.ts`, keep the total source size of participating files under `packages/cypher/src/` at or below 65,536 bytes before tree shaking. This limit counts each contributing source file once at its full size, not just the emitted JavaScript; moving the registry to another file does not make it smaller. Keep the full picker working: selecting a different offered theme moves `aria-pressed` to the new choice and updates the document's `data-theme`. The test samples a pair of themes for picker interaction. For all 24 themes, `switchTheme(themeId, { root })` must stage that theme's own font families and styles from the base `packages/cypher/themes/<id>/tokens.json` (`typography.webFonts`) through `document.fonts.load`. Keep the existing font request descriptors and wait for all the loads to complete before switching `data-theme` on the supplied root.",
+  "hiddenTestFiles": [
+    {
+      "source": "__fixtures__/pr-69/theme.test.tsx.txt",
+      "target": "packages/cypher/src/cypherbench-theme.test.tsx",
+      "expectedTests": 27
+    }
+  ],
+  "commands": {
+    "install": ["pnpm", "install", "--frozen-lockfile"],
+    "prepare": [],
+    "test": {
+      "runner": "vitest",
+      "cwd": "packages/cypher",
+      "timeoutMs": 60000
+    }
+  },
+  "captureDate": "2026-12-22",
+  "baseFailureKind": "assertion"
+}

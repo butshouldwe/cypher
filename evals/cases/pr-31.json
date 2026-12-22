@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "pr-31",
+  "title": "Typed DTCG theme sources",
+  "sourcePr": "https://github.com/butshouldwe/cypher/pull/31",
+  "baseSha": "2718c4f6b2c8868cd693f5a177c523b778d512f9",
+  "mergeSha": "232e4f829e44d9564f9fd8818c5dcf2eab1878d6",
+  "componentFamily": "design-tokens",
+  "taskPrompt": "Provide one DTCG 2025.10 `.tokens.json` source for each of the 24 existing themes under `packages/tokens/src/themes/`. Preserve the theme IDs and token paths from the base `packages/cypher/themes/<id>/tokens.json`, excluding manifest metadata `id` and `$schema`. Preserve the values and DTCG types of literal px/rem lengths, ms/s durations, cubic Bezier curves, numbers, font weights, and font stacks. Preserve other strings as written unless they contain Cypher CSS variable references. Convert standalone `var(--cy-...)` values to DTCG `{token.path}` references that resolve within the same theme. References may retain inherited types. Composite CSS values containing Cypher variables must be non-empty strings; the tests do not pin their exact text. Every standalone six-digit hex or `rgba()` token value, including indexed tokens, must become a DTCG `color` with three sRGB channels matching the original at 8-bit precision and the original alpha. The alpha defaults to 1 for opaque colors. An optional hex fallback must match the RGB channels. Colors embedded in composite CSS strings are not standalone tokens. This case reads JSON and does not import Cypher exports.",
+  "hiddenTestFiles": [
+    {
+      "source": "__fixtures__/pr-31/types.test.mjs.txt",
+      "target": "packages/tokens/cypherbench-types.test.mjs",
+      "expectedTests": 1
+    }
+  ],
+  "commands": {
+    "install": null,
+    "prepare": [],
+    "test": {
+      "runner": "node",
+      "cwd": ".",
+      "timeoutMs": 60000
+    }
+  },
+  "captureDate": "2026-12-22",
+  "baseFailureKind": "assertion"
+}

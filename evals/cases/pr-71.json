@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "pr-71",
+  "title": "Render package entries in native Node ESM",
+  "sourcePr": "https://github.com/butshouldwe/cypher/pull/71",
+  "baseSha": "759cd4fdc4509f7ea2674e4efeda44e7c81e93ac",
+  "mergeSha": "89476dd0667c0032cc0b8997521537efb930e500",
+  "componentFamily": "maps",
+  "taskPrompt": "Native Node ESM cannot load the built Cypher root and stretch map without a bundler transform. The built `@butshouldwe/cypher` root must export `Button` and `CypherMap`; `@butshouldwe/cypher/ui` must export `Button`; and `@butshouldwe/cypher/stretch` must export `CypherMap`. Render each in native Node with `createElement` from `react` and `renderToStaticMarkup` from `react-dom/server`. The button must render a button element. On the server the map must preserve its normal outer div frame, including the default 340 px height, an explicit `height` override, `className`, and forwarded div attributes. The tests sample attributes on the outer frame and do not require map geometry on the server. In a browser build the measured map must still draw land in its SVG and display supplied markers, without Node-only module imports. The test samples one marker and supplies the DOM size without a browser layout engine. The package manifest is `packages/cypher/package.json` and the map lives in `packages/cypher/src/components/stretch/cypher-map.tsx`.",
+  "hiddenTestFiles": [
+    {
+      "source": "__fixtures__/pr-71/native.test.mjs.txt",
+      "target": "packages/cypher/scripts/cypherbench-native.test.mjs",
+      "expectedTests": 4
+    },
+    {
+      "source": "__fixtures__/pr-71/browser.test.mjs.txt",
+      "target": "packages/cypher/scripts/cypherbench-browser-map.test.mjs",
+      "expectedTests": 1
+    }
+  ],
+  "commands": {
+    "install": ["pnpm", "install", "--frozen-lockfile"],
+    "prepare": [
+      {
+        "cwd": "packages/argus",
+        "argv": ["node", "--run", "build"]
+      },
+      {
+        "cwd": "packages/cypher",
+        "argv": ["node", "--run", "build"]
+      }
+    ],
+    "test": {
+      "runner": "node",
+      "cwd": ".",
+      "timeoutMs": 60000
+    }
+  },
+  "captureDate": "2026-12-22",
+  "baseFailureKind": "missing-import",
+  "missingImport": {
+    "code": "ERR_IMPORT_ATTRIBUTE_MISSING",
+    "messageIncludes": "land-110m.json"
+  }
+}

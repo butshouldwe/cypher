@@ -1,0 +1,16 @@
+diff --git a/packages/cypher/src/components/stretch/cypher-map.tsx b/packages/cypher/src/components/stretch/cypher-map.tsx
+--- a/packages/cypher/src/components/stretch/cypher-map.tsx
++++ b/packages/cypher/src/components/stretch/cypher-map.tsx
+@@ -3,5 +3,5 @@
+ import * as topojson from 'topojson-client';
+ import type { Topology, GeometryCollection } from 'topojson-specification';
+-import world from 'world-atlas/land-110m.json';
++import world from 'world-atlas/land-110m.json' with { type: 'json' };
+ import { cn } from '@/lib/cn';
+ import { ChartContainer } from '../charts/chart-container';
+@@ -51,4 +51,5 @@
+ }: CypherMapProps) {
+   const [active, setActive] = useState<string | null>(null);
++  if (typeof window === 'undefined') return <div />;
+
+   return (

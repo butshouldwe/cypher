@@ -1,0 +1,116 @@
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { execFileSync } from 'node:child_process';
+import { statSync } from 'node:fs';
+import { join, sep } from 'node:path';
+import { setImmediate } from 'node:timers/promises';
+import { build } from 'tsdown';
+import { expect, test } from 'vitest';
+import { ThemeSwitcher } from './components/ui/theme-switcher';
+import { switchTheme } from './theme/switch';
+
+// Adapted from the runtime bundle checks in PR #69.
+for (const [name, entry] of [
+  ['ThemeSwitcher', 'src/components/ui/theme-switcher.tsx'],
+  ['switchTheme', 'src/theme/switch.ts'],
+]) {
+  void test(`${name} browser bundle stays within the Cypher source budget`, async () => {
+    const cwd = join(import.meta.dirname, '..');
+    const bundles = await build({
+      cwd,
+      entry: [entry],
+      config: false,
+      tsconfig: 'tsconfig.lib.json',
+      platform: 'browser',
+      dts: false,
+      clean: false,
+      write: false,
+    });
+    const modules = new Set<string>();
+    for (const { chunks } of bundles) {
+      for (const chunk of chunks) {
+        if (chunk.type === 'chunk') for (const id of chunk.moduleIds) modules.add(id);
+      }
+    }
+    expect(modules.has(join(cwd, entry)), `Missing entry: ${entry}`).toBe(true);
+    const sourceRoot = join(cwd, 'src') + sep;
+    // Measure source pulled into the build, not the tree-shaken output bytes.
+    const bytes = [...modules].filter((id) => id.startsWith(sourceRoot))
+      .reduce((sum, id) => sum + statSync(id).size, 0);
+    expect(bytes, `${name} pulled ${bytes} bytes of Cypher source into the bundle`).toBeLessThanOrEqual(65_536);
+  });
+}
+
+test('the full picker applies a selected theme and moves the pressed state', async () => {
+  const root = document.documentElement;
+  root.dataset['theme'] = 'core';
+  try {
+    render(<ThemeSwitcher themes={['core', 'cypher']} />);
+    expect(screen.queryByRole('button', { name: 'core' })?.getAttribute('aria-pressed')).toBe('true');
+    const button = screen.queryByRole('button', { name: 'cypher' });
+    expect(button).not.toBeNull();
+    if (button) fireEvent.click(button);
+    await waitFor(() => expect(root.dataset['theme']).toBe('cypher'));
+    expect(button?.getAttribute('aria-pressed')).toBe('true');
+    expect(screen.queryByRole('button', { name: 'core' })?.getAttribute('aria-pressed')).toBe('false');
+  } finally {
+    delete root.dataset['theme'];
+  }
+});
+
+function baseFontRequests() {
+  const base = 'dc070a569d5151a4119001d12f6961a25d24e770';
+  const directory = 'packages/cypher/themes';
+  const git = (...args: string[]) => execFileSync('git', ['--no-replace-objects', ...args], { encoding: 'utf8' });
+  const paths = git('ls-tree', '--full-tree', '-r', '--name-only', base, '--', directory)
+    .split('\n').filter((path) => path.endsWith('/tokens.json'));
+  if (paths.length !== 24) throw new Error('Expected 24 base theme manifests');
+  return paths.map((path) => {
+    const { id, typography } = JSON.parse(git('show', `${base}:${path}`)) as {
+      id: Parameters<typeof switchTheme>[0];
+      typography: { webFonts: { family: string; styles: ('normal' | 'italic')[] }[] };
+    };
+    const fonts = typography.webFonts.flatMap(({ family, styles }) =>
+      styles.map((style) => `${style === 'italic' ? 'italic ' : ''}500 1rem "${family}"`));
+    if (!fonts.length) throw new Error(`Expected at least one base font for ${id}`);
+    return [id, fonts.sort()] as const;
+  });
+}
+
+test.each(baseFontRequests())(
+  '%s waits for all of its own font requests before changing the supplied root',
+  async (id, fonts) => {
+    const requested: { font: string; finish: () => void }[] = [];
+    const previous = Object.getOwnPropertyDescriptor(document, 'fonts');
+    Object.defineProperty(document, 'fonts', {
+      configurable: true,
+      value: {
+        load: (font: string) => {
+          const { promise, resolve } = Promise.withResolvers<[]>();
+          requested.push({ font, finish: () => resolve([]) });
+          return promise;
+        },
+      },
+    });
+    const root = document.createElement('div');
+    const from = id === 'core' ? 'cypher' : 'core';
+    root.dataset['theme'] = from;
+    const switching = switchTheme(id, { root });
+    try {
+      await waitFor(() => expect(requested.map(({ font }) => font).sort()).toEqual(fonts));
+      expect(root.dataset['theme'], 'changed with all fonts pending').toBe(from);
+      for (const request of requested.slice(0, -1)) request.finish();
+      await setImmediate();
+      expect(root.dataset['theme'], 'changed with one font still pending').toBe(from);
+    } finally {
+      for (const request of requested) request.finish();
+      try {
+        await switching;
+      } finally {
+        if (previous) Object.defineProperty(document, 'fonts', previous);
+        else Reflect.deleteProperty(document, 'fonts');
+      }
+    }
+    expect(requested.map(({ font }) => font).sort()).toEqual(fonts);
+    expect(root.dataset['theme']).toBe(id);
+  },
+);

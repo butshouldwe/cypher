@@ -1,0 +1,138 @@
+$ node --test --test-reporter=tap evals/runner.test.mjs
+TAP version 13
+# Subtest: R2: verify requires base assertion failure and merge pass
+ok 1 - R2: verify requires base assertion failure and merge pass
+  ---
+  duration_ms: 229.836636
+  type: 'test'
+  ...
+# Subtest: R2: an empty patch fails and the merged diff passes
+ok 2 - R2: an empty patch fails and the merged diff passes
+  ---
+  duration_ms: 283.174898
+  type: 'test'
+  ...
+# Subtest: R2: a patch that would replace the hidden assertion cannot change the score
+ok 3 - R2: a patch that would replace the hidden assertion cannot change the score
+  ---
+  duration_ms: 123.30743
+  type: 'test'
+  ...
+# Subtest: R2: failed install is invalid
+ok 4 - R2: failed install is invalid
+  ---
+  duration_ms: 70.574156
+  type: 'test'
+  ...
+# Subtest: R2: missing hidden test file is invalid
+ok 5 - R2: missing hidden test file is invalid
+  ---
+  duration_ms: 40.921737
+  type: 'test'
+  ...
+# Subtest: R2: zero tests collected is invalid
+ok 6 - R2: zero tests collected is invalid
+  ---
+  duration_ms: 131.613697
+  type: 'test'
+  ...
+# Subtest: R2: partial suite is invalid
+ok 7 - R2: partial suite is invalid
+  ---
+  duration_ms: 136.417378
+  type: 'test'
+  ...
+# Subtest: R2: timeout is invalid
+ok 8 - R2: timeout is invalid
+  ---
+  duration_ms: 553.167392
+  type: 'test'
+  ...
+# Subtest: R2: killed process is invalid
+ok 9 - R2: killed process is invalid
+  ---
+  duration_ms: 71.934995
+  type: 'test'
+  ...
+# Subtest: R2: unrelated missing import is invalid
+ok 10 - R2: unrelated missing import is invalid
+  ---
+  duration_ms: 210.052992
+  type: 'test'
+  ...
+# Subtest: R2: source path leaves the case store is invalid
+ok 11 - R2: source path leaves the case store is invalid
+  ---
+  duration_ms: 37.81141
+  type: 'test'
+  ...
+# Subtest: R2: candidate patch does not apply is fail when that step works on base
+ok 12 - R2: candidate patch does not apply is fail when that step works on base
+  ---
+  duration_ms: 56.613058
+  type: 'test'
+  ...
+# Subtest: R2: candidate second prepare step breaks is fail when that step works on base
+ok 13 - R2: candidate second prepare step breaks is fail when that step works on base
+  ---
+  duration_ms: 112.700849
+  type: 'test'
+  ...
+# Subtest: R2: candidate collection throws is fail when that step works on base
+ok 14 - R2: candidate collection throws is fail when that step works on base
+  ---
+  duration_ms: 182.3358
+  type: 'test'
+  ...
+# Subtest: R2: candidate test throws is fail when that step works on base
+ok 15 - R2: candidate test throws is fail when that step works on base
+  ---
+  duration_ms: 201.987157
+  type: 'test'
+  ...
+# Subtest: R2: candidate stays invalid if base also breaks at second prepare step
+ok 16 - R2: candidate stays invalid if base also breaks at second prepare step
+  ---
+  duration_ms: 119.741127
+  type: 'test'
+  ...
+# Subtest: R2: candidate stays invalid if base also breaks at collection
+ok 17 - R2: candidate stays invalid if base also breaks at collection
+  ---
+  duration_ms: 169.662113
+  type: 'test'
+  ...
+# Subtest: R2: candidate stays invalid if base also breaks at test execution
+ok 18 - R2: candidate stays invalid if base also breaks at test execution
+  ---
+  duration_ms: 227.508069
+  type: 'test'
+  ...
+# Subtest: R2: a broken prepare step cannot use a different base prepare step as its control
+ok 19 - R2: a broken prepare step cannot use a different base prepare step as its control
+  ---
+  duration_ms: 130.757447
+  type: 'test'
+  ...
+# Subtest: R2: an ordinary scored assertion does not replay base
+ok 20 - R2: an ordinary scored assertion does not replay base
+  ---
+  duration_ms: 172.232195
+  type: 'test'
+  ...
+# Subtest: R2: a base that cannot check out stays invalid even with an unusable patch
+ok 21 - R2: a base that cannot check out stays invalid even with an unusable patch
+  ---
+  duration_ms: 60.157892
+  type: 'test'
+  ...
+1..21
+# tests 21
+# suites 0
+# pass 21
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3373.628956
+# exit: 0

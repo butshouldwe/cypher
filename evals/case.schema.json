@@ -1,0 +1,115 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "CypherBench case, version 1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "id",
+    "title",
+    "sourcePr",
+    "baseSha",
+    "mergeSha",
+    "componentFamily",
+    "taskPrompt",
+    "hiddenTestFiles",
+    "commands",
+    "captureDate",
+    "baseFailureKind"
+  ],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "id": { "type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$" },
+    "title": { "$ref": "#/$defs/text" },
+    "sourcePr": {
+      "type": "string",
+      "pattern": "^https://github\\.com/butshouldwe/cypher/pull/[1-9][0-9]*$"
+    },
+    "baseSha": { "$ref": "#/$defs/sha" },
+    "mergeSha": { "$ref": "#/$defs/sha" },
+    "componentFamily": { "$ref": "#/$defs/text" },
+    "taskPrompt": { "$ref": "#/$defs/text" },
+    "hiddenTestFiles": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["source", "target", "expectedTests"],
+        "properties": {
+          "source": { "$ref": "#/$defs/path" },
+          "target": { "allOf": [{ "$ref": "#/$defs/path" }, { "not": { "pattern": "^evals/" } }] },
+          "expectedTests": { "type": "integer", "minimum": 1, "maximum": 100000 }
+        }
+      }
+    },
+    "commands": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["install", "prepare", "test"],
+      "properties": {
+        "install": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/argv" }] },
+        "prepare": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["cwd", "argv"],
+            "properties": { "cwd": { "$ref": "#/$defs/cwd" }, "argv": { "$ref": "#/$defs/argv" } }
+          }
+        },
+        "test": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["runner", "cwd", "timeoutMs"],
+          "properties": {
+            "runner": { "enum": ["node", "vitest"] },
+            "cwd": { "$ref": "#/$defs/cwd" },
+            "timeoutMs": { "type": "integer", "minimum": 1, "maximum": 180000 }
+          }
+        }
+      }
+    },
+    "captureDate": {
+      "type": "string",
+      "format": "date",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+    },
+    "baseFailureKind": { "enum": ["assertion", "missing-import"] },
+    "missingImport": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["code", "messageIncludes"],
+      "properties": {
+        "code": { "$ref": "#/$defs/text" },
+        "messageIncludes": { "$ref": "#/$defs/text" }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "baseFailureKind": { "const": "missing-import" } } },
+      "then": { "required": ["missingImport"] }
+    },
+    {
+      "if": { "required": ["missingImport"] },
+      "then": {
+        "properties": {
+          "commands": {
+            "properties": { "test": { "properties": { "runner": { "const": "node" } } } }
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "text": { "type": "string", "pattern": "\\S", "not": { "pattern": "\\u0000" } },
+    "sha": { "type": "string", "pattern": "^[a-f0-9]{40}$" },
+    "path": {
+      "type": "string",
+      "pattern": "^(?!(?:.*/)?(?:\\.|\\.\\.|\\.git)(?:/|$))[A-Za-z0-9_.-]+(?:/[A-Za-z0-9_.-]+)*$"
+    },
+    "cwd": { "oneOf": [{ "const": "." }, { "$ref": "#/$defs/path" }] },
+    "argv": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/text" } }
+  }
+}

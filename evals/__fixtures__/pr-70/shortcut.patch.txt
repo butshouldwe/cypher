@@ -1,0 +1,8 @@
+diff --git a/packages/cypher/src/components/ai/chat/prompt-input.tsx b/packages/cypher/src/components/ai/chat/prompt-input.tsx
+--- a/packages/cypher/src/components/ai/chat/prompt-input.tsx
++++ b/packages/cypher/src/components/ai/chat/prompt-input.tsx
+@@ -64,3 +64,3 @@
+     const onKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
+-      if (event.key === 'Enter' && !event.shiftKey) {
++      if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) {
+         event.preventDefault();
