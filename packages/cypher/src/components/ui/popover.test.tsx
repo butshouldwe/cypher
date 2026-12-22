@@ -3,6 +3,16 @@ import { describe, expect, it } from 'vitest';
 import { Popover } from './popover';
 
 describe('Popover', () => {
+  it('R2: gives the body label precedence without renaming the popover', () => {
+    render(
+      <Popover open trigger={<button>Note</button>} title="Method" bodyLabel="Study design">
+        Sampled weekly.
+      </Popover>,
+    );
+    const dialog = screen.getByRole('dialog', { name: 'Method' });
+    expect(within(dialog).queryByRole('group', { name: 'Study design' })).not.toBeNull();
+  });
+
   it('renders the trigger onto the caller element and wires the aria state onto it', async () => {
     render(
       <Popover trigger={<button>note</button>} title="Note">

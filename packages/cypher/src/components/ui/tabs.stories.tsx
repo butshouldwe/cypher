@@ -31,6 +31,21 @@ const caseItems = [
   { value: 'archive', label: 'Archive', content: null, disabled: true },
 ];
 
+export const NamedList: Story = {
+  parameters: { layout: 'padded' },
+  args: { tabs: caseItems, 'aria-label': 'Case review' },
+};
+
+export const VisibleLabel: Story = {
+  parameters: { layout: 'padded' },
+  render: () => (
+    <>
+      <h2 id="case-title">Case review</h2>
+      <Tabs tabs={caseItems} aria-labelledby="case-title" />
+    </>
+  ),
+};
+
 export const Default: Story = {
   args: { className: 'w-[30rem]', tabs: caseItems },
 };

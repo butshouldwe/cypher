@@ -46,7 +46,7 @@ describe('Field', () => {
     expect(input.getAttribute('aria-describedby')).toBe(screen.getByRole('alert').id);
   });
 
-  it('shows the hint only while there is no error', () => {
+  it('R2: keeps both description references live when an error appears', () => {
     const { rerender } = render(
       <Field label="Name" hint="As on the passport.">
         {({ id }) => <Input id={id} />}
@@ -55,10 +55,14 @@ describe('Field', () => {
     expect(screen.getByText('As on the passport.')).toBeDefined();
     rerender(
       <Field label="Name" hint="As on the passport." error="Required.">
-        {({ id }) => <Input id={id} />}
+        {({ id, describedBy }) => <Input id={id} aria-describedby={describedBy} />}
       </Field>,
     );
-    expect(screen.queryByText('As on the passport.')).toBeNull();
+    const input = screen.queryByRole('textbox', { description: 'Required. As on the passport.' });
+    expect(input).not.toBeNull();
+    expect(input?.getAttribute('aria-describedby')).toBe(
+      `${screen.getByRole('alert').id} ${screen.getByText('As on the passport.').id}`,
+    );
   });
 
   it('wires blur-touch through field props', () => {

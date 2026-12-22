@@ -20,6 +20,8 @@ export interface DialogProps
   footer?: ReactNode;
   /** Render the corner close control (>=44px tap target). Defaults to true. */
   showClose?: boolean;
+  /** Accessible name of the corner close button. Defaults to "Close". */
+  closeLabel?: string;
   children?: ReactNode;
   className?: string;
 }
@@ -34,7 +36,18 @@ export interface DialogProps
  */
 export const Dialog = forwardRef<HTMLDivElement, DialogProps>(
   (
-    { trigger, title, description, footer, size, showClose = true, className, children, ...props },
+    {
+      trigger,
+      title,
+      description,
+      footer,
+      size,
+      showClose = true,
+      closeLabel = 'Close',
+      className,
+      children,
+      ...props
+    },
     ref,
   ) => {
     const slots = dialog({ size, hasClose: showClose });
@@ -55,7 +68,7 @@ export const Dialog = forwardRef<HTMLDivElement, DialogProps>(
             {children && <div className={slots.body()}>{children}</div>}
             {footer && <div className={slots.footer()}>{footer}</div>}
             {showClose && (
-              <BaseDialog.Close aria-label="Close" className={slots.close()}>
+              <BaseDialog.Close aria-label={closeLabel} className={slots.close()}>
                 <span aria-hidden="true">&times;</span>
               </BaseDialog.Close>
             )}

@@ -21,15 +21,18 @@ export interface AccordionItemProps extends Omit<
   'title'
 > {
   title: ReactNode;
+  /** Heading level for the trigger in the page outline. Defaults to 3. */
+  headingLevel?: 2 | 3 | 4 | 5 | 6;
 }
 
 /** One entry: printed title row with a rotating plus, height-animated panel. */
 export const AccordionItem = forwardRef<HTMLDivElement, AccordionItemProps>(
-  ({ title, className, children, ...props }, ref) => {
+  ({ title, headingLevel = 3, className, children, ...props }, ref) => {
     const slots = accordion();
+    const Heading = `h${headingLevel}` as const;
     return (
       <BaseAccordion.Item ref={ref} className={cn(slots.item(), className)} {...props}>
-        <BaseAccordion.Header className={slots.header()}>
+        <BaseAccordion.Header render={<Heading />} className={slots.header()}>
           <BaseAccordion.Trigger className={slots.trigger()}>
             {title}
             <span aria-hidden="true" className={slots.marker()}>

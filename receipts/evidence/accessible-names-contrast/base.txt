@@ -1,0 +1,17 @@
+$ ( set -o pipefail; for f in packages/cypher/src/components/ui/badge-contrast.test.ts packages/cypher/src/components/ui/field.test.tsx packages/cypher/src/components/ui/dialog.test.tsx packages/cypher/src/components/ui/tabs.test.tsx packages/cypher/src/components/ui/popover.test.tsx packages/cypher/src/components/ui/accordion.test.tsx packages/cypher/src/components/ui/link.test.tsx; do git show c6c2c2f97fabb35fe08b8ae9010aa7dd92b5b8d7:$f > $f || exit 2; done; NO_COLOR=1 pnpm -C packages/cypher exec vitest run src/components/ui/badge-contrast.test.ts src/components/ui/field.test.tsx src/components/ui/dialog.test.tsx src/components/ui/tabs.test.tsx src/components/ui/popover.test.tsx src/components/ui/accordion.test.tsx src/components/ui/link.test.tsx --reporter=verbose --retry=0 2>&1 | awk '/^ +×|Test Files|  Tests /{print}' )
+ × src/components/ui/badge-contrast.test.ts > solid warning / argument-transit clears AA (3.7239:1) 2ms
+ × src/components/ui/badge-contrast.test.ts > solid warning / pearl-protocol clears AA (3.7171:1) 1ms
+ × src/components/ui/link.test.tsx > Link > R2: announces a new tab in the external link name 104ms
+ × src/components/ui/link.test.tsx > Link > R2: localizes the warning only for links opening a new tab 13ms
+ × src/components/ui/accordion.test.tsx > Accordion > R2: uses heading level 2 for the trigger 15ms
+ × src/components/ui/accordion.test.tsx > Accordion > R2: uses heading level 4 for the trigger 6ms
+ × src/components/ui/accordion.test.tsx > Accordion > R2: uses heading level 5 for the trigger 5ms
+ × src/components/ui/accordion.test.tsx > Accordion > R2: uses heading level 6 for the trigger 5ms
+ × src/components/ui/field.test.tsx > Field > R2: keeps both description references live when an error appears 15ms
+ × src/components/ui/tabs.test.tsx > Tabs > R2: labels the tablist rather than the root 143ms
+ × src/components/ui/tabs.test.tsx > Tabs > R2: names the tablist from a visible heading 16ms
+ × src/components/ui/dialog.test.tsx > Dialog > R2: names the close control for the current dialog 149ms
+ × src/components/ui/popover.test.tsx > Popover > R2: gives the body label precedence without renaming the popover 139ms
+ Test Files  7 failed (7)
+      Tests  13 failed | 233 passed (246)
+# exit: 1

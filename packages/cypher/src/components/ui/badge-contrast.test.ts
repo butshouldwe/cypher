@@ -43,3 +43,33 @@ for (const id of themeIds) {
     }
   });
 }
+
+// R2: a solid fill must keep its semantic hue and clear AA with its actual label.
+for (const id of themeIds) {
+  const { accent, ink, state, status, surface } = themes[id].color;
+  const fills = {
+    neutral: ['bg-ink', ink.default],
+    accent: ['bg-accent', accent.default],
+    affirm: ['bg-affirm', state.affirm],
+    warning: ['bg-status-proposed', status.proposed],
+    flag: ['bg-flag', state.flag],
+  } as const;
+  for (const tone of ['neutral', 'accent', 'affirm', 'warning', 'flag'] as const) {
+    const solid = badge({ tone, variant: 'solid' }).root();
+    const [token, hue] = fills[tone];
+    const weight =
+      /bg-\[color-mix\(in_srgb,var\(--cy-status-proposed\)_(\d+)%,var\(--cy-ink\)\)\]/.exec(
+        solid,
+      )?.[1];
+    const mixed = tone === 'warning' && weight !== undefined;
+    const fill = mixed ? mix(rgb(hue), rgb(ink.default), Number(weight) / 100) : rgb(hue);
+    const neutral = tone === 'neutral';
+    const ratio = contrast(rgb(neutral ? surface.canvas : accent.on), fill);
+    it(`solid ${tone} / ${id} clears AA (${ratio.toFixed(4)}:1)`, () => {
+      const tokens = solid.split(' ');
+      expect(tokens).toContain(neutral ? 'text-canvas' : 'text-on-accent');
+      expect(mixed ? Number(weight) > 50 : tokens.includes(token)).toBe(true);
+      expect(ratio).toBeGreaterThanOrEqual(4.5);
+    });
+  }
+}

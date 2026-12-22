@@ -7,7 +7,7 @@ import { tv, type VariantProps } from 'tailwind-variants';
  * is the emphasis (how loud it is). Soft and outline labels are deepened toward
  * --cy-ink (75/25); soft warning uses 60/40 to keep its amber legible on light
  * surfaces, including Argument Transit and Pearl Protocol. Solid pairs the hue
- * fill with --cy-on-accent.
+ * fill with --cy-on-accent except for neutral, which reverses ink and canvas.
  */
 export const badge = tv({
   slots: {
@@ -86,11 +86,17 @@ export const badge = tv({
       tone: 'flag',
       class: { root: 'bg-flag/15 text-[color-mix(in_srgb,var(--cy-flag)_75%,var(--cy-ink))]' },
     },
-    // ── solid: the hue as fill, --cy-on-accent ink over it (AA in all ten) ──
+    // Mix warning toward ink for AA on Argument Transit and Pearl Protocol.
     { variant: 'solid', tone: 'neutral', class: { root: 'bg-ink text-canvas' } },
     { variant: 'solid', tone: 'accent', class: { root: 'bg-accent text-on-accent' } },
     { variant: 'solid', tone: 'affirm', class: { root: 'bg-affirm text-on-accent' } },
-    { variant: 'solid', tone: 'warning', class: { root: 'bg-status-proposed text-on-accent' } },
+    {
+      variant: 'solid',
+      tone: 'warning',
+      class: {
+        root: 'bg-[color-mix(in_srgb,var(--cy-status-proposed)_80%,var(--cy-ink))] text-on-accent',
+      },
+    },
     { variant: 'solid', tone: 'flag', class: { root: 'bg-flag text-on-accent' } },
     // ── outline: a hairline hue edge under the same ink-deepened label ──
     { variant: 'outline', tone: 'neutral', class: { root: 'border-line-strong text-ink-muted' } },

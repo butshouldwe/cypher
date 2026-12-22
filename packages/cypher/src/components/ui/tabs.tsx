@@ -12,6 +12,10 @@ export interface TabsItem {
 
 export interface TabsProps extends ComponentPropsWithoutRef<typeof BaseTabs.Root> {
   tabs: TabsItem[];
+  /** Accessible name for the tab list, not the outer container. */
+  'aria-label'?: string | undefined;
+  /** IDs of elements that label the tab list, such as a section heading. */
+  'aria-labelledby'?: string | undefined;
 }
 
 /**
@@ -24,7 +28,18 @@ export interface TabsProps extends ComponentPropsWithoutRef<typeof BaseTabs.Root
  * @summary Switches between panels using a row of labelled tabs.
  */
 export const Tabs = forwardRef<HTMLDivElement, TabsProps>(
-  ({ tabs: items, className, value, defaultValue, ...props }, ref) => {
+  (
+    {
+      tabs: items,
+      className,
+      value,
+      defaultValue,
+      'aria-label': label,
+      'aria-labelledby': labelledBy,
+      ...props
+    },
+    ref,
+  ) => {
     const slots = tabs();
     return (
       <BaseTabs.Root
@@ -37,7 +52,7 @@ export const Tabs = forwardRef<HTMLDivElement, TabsProps>(
         {...props}
       >
         <div className={slots.scroll()}>
-          <BaseTabs.List className={slots.list()}>
+          <BaseTabs.List className={slots.list()} aria-label={label} aria-labelledby={labelledBy}>
             {items.map((item) => (
               <BaseTabs.Tab
                 key={item.value}

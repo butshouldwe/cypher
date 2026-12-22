@@ -11,6 +11,16 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
+export const LocalizedExternal: Story = {
+  args: {
+    lang: 'fr',
+    href: 'https://example.com',
+    external: true,
+    externalLabel: '(ouvre un nouvel onglet)',
+    children: 'Guide',
+  },
+};
+
 export const Tones: Story = {
   render: () => (
     <div className="flex flex-col gap-4 font-body text-[1rem]">

@@ -10,6 +10,16 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
+export const SectionHeading: Story = {
+  render: () => (
+    <Accordion>
+      <AccordionItem title="How are claims reviewed?" headingLevel={2}>
+        Each source is checked independently.
+      </AccordionItem>
+    </Accordion>
+  ),
+};
+
 export const Single: Story = {
   render: () => (
     <Accordion className="w-[28rem]" defaultValue={['frame']}>

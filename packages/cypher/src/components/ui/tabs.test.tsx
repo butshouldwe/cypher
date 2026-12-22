@@ -20,6 +20,23 @@ const many = [
 // we assert everything jsdom can: click activation, the roving tabindex the
 // keyboard relies on, the ARIA wiring, and the mobile/motion/accent guards.
 describe('Tabs', () => {
+  it('R2: labels the tablist rather than the root', () => {
+    const { container } = render(<Tabs tabs={items} aria-label="Review steps" />);
+    expect(screen.queryByRole('tablist', { name: 'Review steps' })).not.toBeNull();
+    expect(container.firstElementChild?.hasAttribute('aria-label')).toBe(false);
+  });
+
+  it('R2: names the tablist from a visible heading', () => {
+    const { container } = render(
+      <>
+        <h2 id="title">Review steps</h2>
+        <Tabs tabs={items} aria-labelledby="title" />
+      </>,
+    );
+    expect(screen.queryByRole('tablist', { name: 'Review steps' })).not.toBeNull();
+    expect(container.querySelectorAll('[aria-labelledby="title"]')).toHaveLength(1);
+  });
+
   it('selects tabs and swaps panels on click', () => {
     render(<Tabs tabs={items} />);
     expect(screen.getByText('we can build it')).toBeDefined();

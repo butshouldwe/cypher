@@ -3,6 +3,35 @@ import { describe, expect, it, vi } from 'vitest';
 import { Link } from './link';
 
 describe('Link', () => {
+  it('R2: announces a new tab in the external link name', () => {
+    render(
+      <Link href="https://example.com" external>
+        Docs
+      </Link>,
+    );
+    expect(screen.queryByRole('link', { name: 'Docs (opens in a new tab)' })).not.toBeNull();
+    expect(screen.getByText('(opens in a new tab)').classList.contains('sr-only')).toBe(true);
+  });
+
+  it('R2: localizes the warning only for links opening a new tab', () => {
+    render(
+      <>
+        <Link href="https://example.com" external externalLabel="(nouvel onglet)">
+          Guide
+        </Link>
+        <Link href="/help" externalLabel="(nouvel onglet)">
+          Aide
+        </Link>
+        <Link href="https://example.com" external target="_self">
+          Suite
+        </Link>
+      </>,
+    );
+    expect(screen.queryByRole('link', { name: 'Guide (nouvel onglet)' })).not.toBeNull();
+    expect(screen.getByRole('link', { name: 'Aide' })).toBeDefined();
+    expect(screen.getByRole('link', { name: 'Suite' })).toBeDefined();
+  });
+
   it('marks external links safely', () => {
     render(
       <Link href="https://x.dev" external>
