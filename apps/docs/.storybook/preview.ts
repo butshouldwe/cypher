@@ -30,6 +30,7 @@ const preview = definePreview({
   addons: [docs(), a11y(), canvasPanel()],
   parameters: {
     backgrounds: { disable: true },
+    chromatic: { diffThreshold: 0.045 },
     docs: { codePanel: false },
     controls: { matchers: { color: /(background|color)$/i } },
     // test:'error' fails the story-test run on any violation. target-size

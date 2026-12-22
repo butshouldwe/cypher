@@ -1,0 +1,3 @@
+$ git grep -nE "diffThreshold|diffIncludeAntiAliasing" -- apps packages
+apps/docs/.storybook/preview.ts:33:    chromatic: { diffThreshold: 0.045 },
+# exit: 0
