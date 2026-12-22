@@ -7,6 +7,43 @@ import remarkGfm from 'remark-gfm';
 const __dirname = fileURLToPath(new URL('.', import.meta.url));
 
 const config: StorybookConfig = {
+  features: { componentsManifest: true },
+  // React's extractor groups every local JSX binding under the nearest package,
+  // including snapshot scaffolding and private implementation details.
+  experimental_storyDocsProvider(next) {
+    if (!next) throw new Error('Expected the React story docs provider');
+    return {
+      ...next,
+      async extract(input) {
+        const docs = await next.extract(input);
+        if (!docs?.import) return docs;
+        const internal = new Set([
+          'FamilyMatrix',
+          'PropMatrix',
+          'Specimen',
+          'MenuEntries',
+          'DrawerClose',
+        ]);
+        // The snapshot layout and the media component have the same name.
+        if (docs.id !== 'media-gallery') internal.add('Gallery');
+        const imports = docs.import.replace(
+          /import \{([^}]+)\} from ['"]@butshouldwe\/cypher['"];?/g,
+          (statement, bindings: string) => {
+            const names = bindings
+              .split(',')
+              .map((name) => name.trim())
+              .filter(Boolean);
+            const visible = names.filter((name) => !internal.has(name.split(' ')[0]!));
+            if (visible.length === names.length) return statement;
+            return visible.length
+              ? `import { ${visible.join(', ')} } from '@butshouldwe/cypher';`
+              : '';
+          },
+        );
+        return { ...docs, import: imports.trim() };
+      },
+    };
+  },
   staticDirs: ['../public'],
   stories: ['../src/**/*.mdx', '../../../packages/cypher/src/**/*.stories.@(ts|tsx)'],
   addons: [

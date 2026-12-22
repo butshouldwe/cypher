@@ -24,7 +24,10 @@ export interface TooltipProps extends Omit<
   className?: string;
 }
 
-/** Ink-on-ink hint. Never load-bearing, always keyboard-reachable. */
+/**
+ * Ink-on-ink hint. Never load-bearing, always keyboard-reachable.
+ * @summary Explains a control on hover or keyboard focus.
+ */
 export const Tooltip = forwardRef<HTMLDivElement, TooltipProps>(
   ({ content, title, body, side = 'top', className, children, ...props }, ref) => {
     const slots = tooltip();

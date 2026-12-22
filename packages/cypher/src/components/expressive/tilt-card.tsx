@@ -36,6 +36,7 @@ const settle = springStyle({ stiffness: 520, damping: 30 });
  *     pointer-driven transform, so we stop it at the source too).
  *   - The tilt is decorative: content stays in normal flow, links and buttons
  *     inside stay reachable, and the sheen never intercepts a tap.
+ * @summary Tilts a surface toward the pointer.
  */
 export function TiltCard({
   intensity,

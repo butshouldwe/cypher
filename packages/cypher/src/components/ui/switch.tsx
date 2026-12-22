@@ -5,7 +5,10 @@ import { switchControl } from './switch.variants';
 
 export interface SwitchProps extends ComponentPropsWithoutRef<typeof BaseSwitch.Root> {}
 
-/** A gate you throw, on or off, no ambiguity. */
+/**
+ * A gate you throw, on or off, no ambiguity.
+ * @summary Toggles a setting on or off.
+ */
 export const Switch = forwardRef<HTMLElement, SwitchProps>(({ className, ...props }, ref) => {
   const slots = switchControl();
   return (

@@ -8,7 +8,10 @@ export interface ListProps extends ComponentPropsWithoutRef<'ul'>, ListVariants 
 
 const glyphs = { dash: '—', number: '', check: '✓', flag: '⚑' } as const;
 
-/** Evidence list — dash, numbered plate, check, or flag markers. */
+/**
+ * Evidence list — dash, numbered plate, check, or flag markers.
+ * @summary Formats a sequence with numbers, dashes, checks or flags.
+ */
 export const List = forwardRef<HTMLUListElement, ListProps>(
   ({ items, marker = 'dash', className, ...props }, ref) => {
     const slots = list({ marker });

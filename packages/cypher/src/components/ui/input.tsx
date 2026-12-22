@@ -12,6 +12,7 @@ export interface InputProps
 /**
  * Text intake with printed borders. Renders data-live-bind="field" so apps
  * running the live-props layer get CSS-visible field state for free.
+ * @summary Accepts a single line of text.
  */
 export const Input = forwardRef<HTMLInputElement, InputProps>(
   ({ icon, className, ...props }, ref) => {

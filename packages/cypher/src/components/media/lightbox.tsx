@@ -66,6 +66,7 @@ export const readLightboxDeepLink = (
  * hand-rolled pointer math on transform only. Neighbors preload, ?media=<id>
  * deep-links, and the chrome is themed via --cy-lb-* vars in styles.css.
  */
+/** @summary Shows an enlarged media item in a modal viewer. */
 export const Lightbox = forwardRef<HTMLDivElement, LightboxProps>(
   ({ items, open, onOpenChange, urlParam, label = 'Media lightbox', className }, ref) => {
     const slots = lightbox();

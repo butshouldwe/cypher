@@ -28,6 +28,7 @@ export interface DropdownMenuProps extends Omit<
  * the theme's popover elevation and eases up from the trigger on pointer opens;
  * keyboard reveals are instant. Roving focus, type-ahead, dismissal and ARIA
  * are Base UI's.
+ * @summary Opens a list of actions from a trigger.
  */
 export const DropdownMenu = forwardRef<HTMLDivElement, DropdownMenuProps>(
   ({ trigger, items, side = 'bottom', align = 'start', className, ...props }, ref) => {

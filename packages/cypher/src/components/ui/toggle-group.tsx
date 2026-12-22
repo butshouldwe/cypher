@@ -22,6 +22,7 @@ export interface ToggleGroupProps extends ComponentPropsWithoutRef<typeof BaseTo
  * focus and arrow-key navigation, and only that role admits the
  * `aria-orientation` Base UI sets on the root (a `group` does not — an invalid
  * pairing axe flags). Overridable by a caller-supplied `role`.
+ * @summary Lets users select one or more options in a segmented control.
  */
 export const ToggleGroup = forwardRef<HTMLDivElement, ToggleGroupProps>(
   ({ items, className, ...props }, ref) => {

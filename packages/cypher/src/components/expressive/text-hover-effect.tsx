@@ -18,6 +18,7 @@ export interface TextHoverEffectProps extends ComponentPropsWithoutRef<'span'> {
  * text; the filled copy is presentation. Reduced motion drops the flood
  * transition — hover/focus still fills, instantly.
  */
+/** @summary Fills outlined text with color near the pointer. */
 export function TextHoverEffect({ text, radius = 120, className, ...props }: TextHoverEffectProps) {
   const rootRef = useRef<HTMLSpanElement>(null);
 

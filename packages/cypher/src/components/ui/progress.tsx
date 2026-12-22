@@ -8,6 +8,7 @@ export interface ProgressProps extends ComponentPropsWithoutRef<typeof BaseProgr
 /**
  * A token bar reporting completion — determinate by default; pass
  * value={null} for indeterminate.
+ * @summary Shows how much of a task is complete or indicates an unknown duration.
  */
 export const Progress = forwardRef<HTMLDivElement, ProgressProps>(
   ({ className, ...props }, ref) => {

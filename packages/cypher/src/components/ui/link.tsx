@@ -7,7 +7,10 @@ export interface LinkProps extends ComponentPropsWithoutRef<'a'>, LinkVariants {
   external?: boolean;
 }
 
-/** The reading path — evidence-blue with a soft printed underline. */
+/**
+ * The reading path — evidence-blue with a soft printed underline.
+ * @summary Navigates to another page or location.
+ */
 export const Link = forwardRef<HTMLAnchorElement, LinkProps>(
   (
     {

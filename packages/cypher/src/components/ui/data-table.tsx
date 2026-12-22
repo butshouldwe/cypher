@@ -29,6 +29,7 @@ export interface DataTableProps<Row> {
 /**
  * Table v2 — TanStack row models under the same printed-ledger chrome:
  * sorting, global filter, pagination. Column defs are TanStack-native.
+ * @summary Displays tabular data using TanStack row models for sorting and filtering.
  */
 export function DataTable<Row>({
   columns,

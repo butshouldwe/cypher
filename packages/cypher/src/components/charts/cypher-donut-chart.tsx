@@ -21,7 +21,10 @@ export interface CypherDonutChartProps extends Omit<ComponentPropsWithoutRef<'di
   error?: string;
 }
 
-/** Donut / pie — composition of a whole; optional center readout. */
+/**
+ * Donut / pie — composition of a whole; optional center readout.
+ * @summary Shows parts of a whole as a ring or pie.
+ */
 export const CypherDonutChart = forwardRef<HTMLDivElement, CypherDonutChartProps>(
   (
     { slices, height = 260, hole = 0.62, centerLabel, centerSub, loading, error, ...props },

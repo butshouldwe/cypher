@@ -26,7 +26,10 @@ export interface ComboboxProps extends Omit<
   'aria-invalid'?: boolean;
 }
 
-/** Type-ahead selection over a known list. Filtering is Base UI's. */
+/**
+ * Type-ahead selection over a known list. Filtering is Base UI's.
+ * @summary Filters a known set of options as the user types.
+ */
 export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(
   (
     {

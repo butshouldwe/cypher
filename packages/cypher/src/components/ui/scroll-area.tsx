@@ -5,7 +5,10 @@ import { scrollArea } from './scroll-area.variants';
 
 export interface ScrollAreaProps extends ComponentPropsWithoutRef<typeof BaseScrollArea.Root> {}
 
-/** Scroll container with a quiet printed scrollbar that appears on use. */
+/**
+ * Scroll container with a quiet printed scrollbar that appears on use.
+ * @summary Provides a scrollable region with a themed scrollbar.
+ */
 export const ScrollArea = forwardRef<HTMLDivElement, ScrollAreaProps>(
   ({ className, children, ...props }, ref) => {
     const slots = scrollArea();

@@ -67,7 +67,10 @@ export interface FieldProps {
   className?: string;
 }
 
-/** A labeled field with an announced error message and optional hint. */
+/**
+ * A labeled field with an announced error message and optional hint.
+ * @summary Associates a form control with its label, hint and validation feedback.
+ */
 export function Field({ label, required, error, hint, children, className }: FieldProps) {
   const id = useId();
   const errorId = `${id}-error`;

@@ -30,6 +30,7 @@ function hasNetworkInformationApi(): boolean {
  * browser that never reported anything. Only that connection-derived cluster
  * swaps to the honest-absence state; the online dim is real either way.
  */
+/** @summary Shows connectivity, connection quality and data-saving status. */
 export function NetworkBadge({ label = 'network', className, ...props }: NetworkBadgeProps) {
   const ref = useRef<HTMLSpanElement>(null);
   useLiveProps(['network', 'online'], { plugins: [network, online], ref, global: true });

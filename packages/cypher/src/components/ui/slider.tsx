@@ -67,6 +67,7 @@ function resolveMarks(
  * screen readers announce a formatted `aria-valuetext`; pass `marks` to print a
  * graduation scale. Mobile-first: the drag surface clears the 44px touch floor
  * while the rail stays slim.
+ * @summary Selects a value or range by moving handles along a track.
  */
 export const Slider = forwardRef<HTMLDivElement, SliderProps>(
   ({ className, label, marks, ...props }, ref) => {

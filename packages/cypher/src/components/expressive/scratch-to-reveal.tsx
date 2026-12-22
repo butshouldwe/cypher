@@ -40,6 +40,7 @@ export function transparentRatio(data: Uint8ClampedArray, stride = 16): number {
  * button gives keyboards the same shortcut, so the game is optional for
  * everyone. Reduced motion: the foil is skipped and the verdict shows directly.
  */
+/** @summary Lets the user scratch away a covering to uncover content. */
 export function ScratchToReveal({
   children,
   threshold = 0.45,

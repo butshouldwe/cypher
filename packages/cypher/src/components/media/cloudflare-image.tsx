@@ -67,6 +67,7 @@ export interface CloudflareImageProps extends Omit<
  * in `src` and `srcSet`. It does not depend on Argus or Lightbox. Use the
  * `src` string with `LightboxV2Item` or `ArgusItem`, or pass the `srcSet`
  * and `sizes` strings to `ArgusImageItem`.
+ * @summary Builds responsive image sources using Cloudflare image transformations.
  */
 export function CloudflareImage({
   src,

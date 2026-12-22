@@ -14,7 +14,10 @@ export interface ContextMenuProps extends Omit<
   className?: string;
 }
 
-/** Right-click surface with the shared menu grammar. */
+/**
+ * Right-click surface with the shared menu grammar.
+ * @summary Offers actions for the item the user right-clicked.
+ */
 export const ContextMenu = forwardRef<HTMLDivElement, ContextMenuProps>(
   ({ children, items, className, ...props }, ref) => {
     const slots = menu();

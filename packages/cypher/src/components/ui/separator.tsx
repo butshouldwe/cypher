@@ -6,7 +6,10 @@ import { separator, type SeparatorVariants } from './separator.variants';
 export interface SeparatorProps
   extends ComponentPropsWithoutRef<typeof BaseSeparator>, SeparatorVariants {}
 
-/** A printed rule. */
+/**
+ * A printed rule.
+ * @summary Divides adjacent groups of content with a rule.
+ */
 export const Separator = forwardRef<HTMLDivElement, SeparatorProps>(
   ({ orientation = 'horizontal', weight, className, ...props }, ref) => (
     <BaseSeparator

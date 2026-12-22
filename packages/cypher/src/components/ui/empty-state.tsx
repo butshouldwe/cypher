@@ -16,6 +16,7 @@ export interface EmptyStateProps extends Omit<ComponentPropsWithoutRef<'div'>, '
 /**
  * Nothing here yet — by design. Dashed reserve, ghost `?`, and a next
  * move; never a blank apology.
+ * @summary Explains why a collection is empty and what to do next.
  */
 export const EmptyState = forwardRef<HTMLDivElement, EmptyStateProps>(
   ({ status, title, description, actions, ghost = true, className, children, ...props }, ref) => {

@@ -5,7 +5,10 @@ import { checkbox } from './checkbox.variants';
 
 export interface CheckboxProps extends ComponentPropsWithoutRef<typeof BaseCheckbox.Root> {}
 
-/** A ballot mark — checked, unchecked, or indeterminate. */
+/**
+ * A ballot mark — checked, unchecked, or indeterminate.
+ * @summary Marks an option as checked, unchecked or partially selected.
+ */
 export const Checkbox = forwardRef<HTMLButtonElement, CheckboxProps>(
   ({ className, ...props }, ref) => {
     const slots = checkbox();

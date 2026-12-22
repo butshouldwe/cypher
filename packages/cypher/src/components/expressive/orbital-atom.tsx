@@ -36,6 +36,7 @@ const REST: Record<number, number[]> = { 1: [30], 2: [30, 72], 3: [22, 55, 84] }
  * (role="img"). Reduced motion and the `paused` prop settle the electrons onto
  * their rest phases.
  */
+/** @summary Draws a nucleus with particles moving along elliptical paths. */
 export const OrbitalAtom = forwardRef<HTMLSpanElement, OrbitalAtomProps>(
   (
     {

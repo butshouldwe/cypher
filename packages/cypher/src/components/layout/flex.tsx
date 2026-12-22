@@ -4,7 +4,10 @@ import { flex, type FlexVariants } from './flex.variants';
 
 export interface FlexProps extends ComponentPropsWithoutRef<'div'>, FlexVariants {}
 
-/** One-dimensional layout with token gaps. */
+/**
+ * One-dimensional layout with token gaps.
+ * @summary Arranges children on one axis with themed spacing.
+ */
 export const Flex = forwardRef<HTMLDivElement, FlexProps>(
   ({ direction, align, justify, gap, wrap, className, ...props }, ref) => (
     <div

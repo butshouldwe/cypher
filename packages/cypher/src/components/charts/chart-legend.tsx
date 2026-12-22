@@ -15,7 +15,10 @@ export interface ChartLegendProps extends ComponentPropsWithoutRef<'div'> {
   onItemClick?: (index: number) => void;
 }
 
-/** Swatch row beneath the plate; clickable when a handler is given. */
+/**
+ * Swatch row beneath the plate; clickable when a handler is given.
+ * @summary Connects series labels to colors and optionally handles selection.
+ */
 export const ChartLegend = forwardRef<HTMLDivElement, ChartLegendProps>(
   ({ items, onItemClick, className, ...props }, ref) => (
     <div

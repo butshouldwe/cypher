@@ -14,6 +14,7 @@ export interface FrameProps extends ComponentPropsWithoutRef<'figure'>, FrameVar
 /**
  * The workshop plate: numbered figure chrome for diagrams, charts, and
  * artifacts — Cypher's signature framing device.
+ * @summary Places a diagram, chart or image in a numbered figure with a caption.
  */
 export const Frame = forwardRef<HTMLElement, FrameProps>(
   ({ figure, caption, corner, tone, className, children, ...props }, ref) => {

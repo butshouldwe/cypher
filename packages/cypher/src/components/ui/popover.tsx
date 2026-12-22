@@ -35,6 +35,7 @@ export interface PopoverProps extends Omit<
  * narrow phone, and scrolls a long body inside a focusable region beneath a
  * pinned eyebrow. Side flipping on collision, focus management (into the popup
  * on open, back to the trigger on close) and dismissal are Base UI's.
+ * @summary Opens a floating panel anchored to a trigger.
  */
 export const Popover = forwardRef<HTMLDivElement, PopoverProps>(
   (

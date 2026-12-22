@@ -1,0 +1,10 @@
+$ cd apps/docs && node_modules/.bin/vitest run --reporter=tap-flat src/component-docs.test.mjs
+TAP version 13
+1..6
+ok 1 - src/component-docs.test.mjs > R2: Storybook component documentation > reports the public API through docs.show without a running server # time=9375.24ms
+ok 2 - src/component-docs.test.mjs > R2: Storybook component documentation > names the component with missing entry # time=0.65ms
+ok 3 - src/component-docs.test.mjs > R2: Storybook component documentation > names the component with empty props # time=0.64ms
+ok 4 - src/component-docs.test.mjs > R2: Storybook component documentation > names the component with missing @summary # time=0.14ms
+ok 5 - src/component-docs.test.mjs > R2: Storybook component documentation > names the component with unknown import Specimen # time=0.17ms
+ok 6 - src/component-docs.test.mjs > R2: Storybook component documentation > names the component with unrelated Gallery # time=0.31ms
+# exit: 0

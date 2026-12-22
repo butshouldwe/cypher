@@ -17,6 +17,7 @@ export interface BlockquoteProps extends ComponentPropsWithoutRef<'figure'>, Blo
  * carries the gesture, the claim reads at display scale, and the source is
  * filed beneath like a ledger entry. Semantics stay a figure wrapping a
  * blockquote and figcaption, so it drops straight into prose.
+ * @summary Sets a quotation apart from the surrounding text.
  */
 export const Blockquote = forwardRef<HTMLElement, BlockquoteProps>(
   ({ tone, attribution, source, cite, className, children, ...props }, ref) => {

@@ -9,6 +9,7 @@ export interface LoadingStateProps extends ComponentPropsWithoutRef<'div'>, Load
 /**
  * Work in progress reads as a line of thought forming — a drawn ink
  * stroke, not a spinner. Reduced motion holds the stroke still.
+ * @summary Signals work in progress with an animated stroke and a label.
  */
 export const LoadingState = forwardRef<HTMLDivElement, LoadingStateProps>(
   ({ label = 'working…', block, className, ...props }, ref) => {

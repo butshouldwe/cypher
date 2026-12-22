@@ -36,6 +36,7 @@ function flatten(nodes: TreeNode[], expanded: Set<string>): string[] {
 /**
  * Recursive tree on the APG tree pattern (no Base UI primitive exists):
  * arrow keys navigate visible rows, left/right collapse and expand.
+ * @summary Navigates and expands hierarchical data with the keyboard.
  */
 export const TreeView = forwardRef<HTMLUListElement, TreeViewProps>(
   ({ nodes, defaultExpanded = [], selected: selectedProp, onSelect, className, ...props }, ref) => {

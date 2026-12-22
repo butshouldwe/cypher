@@ -23,6 +23,7 @@ export interface OrbitCloudProps extends Omit<ComponentPropsWithoutRef<'div'>, '
  * commute). Items are a real list; reduced motion holds the constellation
  * still.
  */
+/** @summary Arranges items on rotating rings around a central element. */
 export function OrbitCloud({
   items,
   center,

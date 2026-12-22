@@ -10,6 +10,7 @@ export interface ScrollProgressProps extends ComponentPropsWithoutRef<'div'> {}
  * so it does not disable under reduced motion; engines without scroll
  * timelines hide it entirely rather than show a lying full bar.
  */
+/** @summary Tracks reading progress along the top edge of the viewport. */
 export const ScrollProgress = forwardRef<HTMLDivElement, ScrollProgressProps>(
   ({ className, ...props }, ref) => (
     <div

@@ -43,7 +43,10 @@ const scrollShadow: CSSProperties = {
   ].join(', '),
 };
 
-/** The ledger table (v1): printed rules, sortable headers, honest empty. */
+/**
+ * The ledger table (v1): printed rules, sortable headers, honest empty.
+ * @summary Displays rows and columns with sortable headers and an empty state.
+ */
 export function Table<Row extends Record<string, unknown>>({
   columns,
   rows,

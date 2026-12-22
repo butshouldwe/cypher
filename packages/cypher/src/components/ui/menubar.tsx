@@ -17,6 +17,7 @@ export interface MenubarProps extends ComponentPropsWithoutRef<typeof BaseMenuba
 /**
  * Application menu row (flat, data-driven) — reuses the shared MenuEntry
  * grammar; Base UI handles roving focus between menus.
+ * @summary Groups application commands into a row of menus.
  */
 export const Menubar = forwardRef<HTMLDivElement, MenubarProps>(
   ({ menus, className, ...props }, ref) => {

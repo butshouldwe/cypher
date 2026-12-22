@@ -5,7 +5,10 @@ import { toolbar } from './toolbar.variants';
 
 export interface ToolbarProps extends ComponentPropsWithoutRef<typeof BaseToolbar.Root> {}
 
-/** The instrument strip — arrow-key navigable button row. */
+/**
+ * The instrument strip — arrow-key navigable button row.
+ * @summary Groups controls with arrow-key navigation.
+ */
 export const Toolbar = forwardRef<HTMLDivElement, ToolbarProps>(({ className, ...props }, ref) => (
   <BaseToolbar.Root ref={ref} className={cn(toolbar().root(), className)} {...props} />
 ));

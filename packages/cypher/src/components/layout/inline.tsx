@@ -4,7 +4,10 @@ import { inline, type InlineVariants } from './inline.variants';
 
 export interface InlineProps extends ComponentPropsWithoutRef<'div'>, InlineVariants {}
 
-/** Wrapping horizontal run — tag lists, meta rows, chip groups. */
+/**
+ * Wrapping horizontal run — tag lists, meta rows, chip groups.
+ * @summary Lays out short items in a row that wraps.
+ */
 export const Inline = forwardRef<HTMLDivElement, InlineProps>(
   ({ gap, align, className, ...props }, ref) => (
     <div ref={ref} className={cn(inline({ gap, align }), className)} {...props} />

@@ -7,7 +7,10 @@ export interface KbdProps extends ComponentPropsWithoutRef<'kbd'> {
   combo?: string[];
 }
 
-/** A printed keycap. */
+/**
+ * A printed keycap.
+ * @summary Identifies a keyboard key or shortcut in text.
+ */
 export const Kbd = forwardRef<HTMLElement, KbdProps>(
   ({ combo, className, children, ...props }, ref) => {
     if (combo && combo.length > 0) {

@@ -301,6 +301,7 @@ export interface EventHorizonProps extends Omit<ComponentPropsWithoutRef<'div'>,
   label?: string;
 }
 
+/** @summary Renders a black hole with a camera the user can orbit by dragging. */
 export const EventHorizon = forwardRef<HTMLDivElement, EventHorizonProps>(
   (
     {

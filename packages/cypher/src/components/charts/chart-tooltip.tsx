@@ -11,6 +11,7 @@ export interface ChartTooltipProps extends ComponentPropsWithoutRef<'div'> {
 /**
  * The reading surface for chart hovers — position it with visx's
  * useTooltip/TooltipWithBounds; this component owns only the chrome.
+ * @summary Shows a heading and rows of values for a point on a chart.
  */
 export const ChartTooltip = forwardRef<HTMLDivElement, ChartTooltipProps>(
   ({ label, rows, className, children, ...props }, ref) => (

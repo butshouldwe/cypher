@@ -28,7 +28,10 @@ function pages(page: number, count: number, siblings: number): (number | '…')[
   return items;
 }
 
-/** Page navigation as a numbered ledger row. */
+/**
+ * Page navigation as a numbered ledger row.
+ * @summary Navigates between numbered pages of results.
+ */
 export const Pagination = forwardRef<HTMLElement, PaginationProps>(
   ({ page, pageCount, onPageChange, siblings = 1, className, ...props }, ref) => {
     const slots = pagination();

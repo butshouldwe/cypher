@@ -21,6 +21,7 @@ export interface TabsProps extends ComponentPropsWithoutRef<typeof BaseTabs.Root
  * its width, so it stays whole and touch-sized on a 375px screen. Works
  * uncontrolled (defaults to the first tab) or controlled via value /
  * onValueChange.
+ * @summary Switches between panels using a row of labelled tabs.
  */
 export const Tabs = forwardRef<HTMLDivElement, TabsProps>(
   ({ tabs: items, className, value, defaultValue, ...props }, ref) => {

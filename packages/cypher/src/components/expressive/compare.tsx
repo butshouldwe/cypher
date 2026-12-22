@@ -56,6 +56,7 @@ const GripChevrons = (
  * inset, so the content subtrees never reconcile while scrubbing. Purely
  * user-driven motion; nothing animates on its own.
  */
+/** @summary Reveals two views side by side with an adjustable divider. */
 export function Compare({
   before,
   after,

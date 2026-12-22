@@ -112,7 +112,10 @@ export interface CypherHeatmapProps extends Omit<ComponentPropsWithoutRef<'div'>
   error?: string;
 }
 
-/** Heatmap — density matrix (e.g. activity by day×hour) in accent heat. */
+/**
+ * Heatmap — density matrix (e.g. activity by day×hour) in accent heat.
+ * @summary Maps the values of a numeric matrix to color intensity.
+ */
 export const CypherHeatmap = forwardRef<HTMLDivElement, CypherHeatmapProps>(
   ({ data, rowLabels, colLabels, height = 260, loading, error, ...props }, ref) => {
     const matrix = data ?? [];

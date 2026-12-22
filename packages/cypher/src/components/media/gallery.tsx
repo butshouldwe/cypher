@@ -30,6 +30,7 @@ export interface GalleryProps extends Omit<ComponentPropsWithoutRef<'div'>, 'chi
  * and the surface has gallery mode — tiles are real buttons in DOM order,
  * each marked data-media-id so the lightbox FLIP-zooms from the exact tile.
  */
+/** @summary Opens images from a grid or masonry layout in a shared lightbox. */
 export const Gallery = forwardRef<HTMLDivElement, GalleryProps>(
   (
     {

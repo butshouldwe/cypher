@@ -40,6 +40,7 @@ const figLabel = (fig: number | string) =>
  * the theme's own material, honest broken state. Everything else in the
  * suite (Carousel, Lightbox, Gallery) composes this.
  */
+/** @summary Reserves an aspect ratio for media before it loads. */
 export const MediaFrame = forwardRef<HTMLElement, MediaFrameProps>(
   (
     {
