@@ -6,6 +6,7 @@ repository: butshouldwe/cypher
 created: '2026-12-22'
 kind: feat
 files:
+  - .public-export-emails
   - AGENTS.md
   - apps/docs/.storybook/storybook.lock
   - apps/docs/package.json
@@ -47,6 +48,11 @@ The seven Storybook packages in `apps/docs` move to 11.0.7 together, and
 `@vitest/browser-playwright` matches the installed Vitest 4.1.10. The other
 workspaces stay on 11.0.1.
 
+The new lockfile carries the npm deprecation notice for `glob` 13.0.6, which
+includes its author's public address. `.public-export-emails` now allows the
+domain `izs.me`. An entry for one address needs a folder scope, so it cannot
+cover a file in the repository root.
+
 ## Invariants
 
 Both probes run from the repository root after `pnpm install` and a build of
@@ -80,6 +86,9 @@ that `AGENTS.md` step 6 installs.
   makes those failures visible locally and does not fix them.
 - Cypher maintainers: CI does not run the story tests yet, so a broken story
   does not block a pull request. A follow-up adds that job.
+- Cypher maintainers: the public export check now accepts any `izs.me` address
+  in the repository. It fails on an unused entry, so the line must go when
+  `glob` leaves the lockfile.
 
 ## Confidence
 
