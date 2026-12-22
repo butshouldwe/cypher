@@ -1,0 +1,144 @@
+diff --git a/packages/tokens/src/themes/architect.tokens.json b/packages/tokens/src/themes/architect.tokens.json
+new file mode 100644
+--- /dev/null
++++ b/packages/tokens/src/themes/architect.tokens.json
+@@ -0,0 +1 @@
++{}
+diff --git a/packages/tokens/src/themes/argument-transit.tokens.json b/packages/tokens/src/themes/argument-transit.tokens.json
+new file mode 100644
+--- /dev/null
++++ b/packages/tokens/src/themes/argument-transit.tokens.json
+@@ -0,0 +1 @@
++{}
+diff --git a/packages/tokens/src/themes/audit-planetarium.tokens.json b/packages/tokens/src/themes/audit-planetarium.tokens.json
+new file mode 100644
+--- /dev/null
++++ b/packages/tokens/src/themes/audit-planetarium.tokens.json
+@@ -0,0 +1 @@
++{}
+diff --git a/packages/tokens/src/themes/blood-cathedral.tokens.json b/packages/tokens/src/themes/blood-cathedral.tokens.json
+new file mode 100644
+--- /dev/null
++++ b/packages/tokens/src/themes/blood-cathedral.tokens.json
+@@ -0,0 +1 @@
++{}
+diff --git a/packages/tokens/src/themes/bubblegum.tokens.json b/packages/tokens/src/themes/bubblegum.tokens.json
+new file mode 100644
+--- /dev/null
++++ b/packages/tokens/src/themes/bubblegum.tokens.json
+@@ -0,0 +1 @@
++{}
+diff --git a/packages/tokens/src/themes/core.tokens.json b/packages/tokens/src/themes/core.tokens.json
+new file mode 100644
+--- /dev/null
++++ b/packages/tokens/src/themes/core.tokens.json
+@@ -0,0 +1 @@
++{}
+diff --git a/packages/tokens/src/themes/creation-engine.tokens.json b/packages/tokens/src/themes/creation-engine.tokens.json
+new file mode 100644
+--- /dev/null
++++ b/packages/tokens/src/themes/creation-engine.tokens.json
+@@ -0,0 +1 @@
++{}
+diff --git a/packages/tokens/src/themes/crt-rain.tokens.json b/packages/tokens/src/themes/crt-rain.tokens.json
+new file mode 100644
+--- /dev/null
++++ b/packages/tokens/src/themes/crt-rain.tokens.json
+@@ -0,0 +1 @@
++{}
+diff --git a/packages/tokens/src/themes/cypher.tokens.json b/packages/tokens/src/themes/cypher.tokens.json
+new file mode 100644
+--- /dev/null
++++ b/packages/tokens/src/themes/cypher.tokens.json
+@@ -0,0 +1 @@
++{}
+diff --git a/packages/tokens/src/themes/daydream.tokens.json b/packages/tokens/src/themes/daydream.tokens.json
+new file mode 100644
+--- /dev/null
++++ b/packages/tokens/src/themes/daydream.tokens.json
+@@ -0,0 +1 @@
++{}
+diff --git a/packages/tokens/src/themes/deco-pixel-engine.tokens.json b/packages/tokens/src/themes/deco-pixel-engine.tokens.json
+new file mode 100644
+--- /dev/null
++++ b/packages/tokens/src/themes/deco-pixel-engine.tokens.json
+@@ -0,0 +1 @@
++{}
+diff --git a/packages/tokens/src/themes/field-systems.tokens.json b/packages/tokens/src/themes/field-systems.tokens.json
+new file mode 100644
+--- /dev/null
++++ b/packages/tokens/src/themes/field-systems.tokens.json
+@@ -0,0 +1 @@
++{}
+diff --git a/packages/tokens/src/themes/frequency-cloister.tokens.json b/packages/tokens/src/themes/frequency-cloister.tokens.json
+new file mode 100644
+--- /dev/null
++++ b/packages/tokens/src/themes/frequency-cloister.tokens.json
+@@ -0,0 +1 @@
++{}
+diff --git a/packages/tokens/src/themes/hermes.tokens.json b/packages/tokens/src/themes/hermes.tokens.json
+new file mode 100644
+--- /dev/null
++++ b/packages/tokens/src/themes/hermes.tokens.json
+@@ -0,0 +1 @@
++{}
+diff --git a/packages/tokens/src/themes/living-protocol.tokens.json b/packages/tokens/src/themes/living-protocol.tokens.json
+new file mode 100644
+--- /dev/null
++++ b/packages/tokens/src/themes/living-protocol.tokens.json
+@@ -0,0 +1 @@
++{}
+diff --git a/packages/tokens/src/themes/marble-circuit.tokens.json b/packages/tokens/src/themes/marble-circuit.tokens.json
+new file mode 100644
+--- /dev/null
++++ b/packages/tokens/src/themes/marble-circuit.tokens.json
+@@ -0,0 +1 @@
++{}
+diff --git a/packages/tokens/src/themes/masque-of-knives.tokens.json b/packages/tokens/src/themes/masque-of-knives.tokens.json
+new file mode 100644
+--- /dev/null
++++ b/packages/tokens/src/themes/masque-of-knives.tokens.json
+@@ -0,0 +1 @@
++{}
+diff --git a/packages/tokens/src/themes/pearl-protocol.tokens.json b/packages/tokens/src/themes/pearl-protocol.tokens.json
+new file mode 100644
+--- /dev/null
++++ b/packages/tokens/src/themes/pearl-protocol.tokens.json
+@@ -0,0 +1 @@
++{}
+diff --git a/packages/tokens/src/themes/riso-proof.tokens.json b/packages/tokens/src/themes/riso-proof.tokens.json
+new file mode 100644
+--- /dev/null
++++ b/packages/tokens/src/themes/riso-proof.tokens.json
+@@ -0,0 +1 @@
++{}
+diff --git a/packages/tokens/src/themes/single-source.tokens.json b/packages/tokens/src/themes/single-source.tokens.json
+new file mode 100644
+--- /dev/null
++++ b/packages/tokens/src/themes/single-source.tokens.json
+@@ -0,0 +1 @@
++{}
+diff --git a/packages/tokens/src/themes/tapestry-of-claims.tokens.json b/packages/tokens/src/themes/tapestry-of-claims.tokens.json
+new file mode 100644
+--- /dev/null
++++ b/packages/tokens/src/themes/tapestry-of-claims.tokens.json
+@@ -0,0 +1 @@
++{}
+diff --git a/packages/tokens/src/themes/teaching.tokens.json b/packages/tokens/src/themes/teaching.tokens.json
+new file mode 100644
+--- /dev/null
++++ b/packages/tokens/src/themes/teaching.tokens.json
+@@ -0,0 +1 @@
++{}
+diff --git a/packages/tokens/src/themes/tension-press.tokens.json b/packages/tokens/src/themes/tension-press.tokens.json
+new file mode 100644
+--- /dev/null
++++ b/packages/tokens/src/themes/tension-press.tokens.json
+@@ -0,0 +1 @@
++{}
+diff --git a/packages/tokens/src/themes/warchiefs-table.tokens.json b/packages/tokens/src/themes/warchiefs-table.tokens.json
+new file mode 100644
+--- /dev/null
++++ b/packages/tokens/src/themes/warchiefs-table.tokens.json
+@@ -0,0 +1 @@
++{}

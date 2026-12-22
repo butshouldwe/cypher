@@ -1,0 +1,22 @@
+import { createEvent, fireEvent, render, screen } from '@testing-library/react';
+import { expect, it, vi } from 'vitest';
+import { PromptInput } from './chat/prompt-input';
+
+// Adapted from the IME confirmation tests in PR #70.
+it.each([
+  { isComposing: true, keyCode: 13 },
+  { isComposing: false, keyCode: 229 },
+])('lets the IME confirm text before normal Enter submits (%j)', (ime) => {
+  const onSubmit = vi.fn<(value: string) => void>();
+  render(<PromptInput value=" 日本 " onValueChange={() => {}} onSubmit={onSubmit} />);
+  const area = screen.getByRole('textbox', { name: 'Message' });
+  const confirm = createEvent.keyDown(area, { key: 'Enter', ...ime });
+  fireEvent(area, confirm);
+  expect.soft(onSubmit).not.toHaveBeenCalled();
+  expect(confirm.defaultPrevented).toBe(false);
+
+  const enter = createEvent.keyDown(area, { key: 'Enter', keyCode: 13 });
+  fireEvent(area, enter);
+  expect(enter.defaultPrevented).toBe(true);
+  expect(onSubmit).toHaveBeenCalledExactlyOnceWith('日本');
+});

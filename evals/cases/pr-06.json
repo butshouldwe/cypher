@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "id": "pr-06",
+  "title": "Curated family entry points",
+  "sourcePr": "https://github.com/butshouldwe/cypher/pull/6",
+  "baseSha": "861ddb93588397f3511fdb7cd17293bc92e2ae0d",
+  "mergeSha": "4ca9d3742a93f76f4626a30dc0253efe77830eac",
+  "componentFamily": "package-exports",
+  "taskPrompt": "The package only has a generic export mapping. Add a source entry `packages/cypher/src/entries/<family>.ts` for each family. Its runtime exports must be exactly the base root exports re-exported from that family's directory. Under `packages/cypher/src/`, the 1:1 family-to-directory map is: `ai` -> `components/ai`, `brand` -> `components/brand`, `charts` -> `components/charts`, `diagrams` -> `diagrams`, `experimental` -> `components/experimental`, `expressive` -> `components/expressive`, `idle` -> `components/idle`, `layout` -> `components/layout`, `media` -> `components/media`, `providers` -> `providers`, `stretch` -> `components/stretch`, `teaching` -> `components/teaching`, `text` -> `text`, `theme` -> `theme`, `tokens` -> `tokens`, and `ui` -> `components/ui`. Keep every runtime export from the base `packages/cypher/src/index.ts` at the root, including helpers outside those families. In `packages/cypher/package.json`, expose every `@butshouldwe/cypher/<family>` subpath as `./<family>`, with `types` pointing to `./dist/entries/<family>.d.ts` and `import` pointing to `./dist/entries/<family>.js`. The standard package build must emit each of those JavaScript and declaration files. The tests compare the browser bundle export sets against the base root index.",
+  "hiddenTestFiles": [
+    {
+      "source": "__fixtures__/pr-06/entries.test.mjs.txt",
+      "target": "packages/cypher/scripts/cypherbench-entries.test.mjs",
+      "expectedTests": 4
+    }
+  ],
+  "commands": {
+    "install": ["pnpm", "install", "--frozen-lockfile"],
+    "prepare": [
+      {
+        "cwd": "packages/argus",
+        "argv": ["node", "--run", "build"]
+      },
+      {
+        "cwd": "packages/cypher",
+        "argv": ["node", "--run", "build"]
+      }
+    ],
+    "test": {
+      "runner": "node",
+      "cwd": ".",
+      "timeoutMs": 60000
+    }
+  },
+  "captureDate": "2026-12-22",
+  "baseFailureKind": "assertion"
+}

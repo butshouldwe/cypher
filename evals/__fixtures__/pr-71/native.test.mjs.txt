@@ -1,0 +1,41 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+
+// Adapted from the native ESM regression test in PR #71.
+for (const [component, entry, tag] of [
+  ['Button', '@butshouldwe/cypher/ui', 'button'],
+  ['Button', '@butshouldwe/cypher', 'button'],
+  ['CypherMap', '@butshouldwe/cypher', 'div'],
+  ['CypherMap', '@butshouldwe/cypher/stretch', 'div'],
+]) {
+  void test(`native ESM renders ${component} from ${entry}`, async () => {
+    const api = await import(entry);
+    assert.ok(api[component], `${entry} must export ${component}`);
+    const markup = renderToStaticMarkup(createElement(api[component]));
+    assert.match(markup, new RegExp(`^<${tag}\\b`));
+    if (component === 'CypherMap') {
+      assert.match(frame(markup), /\sstyle="(?:[^"]*;)?height:340px(?:;[^"]*)?"/, 'default map frame height');
+      const custom = frame(renderToStaticMarkup(createElement(api[component], {
+        height: 275,
+        id: 'test-location-map',
+        'aria-label': 'Test locations',
+        'data-layout': 'region',
+        className: 'test-map-frame',
+      })));
+      assert.match(custom, /\sstyle="(?:[^"]*;)?height:275px(?:;[^"]*)?"/, 'custom map frame height');
+      assert.match(custom, /\sid="test-location-map"/);
+      assert.match(custom, /\saria-label="Test locations"/);
+      assert.match(custom, /\sdata-layout="region"/);
+      const className = /\sclass="([^"]*)"/.exec(custom)?.[1] ?? '';
+      assert.ok(className.split(/\s+/).includes('test-map-frame'), 'map frame keeps custom class');
+    }
+  });
+}
+
+function frame(markup) {
+  const tag = /^<div\b[^>]*>/.exec(markup);
+  assert.ok(tag, 'expected the outer map frame');
+  return tag[0];
+}

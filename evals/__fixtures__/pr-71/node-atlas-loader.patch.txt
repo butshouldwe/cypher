@@ -1,0 +1,33 @@
+diff --git a/packages/cypher/package.json b/packages/cypher/package.json
+index 2c62f5d9..a0a4a36f 100644
+--- a/packages/cypher/package.json
++++ b/packages/cypher/package.json
+@@ -130,7 +130,7 @@
+     "lint:all": "oxlint",
+     "typecheck": "tsc --noEmit -p tsconfig.app.json",
+     "format": "oxfmt",
+-    "publish:check": "node ../../scripts/publish-check.mjs",
++    "publish:check": "node --test scripts/native-import.test.mjs && node ../../scripts/publish-check.mjs",
+     "size": "size-limit",
+     "generate:favicons": "node scripts/emit-favicons.mjs"
+   },
+diff --git a/packages/cypher/src/components/stretch/cypher-map.tsx b/packages/cypher/src/components/stretch/cypher-map.tsx
+--- a/packages/cypher/src/components/stretch/cypher-map.tsx
++++ b/packages/cypher/src/components/stretch/cypher-map.tsx
+@@ -2,7 +2,7 @@
+ import { useState, type ComponentPropsWithoutRef, type ReactNode } from 'react';
+ import * as topojson from 'topojson-client';
+ import type { Topology, GeometryCollection } from 'topojson-specification';
+-import world from 'world-atlas/land-110m.json';
++import { createRequire } from 'node:module';
+ import { cn } from '@/lib/cn';
+ import { ChartContainer } from '../charts/chart-container';
+ import { ChartTooltip } from '../charts/chart-tooltip';
+@@ -30,6 +30,7 @@
+   return items.map((m) => m.id).join('+');
+ }
+
++const world: unknown = createRequire(import.meta.url)('world-atlas/land-110m.json');
+ const land = topojson.feature(
+   world as unknown as Topology,
+   (world as unknown as { objects: { land: GeometryCollection } }).objects.land,

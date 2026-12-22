@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "pr-70",
+  "title": "Confirm IME text without sending chat",
+  "sourcePr": "https://github.com/butshouldwe/cypher/pull/70",
+  "baseSha": "54a97e339fe1264c6263c429dc5be4a719640ee3",
+  "mergeSha": "759cd4fdc4509f7ea2674e4efeda44e7c81e93ac",
+  "componentFamily": "chat",
+  "taskPrompt": "In `packages/cypher/src/components/ai/chat/prompt-input.tsx`, the named `PromptInput` export sends a message when Enter is used to confirm IME composition. Let the IME handle Enter without calling `onSubmit` or preventing the default when `isComposing` is true or the key code is 229. The next regular Enter should prevent the default and send the trimmed message once. Keep the textbox accessible as “Message”. The test uses `createEvent`, `fireEvent`, `render` and `screen` from `@testing-library/react`, and `expect`, `it` and `vi` from Vitest.",
+  "hiddenTestFiles": [
+    {
+      "source": "__fixtures__/pr-70/chat.test.tsx.txt",
+      "target": "packages/cypher/src/components/ai/cypherbench-chat.test.tsx",
+      "expectedTests": 2
+    }
+  ],
+  "commands": {
+    "install": ["pnpm", "install", "--frozen-lockfile"],
+    "prepare": [],
+    "test": {
+      "runner": "vitest",
+      "cwd": "packages/cypher",
+      "timeoutMs": 60000
+    }
+  },
+  "captureDate": "2026-12-22",
+  "baseFailureKind": "assertion"
+}

@@ -1,0 +1,117 @@
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { test } from 'node:test';
+
+const readJson = (url) => JSON.parse(readFileSync(url, 'utf8'));
+const base = '2718c4f6b2c8868cd693f5a177c523b778d512f9';
+const legacy = 'packages/cypher/themes';
+const git = (...args) => execFileSync('git', ['--no-replace-objects', ...args], { encoding: 'utf8' });
+
+function leaves(node, dtcg, path = '', inheritedType) {
+  if (!dtcg && (node === null || typeof node !== 'object')) return [[path, node]];
+  assert.ok(node && typeof node === 'object', `Expected a DTCG group or token at ${path}`);
+  const type = node.$type ?? inheritedType;
+  if (dtcg && Object.hasOwn(node, '$value')) return [[path, { type, value: node.$value }]];
+  return Object.entries(node)
+    .filter(([key]) => !key.startsWith('$'))
+    .flatMap(([key, child]) => leaves(child, dtcg, path ? `${path}.${key}` : key, type));
+}
+
+// Decode simple literal values from the public legacy contract independently of the converter.
+function expectedLiteral(path, css) {
+  if (typeof css === 'number') return { type: 'number', value: css };
+  if (typeof css !== 'string' || css.startsWith('var(')) return;
+  if (/^typography\.families\.|^logo\.font$|\.fontFamily$/.test(path)) {
+    return { type: 'fontFamily', value: css.split(',').map((part) => part.trim().replace(/^['"]|['"]$/g, '')) };
+  }
+  const measure = /^(-?(?:\d+\.?\d*|\.\d+))(px|rem|ms|s)$/.exec(css);
+  if (measure) {
+    const [, number, unit] = measure;
+    return { type: unit === 's' || unit === 'ms' ? 'duration' : 'dimension', value: { value: Number(number), unit } };
+  }
+  const bezier = /^cubic-bezier\(([^)]+)\)$/.exec(css);
+  if (bezier) return { type: 'cubicBezier', value: bezier[1].split(',').map(Number) };
+  if (/^-?(?:\d+\.?\d*|\.\d+)$/.test(css)) {
+    return { type: /^typography\.scale\.\w+\.weight$/.test(path) ? 'fontWeight' : 'number', value: Number(css) };
+  }
+}
+
+function parseColour(css) {
+  if (typeof css !== 'string') return;
+  if (/^#[0-9a-f]{6}$/i.test(css)) {
+    return { syntax: 'hex', channels: [1, 3, 5].map((i) => parseInt(css.slice(i, i + 2), 16)), alpha: 1 };
+  }
+  const rgba = /^rgba\((\d+),\s*(\d+),\s*(\d+),\s*([\d.]+)\)$/.exec(css);
+  if (rgba) {
+    return { syntax: 'rgba', channels: rgba.slice(1, 4).map(Number), alpha: Number(rgba[4]) };
+  }
+}
+
+function checkColour(token, expected, label) {
+  assert.equal(token.type, 'color', `${label} DTCG type`);
+  const { colorSpace, components, alpha = 1, hex } = token.value ?? {};
+  assert.equal(colorSpace, 'srgb', `${label} color space`);
+  assert.ok(Array.isArray(components) && components.length === 3 &&
+    components.every((channel) => Number.isFinite(channel) && channel >= 0 && channel <= 1),
+  `${label} must have three sRGB channels in [0,1]`);
+  assert.deepEqual(components.map((channel) => Math.round(channel * 255)), expected.channels,
+    `${label} sRGB channels`);
+  assert.equal(alpha, expected.alpha, `${label} alpha`);
+  if (hex !== undefined) {
+    const expectedHex = `#${expected.channels.map((channel) => channel.toString(16).padStart(2, '0')).join('')}`;
+    assert.equal(typeof hex === 'string' && hex.toLowerCase(), expectedHex, `${label} hex fallback`);
+  }
+}
+
+function checkString(tokens, path, original, label) {
+  const { value } = tokens.get(path);
+  if (/^var\(--cy-[\w-]+\)$/.test(original)) {
+    const reference = /^\{([^{}]+)\}$/;
+    assert.ok(typeof value === 'string' && reference.test(value), `${label} needs a DTCG reference`);
+    const visited = new Set([path]);
+    let target = reference.exec(value);
+    while (target) {
+      const [, key] = target;
+      assert.ok(tokens.has(key) && !visited.has(key), `${label} cannot resolve ${target[0]}`);
+      visited.add(key);
+      const next = tokens.get(key).value;
+      target = typeof next === 'string' ? reference.exec(next) : null;
+    }
+  } else if (original.includes('var(--cy-')) {
+    assert.ok(typeof value === 'string' && value.trim(), `${label} needs a non-empty composite`);
+  } else {
+    assert.equal(value, original, `${label} must preserve its string value`);
+  }
+}
+
+void test('ships DTCG sources with the existing theme names, token paths and typed literal values', () => {
+  const directory = new URL('./src/themes/', import.meta.url);
+  assert.ok(existsSync(directory), 'missing src/themes');
+  const ids = git('ls-tree', '-r', '--name-only', base, '--', legacy)
+    .split('\n')
+    .flatMap((file) => file.match(/^packages\/cypher\/themes\/([^/]+)\/tokens\.json$/)?.[1] ?? [])
+    .sort();
+  assert.equal(ids.length, 24);
+  const names = readdirSync(directory).filter((name) => name.endsWith('.tokens.json')).sort();
+  assert.deepEqual(names, ids.map((id) => `${id}.tokens.json`));
+  const colours = { hex: 0, rgba: 0 };
+  for (const id of ids) {
+    const { id: _id, ...original } = JSON.parse(git('show', `${base}:${legacy}/${id}/tokens.json`));
+    const expected = new Map(leaves(original, false));
+    const actual = new Map(leaves(readJson(new URL(`${id}.tokens.json`, directory)), true));
+    assert.deepEqual([...actual.keys()].sort(), [...expected.keys()].sort(), `${id} token paths`);
+    for (const [path, value] of expected) {
+      const colour = parseColour(value);
+      if (colour) {
+        checkColour(actual.get(path), colour, `${id}.${path}`);
+        colours[colour.syntax] += 1;
+        continue;
+      }
+      const literal = expectedLiteral(path, value);
+      if (literal) assert.deepEqual(actual.get(path), literal, `${id}.${path}`);
+      else if (typeof value === 'string') checkString(actual, path, value, `${id}.${path}`);
+    }
+  }
+  assert.deepEqual(colours, { hex: 762, rgba: 126 });
+});

@@ -1,0 +1,108 @@
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { join } from 'node:path';
+import { test } from 'node:test';
+import { build } from 'tsdown';
+
+const directories = {
+  ai: 'components/ai',
+  brand: 'components/brand',
+  charts: 'components/charts',
+  diagrams: 'diagrams',
+  experimental: 'components/experimental',
+  expressive: 'components/expressive',
+  idle: 'components/idle',
+  layout: 'components/layout',
+  media: 'components/media',
+  providers: 'providers',
+  stretch: 'components/stretch',
+  teaching: 'components/teaching',
+  text: 'text',
+  theme: 'theme',
+  tokens: 'tokens',
+  ui: 'components/ui',
+};
+const families = Object.keys(directories);
+
+function baseExports(cwd) {
+  const base = '861ddb93588397f3511fdb7cd17293bc92e2ae0d';
+  const source = execFileSync(
+    'git', ['--no-replace-objects', 'show', `${base}:packages/cypher/src/index.ts`],
+    { cwd, encoding: 'utf8' },
+  );
+  // The pinned barrel uses only explicit name lists. Do not parse candidate source.
+  const statements = [...source.matchAll(/^export\s*\{([^}]+)\}\s*from '\.\/([^']+)';$/gm)];
+  assert.equal(statements.length, [...source.matchAll(/^export\b/gm)].length);
+  const expected = Object.fromEntries(families.map((family) => [family, []]));
+  const rootOnly = [];
+  for (const [, list, module] of statements) {
+    const names = list.split(',').map((name) => name.trim()).filter((name) => name && !name.startsWith('type '));
+    for (const name of names) assert.match(name, /^[A-Za-z_$][\w$]*$/);
+    const family = families.find((key) =>
+      module === directories[key] || module.startsWith(`${directories[key]}/`));
+    (family ? expected[family] : rootOnly).push(...names);
+  }
+  assert.deepEqual(rootOnly.sort(), ['springCurve', 'springPresets', 'springStyle', 'useLiveProps']);
+  const familyNames = Object.values(expected).flat();
+  assert.equal(familyNames.length, 350);
+  expected.root = [...familyNames, ...rootOnly];
+  assert.equal(new Set(expected.root).size, 354);
+  return expected;
+}
+
+void test('has a source entry module for each family', () => {
+  const directory = new URL('../src/entries/', import.meta.url);
+  assert.ok(existsSync(directory), 'missing src/entries');
+  assert.deepEqual(readdirSync(directory).sort(), families.map((family) => `${family}.ts`));
+});
+
+void test('maps each family subpath to its own build output and declarations', () => {
+  const manifest = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
+  for (const family of families) {
+    assert.deepEqual(manifest.exports[`./${family}`], {
+      types: `./dist/entries/${family}.d.ts`,
+      import: `./dist/entries/${family}.js`,
+    });
+  }
+});
+
+void test('the real package build emits every family import and declaration target', () => {
+  for (const family of families) {
+    for (const ext of ['.js', '.d.ts']) {
+      const file = `dist/entries/${family}${ext}`;
+      const stat = statSync(new URL(`../${file}`, import.meta.url), { throwIfNoEntry: false });
+      assert.ok(stat?.isFile() && stat.size > 0, `package build did not emit ${file}`);
+    }
+  }
+});
+
+void test('every family bundle has exactly its base runtime exports and the root retains all', async () => {
+  const cwd = join(import.meta.dirname, '..');
+  const entries = Object.fromEntries(families.map((family) => [family, `src/entries/${family}.ts`]));
+  entries.root = 'src/index.ts';
+  for (const entry of Object.values(entries)) assert.ok(existsSync(join(cwd, entry)), entry);
+  const expected = baseExports(cwd);
+  const outputs = await build({
+    cwd,
+    entry: entries,
+    config: false,
+    tsconfig: 'tsconfig.lib.json',
+    platform: 'browser',
+    dts: false,
+    clean: false,
+    write: false,
+    deps: { neverBundle: ['@butshouldwe/argus', '@butshouldwe/argus-base'] },
+  });
+  const chunks = outputs.flatMap(({ chunks }) => chunks).filter((chunk) => chunk.type === 'chunk');
+  for (const [family, path] of Object.entries(entries)) {
+    const entry = chunks.find((chunk) => chunk.facadeModuleId === join(cwd, path));
+    assert.ok(entry, `${family} entry must build`);
+    const actual = new Set(entry.exports);
+    const wanted = new Set(expected[family]);
+    const missing = [...wanted.difference(actual)].sort();
+    const extra = [...actual.difference(wanted)].sort();
+    assert.ok(!missing.length && !extra.length,
+      `${family} runtime exports: missing [${missing.join(', ')}]; extra [${extra.join(', ')}]`);
+  }
+});

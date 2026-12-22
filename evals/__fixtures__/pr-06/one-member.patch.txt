@@ -1,0 +1,189 @@
+diff --git a/packages/cypher/package.json b/packages/cypher/package.json
+index dfc29e9..8761fbc 100644
+--- a/packages/cypher/package.json
++++ b/packages/cypher/package.json
+@@ -39,7 +39,71 @@
+     "./styles.css": "./dist/styles.css",
+     "./themes.css": "./src/tokens/themes.gen.css",
+     "./favicons/*": "./themes/favicons/*",
+-    "./fonts.css": "./src/fonts.css"
++    "./fonts.css": "./src/fonts.css",
++    "./ai": {
++      "types": "./dist/entries/ai.d.ts",
++      "import": "./dist/entries/ai.js"
++    },
++    "./brand": {
++      "types": "./dist/entries/brand.d.ts",
++      "import": "./dist/entries/brand.js"
++    },
++    "./charts": {
++      "types": "./dist/entries/charts.d.ts",
++      "import": "./dist/entries/charts.js"
++    },
++    "./diagrams": {
++      "types": "./dist/entries/diagrams.d.ts",
++      "import": "./dist/entries/diagrams.js"
++    },
++    "./experimental": {
++      "types": "./dist/entries/experimental.d.ts",
++      "import": "./dist/entries/experimental.js"
++    },
++    "./expressive": {
++      "types": "./dist/entries/expressive.d.ts",
++      "import": "./dist/entries/expressive.js"
++    },
++    "./idle": {
++      "types": "./dist/entries/idle.d.ts",
++      "import": "./dist/entries/idle.js"
++    },
++    "./layout": {
++      "types": "./dist/entries/layout.d.ts",
++      "import": "./dist/entries/layout.js"
++    },
++    "./media": {
++      "types": "./dist/entries/media.d.ts",
++      "import": "./dist/entries/media.js"
++    },
++    "./providers": {
++      "types": "./dist/entries/providers.d.ts",
++      "import": "./dist/entries/providers.js"
++    },
++    "./stretch": {
++      "types": "./dist/entries/stretch.d.ts",
++      "import": "./dist/entries/stretch.js"
++    },
++    "./teaching": {
++      "types": "./dist/entries/teaching.d.ts",
++      "import": "./dist/entries/teaching.js"
++    },
++    "./text": {
++      "types": "./dist/entries/text.d.ts",
++      "import": "./dist/entries/text.js"
++    },
++    "./theme": {
++      "types": "./dist/entries/theme.d.ts",
++      "import": "./dist/entries/theme.js"
++    },
++    "./tokens": {
++      "types": "./dist/entries/tokens.d.ts",
++      "import": "./dist/entries/tokens.js"
++    },
++    "./ui": {
++      "types": "./dist/entries/ui.d.ts",
++      "import": "./dist/entries/ui.js"
++    }
+   },
+   "publishConfig": {
+     "access": "public"
+diff --git a/packages/cypher/src/entries/ai.ts b/packages/cypher/src/entries/ai.ts
+new file mode 100644
+index 0000000..639f5e5
+--- /dev/null
++++ b/packages/cypher/src/entries/ai.ts
+@@ -0,0 +1 @@
++export { ThinkingIndicator } from '../index';
+diff --git a/packages/cypher/src/entries/brand.ts b/packages/cypher/src/entries/brand.ts
+new file mode 100644
+index 0000000..15b9e59
+--- /dev/null
++++ b/packages/cypher/src/entries/brand.ts
+@@ -0,0 +1 @@
++export { BrandMark } from '../index';
+diff --git a/packages/cypher/src/entries/charts.ts b/packages/cypher/src/entries/charts.ts
+new file mode 100644
+index 0000000..4d8338d
+--- /dev/null
++++ b/packages/cypher/src/entries/charts.ts
+@@ -0,0 +1 @@
++export { ChartContainer } from '../index';
+diff --git a/packages/cypher/src/entries/diagrams.ts b/packages/cypher/src/entries/diagrams.ts
+new file mode 100644
+index 0000000..ed1cbe3
+--- /dev/null
++++ b/packages/cypher/src/entries/diagrams.ts
+@@ -0,0 +1 @@
++export { Flowchart } from '../index';
+diff --git a/packages/cypher/src/entries/experimental.ts b/packages/cypher/src/entries/experimental.ts
+new file mode 100644
+index 0000000..d72cac3
+--- /dev/null
++++ b/packages/cypher/src/entries/experimental.ts
+@@ -0,0 +1 @@
++export { PriceAnatomy } from '../index';
+diff --git a/packages/cypher/src/entries/expressive.ts b/packages/cypher/src/entries/expressive.ts
+new file mode 100644
+index 0000000..4ad9cad
+--- /dev/null
++++ b/packages/cypher/src/entries/expressive.ts
+@@ -0,0 +1 @@
++export { BorderBeam } from '../index';
+diff --git a/packages/cypher/src/entries/idle.ts b/packages/cypher/src/entries/idle.ts
+new file mode 100644
+index 0000000..2409043
+--- /dev/null
++++ b/packages/cypher/src/entries/idle.ts
+@@ -0,0 +1 @@
++export { IdleStage } from '../index';
+diff --git a/packages/cypher/src/entries/layout.ts b/packages/cypher/src/entries/layout.ts
+new file mode 100644
+index 0000000..e57fcb2
+--- /dev/null
++++ b/packages/cypher/src/entries/layout.ts
+@@ -0,0 +1 @@
++export { Box } from '../index';
+diff --git a/packages/cypher/src/entries/media.ts b/packages/cypher/src/entries/media.ts
+new file mode 100644
+index 0000000..281d8b1
+--- /dev/null
++++ b/packages/cypher/src/entries/media.ts
+@@ -0,0 +1 @@
++export { Carousel } from '../index';
+diff --git a/packages/cypher/src/entries/providers.ts b/packages/cypher/src/entries/providers.ts
+new file mode 100644
+index 0000000..06fc85d
+--- /dev/null
++++ b/packages/cypher/src/entries/providers.ts
+@@ -0,0 +1 @@
++export { MotionProvider } from '../index';
+diff --git a/packages/cypher/src/entries/stretch.ts b/packages/cypher/src/entries/stretch.ts
+new file mode 100644
+index 0000000..59cbdf8
+--- /dev/null
++++ b/packages/cypher/src/entries/stretch.ts
+@@ -0,0 +1 @@
++export { CypherMap } from '../index';
+diff --git a/packages/cypher/src/entries/teaching.ts b/packages/cypher/src/entries/teaching.ts
+new file mode 100644
+index 0000000..218f2e5
+--- /dev/null
++++ b/packages/cypher/src/entries/teaching.ts
+@@ -0,0 +1 @@
++export { TLDR } from '../index';
+diff --git a/packages/cypher/src/entries/text.ts b/packages/cypher/src/entries/text.ts
+new file mode 100644
+index 0000000..fa77103
+--- /dev/null
++++ b/packages/cypher/src/entries/text.ts
+@@ -0,0 +1 @@
++export { useTextMetrics } from '../index';
+diff --git a/packages/cypher/src/entries/theme.ts b/packages/cypher/src/entries/theme.ts
+new file mode 100644
+index 0000000..0c7b673
+--- /dev/null
++++ b/packages/cypher/src/entries/theme.ts
+@@ -0,0 +1 @@
++export { switchTheme } from '../index';
+diff --git a/packages/cypher/src/entries/tokens.ts b/packages/cypher/src/entries/tokens.ts
+new file mode 100644
+index 0000000..07e9d0a
+--- /dev/null
++++ b/packages/cypher/src/entries/tokens.ts
+@@ -0,0 +1 @@
++export { themeIds } from '../index';
+diff --git a/packages/cypher/src/entries/ui.ts b/packages/cypher/src/entries/ui.ts
+new file mode 100644
+index 0000000..f345de6
+--- /dev/null
++++ b/packages/cypher/src/entries/ui.ts
+@@ -0,0 +1 @@
++export { Button } from '../index';
