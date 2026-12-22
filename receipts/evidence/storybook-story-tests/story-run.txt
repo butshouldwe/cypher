@@ -1,0 +1,5 @@
+$ cd apps/docs && VITEST_STORYBOOK=true node_modules/.bin/vitest run --reporter=tap-flat ../../packages/cypher/src/components/ui/hover-card.stories.tsx
+TAP version 13
+1..1
+ok 1 - ../../packages/cypher/src/components/ui/hover-card.stories.tsx > Citation Preview # time=255.50ms
+# exit: 0

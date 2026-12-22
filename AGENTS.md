@@ -74,8 +74,10 @@ output in a local Storybook before you push.
    `pnpm -C apps/docs exec storybook skills write-stories --mcp`.
 5. Open the stories you changed with `stories-preview` and look at them.
    Without an MCP client, see `pnpm -C apps/docs exec storybook tools --help`.
-6. Run `pnpm test` for behavior and the axe audit. The MCP `test-run` tool
-   still requires a Storybook Vitest project, which `apps/docs` does not have.
+6. Run `pnpm test` for behavior and the axe audit. It needs no browser. To run a
+   story in Chromium, call the MCP `test-run` tool with its file, for example
+   `{"files":["ui/hover-card.stories.tsx"]}`. Install the browser once with
+   `pnpm -C apps/docs exec playwright install --only-shell chromium`.
 
 Before every automated push, run `pnpm visual:check --base <sha>` from the clean
 worktree being pushed. Use the PR base commit. Do not push on a non-zero exit;

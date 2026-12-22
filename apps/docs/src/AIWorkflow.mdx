@@ -18,7 +18,20 @@ can:
 - **list every documented component** and its stories,
 - **fetch a component's real props** before using them (no guessing),
 - **read story source** as usage examples,
-- **run the story test suite** to verify a change.
+- **run story tests in Chromium** to verify a change locally.
+
+## Run a story test
+
+Install the browser once with `pnpm -C apps/docs exec playwright install --only-shell chromium`.
+Start Storybook with `pnpm -C apps/docs dev`, then call `test-run` on its local
+MCP server. To run Hover Card’s **Citation Preview**, pass
+`{"files":["ui/hover-card.stories.tsx"]}`.
+
+`files` matches story file paths, not story IDs. Every story in a matching
+file runs, including its play function if it has one. Check the selected count,
+component test results and accessibility findings. With no arguments, `test-run`
+runs the full inventory. These browser tests are separate from `pnpm test`,
+which needs no browser and remains the test command in CI.
 
 ## The rule for agents
 
