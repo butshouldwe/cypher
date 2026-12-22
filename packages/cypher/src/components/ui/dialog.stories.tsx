@@ -18,6 +18,16 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
+export const NamedClose: Story = {
+  args: {
+    defaultOpen: true,
+    trigger: <Button>Review claim</Button>,
+    title: 'Review claim',
+    closeLabel: 'Close claim review',
+    children: 'Two sources support this claim.',
+  },
+};
+
 export const Default: Story = {
   args: {
     trigger: <Button intent="secondary">Open the question</Button>,

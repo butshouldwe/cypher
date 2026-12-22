@@ -20,6 +20,16 @@ type Story = StoryObj<typeof meta>;
 const NOTE =
   'A benchmark is a claim about someone else’s distribution. Your production traffic is the only test set that counts.';
 
+export const NamedBody: Story = {
+  args: {
+    defaultOpen: true,
+    trigger: <Button>View method</Button>,
+    title: 'Method',
+    bodyLabel: 'Sampling procedure',
+    children: NOTE,
+  },
+};
+
 export const Default: Story = {
   args: {
     trigger: (

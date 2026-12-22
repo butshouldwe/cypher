@@ -3,6 +3,21 @@ import { describe, expect, it } from 'vitest';
 import { Accordion, AccordionItem } from './accordion';
 
 describe('Accordion', () => {
+  it.each([undefined, 2, 3, 4, 5, 6] as const)(
+    'R2: uses heading level %s for the trigger',
+    (level) => {
+      render(
+        <Accordion>
+          <AccordionItem title="Scope" {...(level && { headingLevel: level })}>
+            Limits
+          </AccordionItem>
+        </Accordion>,
+      );
+      const trigger = screen.getByRole('button', { name: 'Scope' });
+      expect(trigger.parentElement?.tagName).toBe(`H${level ?? 3}`);
+    },
+  );
+
   it('expands and collapses entries', () => {
     render(
       <Accordion>

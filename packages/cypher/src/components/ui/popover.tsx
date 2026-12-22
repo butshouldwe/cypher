@@ -20,6 +20,8 @@ export interface PopoverProps extends Omit<
   trigger: ReactNode;
   /** The note's printed heading. Labels the dialog when a string. */
   title?: ReactNode;
+  /** Names the scrollable group. Overrides a string title or the fallback "Details". */
+  bodyLabel?: string;
   side?: 'top' | 'bottom' | 'left' | 'right';
   align?: 'start' | 'center' | 'end';
   sideOffset?: number;
@@ -42,6 +44,7 @@ export const Popover = forwardRef<HTMLDivElement, PopoverProps>(
     {
       trigger,
       title,
+      bodyLabel,
       side = 'bottom',
       align = 'center',
       sideOffset = 8,
@@ -77,7 +80,7 @@ export const Popover = forwardRef<HTMLDivElement, PopoverProps>(
               <div
                 className={cn(slots.body(), title && 'mt-2')}
                 role="group"
-                aria-label={typeof title === 'string' ? title : 'Details'}
+                aria-label={bodyLabel ?? (typeof title === 'string' ? title : 'Details')}
                 tabIndex={0}
               >
                 {children}

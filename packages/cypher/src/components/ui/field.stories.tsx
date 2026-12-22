@@ -15,7 +15,7 @@ type Story = StoryObj<typeof meta>;
 
 /**
  * The labeled-control contract: Field mints the id, hands it to your control
- * through the children render prop, and wires aria-describedby to the hint or
+ * through the children render prop, and wires aria-describedby to the hint and
  * the announced error. Any control that accepts an id can live inside.
  */
 export const WithHint: Story = {
@@ -32,7 +32,7 @@ export const WithHint: Story = {
   ),
 };
 
-/** The error replaces the hint and announces via role="alert"; the flag glyph is decorative. */
+/** The error announces via role="alert"; the flag glyph is decorative. */
 export const ErrorState: Story = {
   render: () => (
     <Field label="Claim" required error="A claim needs at least one source." className="w-80">
@@ -44,6 +44,15 @@ export const ErrorState: Story = {
           defaultValue="LLMs never regress"
         />
       )}
+    </Field>
+  ),
+};
+
+/** The format stays in view while the error explains what to correct. */
+export const HintAndError: Story = {
+  render: () => (
+    <Field label="Start date" hint="YYYY-MM-DD" error="Enter a date." className="w-72">
+      {({ id, describedBy }) => <Input id={id} aria-describedby={describedBy} aria-invalid />}
     </Field>
   ),
 };

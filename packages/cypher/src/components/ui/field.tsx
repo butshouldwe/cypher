@@ -86,7 +86,7 @@ export function Field({ label, required, error, hint, children, className }: Fie
           describedBy:
             [error ? errorId : null, hint ? hintId : null].filter(Boolean).join(' ') || undefined,
         })}
-        {hint && !error && (
+        {hint && (
           <p id={hintId} className="m-0 font-mono text-[0.66rem] tracking-[0.04em] text-ink-faint">
             {hint}
           </p>

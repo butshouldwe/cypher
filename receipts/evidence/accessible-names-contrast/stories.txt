@@ -1,0 +1,6 @@
+$ ( set -o pipefail; CI=true pnpm -C apps/docs test:stories 2>&1 | awk '/Test Files|  Tests |stories; expected|^Expected failure/{print}' )
+ Test Files  168 passed (168)
+      Tests  639 passed (639)
+Expected failure: complex-command-palette--keyboard-flow: Filtering by theme still shows New ledger entry
+639 stories; expected failures: 1; axe (report only): 28 violations in 638 audits
+# exit: 0

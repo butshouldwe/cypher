@@ -6,6 +6,11 @@ const closedWith = (fn: ReturnType<typeof vi.fn>) =>
   fn.mock.calls.some((call) => call[0] === false);
 
 describe('Dialog', () => {
+  it('R2: names the close control for the current dialog', () => {
+    render(<Dialog open title="Edit claim" closeLabel="Close editor" />);
+    expect(screen.queryByRole('button', { name: 'Close editor' })).not.toBeNull();
+  });
+
   it('opens from its trigger with dialog semantics', () => {
     render(
       <Dialog trigger={<button>open</button>} title="Retract?" description="It stays on record." />,

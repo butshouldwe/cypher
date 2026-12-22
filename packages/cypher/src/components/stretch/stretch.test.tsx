@@ -242,9 +242,9 @@ describe('PDFViewer', () => {
     render(<PDFViewer src="/adr-013.pdf" title="ADR-013" />);
     expect(screen.getByText('ADR-013')).toBeDefined();
     expect(screen.getByLabelText('ADR-013').tagName).toBe('OBJECT');
-    expect(screen.getByRole('link', { name: 'open the file' }).getAttribute('href')).toBe(
-      '/adr-013.pdf',
-    );
+    expect(
+      screen.getByRole('link', { name: 'open the file (opens in a new tab)' }).getAttribute('href'),
+    ).toBe('/adr-013.pdf');
   });
 });
 
