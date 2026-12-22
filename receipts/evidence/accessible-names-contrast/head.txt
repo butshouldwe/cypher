@@ -1,0 +1,4 @@
+$ ( set -o pipefail; for f in packages/cypher/src/components/ui/badge-contrast.test.ts packages/cypher/src/components/ui/field.test.tsx packages/cypher/src/components/ui/dialog.test.tsx packages/cypher/src/components/ui/tabs.test.tsx packages/cypher/src/components/ui/popover.test.tsx packages/cypher/src/components/ui/accordion.test.tsx packages/cypher/src/components/ui/link.test.tsx; do git show c6c2c2f97fabb35fe08b8ae9010aa7dd92b5b8d7:$f > $f || exit 2; done; NO_COLOR=1 pnpm -C packages/cypher exec vitest run src/components/ui/badge-contrast.test.ts src/components/ui/field.test.tsx src/components/ui/dialog.test.tsx src/components/ui/tabs.test.tsx src/components/ui/popover.test.tsx src/components/ui/accordion.test.tsx src/components/ui/link.test.tsx --reporter=verbose --retry=0 2>&1 | awk '/^ +×|Test Files|  Tests /{print}' )
+ Test Files  7 passed (7)
+      Tests  246 passed (246)
+# exit: 0
