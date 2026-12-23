@@ -1,0 +1,5 @@
+$ set -o pipefail; for p in cypher argus argus-base; do (cd packages/$p && node --test --test-reporter=tap ../../scripts/react-types-peer.test.mjs | grep -E "^(ok|not ok)") || exit 1; done
+ok 1 - React declarations use the consumer’s optional React types peer
+ok 1 - React declarations use the consumer’s optional React types peer
+ok 1 - React declarations use the consumer’s optional React types peer
+# exit: 0
