@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react';
+import { expect, waitFor, within } from 'storybook/test';
 import { AppShell } from './sidebar';
 import { Text } from './text';
 
@@ -58,4 +59,29 @@ export const Default: Story = {
 export const Snapshot: Story = {
   ...Default,
   parameters: { chromatic: { disableSnapshot: false } },
+};
+
+// R3: a sticky bar can intercept pointer presses on an otherwise visible drawer.
+export const MobileMenuOpen: Story = {
+  ...Default,
+  globals: { viewport: { value: 'mobile1', isRotated: false } },
+  play: async ({ canvas, canvasElement, userEvent }) => {
+    await userEvent.click(canvas.getByRole('button', { name: 'Open navigation' }));
+    const doc = canvasElement.ownerDocument;
+    const drawer = within(await within(doc.body).findByRole('dialog'));
+    const title = drawer.getByRole('heading', { name: 'The ledger' });
+    const close = drawer.getByRole('button', { name: /close/i });
+
+    function hitCenter(target: HTMLElement) {
+      const { x, y, width, height } = target.getBoundingClientRect();
+      return target.contains(doc.elementFromPoint(x + width / 2, y + height / 2));
+    }
+
+    await waitFor(() =>
+      expect({ title: hitCenter(title), close: hitCenter(close) }).toEqual({
+        title: true,
+        close: true,
+      }),
+    );
+  },
 };

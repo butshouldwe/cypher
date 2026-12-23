@@ -1,0 +1,5 @@
+$ set -o pipefail; export NO_COLOR=1 pnpm_config_package_import_method=copy; git checkout -q 9b149912df52 -- packages/cypher/src/components/ui/sidebar.stories.tsx && pnpm install --frozen-lockfile --prefer-offline >/dev/null 2>&1 && pnpm --filter '@butshouldwe/cypher...' build >/dev/null 2>&1 && pnpm -C apps/docs test:stories sidebar.stories.tsx 2>&1 | grep -E 'Default|Snapshot|Mobile Menu Open|expected \{ title|Test Files|Tests |stories;' | grep -vE 'FAIL|Failed Tests'
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+3 stories; expected failures: 0; axe (report only): 0 violations in 3 audits
+# exit: 0
