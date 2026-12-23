@@ -2,7 +2,9 @@ import { tv, type VariantProps } from 'tailwind-variants';
 
 export const sidebar = tv({
   slots: {
-    shell: 'grid min-h-svh grid-cols-1 lg:grid-cols-[auto_1fr]',
+    // Keep the sticky bar above page content but below overlays portaled
+    // outside the shell.
+    shell: 'isolate grid min-h-svh grid-cols-1 lg:grid-cols-[auto_1fr]',
     rail: [
       'hidden h-svh w-64 flex-col gap-1 overflow-y-auto border-r border-line bg-paper px-3 py-4 lg:sticky lg:top-0 lg:flex',
       'transition-[width] duration-[var(--cy-dur-base)] ease-cy motion-reduce:transition-none',
