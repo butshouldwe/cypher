@@ -1,0 +1,40 @@
+$ cd packages/cypher && node_modules/.bin/vitest run --reporter=tap-flat src/components/ui/data-table.test.tsx src/components/ui/table.test.tsx
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - `__dirname` (vitest.config.ts:11:20). Use `import.meta.dirname` instead
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+(node:2980383) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:2980380) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+TAP version 13
+1..29
+ok 1 - src/components/ui/data-table.test.tsx > DataTable > paginates and filters globally # time=224.55ms
+ok 2 - src/components/ui/data-table.test.tsx > DataTable > keeps pagination outside the horizontal scroll region so it stays put on mobile # time=13.41ms
+ok 3 - src/components/ui/data-table.test.tsx > DataTable > sorts from the header # time=37.42ms
+ok 4 - src/components/ui/data-table.test.tsx > DataTable initial state > renders the first sorted page on the server, including its direction # time=24.64ms
+ok 5 - src/components/ui/data-table.test.tsx > DataTable initial state > uses the initial page and filter, including matches in hidden columns # time=17.31ms
+ok 6 - src/components/ui/data-table.test.tsx > DataTable initial state > overrides only the initial page size when pageSize is explicit # time=18.09ms
+ok 7 - src/components/ui/data-table.test.tsx > DataTable initial state > shows a single match after filtering from the second page # time=35.70ms
+ok 8 - src/components/ui/data-table.test.tsx > DataTable initial state > starts on the requested page in server HTML # time=8.08ms
+ok 9 - src/components/ui/data-table.test.tsx > DataTable initial state > returns to the first page when clearing the initial filter # time=29.65ms
+ok 10 - src/components/ui/data-table.test.tsx > DataTable initial state > shows the first sorted page instead of the initial page # time=27.92ms
+ok 11 - src/components/ui/data-table.test.tsx > DataTable initial state > keeps the remaining rows reachable when the initial page disappears # time=17.95ms
+ok 12 - src/components/ui/data-table.test.tsx > DataTable initial state > names the table without a caption and uses the compact, sticky ledger # time=10.89ms
+ok 13 - src/components/ui/data-table.test.tsx > DataTable initial state > spans visible leaves and renders a grouped heading without duplicating placeholders # time=4.87ms
+ok 14 - src/components/ui/data-table.test.tsx > DataTableView > shows all rows without inert controls for a core-only table # time=21.47ms
+ok 15 - src/components/ui/data-table.test.tsx > DataTableView > uses the caller’s sort, page and hidden-column filter on the same instance # time=49.36ms
+ok 16 - src/components/ui/table.test.tsx > Table: semantics > renders a real table with caption and scoped column headers # time=145.78ms
+ok 17 - src/components/ui/table.test.tsx > Table: semantics > wraps the grid in a keyboard-focusable, labelled scroll group # time=9.69ms
+ok 18 - src/components/ui/table.test.tsx > Table: sorting > cycles ascending, descending, then off, announcing on the <th> # time=35.39ms
+ok 19 - src/components/ui/table.test.tsx > Table: sorting > never puts aria-sort on the button, only on its cell # time=9.91ms
+ok 20 - src/components/ui/table.test.tsx > Table: sorting > sorts by a custom sortValue, not the printed label # time=16.19ms
+ok 21 - src/components/ui/table.test.tsx > Table: numeric columns > right-aligns numeric cells with tabular figures # time=8.90ms
+ok 22 - src/components/ui/table.test.tsx > Table: numeric columns > aligns a numeric sort header to the column edge # time=7.80ms
+ok 23 - src/components/ui/table.test.tsx > Table: mobile + interaction targets > gives a sortable header a full-cell 44px target # time=8.22ms
+ok 24 - src/components/ui/table.test.tsx > Table: mobile + interaction targets > leaves a non-sortable header padded (no inner button) # time=7.37ms
+ok 25 - src/components/ui/table.test.tsx > Table: density, dividers, sticky > draws column dividers on header and body cells when asked # time=8.04ms
+ok 26 - src/components/ui/table.test.tsx > Table: density, dividers, sticky > tightens body rows under compact density # time=14.82ms
+ok 27 - src/components/ui/table.test.tsx > Table: density, dividers, sticky > pins the header when stickyHeader is set # time=6.48ms
+ok 28 - src/components/ui/table.test.tsx > Table: edge cases > renders a custom cell and a stable rowKey without error # time=2.90ms
+ok 29 - src/components/ui/table.test.tsx > Table: edge cases > spans the empty message across every column # time=2.25ms
+# exit: 0
