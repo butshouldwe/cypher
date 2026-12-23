@@ -1,0 +1,8 @@
+$ export pnpm_config_package_import_method=copy; pnpm install --frozen-lockfile --prefer-offline >/dev/null 2>&1 && node --input-type=module -e 'import {cn} from "./packages/cypher/src/lib/cn.ts"; for (const [a,b] of [["bg-paper-raised","bg-ink"],["rounded-md","rounded-lg"],["rounded-control","rounded-md"],["rounded-surface","rounded-none"],["ease-cy","ease-in"],["[font-weight:var(--cy-type-body-weight)]","font-bold"]]) {const got=cn(a,b);console.log(a,b,"=>",got);if(got!==b) process.exitCode=1}'
+bg-paper-raised bg-ink => bg-ink
+rounded-md rounded-lg => rounded-lg
+rounded-control rounded-md => rounded-control rounded-md
+rounded-surface rounded-none => rounded-surface rounded-none
+ease-cy ease-in => ease-cy ease-in
+[font-weight:var(--cy-type-body-weight)] font-bold => [font-weight:var(--cy-type-body-weight)] font-bold
+# exit: 1
