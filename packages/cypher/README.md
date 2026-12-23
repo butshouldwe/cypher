@@ -87,6 +87,17 @@ Without `chartTitle`, the chart keeps its default name. When you name a
 heatmap with more than 4,096 values, its description also explains that each
 cell shows a mean.
 
+## Merging classes
+
+Use `cn` to apply overrides in the same order as Cypher components. The last
+conflicting class wins. Modifiers such as `hover:` stay separate.
+
+```ts
+import { cn } from '@butshouldwe/cypher';
+
+cn('rounded-control', 'rounded-md'); // 'rounded-md'
+```
+
 ## Themes
 
 <p>The same card, with the same markup, in eight of the shipped themes:</p>

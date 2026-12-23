@@ -39,8 +39,6 @@ const intentionalInternalModules = [
   'components/stretch/masonry.tsx',
   // Observer options are private to the teaching components.
   'components/teaching/observer-margins.ts',
-  // Internal composition and contract-test helpers.
-  'lib/cn.ts',
   // Geometry and SVG semantics are shared by the public chart components.
   'components/charts/chart-frame.tsx',
   'components/charts/chart-svg.tsx',

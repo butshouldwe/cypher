@@ -103,7 +103,7 @@ const exceptions = {
   riskLens springPresets stableThemeIds themeFonts themeIds themeShaders themes
 `,
   helpers: `
-  applyNodeOverrides applySavedTheme chartColor cloudflareImageUrl cloudflareSrcSet cssColorToVec3
+  applyNodeOverrides applySavedTheme chartColor cloudflareImageUrl cloudflareSrcSet cn cssColorToVec3
   exportPNG exportSVG fitGrid fitViewport grammarFor layoutBounds layoutLayered
   layoutRing liveThemeOf nodePath normalizeLens parseDrawio parseMermaidFlowchart
   springCurve springStyle stepConfetti switchTheme transparentRatio wobbleLine
