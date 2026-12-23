@@ -122,8 +122,34 @@ The optional `area` fill follows the same curve.
 On `CypherHeatmap`, `formatValue` formats the number in each cell title. Above
 4,096 values it formats each bucket's mean, minimum and maximum separately.
 Row and column names can repeat. Row names get at least 56px and can grow to
-half the chart width. An ellipsis marks a shortened name. Its SVG title and
-the cell titles retain the full name.
+half the chart width. An ellipsis marks a shortened name. By default, its SVG
+title and the cell titles retain the full name.
+
+### Reading exact values
+
+Set `tooltip` on a bar, line or area chart or a heatmap to show values on
+hover, tap or keyboard focus. Tab to the chart and use Left and Right to move
+between categories. Home and End select the first and last column. On a heatmap,
+Up and Down change rows. Escape or a tap elsewhere dismisses the reading.
+
+The default tooltip lists each series separately, even in a stack. It shows
+`12,345` rather than the axis abbreviation `12K`. If `formatValue` rounds a
+number, the tooltip shows that rounded value too. `formatLabel` also applies to
+category headings. Heatmaps show full row and column names instead of native
+SVG titles, and ranges with mean, minimum and maximum for summarized cells.
+
+Pass a function instead to replace the contents of `ChartTooltip`, for example
+`tooltip={({ label, rows }) => <strong>{label}: {rows[0]?.value}</strong>}`.
+Keep that content non-interactive. The visible reading also announces changes.
+The function receives a `ChartTooltipDatum` from `@butshouldwe/cypher/charts`:
+
+- `label` and zero-based `index` identify the category. `rows` holds the raw
+  `name`, numeric `value` and optional `color` for each series present there.
+  Neither formatter changes these inputs.
+- On a heatmap, `index` is the displayed column number. `rowIndex` identifies
+  the displayed row. `row` and `column` are the full labels or bucket ranges.
+  The first value is the cell value or mean. Summaries also include `min` and
+  `max`, both as fields and as the next two rows.
 
 ## Merging classes
 

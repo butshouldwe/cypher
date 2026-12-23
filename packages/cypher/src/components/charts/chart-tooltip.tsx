@@ -1,6 +1,19 @@
 import { forwardRef, type ComponentPropsWithoutRef, type ReactNode } from 'react';
 import { cn } from '@/lib/cn';
 
+/** Raw category or cell, before any display formatting. */
+export interface ChartTooltipDatum {
+  label: string;
+  index: number;
+  rows: { name: string; value: number; color?: string }[];
+  /** Heatmap labels are full names, or ranges for summarized cells. */
+  row?: string;
+  column?: string;
+  rowIndex?: number;
+  min?: number;
+  max?: number;
+}
+
 export interface ChartTooltipProps extends ComponentPropsWithoutRef<'div'> {
   /** Mono heading row, e.g. the x value. */
   label?: ReactNode;
@@ -9,8 +22,7 @@ export interface ChartTooltipProps extends ComponentPropsWithoutRef<'div'> {
 }
 
 /**
- * The reading surface for chart hovers — position it with visx's
- * useTooltip/TooltipWithBounds; this component owns only the chrome.
+ * The reading surface only. Charts with tooltip enabled handle interaction and placement.
  * @summary Shows a heading and rows of values for a point on a chart.
  */
 export const ChartTooltip = forwardRef<HTMLDivElement, ChartTooltipProps>(

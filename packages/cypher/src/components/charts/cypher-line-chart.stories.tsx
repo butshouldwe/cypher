@@ -1,3 +1,4 @@
+import { expect } from 'storybook/test';
 import preview from '../../../../../apps/docs/.storybook/preview';
 import { CypherLineChart } from './cypher-line-chart';
 
@@ -56,4 +57,17 @@ export const Linear = meta.story({
 export const Step = meta.story({
   render: (args) => <CypherLineChart {...args} />,
   args: { ...dailyCounts, curve: 'step' },
+});
+
+export const Tooltip = meta.story({
+  render: (args) => <CypherLineChart {...args} />,
+  args: { ...dailyCounts, curve: 'linear', tooltip: true },
+  play: async ({ canvas, userEvent }) => {
+    const chart = await canvas.findByRole('application');
+    chart.focus();
+    await userEvent.keyboard('{End}');
+    await expect(canvas.getByRole('status')).toHaveTextContent(/Fri.*opened.*22/);
+    await userEvent.keyboard('{Escape}');
+    await expect(canvas.getByRole('status')).toBeEmptyDOMElement();
+  },
 });

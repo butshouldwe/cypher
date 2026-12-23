@@ -1,0 +1,51 @@
+$ cd packages/cypher && node_modules/.bin/vitest run --reporter=tap-flat src/components/charts
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - `__dirname` (vitest.config.ts:11:20). Use `import.meta.dirname` instead
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+(node:2944050) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:2944049) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:2944048) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:2944136) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+TAP version 13
+1..36
+ok 1 - src/components/charts/chart-format.test.tsx > R2: formats ticks with one argument without merging categories that look alike # time=189.64ms
+ok 2 - src/components/charts/chart-format.test.tsx > R2: uses the linear trace for both line and fill # time=30.65ms
+ok 3 - src/components/charts/chart-format.test.tsx > R2: uses the step trace for both line and fill # time=29.48ms
+ok 4 - src/components/charts/chart-format.test.tsx > R2: preserves repeated heatmap labels and formats cell titles (summary: false) # time=30.52ms
+ok 5 - src/components/charts/chart-format.test.tsx > R2: preserves repeated heatmap labels and formats cell titles (summary: true) # time=274.39ms
+ok 6 - src/components/charts/chart-reader.test.tsx > R2: reads individual stacked values in one live region without changing the image # time=154.71ms
+ok 7 - src/components/charts/chart-reader.test.tsx > R2: matches lines by category and skips gaps without shifting colors # time=52.87ms
+ok 8 - src/components/charts/chart-reader.test.tsx > R2: skips absent area values without losing zero or shifting later colors # time=32.71ms
+ok 9 - src/components/charts/chart-reader.test.tsx > R2: sends raw area values to custom content instead of formatted totals # time=29.57ms
+ok 10 - src/components/charts/chart-reader.test.tsx > R2: never invents values for empty heatmap positions (summary: false) # time=29.84ms
+ok 11 - src/components/charts/chart-reader.test.tsx > R2: never invents values for empty heatmap positions (summary: true) # time=38.69ms
+ok 12 - src/components/charts/charts.test.tsx > chart color scale > cycles theme series vars # time=1.48ms
+ok 13 - src/components/charts/charts.test.tsx > ChartContainer states (via composition) > renders the honest empty state # time=32.82ms
+ok 14 - src/components/charts/charts.test.tsx > ChartContainer states (via composition) > renders error with the flag # time=65.04ms
+ok 15 - src/components/charts/charts.test.tsx > ChartLegend > renders swatches and supports muting # time=15.78ms
+ok 16 - src/components/charts/charts.test.tsx > ChartTooltip > renders label and rows # time=5.73ms
+ok 17 - src/components/charts/charts.test.tsx > every chart resolves empty and error states > CypherLineChart # time=5.11ms
+ok 18 - src/components/charts/charts.test.tsx > every chart resolves empty and error states > CypherAreaChart # time=1.23ms
+ok 19 - src/components/charts/charts.test.tsx > every chart resolves empty and error states > CypherDonutChart # time=1.46ms
+ok 20 - src/components/charts/charts.test.tsx > every chart resolves empty and error states > CypherHeatmap # time=1.57ms
+ok 21 - src/components/charts/charts.test.tsx > every chart resolves empty and error states > CypherScatterChart # time=1.78ms
+ok 22 - src/components/charts/charts.test.tsx > chart accessibility > names and describes each chart independently on the same page # time=53.67ms
+ok 23 - src/components/charts/charts.test.tsx > chart accessibility > keeps bar descriptions separate through hydration at a measured width # time=29.23ms
+ok 24 - src/components/charts/charts.test.tsx > chart accessibility > allows either prop without adding a hover title # time=6.61ms
+ok 25 - src/components/charts/charts.test.tsx > chart accessibility > explains aggregation when a caller names a summary heatmap # time=10.01ms
+ok 26 - src/components/charts/charts.test.tsx > ChartFrame plot region > hands renderers the measured plot geometry with a targeted margin override # time=1.53ms
+ok 27 - src/components/charts/charts.test.tsx > chart data maps into the measured plot region > maps grouped bar values onto the shared y scale # time=4.75ms
+ok 28 - src/components/charts/charts.test.tsx > chart data maps into the measured plot region > maps line endpoints across the shared plot bounds # time=4.44ms
+ok 29 - src/components/charts/charts.test.tsx > chart data maps into the measured plot region > maps stacked area bounds through the shared scales # time=3.59ms
+ok 30 - src/components/charts/charts.test.tsx > chart data maps into the measured plot region > maps scatter extrema into its right-margin override # time=13.73ms
+ok 31 - src/components/charts/charts.test.tsx > chart data maps into the measured plot region > keeps donut geometry on the raw responsive-size seam # time=1.62ms
+ok 32 - src/components/charts/charts.test.tsx > chart data maps into the measured plot region > keeps heatmap cells on their computed-layout seam # time=1.25ms
+ok 33 - src/components/charts/charts.test.tsx > ChartAxis > renders themed ticks with compact numbers # time=2.14ms
+ok 34 - src/components/charts/cypher-heatmap.test.tsx > CypherHeatmap > renders a matrix with more than 200,000 values without exceeding argument limits # time=36.23ms
+ok 35 - src/components/charts/cypher-heatmap.test.tsx > CypherHeatmap > keeps every cell visible when the grid is dense for the available plot area # time=6.96ms
+ok 36 - src/components/charts/cypher-heatmap.test.tsx > CypherHeatmap > summarizes a large non-loading matrix within the rendered-cell cap # time=71.54ms
+# exit: 0

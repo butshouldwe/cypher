@@ -1,7 +1,7 @@
 import { curveLinear, curveMonotoneX, curveStep } from '@visx/curve';
 import { GridRows } from '@visx/grid';
 import { Group } from '@visx/group';
-import { scaleLinear, scalePoint } from '@visx/scale';
+import { scaleLinear } from '@visx/scale';
 import { AreaClosed, LinePath } from '@visx/shape';
 import { forwardRef, type ComponentPropsWithoutRef } from 'react';
 import { chartColor } from './chart-color-scale';
@@ -45,11 +45,26 @@ export const CypherLineChart = forwardRef<HTMLDivElement, CypherLineChartProps>(
         height={height}
         {...(loading !== undefined && { loading })}
         error={error}
+        categories={{
+          domain: xDomain,
+          rows: (label) =>
+            series.flatMap(({ points, label: name, id }, i) => {
+              const point = points.find((p) => p.x === label);
+              return point
+                ? [
+                    {
+                      name: (name ?? id) || (series.length > 1 ? `Series ${i + 1}` : ''),
+                      value: point.y,
+                      color: chartColor(i),
+                    },
+                  ]
+                : [];
+            }),
+        }}
         isEmpty={series.length === 0}
         {...props}
       >
-        {({ xMax, yMax, axes }) => {
-          const xScale = scalePoint({ domain: xDomain, range: [0, xMax] });
+        {({ xMax, yMax, xScale, axes }) => {
           const yScale = scaleLinear({ domain: [0, maxY], range: [yMax, 0], nice: true });
           return (
             <>

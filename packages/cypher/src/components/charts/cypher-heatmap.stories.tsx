@@ -51,3 +51,25 @@ export const LongRows = meta.story({
     );
   },
 });
+
+export const Tooltip = meta.story({
+  render: (args) => <CypherHeatmap {...args} />,
+  args: {
+    chartTitle: 'Messages by month',
+    rowLabels: ['International service requests', 'Local requests'],
+    colLabels: ['Jan', 'Feb'],
+    data: [
+      [12345, 14000],
+      [200, 270],
+    ],
+    tooltip: true,
+  },
+  play: async ({ canvas, userEvent }) => {
+    const chart = await canvas.findByRole('application');
+    chart.focus();
+    await userEvent.keyboard('{ArrowDown}{ArrowRight}');
+    await expect(canvas.getByRole('status')).toHaveTextContent(/Local requests · Feb.*270/);
+    await userEvent.keyboard('{Escape}');
+    await expect(canvas.getByRole('status')).toBeEmptyDOMElement();
+  },
+});

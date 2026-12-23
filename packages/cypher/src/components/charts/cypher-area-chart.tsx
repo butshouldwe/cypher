@@ -1,5 +1,5 @@
 import { curveMonotoneX } from '@visx/curve';
-import { scaleLinear, scalePoint } from '@visx/scale';
+import { scaleLinear } from '@visx/scale';
 import { AreaStack } from '@visx/shape';
 import { forwardRef, type ComponentPropsWithoutRef } from 'react';
 import { chartColor } from './chart-color-scale';
@@ -41,11 +41,26 @@ export const CypherAreaChart = forwardRef<HTMLDivElement, CypherAreaChartProps>(
         height={height}
         {...(loading !== undefined && { loading })}
         error={error}
+        categories={{
+          domain: data.map((d) => d.x),
+          rows: (label) => {
+            const datum = data.find((d) => d.x === label);
+            return keys.flatMap((key, i) => {
+              if (!datum || !Object.hasOwn(datum, key) || datum[key] === undefined) return [];
+              return [
+                {
+                  name: key || (keys.length > 1 ? `Series ${i + 1}` : ''),
+                  value: Number(datum[key]),
+                  color: chartColor(i),
+                },
+              ];
+            });
+          },
+        }}
         isEmpty={data.length === 0}
         {...props}
       >
-        {({ xMax, yMax, axes }) => {
-          const xScale = scalePoint({ domain: data.map((d) => d.x), range: [0, xMax] });
+        {({ xScale, yMax, axes }) => {
           const yScale = scaleLinear({ domain: [0, maxY], range: [yMax, 0], nice: true });
           return (
             <>
