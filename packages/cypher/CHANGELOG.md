@@ -1,5 +1,31 @@
 # @butshouldwe/cypher
 
+## 0.4.2
+
+### Patch Changes
+
+- d970ec4: Pass the click event and selected item to `SidebarNavItem.onSelect` so
+  client-side routers can prevent link navigation. Set `AppShell`'s `navLabel`
+  to name the rail and drawer navigation. Existing no-argument handlers still
+  work, and the default label remains `Primary`.
+- 89cd011: Adds optional `chartTitle` and `description` props to bar, line, area,
+  scatter, donut and heatmap charts. Screen readers can identify each chart and describe
+  its data without changing the visible chart or its hover text.
+- ffb3716: Fix `className` overrides for Cypher radii, shadows, easing and `Text` weights.
+  Import `cn` from `@butshouldwe/cypher` to use the same rules in your app.
+- c5d8611: Declares `@types/react` as an optional peer so Cypher uses the app's React 19
+  types in mixed-version pnpm workspaces. This prevents false errors on props such as
+  `Button` children without requiring JavaScript apps to install React types.
+- 4b62c92: Adds `applySavedTheme` to `@butshouldwe/cypher/theme` for use before first
+  paint. `ThemeSwitcher` hydrates without a mismatch and still restores saved choices
+  from its list, including custom IDs. Without an early call, it now applies a saved
+  first option and fires `onThemeChange` once when the page has a different `data-theme`
+  or none.
+- ec25248: Fits images and videos inside `LightboxV2` when it opens, even when the caption
+  and filmstrip leave less room than the usual height limit.
+- Updated dependencies [c5d8611]
+  - @butshouldwe/argus@0.1.3
+
 ## 0.4.1
 
 ### Patch Changes
