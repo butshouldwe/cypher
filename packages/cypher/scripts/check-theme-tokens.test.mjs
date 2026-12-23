@@ -35,6 +35,7 @@ test('checks every existing theme file', () => {
 for (const [name, entry] of [
   ['ThemeSwitcher', 'src/components/ui/theme-switcher.tsx'],
   ['switchTheme', 'src/theme/switch.ts'],
+  ['applySavedTheme', 'src/theme/saved.ts'],
 ]) {
   void test(`${name} runtime bundle excludes the full token registry`, () => {
     const cwd = join(import.meta.dirname, '..');

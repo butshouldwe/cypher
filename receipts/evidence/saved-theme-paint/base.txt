@@ -1,0 +1,18 @@
+$ set -o pipefail; export pnpm_config_package_import_method=copy; pnpm install --frozen-lockfile --prefer-offline >/dev/null 2>&1 && git restore --source=7786316a03714355e76ce77b789ce3cb8c145fe2 -- packages/cypher/src/components/ui/theme-switcher.test.tsx && cd packages/cypher && node_modules/.bin/vitest run --reporter=tap-flat src/components/ui/theme-switcher.test.tsx 2>/dev/null | awk "/^(not )?ok |message:/"
+not ok 1 - src/components/ui/theme-switcher.test.tsx > ThemeSwitcher > hydrates full with a pre-applied theme # time=29.53ms
+        message: "expected \"error\" to not be called at all, but actually been called 1 times
+not ok 2 - src/components/ui/theme-switcher.test.tsx > ThemeSwitcher > hydrates compact with a pre-applied theme # time=7.26ms
+        message: "expected \"vi.fn()\" to not be called at all, but actually been called 1 times
+not ok 3 - src/components/ui/theme-switcher.test.tsx > ThemeSwitcher > restores a saved choice once when the page did not apply it # time=7.51ms
+        message: "expected [ [ 'cypher' ], [ 'cypher' ] ] to deeply equal [ [ 'cypher' ] ]"
+ok 4 - src/components/ui/theme-switcher.test.tsx > ThemeSwitcher > restores a custom theme offered by the picker # time=62.72ms
+not ok 5 - src/components/ui/theme-switcher.test.tsx > ThemeSwitcher > applies the saved first option over teaching # time=2.22ms
+        message: "expected [] to deeply equal [ [ 'core' ] ]"
+not ok 6 - src/components/ui/theme-switcher.test.tsx > ThemeSwitcher > applies the saved first option over undefined # time=1.31ms
+        message: "expected [] to deeply equal [ [ 'core' ] ]"
+ok 7 - src/components/ui/theme-switcher.test.tsx > ThemeSwitcher > offers the stable themes in registry order and applies the selected theme # time=19.92ms
+ok 8 - src/components/ui/theme-switcher.test.tsx > ThemeSwitcher > renders the full picker as a labeled group and moves aria-pressed # time=5.58ms
+ok 9 - src/components/ui/theme-switcher.test.tsx > ThemeSwitcher > cycles themes in the compact variant # time=4.88ms
+ok 10 - src/components/ui/theme-switcher.test.tsx > ThemeSwitcher > skips the View Transition under prefers-reduced-motion # time=3.95ms
+ok 11 - src/components/ui/theme-switcher.test.tsx > ThemeSwitcher > falls back to in-memory state when storage access is denied # time=6.57ms
+# exit: 1

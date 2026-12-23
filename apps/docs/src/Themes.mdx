@@ -46,6 +46,65 @@ or flip between them in **Foundations → Theme Switcher**. The fourteen
 experimental worlds each get their own full-page proof in
 **Foundations → Theme Frontier**.
 
+## Restore a theme before first paint
+
+`<ThemeSwitcher storageKey="theme" />` restores a saved choice on mount. By
+then the browser may have painted the page in its default theme. To avoid
+that flash, call `applySavedTheme` with the same key before `createRoot`
+(from `react-dom/client`) in your app entry:
+
+```tsx
+import { applySavedTheme } from '@butshouldwe/cypher/theme';
+import { ThemeSwitcher } from '@butshouldwe/cypher/ui';
+
+applySavedTheme({ storageKey: 'theme', fallback: { light: 'core', dark: 'cypher' } });
+createRoot(document.getElementById('root')!).render(
+  <ThemeSwitcher storageKey="theme" themes={['core', 'cypher']} />,
+);
+```
+
+The call must run before the browser can paint. If the app bundle loads late
+(for example, a deferred module), put just the theme call in a blocking head
+bundle or use the inline script below. Calling it before React alone cannot
+undo an earlier paint.
+
+A saved Cypher theme wins. If the key is missing, stale or unreadable, the
+pair follows `prefers-color-scheme` (light without `matchMedia`). Pass a
+single ID such as `fallback: 'core'` for a fixed default, or omit `fallback`
+to keep the existing `data-theme`. The helper sets the attribute on `<html>`
+or a supplied `root` immediately. It never saves a preference, waits for
+fonts or starts a View Transition.
+
+### Server-rendered pages
+
+Paste this JavaScript inside `<script>…</script>` at the start of `<head>`,
+before stylesheets and page content. This example offers `core` and `cypher`.
+Match the list and storage key to your switcher. For a custom theme ID, use
+this inline script because `applySavedTheme` accepts only Cypher's built-in IDs.
+Use your site's script nonce if required.
+
+```js
+(() => {
+  let saved;
+  try {
+    saved = localStorage.getItem('theme');
+  } catch {
+    // Storage is unavailable. Use the system preference instead.
+  }
+  const themes = ['core', 'cypher'];
+  document.documentElement.dataset.theme = themes.includes(saved)
+    ? saved
+    : window.matchMedia?.('(prefers-color-scheme: dark)').matches
+      ? 'cypher'
+      : 'core';
+})();
+```
+
+Hydrate the app inside the page. The switcher reflects the theme on `<html>`
+without firing `onThemeChange` for a theme applied before mount. Without an
+early script or helper, a saved choice that changes the theme on mount still
+fires `onThemeChange`.
+
 ## How the switch works
 
 Every theme is a `[data-theme='<id>']` block of `--cy-*` custom properties,
