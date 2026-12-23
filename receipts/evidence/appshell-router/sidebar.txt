@@ -1,0 +1,18 @@
+$ cd packages/cypher && node_modules/.bin/vitest run --reporter=tap-flat src/components/ui/sidebar.test.tsx
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - `__dirname` (vitest.config.ts:11:20). Use `import.meta.dirname` instead
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+(node:3965780) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+TAP version 13
+1..9
+ok 1 - src/components/ui/sidebar.test.tsx > AppShell > passes the click and the original item to the router before navigation # time=107.46ms
+ok 2 - src/components/ui/sidebar.test.tsx > AppShell > lets a router cancel link navigation without keeping the drawer open # time=66.02ms
+ok 3 - src/components/ui/sidebar.test.tsx > AppShell > names both navigation landmarks with {} # time=23.38ms
+ok 4 - src/components/ui/sidebar.test.tsx > AppShell > names both navigation landmarks with { navLabel: 'Workspace' } # time=25.49ms
+ok 5 - src/components/ui/sidebar.test.tsx > AppShell > marks the active item and collapses to icons # time=14.60ms
+ok 6 - src/components/ui/sidebar.test.tsx > AppShell > is reduced-motion safe on the width transition # time=4.49ms
+ok 7 - src/components/ui/sidebar.test.tsx > AppShell > opens a labelled navigation drawer from the mobile toggle # time=28.21ms
+ok 8 - src/components/ui/sidebar.test.tsx > AppShell > closes the drawer and fires onSelect when a nav item is chosen # time=28.20ms
+ok 9 - src/components/ui/sidebar.test.tsx > AppShell > gives the mobile toggle and drawer items 44px tap targets # time=21.88ms
+# exit: 0
