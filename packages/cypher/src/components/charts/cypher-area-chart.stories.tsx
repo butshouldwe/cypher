@@ -39,6 +39,37 @@ export const Duration = meta.story({
   },
 });
 
+export const MissingValues = meta.story({
+  render: (args) => <CypherAreaChart {...args} />,
+  args: {
+    chartTitle: 'Support requests by hour',
+    description: 'Call counts are missing at noon and 14:00. At 13:00 there were 55 calls.',
+    keys: ['calls', 'emails'],
+    data: [
+      { x: '9', calls: 18, emails: 24 },
+      { x: '10', calls: 25, emails: 22 },
+      { x: '11', calls: 48, emails: 32 },
+      { x: '12', emails: 23 },
+      { x: '13', calls: 55, emails: 27 },
+      { x: '14', emails: 32 },
+      { x: '15', calls: 38, emails: 21 },
+      { x: '16', calls: 0, emails: 17 },
+      { x: '17', calls: 23, emails: 16 },
+    ],
+    tooltip: true,
+  },
+  play: async ({ canvas, userEvent }) => {
+    const chart = await canvas.findByRole('application');
+    chart.focus();
+    await userEvent.keyboard('{ArrowRight}{ArrowRight}{ArrowRight}');
+    const status = canvas.getByRole('status');
+    await expect(status).toHaveTextContent(/^12emails23$/);
+    await userEvent.keyboard('{ArrowRight}');
+    await expect(status).toHaveTextContent(/13.*calls.*55.*emails.*27/);
+    await userEvent.keyboard('{Escape}');
+  },
+});
+
 export const Tooltip = meta.story({
   render: (args) => <CypherAreaChart {...args} />,
   args: {
