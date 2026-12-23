@@ -1,0 +1,32 @@
+$ cd packages/cypher && node_modules/.bin/vitest run --reporter=tap-flat src/theme/saved.test.ts src/components/ui/theme-switcher.test.tsx
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - `__dirname` (vitest.config.ts:11:20). Use `import.meta.dirname` instead
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+(node:3966367) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:3966372) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+TAP version 13
+1..21
+ok 1 - src/theme/saved.test.ts > applySavedTheme > uses a fixed fallback for null # time=2.95ms
+ok 2 - src/theme/saved.test.ts > applySavedTheme > uses a fixed fallback for retired # time=0.36ms
+ok 3 - src/theme/saved.test.ts > applySavedTheme > uses a fixed fallback for constructor # time=0.33ms
+ok 4 - src/theme/saved.test.ts > applySavedTheme > keeps the page theme when there is no valid choice or fallback # time=0.34ms
+ok 5 - src/theme/saved.test.ts > applySavedTheme > uses the system preference without saving it (dark: true) # time=0.33ms
+ok 6 - src/theme/saved.test.ts > applySavedTheme > uses the system preference without saving it (dark: false) # time=0.15ms
+ok 7 - src/theme/saved.test.ts > applySavedTheme > uses light without matchMedia # time=0.23ms
+ok 8 - src/theme/saved.test.ts > applySavedTheme > honors the fallback when storage is denied # time=0.36ms
+ok 9 - src/theme/saved.test.ts > applySavedTheme > is safe on a server without a document # time=0.55ms
+ok 10 - src/theme/saved.test.ts > applySavedTheme > applies the saved id synchronously without staging fonts, animating or persisting # time=0.99ms
+ok 11 - src/components/ui/theme-switcher.test.tsx > ThemeSwitcher > hydrates full with a pre-applied theme # time=96.11ms
+ok 12 - src/components/ui/theme-switcher.test.tsx > ThemeSwitcher > hydrates compact with a pre-applied theme # time=7.83ms
+ok 13 - src/components/ui/theme-switcher.test.tsx > ThemeSwitcher > restores a saved choice once when the page did not apply it # time=8.78ms
+ok 14 - src/components/ui/theme-switcher.test.tsx > ThemeSwitcher > restores a custom theme offered by the picker # time=6.82ms
+ok 15 - src/components/ui/theme-switcher.test.tsx > ThemeSwitcher > applies the saved first option over teaching # time=2.74ms
+ok 16 - src/components/ui/theme-switcher.test.tsx > ThemeSwitcher > applies the saved first option over undefined # time=2.38ms
+ok 17 - src/components/ui/theme-switcher.test.tsx > ThemeSwitcher > offers the stable themes in registry order and applies the selected theme # time=19.87ms
+ok 18 - src/components/ui/theme-switcher.test.tsx > ThemeSwitcher > renders the full picker as a labeled group and moves aria-pressed # time=6.89ms
+ok 19 - src/components/ui/theme-switcher.test.tsx > ThemeSwitcher > cycles themes in the compact variant # time=5.36ms
+ok 20 - src/components/ui/theme-switcher.test.tsx > ThemeSwitcher > skips the View Transition under prefers-reduced-motion # time=4.58ms
+ok 21 - src/components/ui/theme-switcher.test.tsx > ThemeSwitcher > falls back to in-memory state when storage access is denied # time=6.87ms
+# exit: 0
