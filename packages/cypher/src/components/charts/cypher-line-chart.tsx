@@ -1,11 +1,11 @@
-import { curveMonotoneX } from '@visx/curve';
+import { curveLinear, curveMonotoneX, curveStep } from '@visx/curve';
 import { GridRows } from '@visx/grid';
 import { Group } from '@visx/group';
 import { scaleLinear, scalePoint } from '@visx/scale';
 import { AreaClosed, LinePath } from '@visx/shape';
 import { forwardRef, type ComponentPropsWithoutRef } from 'react';
 import { chartColor } from './chart-color-scale';
-import { ChartFrame } from './chart-frame';
+import { ChartFrame, type ChartFormatters } from './chart-frame';
 import type { ChartAccessibilityProps } from './chart-svg';
 
 export interface LineSeries {
@@ -15,21 +15,27 @@ export interface LineSeries {
 }
 
 export interface CypherLineChartProps
-  extends Omit<ComponentPropsWithoutRef<'div'>, 'children'>, ChartAccessibilityProps {
+  extends
+    Omit<ComponentPropsWithoutRef<'div'>, 'children'>,
+    ChartAccessibilityProps,
+    ChartFormatters {
   series: LineSeries[];
   /** Fill under each line. */
   area?: boolean;
+  /** Interpolation for the line and its fill. Steps change halfway between points. */
+  curve?: 'monotone' | 'linear' | 'step';
   height?: number;
   loading?: boolean;
   error?: string;
 }
 
 /**
- * Live traces: monotone lines over quiet grid rows.
+ * Live traces: lines over quiet grid rows.
  * @summary Plots series as lines with an optional area fill.
  */
 export const CypherLineChart = forwardRef<HTMLDivElement, CypherLineChartProps>(
-  ({ series, area = false, height = 280, loading, error, ...props }, ref) => {
+  ({ series, area = false, curve = 'monotone', height = 280, loading, error, ...props }, ref) => {
+    const interpolate = { monotone: curveMonotoneX, linear: curveLinear, step: curveStep }[curve];
     const xDomain = series[0]?.points.map((p) => p.x) ?? [];
     const maxY = Math.max(1, ...series.flatMap((s) => s.points.map((p) => p.y)));
     return (
@@ -64,7 +70,7 @@ export const CypherLineChart = forwardRef<HTMLDivElement, CypherLineChartProps>(
                         x={(p) => xScale(p.x) ?? 0}
                         y={(p) => yScale(p.y)}
                         yScale={yScale}
-                        curve={curveMonotoneX}
+                        curve={interpolate}
                         fill={color}
                         fillOpacity={0.12}
                       />
@@ -73,7 +79,7 @@ export const CypherLineChart = forwardRef<HTMLDivElement, CypherLineChartProps>(
                       data={entry.points}
                       x={(p) => xScale(p.x) ?? 0}
                       y={(p) => yScale(p.y)}
-                      curve={curveMonotoneX}
+                      curve={interpolate}
                       stroke={color}
                       strokeWidth={1.6}
                     />

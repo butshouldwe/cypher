@@ -1,6 +1,6 @@
 import { Group } from '@visx/group';
 import { scaleLinear } from '@visx/scale';
-import { forwardRef, type ComponentPropsWithoutRef } from 'react';
+import { forwardRef, useState, type ComponentPropsWithoutRef } from 'react';
 import { ChartContainer } from './chart-container';
 import { ChartSvg, type ChartAccessibilityProps } from './chart-svg';
 
@@ -100,6 +100,29 @@ function summarizeLabels(
   );
 }
 
+function fitRowLabels(labels: { label: string }[], width: number, element: SVGTextElement) {
+  const context = document.createElement('canvas').getContext('2d');
+  if (!context) return undefined;
+  const style = getComputedStyle(element);
+  context.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+  context.letterSpacing = style.letterSpacing;
+  const measure = (name: string) => context.measureText(name).width;
+  const limit = Math.max(56, Math.floor(width / 2));
+  let left = 56;
+  const names = labels.map(({ label }) => {
+    const size = Math.ceil(measure(label)) + 8;
+    left = Math.max(left, Math.min(limit, size));
+    if (size <= limit) return label;
+    let prefix = '';
+    for (const { segment } of new Intl.Segmenter().segment(label)) {
+      if (measure(`${prefix}${segment}…`) > limit - 8) break;
+      prefix += segment;
+    }
+    return `${prefix}…`;
+  });
+  return { left, names };
+}
+
 export interface CypherHeatmapProps
   extends Omit<ComponentPropsWithoutRef<'div'>, 'children'>, ChartAccessibilityProps {
   /**
@@ -107,7 +130,10 @@ export interface CypherHeatmapProps
    * each bucket tooltip retains its source range, minimum, and maximum.
    */
   data: number[][];
+  /** Row names share up to half the width (56px minimum). */
   rowLabels?: string[];
+  /** Formats the cell title's value, or its mean, minimum and maximum in a summary. */
+  formatValue?: (value: number) => string;
   colLabels?: string[];
   height?: number;
   loading?: boolean;
@@ -120,9 +146,21 @@ export interface CypherHeatmapProps
  */
 export const CypherHeatmap = forwardRef<HTMLDivElement, CypherHeatmapProps>(
   (
-    { data, rowLabels, colLabels, height = 260, loading, error, chartTitle, description, ...props },
+    {
+      data,
+      rowLabels,
+      colLabels,
+      formatValue = String,
+      height = 260,
+      loading,
+      error,
+      chartTitle,
+      description,
+      ...props
+    },
     ref,
   ) => {
+    const [gutter, setGutter] = useState<ReturnType<typeof fitRowLabels>>();
     const matrix = data ?? [];
     const summary = summarizeMatrix(matrix);
     const chartLabel = chartTitle || (summary ? 'Heatmap (mean-aggregated summary)' : 'Heatmap');
@@ -151,7 +189,7 @@ export const CypherHeatmap = forwardRef<HTMLDivElement, CypherHeatmapProps>(
         {...props}
       >
         {({ width, height: h }) => {
-          const left = rowLabels ? 56 : 8;
+          const left = rowLabels ? (rowLabels.length && gutter ? gutter.left : 56) : 8;
           const bottom = colLabels ? 22 : 8;
           const rows = renderMatrix.length;
           const cols = renderMatrix[0]?.length ?? 0;
@@ -178,6 +216,31 @@ export const CypherHeatmap = forwardRef<HTMLDivElement, CypherHeatmapProps>(
                   Math.max(1, Math.floor((h - bottom - 8) / 14)),
                 )
               : rowLabels?.map((label, index) => ({ index, label }));
+          // ParentSize mounts the SVG after its first measurement. A ref sees the
+          // actual theme before paint; observe the text for later font changes.
+          function fitRows(group: SVGGElement | null) {
+            if (!group || !visibleRowLabels?.length) return undefined;
+            const texts = group.querySelectorAll<SVGTextElement>('text[text-anchor="end"]');
+            const sample = texts[0];
+            if (!sample?.getComputedTextLength) return undefined;
+            const update = () => {
+              const next = fitRowLabels(visibleRowLabels, width, sample);
+              if (!next) return;
+              const namesChanged = next.names.some(
+                (name, i) => name !== (gutter?.names[i] ?? visibleRowLabels[i]?.label),
+              );
+              if (
+                next.left !== left ||
+                namesChanged ||
+                (gutter && next.names.length !== gutter.names.length)
+              )
+                setGutter(next);
+            };
+            update();
+            const observer = new ResizeObserver(update);
+            for (const text of texts) observer.observe(text);
+            return () => observer.disconnect();
+          }
           const visibleColLabels =
             colRanges && colLabels
               ? summarizeLabels(
@@ -193,15 +256,15 @@ export const CypherHeatmap = forwardRef<HTMLDivElement, CypherHeatmapProps>(
               label={chartLabel}
               description={accessibleDescription}
             >
-              <Group left={left} top={8}>
+              <Group innerRef={fitRows} left={left} top={8}>
                 {renderMatrix.map((row, r) =>
                   row.map((cell, c) => {
                     if (cell === null) return null;
                     const value = typeof cell === 'number' ? cell : cell.mean;
                     const title =
                       typeof cell === 'number'
-                        ? `${rowLabels?.[r] ?? r} · ${colLabels?.[c] ?? c}: ${value}`
-                        : `${formatRange(rowLabels, ...(rowRanges?.[r] ?? [r, r]))} · ${formatRange(colLabels, ...(colRanges?.[c] ?? [c, c]))}: mean ${cell.mean}; min ${cell.min}; max ${cell.max}`;
+                        ? `${rowLabels?.[r] ?? r} · ${colLabels?.[c] ?? c}: ${formatValue(value)}`
+                        : `${formatRange(rowLabels, ...(rowRanges?.[r] ?? [r, r]))} · ${formatRange(colLabels, ...(colRanges?.[c] ?? [c, c]))}: mean ${formatValue(cell.mean)}; min ${formatValue(cell.min)}; max ${formatValue(cell.max)}`;
                     return (
                       <rect
                         key={`${r}-${c}`}
@@ -218,9 +281,9 @@ export const CypherHeatmap = forwardRef<HTMLDivElement, CypherHeatmapProps>(
                     );
                   }),
                 )}
-                {visibleRowLabels?.map(({ index, label }) => (
+                {visibleRowLabels?.map(({ index, label }, position) => (
                   <text
-                    key={label}
+                    key={`row-${index}`}
                     x={-8}
                     y={index * ch + ch / 2}
                     dy="0.32em"
@@ -229,12 +292,13 @@ export const CypherHeatmap = forwardRef<HTMLDivElement, CypherHeatmapProps>(
                     fontSize={9}
                     fill="var(--cy-ink-muted)"
                   >
-                    {label}
+                    {gutter && gutter.names[position] !== label && <title>{label}</title>}
+                    {gutter?.names[position] ?? label}
                   </text>
                 ))}
                 {visibleColLabels?.map(({ index, label }) => (
                   <text
-                    key={label}
+                    key={`col-${index}`}
                     x={index * cw + cw / 2}
                     y={h - bottom + 4}
                     textAnchor="middle"

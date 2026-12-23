@@ -21,3 +21,19 @@ export const Example = meta.story({
     ],
   },
 });
+
+export const Duration = meta.story({
+  render: (args) => <CypherAreaChart {...args} />,
+  args: {
+    chartTitle: 'Time spent on support',
+    description: 'Combined call and email time reached two hours on Wednesday.',
+    data: [
+      { x: 'Monday', calls: 0.5, email: 0.25 },
+      { x: 'Tuesday', calls: 1, email: 0.5 },
+      { x: 'Wednesday', calls: 0.75, email: 1.25 },
+    ],
+    keys: ['calls', 'email'],
+    formatValue: (hours) => `${Math.floor(hours)}h ${Math.round((hours % 1) * 60)}m`,
+    formatLabel: (day) => day.slice(0, 3),
+  },
+});

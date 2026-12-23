@@ -107,6 +107,24 @@ Without `chartTitle`, the chart keeps its default name. When you name a
 heatmap with more than 4,096 values, its description also explains that each
 cell shows a mean.
 
+## Formatting charts
+
+On `CypherBarChart`, `CypherLineChart` and `CypherAreaChart`, `formatValue`
+formats numeric ticks on the vertical axis and `formatLabel` formats category
+labels on the horizontal axis. For example, `formatValue={n => Math.round(n * 100) + "%"}`
+displays ratios as percentages. Both functions receive one raw value. The
+formatted strings never set the scale or identify a category.
+
+`CypherLineChart` draws a smooth `monotone` curve by default. Use `curve="linear"`
+for straight segments or `curve="step"` for changes halfway between points.
+The optional `area` fill follows the same curve.
+
+On `CypherHeatmap`, `formatValue` formats the number in each cell title. Above
+4,096 values it formats each bucket's mean, minimum and maximum separately.
+Row and column names can repeat. Row names get at least 56px and can grow to
+half the chart width. An ellipsis marks a shortened name. Its SVG title and
+the cell titles retain the full name.
+
 ## Merging classes
 
 Use `cn` to apply overrides in the same order as Cypher components. The last

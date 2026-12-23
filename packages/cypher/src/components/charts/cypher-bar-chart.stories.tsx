@@ -21,3 +21,18 @@ export const Example = meta.story({
     ],
   },
 });
+
+export const Formatted = meta.story({
+  render: (args) => <CypherBarChart {...args} />,
+  args: {
+    chartTitle: 'Share of tickets resolved on the first reply',
+    description: 'The share rose from 42% in January to 73% in March.',
+    data: [
+      { label: 'January', values: [0.42] },
+      { label: 'February', values: [0.61] },
+      { label: 'March', values: [0.73] },
+    ],
+    formatValue: (value) => `${Math.round(value * 100)}%`,
+    formatLabel: (label) => label.slice(0, 3),
+  },
+});
