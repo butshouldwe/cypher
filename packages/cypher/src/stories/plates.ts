@@ -41,3 +41,13 @@ export const PLATES = [
     credit: 'Relay station 4',
   },
 ] as const;
+
+/** The inset border makes clipping visible on every edge. */
+export const PORTRAIT_PLATE: string = `data:image/svg+xml,${encodeURIComponent(
+  `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="2400" viewBox="0 0 800 2400">
+      <rect width="800" height="2400" fill="#31435a"/>
+      <circle cx="520" cy="280" r="140" fill="#f0efe8"/>
+      <path d="M0 1960L320 1420L800 2050V2400H0Z" fill="#0e1621"/>
+      <rect x="40" y="40" width="720" height="2320" fill="none" stroke="#f0efe8" stroke-width="8"/>
+    </svg>`,
+)}`;

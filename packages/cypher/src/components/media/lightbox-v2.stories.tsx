@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
-import { PLATES } from '@/stories/plates';
+import { PLATES, PORTRAIT_PLATE } from '@/stories/plates';
 import { Gallery, Specimen } from '@/stories/snapshot';
 import { MediaFrame } from './media-frame';
 import { LightboxV2, type LightboxV2Item } from './lightbox-v2';
@@ -40,10 +40,12 @@ const items: LightboxV2Item[] = PLATES.map((entry, index) => ({
  * through the plain `open`/`onOpenChange` contract instead (batch report).
  */
 function Wall({
+  plates = items,
   ambience,
   filmstripSide,
   urlParam,
 }: {
+  plates?: LightboxV2Item[];
   ambience?: 'gallery' | 'planetarium';
   filmstripSide?: 'top' | 'bottom' | 'left' | 'right';
   urlParam?: string;
@@ -52,7 +54,7 @@ function Wall({
   return (
     <div className="bg-canvas min-h-screen p-8">
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
-        {items.map((item, index) => (
+        {plates.map((item, index) => (
           <button
             key={item.id}
             type="button"
@@ -65,7 +67,7 @@ function Wall({
         ))}
       </div>
       <LightboxV2
-        items={items}
+        items={plates}
         open={openId}
         onOpenChange={setOpenId}
         ambience={ambience}
@@ -111,6 +113,38 @@ export const Default: Story = {
       await userEvent.keyboard('{Escape}');
       await waitFor(() => expect(dialog).not.toBeInTheDocument());
     });
+  },
+};
+
+const portrait: LightboxV2Item = {
+  id: 'ridge',
+  alt: 'Moon above a mountain ridge',
+  caption: (
+    <span>
+      North ridge at dawn
+      <br />
+      Looking west
+    </span>
+  ),
+  src: PORTRAIT_PLATE,
+};
+
+/** The border should be visible on all four sides before zooming. */
+export const Portrait: Story = {
+  render: () => <Wall plates={[portrait, ...items]} />,
+  play: async ({ canvas }) => {
+    await userEvent.click(canvas.getByRole('button', { name: /North ridge at dawn/i }));
+    const dialog = await within(document.body).findByRole('dialog', { name: 'Media lightbox' });
+    const image = within(dialog).getByRole<HTMLImageElement>('img', { name: portrait.alt });
+    await image.decode();
+    const stage = image.closest('[data-argus-media]')!.getBoundingClientRect();
+    const picture = image.getBoundingClientRect();
+    await expect(picture.width).toBeGreaterThan(0);
+    await expect(picture.top).toBeGreaterThanOrEqual(stage.top);
+    await expect(picture.bottom).toBeLessThanOrEqual(stage.bottom);
+    await expect(picture.left).toBeGreaterThanOrEqual(stage.left);
+    await expect(picture.right).toBeLessThanOrEqual(stage.right);
+    await expect(picture.height).toBeCloseTo(picture.width * 3, 0);
   },
 };
 

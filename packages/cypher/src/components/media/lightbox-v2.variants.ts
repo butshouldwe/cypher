@@ -78,10 +78,12 @@ export const lightboxV2 = tv({
       'hover:border-[var(--cy-lbx-chrome)] disabled:pointer-events-none disabled:opacity-35',
     ],
     media: [
-      'relative flex h-full w-full min-h-0 min-w-0 flex-1 items-center justify-center',
+      // Measure the space left after the controls, caption and filmstrip. Keep the
+      // gesture frame content-sized; Argus's inline image max-height needs the !.
+      'relative flex h-full w-full min-h-0 min-w-0 flex-1 items-center justify-center [container-type:size]',
       '[&_[data-argus-frame]]:relative [&_[data-argus-frame]]:max-h-full [&_[data-argus-frame]]:max-w-full [&_[data-argus-frame]]:will-change-transform',
-      '[&_[data-argus-frame]_img]:max-h-[70vh] [&_[data-argus-frame]_img]:max-w-full [&_[data-argus-frame]_img]:rounded-plate [&_[data-argus-frame]_img]:object-contain',
-      '[&_[data-argus-frame]_video]:max-h-[70vh] [&_[data-argus-frame]_video]:max-w-full [&_[data-argus-frame]_video]:rounded-plate',
+      '[&_[data-argus-frame]_img]:max-h-[min(70vh,100cqh)]! [&_[data-argus-frame]_img]:max-w-full [&_[data-argus-frame]_img]:rounded-plate [&_[data-argus-frame]_img]:object-contain',
+      '[&_[data-argus-frame]_video]:max-h-[min(70vh,100cqh)] [&_[data-argus-frame]_video]:max-w-full [&_[data-argus-frame]_video]:rounded-plate',
       '[&_[data-argus-frame]_img]:shadow-[var(--cy-lbx-shadow)] [&_[data-argus-frame]_video]:shadow-[var(--cy-lbx-shadow)]',
     ],
     error: [

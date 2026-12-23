@@ -1,0 +1,14 @@
+$ cd apps/docs && VITEST_STORYBOOK=true node_modules/.bin/vitest run --reporter=tap-flat ../../packages/cypher/src/components/media/lightbox-v2.stories.tsx
+│
+●  Storybook collects completely anonymous usage telemetry. We use it to
+│  shape Storybook's roadmap and prioritize features. You can learn more,
+│  including how to opt out, at https://storybook.js.org/telemetry
+TAP version 13
+1..6
+ok 1 - ../../packages/cypher/src/components/media/lightbox-v2.stories.tsx > Default # time=559.30ms
+ok 2 - ../../packages/cypher/src/components/media/lightbox-v2.stories.tsx > Portrait # time=79.10ms
+ok 3 - ../../packages/cypher/src/components/media/lightbox-v2.stories.tsx > Deep Linked # time=50.50ms
+ok 4 - ../../packages/cypher/src/components/media/lightbox-v2.stories.tsx > Ambience Toggle # time=84.90ms
+ok 5 - ../../packages/cypher/src/components/media/lightbox-v2.stories.tsx > Filmstrip Side # time=48.30ms
+ok 6 - ../../packages/cypher/src/components/media/lightbox-v2.stories.tsx > Snapshot # time=40.30ms
+# exit: 0
