@@ -5,12 +5,20 @@ pr: 0
 repository: butshouldwe/cypher
 created: '2026-12-22'
 kind: fix
+control:
+  base: c5d861125521add9e9d472ed2dab9ecf4ddbb1b5
+  head: edc607dbd17f4d55ef3b0ca07e0c98f21c2f5d0e
+  run: 'set -o pipefail; export pnpm_config_package_import_method=copy; pnpm install --frozen-lockfile --prefer-offline >/dev/null 2>&1 && git restore --source=edc607dbd17f4d55ef3b0ca07e0c98f21c2f5d0e -- packages/cypher/src/components/ui/sidebar.test.tsx && cd packages/cypher && node_modules/.bin/vitest run --reporter=tap-flat src/components/ui/sidebar.test.tsx 2>/dev/null | awk "/^(not )?ok |message:/"'
+  base_transcript: receipts/evidence/appshell-router/base.txt
+  head_transcript: receipts/evidence/appshell-router/head.txt
 files:
   - .changeset/app-shell-navigation.md
   - README.md
   - packages/cypher/src/components/ui/sidebar.test.tsx
   - packages/cypher/src/components/ui/sidebar.tsx
   - receipts/2026-12-22--appshell-router.md
+  - receipts/evidence/appshell-router/base.txt
+  - receipts/evidence/appshell-router/head.txt
   - receipts/evidence/appshell-router/sidebar.txt
 depends_on: []
 supersedes: []
