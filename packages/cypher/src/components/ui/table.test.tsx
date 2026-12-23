@@ -127,6 +127,7 @@ describe('Table: density, dividers, sticky', () => {
   it('pins the header when stickyHeader is set', () => {
     render(<Table rows={rows} columns={columns} stickyHeader />);
     expect(screen.getAllByRole('columnheader')[0]!.className).toContain('sticky');
+    expect(screen.getByRole('group').classList.contains('isolate')).toBe(true);
   });
 });
 

@@ -58,6 +58,26 @@ Change `riso-proof` to any other theme id and the button restyles. The package
 exports the `ThemeId` type with every valid id. Cypher also needs React 19 and
 React DOM 19.
 
+## Choosing a data table
+
+Use `DataTable` from `@butshouldwe/cypher/ui` for client-side sorting,
+filtering and pagination. `initialState` sets the first render, including
+on the server. An explicit `pageSize` overrides `initialState.pagination.pageSize`;
+the default is 10 if neither is set. Filtering, sorting or replacing the data
+returns to the first page, even when the table opens on a later page.
+
+Use `DataTableView` with `table={table}` when your app calls `useReactTable`
+from `@tanstack/react-table` to control state, supply custom row models or
+search hidden columns. The view reads the instance on every render. Configure
+sorting, filtering and pagination on the instance before using those controls.
+If your instance starts on a later page, manage page resets yourself: TanStack
+resets to its initial page, which may no longer have rows.
+
+Both components take a visible `caption` or an `aria-label`. If you supply
+both, the label names the table and the caption stays visible. Use
+`density="compact"` for tighter rows. With `stickyHeader`, limit the height
+with a class such as `className="max-h-80"` to scroll rows above the pager.
+
 ## Naming a chart
 
 Give each chart a distinct `chartTitle` and use `description` to explain the

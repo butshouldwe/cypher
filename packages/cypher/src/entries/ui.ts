@@ -184,7 +184,12 @@ export {
 export { sidebar, type SidebarVariants } from '../components/ui/sidebar.variants';
 export { Table, type TableProps, type TableColumn } from '../components/ui/table';
 export { table, type TableVariants } from '../components/ui/table.variants';
-export { DataTable, type DataTableProps } from '../components/ui/data-table';
+export {
+  DataTable,
+  DataTableView,
+  type DataTableProps,
+  type DataTableViewProps,
+} from '../components/ui/data-table';
 export { ScrollProgress, type ScrollProgressProps } from '../components/ui/scroll-progress';
 export { NetworkBadge, type NetworkBadgeProps } from '../components/ui/network-badge';
 export {
