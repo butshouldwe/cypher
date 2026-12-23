@@ -3,13 +3,15 @@ import { Pie } from '@visx/shape';
 import { forwardRef, type ComponentPropsWithoutRef } from 'react';
 import { chartColor } from './chart-color-scale';
 import { ChartContainer } from './chart-container';
+import { ChartSvg, type ChartAccessibilityProps } from './chart-svg';
 
 export interface DonutSlice {
   label: string;
   value: number;
 }
 
-export interface CypherDonutChartProps extends Omit<ComponentPropsWithoutRef<'div'>, 'children'> {
+export interface CypherDonutChartProps
+  extends Omit<ComponentPropsWithoutRef<'div'>, 'children'>, ChartAccessibilityProps {
   slices: DonutSlice[];
   height?: number;
   /** 0–1 hole size; 0 = pie. */
@@ -27,7 +29,18 @@ export interface CypherDonutChartProps extends Omit<ComponentPropsWithoutRef<'di
  */
 export const CypherDonutChart = forwardRef<HTMLDivElement, CypherDonutChartProps>(
   (
-    { slices, height = 260, hole = 0.62, centerLabel, centerSub, loading, error, ...props },
+    {
+      slices,
+      height = 260,
+      hole = 0.62,
+      centerLabel,
+      centerSub,
+      loading,
+      error,
+      chartTitle,
+      description,
+      ...props
+    },
     ref,
   ) => (
     <ChartContainer
@@ -41,7 +54,12 @@ export const CypherDonutChart = forwardRef<HTMLDivElement, CypherDonutChartProps
       {({ width, height: h }) => {
         const radius = Math.min(width, h) / 2 - 4;
         return (
-          <svg width={width} height={h} role="img" aria-label="Donut chart">
+          <ChartSvg
+            width={width}
+            height={h}
+            label={chartTitle || 'Donut chart'}
+            description={description}
+          >
             <Group top={h / 2} left={width / 2}>
               <Pie
                 data={slices}
@@ -88,7 +106,7 @@ export const CypherDonutChart = forwardRef<HTMLDivElement, CypherDonutChartProps
                 </text>
               )}
             </Group>
-          </svg>
+          </ChartSvg>
         );
       }}
     </ChartContainer>

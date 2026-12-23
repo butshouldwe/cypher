@@ -3,13 +3,15 @@ import { Bar } from '@visx/shape';
 import { forwardRef, type ComponentPropsWithoutRef } from 'react';
 import { chartColor } from './chart-color-scale';
 import { ChartFrame } from './chart-frame';
+import type { ChartAccessibilityProps } from './chart-svg';
 
 export interface BarDatum {
   label: string;
   values: number[];
 }
 
-export interface CypherBarChartProps extends Omit<ComponentPropsWithoutRef<'div'>, 'children'> {
+export interface CypherBarChartProps
+  extends Omit<ComponentPropsWithoutRef<'div'>, 'children'>, ChartAccessibilityProps {
   data: BarDatum[];
   /** One name per position in each datum's values array. */
   series?: string[];

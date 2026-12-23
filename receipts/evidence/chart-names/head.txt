@@ -1,0 +1,6 @@
+$ set -o pipefail; export pnpm_config_package_import_method=copy; pnpm install --frozen-lockfile --prefer-offline >/dev/null 2>&1 && git restore --source=a60238616b07f86c490e92175d39c41c9025b555 -- packages/cypher/src/components/charts/charts.test.tsx && cd packages/cypher && node_modules/.bin/vitest run --reporter=tap-flat src/components/charts/charts.test.tsx -t "chart accessibility" 2>/dev/null | awk "(/^(not )?ok / && !/SKIP/) || /message:/"
+ok 11 - src/components/charts/charts.test.tsx > chart accessibility > names and describes each chart independently on the same page # time=143.04ms
+ok 12 - src/components/charts/charts.test.tsx > chart accessibility > keeps bar descriptions separate through hydration at a measured width # time=29.65ms
+ok 13 - src/components/charts/charts.test.tsx > chart accessibility > allows either prop without adding a hover title # time=9.45ms
+ok 14 - src/components/charts/charts.test.tsx > chart accessibility > explains aggregation when a caller names a summary heatmap # time=13.54ms
+# exit: 0

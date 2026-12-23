@@ -41,8 +41,9 @@ const intentionalInternalModules = [
   'components/teaching/observer-margins.ts',
   // Internal composition and contract-test helpers.
   'lib/cn.ts',
-  // Internal chart geometry frame; the chart components are the public API.
+  // Geometry and SVG semantics are shared by the public chart components.
   'components/charts/chart-frame.tsx',
+  'components/charts/chart-svg.tsx',
   'stories/plates.ts',
   'stories/snapshot.tsx',
   'tokens/blur-gate.ts',

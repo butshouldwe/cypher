@@ -58,6 +58,35 @@ Change `riso-proof` to any other theme id and the button restyles. The package
 exports the `ThemeId` type with every valid id. Cypher also needs React 19 and
 React DOM 19.
 
+## Naming a chart
+
+Give each chart a distinct `chartTitle` and use `description` to explain the
+main comparison or trend. Both props are optional on bar, line, area, scatter,
+donut and heatmap charts. Neither adds a heading or a hover tooltip. The HTML
+`title` still belongs to the wrapper.
+
+```tsx
+import { CypherBarChart } from '@butshouldwe/cypher/charts';
+
+export function Inbox() {
+  return (
+    <CypherBarChart
+      chartTitle="Messages received by month"
+      description="Monthly volume rose from 28 in January to 48 in March."
+      data={[
+        { label: 'Jan', values: [28] },
+        { label: 'Feb', values: [36] },
+        { label: 'Mar', values: [48] },
+      ]}
+    />
+  );
+}
+```
+
+Without `chartTitle`, the chart keeps its default name. When you name a
+heatmap with more than 4,096 values, its description also explains that each
+cell shows a mean.
+
 ## Themes
 
 <p>The same card, with the same markup, in eight of the shipped themes:</p>

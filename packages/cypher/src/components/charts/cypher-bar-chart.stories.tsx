@@ -11,6 +11,8 @@ export default meta;
 export const Example = meta.story({
   render: (args) => <CypherBarChart {...args} />,
   args: {
+    chartTitle: 'Messages by month',
+    description: 'In March, 48 messages arrived and 26 were sent.',
     series: ['Received', 'Sent'],
     data: [
       { label: 'Jan', values: [28, 12] },

@@ -2,6 +2,7 @@ import { Group } from '@visx/group';
 import { scaleLinear } from '@visx/scale';
 import { forwardRef, type ComponentPropsWithoutRef } from 'react';
 import { ChartContainer } from './chart-container';
+import { ChartSvg, type ChartAccessibilityProps } from './chart-svg';
 
 // 4,096 cells (64×64 for square data) retain useful density while bounding SVG work.
 const MAX_RENDERED_CELLS = 4_096;
@@ -99,7 +100,8 @@ function summarizeLabels(
   );
 }
 
-export interface CypherHeatmapProps extends Omit<ComponentPropsWithoutRef<'div'>, 'children'> {
+export interface CypherHeatmapProps
+  extends Omit<ComponentPropsWithoutRef<'div'>, 'children'>, ChartAccessibilityProps {
   /**
    * Row-major matrix of values. Matrices above 4,096 values are mean-aggregated;
    * each bucket tooltip retains its source range, minimum, and maximum.
@@ -117,9 +119,18 @@ export interface CypherHeatmapProps extends Omit<ComponentPropsWithoutRef<'div'>
  * @summary Maps the values of a numeric matrix to color intensity.
  */
 export const CypherHeatmap = forwardRef<HTMLDivElement, CypherHeatmapProps>(
-  ({ data, rowLabels, colLabels, height = 260, loading, error, ...props }, ref) => {
+  (
+    { data, rowLabels, colLabels, height = 260, loading, error, chartTitle, description, ...props },
+    ref,
+  ) => {
     const matrix = data ?? [];
     const summary = summarizeMatrix(matrix);
+    const chartLabel = chartTitle || (summary ? 'Heatmap (mean-aggregated summary)' : 'Heatmap');
+    let accessibleDescription = description;
+    if (summary && chartTitle) {
+      const note = 'Each cell shows the mean of its source values.';
+      accessibleDescription = description ? `${description} ${note}` : note;
+    }
     const renderMatrix = summary?.cells ?? matrix;
     let max = 1;
     for (const row of renderMatrix) {
@@ -176,11 +187,11 @@ export const CypherHeatmap = forwardRef<HTMLDivElement, CypherHeatmapProps>(
                 )
               : colLabels?.map((label, index) => ({ index, label }));
           return (
-            <svg
+            <ChartSvg
               width={width}
               height={h}
-              role="img"
-              aria-label={summary ? 'Heatmap (mean-aggregated summary)' : 'Heatmap'}
+              label={chartLabel}
+              description={accessibleDescription}
             >
               <Group left={left} top={8}>
                 {renderMatrix.map((row, r) =>
@@ -235,7 +246,7 @@ export const CypherHeatmap = forwardRef<HTMLDivElement, CypherHeatmapProps>(
                   </text>
                 ))}
               </Group>
-            </svg>
+            </ChartSvg>
           );
         }}
       </ChartContainer>
