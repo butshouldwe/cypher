@@ -1,3 +1,4 @@
+import { expect } from 'storybook/test';
 import preview from '../../../../../apps/docs/.storybook/preview';
 import { CypherBarChart } from './cypher-bar-chart';
 
@@ -34,5 +35,29 @@ export const Formatted = meta.story({
     ],
     formatValue: (value) => `${Math.round(value * 100)}%`,
     formatLabel: (label) => label.slice(0, 3),
+  },
+});
+
+export const Tooltip = meta.story({
+  render: (args) => <CypherBarChart {...args} />,
+  args: {
+    chartTitle: 'Messages by month',
+    mode: 'stacked',
+    series: ['Received', 'Sent'],
+    data: [
+      { label: 'Jan', values: [12345, 1800] },
+      { label: 'Feb', values: [14000, 2500] },
+    ],
+    tooltip: true,
+  },
+  play: async ({ canvas, userEvent }) => {
+    const chart = await canvas.findByRole('application');
+    chart.focus();
+    await userEvent.keyboard('{ArrowRight}');
+    await expect(canvas.getByRole('status')).toHaveTextContent(
+      /Feb.*Received.*14,000.*Sent.*2,500/,
+    );
+    await userEvent.keyboard('{Escape}');
+    await expect(canvas.getByRole('status')).toBeEmptyDOMElement();
   },
 });

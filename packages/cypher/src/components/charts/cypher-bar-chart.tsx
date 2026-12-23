@@ -1,4 +1,4 @@
-import { scaleBand, scaleLinear } from '@visx/scale';
+import { scaleLinear } from '@visx/scale';
 import { Bar } from '@visx/shape';
 import { forwardRef, type ComponentPropsWithoutRef } from 'react';
 import { chartColor } from './chart-color-scale';
@@ -45,15 +45,22 @@ export const CypherBarChart = forwardRef<HTMLDivElement, CypherBarChartProps>(
         {...(loading !== undefined && { loading })}
         error={error}
         isEmpty={data.length === 0}
+        categories={{
+          domain: data.map((d) => d.label),
+          band: true,
+          rows: (label) => {
+            const values = data.find((d) => d.label === label)?.values ?? [];
+            return values.map((value, i) => ({
+              value,
+              color: chartColor(i),
+              name: series?.[i] || (values.length > 1 ? `Series ${i + 1}` : ''),
+            }));
+          },
+        }}
         svgTitle={series?.join(', ')}
         {...props}
       >
-        {({ xMax, yMax, axes }) => {
-          const xScale = scaleBand({
-            domain: data.map((d) => d.label),
-            range: [0, xMax],
-            padding: 0.25,
-          });
+        {({ xScale, yMax, axes }) => {
           const yScale = scaleLinear({ domain: [0, maxValue], range: [yMax, 0], nice: true });
           const band = xScale.bandwidth();
           const barWidth = mode === 'grouped' ? band / Math.max(1, seriesCount) : band;

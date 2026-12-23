@@ -247,7 +247,11 @@ export {
   type ChartContainerVariants,
 } from './components/charts/chart-container.variants';
 export { ChartAxisBottom, ChartAxisLeft } from './components/charts/chart-axis';
-export { ChartTooltip, type ChartTooltipProps } from './components/charts/chart-tooltip';
+export {
+  ChartTooltip,
+  type ChartTooltipDatum,
+  type ChartTooltipProps,
+} from './components/charts/chart-tooltip';
 export {
   ChartLegend,
   type ChartLegendProps,

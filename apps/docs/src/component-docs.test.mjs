@@ -18,7 +18,7 @@ const exceptions = {
   CalendarProps CalendarVariants CalloutProps CalloutVariants CardContentProps
   CardFooterProps CardHeaderProps CardProps CardVariants CarouselProps CarouselVariants
   CenterProps CenterVariants ChartContainerProps ChartContainerVariants ChartLegendItem
-  ChartLegendProps ChartTooltipProps CheckboxProps CheckboxVariants CheckpointProps
+  ChartLegendProps ChartTooltipDatum ChartTooltipProps CheckboxProps CheckboxVariants CheckpointProps
   CitationCardProps CitationCardVariants ClockFaceProps CloudflareImageFit
   CloudflareImageFormat CloudflareImageProps CloudflareImageTransform ClusterProps
   ClusterVariants CodeBlockProps CodeDiffProps CodeDiffVariants ColorPickerProps

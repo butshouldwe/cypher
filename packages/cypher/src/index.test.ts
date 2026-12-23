@@ -39,8 +39,9 @@ const intentionalInternalModules = [
   'components/stretch/masonry.tsx',
   // Observer options are private to the teaching components.
   'components/teaching/observer-margins.ts',
-  // Geometry and SVG semantics are shared by the public chart components.
+  // The public charts share geometry, interaction and SVG semantics.
   'components/charts/chart-frame.tsx',
+  'components/charts/chart-reader.tsx',
   'components/charts/chart-svg.tsx',
   'stories/plates.ts',
   'stories/snapshot.tsx',

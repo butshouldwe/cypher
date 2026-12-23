@@ -2,6 +2,7 @@ import { Group } from '@visx/group';
 import { scaleLinear } from '@visx/scale';
 import { forwardRef, useState, type ComponentPropsWithoutRef } from 'react';
 import { ChartContainer } from './chart-container';
+import { ChartReader, readerProps, type ChartReading } from './chart-reader';
 import { ChartSvg, type ChartAccessibilityProps } from './chart-svg';
 
 // 4,096 cells (64×64 for square data) retain useful density while bounding SVG work.
@@ -124,7 +125,7 @@ function fitRowLabels(labels: { label: string }[], width: number, element: SVGTe
 }
 
 export interface CypherHeatmapProps
-  extends Omit<ComponentPropsWithoutRef<'div'>, 'children'>, ChartAccessibilityProps {
+  extends Omit<ComponentPropsWithoutRef<'div'>, 'children'>, ChartAccessibilityProps, ChartReading {
   /**
    * Row-major matrix of values. Matrices above 4,096 values are mean-aggregated;
    * each bucket tooltip retains its source range, minimum, and maximum.
@@ -150,7 +151,8 @@ export const CypherHeatmap = forwardRef<HTMLDivElement, CypherHeatmapProps>(
       data,
       rowLabels,
       colLabels,
-      formatValue = String,
+      tooltip,
+      formatValue,
       height = 260,
       loading,
       error,
@@ -160,6 +162,7 @@ export const CypherHeatmap = forwardRef<HTMLDivElement, CypherHeatmapProps>(
     },
     ref,
   ) => {
+    const titleValue = formatValue ?? String;
     const [gutter, setGutter] = useState<ReturnType<typeof fitRowLabels>>();
     const matrix = data ?? [];
     const summary = summarizeMatrix(matrix);
@@ -187,12 +190,16 @@ export const CypherHeatmap = forwardRef<HTMLDivElement, CypherHeatmapProps>(
         error={error}
         isEmpty={matrix.length === 0}
         {...props}
+        {...(tooltip && readerProps(props))}
       >
         {({ width, height: h }) => {
           const left = rowLabels ? (rowLabels.length && gutter ? gutter.left : 56) : 8;
           const bottom = colLabels ? 22 : 8;
           const rows = renderMatrix.length;
-          const cols = renderMatrix[0]?.length ?? 0;
+          // A shorter first row must not put later cells beyond the hit area.
+          const cols = tooltip
+            ? renderMatrix.reduce((n, row) => Math.max(n, row.length), 0)
+            : (renderMatrix[0]?.length ?? 0);
           const cw = (width - left - 8) / cols;
           const ch = (h - bottom - 8) / rows;
           const columnGap = Math.min(1.5, Math.max(0, cw * 0.25));
@@ -249,7 +256,7 @@ export const CypherHeatmap = forwardRef<HTMLDivElement, CypherHeatmapProps>(
                   Math.max(1, Math.floor((width - left - 8) / 40)),
                 )
               : colLabels?.map((label, index) => ({ index, label }));
-          return (
+          const svg = (
             <ChartSvg
               width={width}
               height={h}
@@ -261,10 +268,11 @@ export const CypherHeatmap = forwardRef<HTMLDivElement, CypherHeatmapProps>(
                   row.map((cell, c) => {
                     if (cell === null) return null;
                     const value = typeof cell === 'number' ? cell : cell.mean;
-                    const title =
-                      typeof cell === 'number'
-                        ? `${rowLabels?.[r] ?? r} · ${colLabels?.[c] ?? c}: ${formatValue(value)}`
-                        : `${formatRange(rowLabels, ...(rowRanges?.[r] ?? [r, r]))} · ${formatRange(colLabels, ...(colRanges?.[c] ?? [c, c]))}: mean ${formatValue(cell.mean)}; min ${formatValue(cell.min)}; max ${formatValue(cell.max)}`;
+                    const title = tooltip
+                      ? undefined
+                      : typeof cell === 'number'
+                        ? `${rowLabels?.[r] ?? r} · ${colLabels?.[c] ?? c}: ${titleValue(value)}`
+                        : `${formatRange(rowLabels, ...(rowRanges?.[r] ?? [r, r]))} · ${formatRange(colLabels, ...(colRanges?.[c] ?? [c, c]))}: mean ${titleValue(cell.mean)}; min ${titleValue(cell.min)}; max ${titleValue(cell.max)}`;
                     return (
                       <rect
                         key={`${r}-${c}`}
@@ -276,7 +284,7 @@ export const CypherHeatmap = forwardRef<HTMLDivElement, CypherHeatmapProps>(
                         fill="var(--cy-accent)"
                         fillOpacity={opacity(value)}
                       >
-                        <title>{title}</title>
+                        {!tooltip && <title>{title}</title>}
                       </rect>
                     );
                   }),
@@ -292,7 +300,9 @@ export const CypherHeatmap = forwardRef<HTMLDivElement, CypherHeatmapProps>(
                     fontSize={9}
                     fill="var(--cy-ink-muted)"
                   >
-                    {gutter && gutter.names[position] !== label && <title>{label}</title>}
+                    {!tooltip && gutter && gutter.names[position] !== label && (
+                      <title>{label}</title>
+                    )}
                     {gutter?.names[position] ?? label}
                   </text>
                 ))}
@@ -311,6 +321,50 @@ export const CypherHeatmap = forwardRef<HTMLDivElement, CypherHeatmapProps>(
                 ))}
               </Group>
             </ChartSvg>
+          );
+          if (!tooltip || !cols) return svg;
+          return (
+            <ChartReader
+              label={chartLabel}
+              tooltip={tooltip}
+              formatValue={formatValue}
+              columns={cols}
+              rows={rows}
+              width={width}
+              top={8}
+              first={left + cw / 2}
+              step={cw}
+              rowHeight={ch}
+              read={(index, rowIndex) => {
+                const row = formatRange(
+                  rowLabels,
+                  ...(rowRanges?.[rowIndex] ?? [rowIndex, rowIndex]),
+                );
+                const column = formatRange(colLabels, ...(colRanges?.[index] ?? [index, index]));
+                const position = { index, rowIndex, row, column, label: `${row} · ${column}` };
+                if (!summary) {
+                  const value = matrix[rowIndex]?.[index];
+                  return value === undefined
+                    ? undefined
+                    : { ...position, rows: [{ name: '', value }] };
+                }
+                const cell = summary.cells[rowIndex]?.[index];
+                if (!cell) return undefined;
+                const { mean, min, max: maximum } = cell;
+                return {
+                  ...position,
+                  min,
+                  max: maximum,
+                  rows: [
+                    { name: 'Mean', value: mean },
+                    { name: 'Min', value: min },
+                    { name: 'Max', value: maximum },
+                  ],
+                };
+              }}
+            >
+              {svg}
+            </ChartReader>
           );
         }}
       </ChartContainer>
