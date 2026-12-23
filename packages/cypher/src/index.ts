@@ -232,7 +232,12 @@ export {
 export { sidebar, type SidebarVariants } from './components/ui/sidebar.variants';
 export { Table, type TableProps, type TableColumn } from './components/ui/table';
 export { table, type TableVariants } from './components/ui/table.variants';
-export { DataTable, type DataTableProps } from './components/ui/data-table';
+export {
+  DataTable,
+  DataTableView,
+  type DataTableProps,
+  type DataTableViewProps,
+} from './components/ui/data-table';
 
 // Batch 5 — charts (visx)
 export { chartSeries, chartColor } from './components/charts/chart-color-scale';

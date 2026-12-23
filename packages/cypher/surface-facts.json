@@ -1,7 +1,7 @@
 {
   "components": {
     "storybookTitles": {
-      "count": 168,
+      "count": 169,
       "definition": "Distinct titles with at least one story in the local Storybook index."
     },
     "uiModules": {

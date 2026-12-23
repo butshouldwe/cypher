@@ -28,7 +28,7 @@ const exceptions = {
   ContainerScrollProps ContainerVariants ContextMenuProps ConversationProps
   CpuPressureProps CypherAreaChartProps CypherBarChartProps CypherDonutChartProps
   CypherHeatmapProps CypherLineChartProps CypherMapProps CypherScatterChartProps
-  DataTableProps DatePickerProps DatePickerVariants DateRange DealBadgeProps
+  DataTableProps DataTableViewProps DatePickerProps DatePickerVariants DateRange DealBadgeProps
   DecryptedTextProps DiagramCanvasProps DiagramEdgeModel DiagramEdgeProps DiagramGrammar
   DiagramGroupModel DiagramLens DiagramModel DiagramNodeModel DiagramNodeProps
   DiagramViewport DialogProps DialogVariants DividedProps DividedVariants DonutSlice

@@ -73,9 +73,9 @@ export const table = tv({
       compact: { td: 'py-1.5' },
     },
     // Optional pinned header for a height-constrained, vertically scrolled table.
-    // Solid surface + z so scrolled rows never bleed through.
+    // Keep the header above scrolling rows but below later overlays such as Dialog.
     stickyHeader: {
-      true: { th: 'sticky top-0 z-10 bg-paper-raised' },
+      true: { wrapper: 'isolate', th: 'sticky top-0 z-10 bg-paper-raised' },
       false: {},
     },
   },
