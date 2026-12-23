@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import { scaleLinear } from '@visx/scale';
 import type { ReactNode } from 'react';
+import { renderToString } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 import { ChartAxisLeft } from './chart-axis';
 import { chartColor, chartSeries } from './chart-color-scale';
@@ -90,6 +91,109 @@ describe('every chart resolves empty and error states', () => {
   it('CypherScatterChart', () => {
     render(<CypherScatterChart points={[]} />);
     expect(screen.getByText('no data on record')).toBeDefined();
+  });
+});
+
+// R2: the image, not its wrapper or its hover text, carries the chart summary.
+describe('chart accessibility', () => {
+  it('names and describes each chart independently on the same page', () => {
+    render(
+      <>
+        <CypherBarChart
+          data={[{ label: 'May', values: [8, 3] }]}
+          series={['Open', 'Closed']}
+          title="May details"
+          chartTitle="May tickets"
+          description="Eight open, three closed."
+        />
+        <CypherLineChart
+          series={[{ id: 'sales', points: [{ x: 'May', y: 4 }] }]}
+          chartTitle="Sales"
+          description="Four orders in May."
+        />
+        <CypherAreaChart
+          data={[{ x: 'May', hours: 5 }]}
+          keys={['hours']}
+          chartTitle="Time spent"
+          description="Five hours in May."
+        />
+        <CypherScatterChart
+          points={[{ x: 3, y: 8 }]}
+          chartTitle="Price and rating"
+          description="The three-dollar item scored eight."
+        />
+        <CypherDonutChart
+          slices={[{ label: 'Tea', value: 2 }]}
+          chartTitle="Drinks"
+          description="Both orders were tea."
+        />
+        <CypherHeatmap data={[[7]]} chartTitle="Visits" description="Seven visits today." />
+      </>,
+    );
+
+    const bar = screen.getByRole('img', {
+      name: 'May tickets',
+      description: 'Eight open, three closed.',
+    });
+    expect(screen.getByTitle('May details').contains(bar)).toBe(true);
+    expect(bar.querySelector('title')?.textContent).toBe('Open, Closed');
+    for (const [name, description] of [
+      ['Sales', 'Four orders in May.'],
+      ['Time spent', 'Five hours in May.'],
+      ['Price and rating', 'The three-dollar item scored eight.'],
+      ['Drinks', 'Both orders were tea.'],
+      ['Visits', 'Seven visits today.'],
+    ] as const) {
+      expect(screen.getByRole('img', { name, description })).toBeDefined();
+    }
+  });
+
+  it('keeps bar descriptions separate through hydration at a measured width', () => {
+    const data = [{ label: 'May', values: [8] }];
+    const charts = (
+      <>
+        <CypherBarChart data={data} series={['Open']} chartTitle="May tickets" />
+        <CypherBarChart data={data} chartTitle="May orders" description="Eight orders." />
+      </>
+    );
+    const container = document.body.appendChild(document.createElement('div'));
+    container.innerHTML = renderToString(charts);
+    const ids = () => Array.from(container.querySelectorAll('[id]'), (node) => node.id);
+    const serverIds = ids();
+    render(charts, { container, hydrate: true });
+    expect(ids()).toEqual(serverIds);
+    expect(new Set(serverIds).size).toBe(2);
+    const bar = screen.getByRole('img', { name: 'May tickets', description: '' });
+    // An explicit empty description prevents Chromium falling back to the series title.
+    expect(bar.getAttribute('aria-describedby')).toBe(serverIds[0]);
+    expect(
+      screen.getByRole('img', { name: 'May orders', description: 'Eight orders.' }),
+    ).toBeDefined();
+  });
+
+  it('allows either prop without adding a hover title', () => {
+    render(
+      <>
+        <CypherDonutChart slices={[{ label: 'Tea', value: 2 }]} chartTitle="Drinks" />
+        <CypherBarChart data={[{ label: 'May', values: [8] }]} description="Eight tickets." />
+      </>,
+    );
+    const ring = screen.getByRole('img', { name: 'Drinks', description: '' });
+    expect(ring.querySelector('title')).toBeNull();
+    expect(
+      screen.getByRole('img', { name: 'Bar chart', description: 'Eight tickets.' }),
+    ).toBeDefined();
+  });
+
+  it('explains aggregation when a caller names a summary heatmap', () => {
+    const data = [Array.from({ length: 4097 }, () => 1)];
+    const { rerender } = render(<CypherHeatmap data={data} chartTitle="Visits" />);
+    const note = 'Each cell shows the mean of its source values.';
+    expect(screen.getByRole('img', { name: 'Visits', description: note })).toBeDefined();
+    rerender(<CypherHeatmap data={data} chartTitle="Visits" description="Daily totals." />);
+    expect(
+      screen.getByRole('img', { name: 'Visits', description: `Daily totals. ${note}` }),
+    ).toBeDefined();
   });
 });
 

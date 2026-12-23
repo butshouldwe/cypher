@@ -4,13 +4,15 @@ import { AreaStack } from '@visx/shape';
 import { forwardRef, type ComponentPropsWithoutRef } from 'react';
 import { chartColor } from './chart-color-scale';
 import { ChartFrame } from './chart-frame';
+import type { ChartAccessibilityProps } from './chart-svg';
 
 export interface AreaDatum {
   x: string;
   [seriesId: string]: string | number;
 }
 
-export interface CypherAreaChartProps extends Omit<ComponentPropsWithoutRef<'div'>, 'children'> {
+export interface CypherAreaChartProps
+  extends Omit<ComponentPropsWithoutRef<'div'>, 'children'>, ChartAccessibilityProps {
   data: AreaDatum[];
   /** Which keys of each datum to stack, bottom first. */
   keys: string[];

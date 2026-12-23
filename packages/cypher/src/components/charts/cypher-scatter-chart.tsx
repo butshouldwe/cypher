@@ -2,6 +2,7 @@ import { scaleLinear } from '@visx/scale';
 import { forwardRef, type ComponentPropsWithoutRef } from 'react';
 import { chartColor } from './chart-color-scale';
 import { ChartFrame } from './chart-frame';
+import type { ChartAccessibilityProps } from './chart-svg';
 
 export interface ScatterPoint {
   x: number;
@@ -12,7 +13,8 @@ export interface ScatterPoint {
   label?: string;
 }
 
-export interface CypherScatterChartProps extends Omit<ComponentPropsWithoutRef<'div'>, 'children'> {
+export interface CypherScatterChartProps
+  extends Omit<ComponentPropsWithoutRef<'div'>, 'children'>, ChartAccessibilityProps {
   points: ScatterPoint[];
   height?: number;
   loading?: boolean;

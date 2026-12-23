@@ -11,6 +11,8 @@ export default meta;
 export const Example = meta.story({
   render: (args) => <CypherHeatmap {...args} />,
   args: {
+    chartTitle: 'Monthly inbox activity',
+    description: 'March was busiest for both incoming and outgoing messages.',
     rowLabels: ['Received', 'Sent'],
     colLabels: ['Jan', 'Feb', 'Mar'],
     data: [

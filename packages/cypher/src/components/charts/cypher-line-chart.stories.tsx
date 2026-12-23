@@ -11,6 +11,8 @@ export default meta;
 export const Example = meta.story({
   render: (args) => <CypherLineChart {...args} />,
   args: {
+    chartTitle: 'Incoming messages',
+    description: 'Monthly volume rose from 28 in January to 48 in March.',
     series: [
       {
         id: 'Received',

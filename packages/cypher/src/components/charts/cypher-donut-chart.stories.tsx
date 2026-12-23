@@ -11,6 +11,8 @@ export default meta;
 export const Example = meta.story({
   render: (args) => <CypherDonutChart {...args} />,
   args: {
+    chartTitle: 'Message breakdown',
+    description: 'Of 74 messages, 48 were received and 26 were sent.',
     slices: [
       { label: 'Received', value: 48 },
       { label: 'Sent', value: 26 },

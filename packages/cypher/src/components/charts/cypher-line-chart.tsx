@@ -6,6 +6,7 @@ import { AreaClosed, LinePath } from '@visx/shape';
 import { forwardRef, type ComponentPropsWithoutRef } from 'react';
 import { chartColor } from './chart-color-scale';
 import { ChartFrame } from './chart-frame';
+import type { ChartAccessibilityProps } from './chart-svg';
 
 export interface LineSeries {
   id: string;
@@ -13,7 +14,8 @@ export interface LineSeries {
   points: { x: string; y: number }[];
 }
 
-export interface CypherLineChartProps extends Omit<ComponentPropsWithoutRef<'div'>, 'children'> {
+export interface CypherLineChartProps
+  extends Omit<ComponentPropsWithoutRef<'div'>, 'children'>, ChartAccessibilityProps {
   series: LineSeries[];
   /** Fill under each line. */
   area?: boolean;
