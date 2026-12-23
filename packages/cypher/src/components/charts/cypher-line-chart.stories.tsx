@@ -25,3 +25,35 @@ export const Example = meta.story({
     ],
   },
 });
+
+const dailyCounts = {
+  chartTitle: 'Tickets opened each day',
+  description: 'The queue peaked at 28 new tickets on Wednesday.',
+  area: true,
+  formatLabel: (day: string) => day.slice(0, 3),
+  series: [
+    {
+      id: 'opened',
+      points: [
+        { x: 'Monday', y: 10 },
+        { x: 'Tuesday', y: 14 },
+        { x: 'Wednesday', y: 28 },
+        { x: 'Thursday', y: 17 },
+        { x: 'Friday', y: 22 },
+      ],
+    },
+  ],
+};
+
+export const Monotone = meta.story({
+  render: (args) => <CypherLineChart {...args} />,
+  args: { ...dailyCounts, curve: 'monotone' },
+});
+export const Linear = meta.story({
+  render: (args) => <CypherLineChart {...args} />,
+  args: { ...dailyCounts, curve: 'linear' },
+});
+export const Step = meta.story({
+  render: (args) => <CypherLineChart {...args} />,
+  args: { ...dailyCounts, curve: 'step' },
+});
