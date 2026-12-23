@@ -17,6 +17,7 @@ export { Text, type TextProps } from './components/ui/text';
 export { text, type TextVariants } from './components/ui/text.variants';
 
 // Theme system
+export { applySavedTheme, type ApplySavedThemeOptions } from './theme/saved';
 export { switchTheme, type SwitchThemeOptions } from './theme/switch';
 export { ThemeSwitcher, type ThemeSwitcherProps } from './components/ui/theme-switcher';
 export { themeSwitcher, type ThemeSwitcherVariants } from './components/ui/theme-switcher.variants';

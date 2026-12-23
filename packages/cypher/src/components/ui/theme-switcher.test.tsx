@@ -1,14 +1,89 @@
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { renderToString } from 'react-dom/server';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { themeIds, themes, type ThemeId } from '../../tokens/tokens.gen';
 import { ThemeSwitcher } from './theme-switcher';
 
 afterEach(() => {
   vi.unstubAllGlobals();
+  Reflect.deleteProperty(document, 'fonts');
   delete document.documentElement.dataset['theme'];
 });
 
 describe('ThemeSwitcher', () => {
+  it.each(['full', 'compact'] as const)('hydrates %s with a pre-applied theme', (variant) => {
+    const onThemeChange = vi.fn<(theme: ThemeId) => void>();
+    const picker = (
+      <ThemeSwitcher
+        themes={['core', 'cypher']}
+        storageKey="theme"
+        variant={variant}
+        onThemeChange={onThemeChange}
+      />
+    );
+    const container = document.body.appendChild(document.createElement('div'));
+    container.innerHTML = renderToString(picker);
+    document.documentElement.dataset['theme'] = 'cypher';
+    vi.stubGlobal('localStorage', { getItem: () => 'cypher' });
+    const errors = vi.spyOn(console, 'error');
+    try {
+      const onRecoverableError = vi.fn<() => void>();
+      render(picker, { container, hydrate: true, onRecoverableError });
+      expect(onRecoverableError).not.toHaveBeenCalled();
+      expect(errors).not.toHaveBeenCalled();
+      expect(onThemeChange).not.toHaveBeenCalled();
+      const current =
+        variant === 'full' ? { name: 'cypher', pressed: true } : { name: /Theme: cypher/ };
+      expect(screen.getByRole('button', current)).toBeDefined();
+    } finally {
+      errors.mockRestore();
+    }
+  });
+
+  it('restores a saved choice once when the page did not apply it', () => {
+    const onThemeChange = vi.fn<(theme: ThemeId) => void>();
+    vi.stubGlobal('localStorage', {
+      getItem: () => 'cypher',
+      setItem: vi.fn<Storage['setItem']>(),
+    });
+    document.documentElement.dataset['theme'] = 'core';
+    Object.assign(document, { fonts: { load: () => Promise.resolve([]) } });
+    render(<ThemeSwitcher storageKey="theme" onThemeChange={onThemeChange} />, {
+      reactStrictMode: true,
+    });
+    expect(onThemeChange.mock.calls).toEqual([['cypher']]);
+    return waitFor(() => expect(document.documentElement.dataset['theme']).toBe('cypher'));
+  });
+
+  it('restores a custom theme offered by the picker', () => {
+    // @ts-expect-error JavaScript callers can supply IDs outside the built-in ThemeId union.
+    const brand: ThemeId = 'brand';
+    const onThemeChange = vi.fn<(theme: ThemeId) => void>();
+    document.documentElement.dataset['theme'] = 'core';
+    vi.stubGlobal('localStorage', { getItem: () => 'brand', setItem: vi.fn<Storage['setItem']>() });
+    render(
+      <ThemeSwitcher themes={['core', brand]} storageKey="theme" onThemeChange={onThemeChange} />,
+    );
+    expect(screen.getByRole('button', { name: 'brand', pressed: true })).toBeDefined();
+    expect(onThemeChange.mock.calls).toEqual([['brand']]);
+    return waitFor(() => expect(document.documentElement.dataset['theme']).toBe('brand'));
+  });
+
+  it.each(['teaching', undefined])('applies the saved first option over %s', (current) => {
+    if (current) document.documentElement.dataset['theme'] = current;
+    vi.stubGlobal('localStorage', { getItem: () => 'core', setItem: vi.fn<Storage['setItem']>() });
+    const onThemeChange = vi.fn<(theme: ThemeId) => void>();
+    render(
+      <ThemeSwitcher
+        themes={['core', 'cypher']}
+        storageKey="theme"
+        onThemeChange={onThemeChange}
+      />,
+    );
+    expect(onThemeChange.mock.calls).toEqual([['core']]);
+    return waitFor(() => expect(document.documentElement.dataset['theme']).toBe('core'));
+  });
+
   it('offers the stable themes in registry order and applies the selected theme', () => {
     const stable: ThemeId[] = [];
     for (const id of themeIds) {

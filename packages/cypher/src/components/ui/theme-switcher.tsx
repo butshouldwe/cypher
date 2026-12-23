@@ -1,5 +1,6 @@
-import { useEffect, useState, type ComponentPropsWithoutRef } from 'react';
+import { useLayoutEffect, useRef, useState, type ComponentPropsWithoutRef } from 'react';
 import { cn } from '@/lib/cn';
+import { readSavedTheme } from '../../theme/saved';
 import { switchTheme } from '../../theme/switch';
 import { stableThemeIds } from '../../tokens/switch-data.gen';
 import type { ThemeId } from '../../tokens/tokens.gen';
@@ -29,13 +30,9 @@ export function ThemeSwitcher({
   className,
   ...props
 }: ThemeSwitcherProps) {
-  const [theme, setTheme] = useState<ThemeId>(() => {
-    // `themes` is documented as a non-empty list of theme ids (defaults to
-    // stableThemeIds); index 0 is always present in practice.
-    if (typeof document === 'undefined') return themes[0]!;
-    const current = document.documentElement.dataset['theme'] as ThemeId | undefined;
-    return current && themes.includes(current) ? current : themes[0]!;
-  });
+  // Hydrate with the server's selection, then reflect the page before repaint.
+  const [theme, setTheme] = useState<ThemeId>(themes[0]!);
+  const initialized = useRef(false);
 
   const pick = (next: ThemeId) => {
     setTheme(next);
@@ -50,16 +47,18 @@ export function ThemeSwitcher({
     onThemeChange?.(next);
   };
 
-  useEffect(() => {
-    if (!storageKey) return;
-    let saved: ThemeId | null = null;
-    try {
-      saved = localStorage.getItem(storageKey) as ThemeId | null;
-    } catch {
-      // Storage can be denied by browser policy; the component remains in-memory.
+  useLayoutEffect(() => {
+    // Strict Mode can replay the effect before switchTheme finishes loading fonts.
+    if (initialized.current) return;
+    initialized.current = true;
+    const current = document.documentElement.dataset['theme'] as ThemeId | undefined;
+    const saved = storageKey && readSavedTheme(storageKey, themes);
+    if (saved && saved !== current) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- Restore through the user choice path when no bootstrap ran.
+      pick(saved);
+    } else if (current && themes.includes(current)) {
+      setTheme(current);
     }
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- Restore the saved browser theme using the same state, DOM and callback path as a user choice.
-    if (saved && themes.includes(saved) && saved !== theme) pick(saved);
     // oxlint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 

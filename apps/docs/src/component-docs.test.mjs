@@ -7,7 +7,7 @@ const names = (text) => text.trim().split(/\s+/);
 const exceptions = {
   types: `
   AccordionItemProps AccordionProps AccordionVariants ActionsProps AlertDialogProps
-  AlertDialogVariants AlertProps AlertVariants AnimatedCounterProps AppShellProps
+  AlertDialogVariants AlertProps AlertVariants AnimatedCounterProps AppShellProps ApplySavedThemeOptions
   ArchitectureDiagramProps AreaDatum ArtifactPreviewProps ArtifactPreviewVariants
   AspectRatioProps AspectRatioVariants AudioPlayerProps AutocompleteOption
   AutocompleteProps AutocompleteVariants AvatarProps AvatarVariants BadgeProps
@@ -103,7 +103,7 @@ const exceptions = {
   riskLens springPresets stableThemeIds themeFonts themeIds themeShaders themes
 `,
   helpers: `
-  applyNodeOverrides chartColor cloudflareImageUrl cloudflareSrcSet cssColorToVec3
+  applyNodeOverrides applySavedTheme chartColor cloudflareImageUrl cloudflareSrcSet cssColorToVec3
   exportPNG exportSVG fitGrid fitViewport grammarFor layoutBounds layoutLayered
   layoutRing liveThemeOf nodePath normalizeLens parseDrawio parseMermaidFlowchart
   springCurve springStyle stepConfetti switchTheme transparentRatio wobbleLine
