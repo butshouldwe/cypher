@@ -5,7 +5,15 @@ pr: 0
 repository: butshouldwe/cypher
 created: '2026-12-22'
 kind: fix
+control:
+  base: d970ec465b2411b8c2451e8f1e5eb3a647a15e6b
+  head: 86d740d424fe7245456958c0e5b9e51cc021f41a
+  run: 'set -o pipefail; export pnpm_config_package_import_method=copy; pnpm install --frozen-lockfile --prefer-offline >/dev/null 2>&1 && (cd packages/argus && node_modules/.bin/tsdown >/dev/null 2>&1) && git restore --source=86d740d424fe7245456958c0e5b9e51cc021f41a -- packages/cypher/src/components/media/lightbox-v2.stories.tsx packages/cypher/src/stories/plates.ts && cd apps/docs && VITEST_STORYBOOK=true node_modules/.bin/vitest run --reporter=tap-flat ../../packages/cypher/src/components/media/lightbox-v2.stories.tsx 2>/dev/null | awk "/^(not )?ok |expected [0-9]/"'
+  base_transcript: receipts/evidence/lightbox-stage-fit/base.txt
+  head_transcript: receipts/evidence/lightbox-stage-fit/head.txt
 files:
+  - receipts/evidence/lightbox-stage-fit/base.txt
+  - receipts/evidence/lightbox-stage-fit/head.txt
   - .changeset/lightbox-stage-fit.md
   - packages/cypher/src/components/media/lightbox-v2.stories.tsx
   - packages/cypher/src/components/media/lightbox-v2.variants.ts
