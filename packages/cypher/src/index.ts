@@ -523,6 +523,7 @@ export {
   type SpringCurve,
   type SpringPreset,
 } from './lib/spring';
+export { cn } from './lib/cn';
 export { GradientField, type GradientFieldProps } from './components/expressive/gradient-field';
 export {
   gradientField,
