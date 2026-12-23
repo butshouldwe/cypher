@@ -1,0 +1,11 @@
+$ set -o pipefail; export pnpm_config_package_import_method=copy; pnpm install --frozen-lockfile --prefer-offline >/dev/null 2>&1 && git restore --source=edc607dbd17f4d55ef3b0ca07e0c98f21c2f5d0e -- packages/cypher/src/components/ui/sidebar.test.tsx && cd packages/cypher && node_modules/.bin/vitest run --reporter=tap-flat src/components/ui/sidebar.test.tsx 2>/dev/null | awk "/^(not )?ok |message:/"
+ok 1 - src/components/ui/sidebar.test.tsx > AppShell > passes the click and the original item to the router before navigation # time=104.64ms
+ok 2 - src/components/ui/sidebar.test.tsx > AppShell > lets a router cancel link navigation without keeping the drawer open # time=60.93ms
+ok 3 - src/components/ui/sidebar.test.tsx > AppShell > names both navigation landmarks with {} # time=24.26ms
+ok 4 - src/components/ui/sidebar.test.tsx > AppShell > names both navigation landmarks with { navLabel: 'Workspace' } # time=16.86ms
+ok 5 - src/components/ui/sidebar.test.tsx > AppShell > marks the active item and collapses to icons # time=11.03ms
+ok 6 - src/components/ui/sidebar.test.tsx > AppShell > is reduced-motion safe on the width transition # time=2.88ms
+ok 7 - src/components/ui/sidebar.test.tsx > AppShell > opens a labelled navigation drawer from the mobile toggle # time=18.07ms
+ok 8 - src/components/ui/sidebar.test.tsx > AppShell > closes the drawer and fires onSelect when a nav item is chosen # time=22.88ms
+ok 9 - src/components/ui/sidebar.test.tsx > AppShell > gives the mobile toggle and drawer items 44px tap targets # time=16.94ms
+# exit: 0

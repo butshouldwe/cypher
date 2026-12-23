@@ -100,6 +100,37 @@ only renders scroll progress can import `ScrollProgress` from
 `@butshouldwe/cypher/reading` and leave the rest of the library out of that
 bundle.
 
+### AppShell with a client-side router
+
+Pass your router's `navigate` function to the shell below. The links keep
+real URLs, so modified clicks still work. Calling `preventDefault()` stops
+the browser from loading the page, but the mobile drawer still closes.
+`navLabel` names the navigation in both the rail and the drawer. It defaults
+to `Primary`.
+
+```tsx
+import { AppShell, type SidebarNavItem } from '@butshouldwe/cypher/ui';
+
+export function Workspace({ navigate }: { navigate: (href: string) => void }) {
+  const reports: SidebarNavItem = {
+    id: 'reports',
+    label: 'Reports',
+    href: '/reports',
+    onSelect(event, item) {
+      const modified = event.metaKey || event.ctrlKey || event.shiftKey || event.altKey;
+      if (!item.href || event.button !== 0 || modified) return;
+      event.preventDefault();
+      navigate(item.href);
+    },
+  };
+  return (
+    <AppShell navLabel="Workspace" nav={[{ items: [reports] }]}>
+      <main>Reports</main>
+    </AppShell>
+  );
+}
+```
+
 ## For agents
 
 - `@butshouldwe/cypher/surface-facts.json` ships in the package. It holds the

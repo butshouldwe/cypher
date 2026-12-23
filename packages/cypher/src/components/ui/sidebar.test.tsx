@@ -1,13 +1,58 @@
 // TODO(token): allow 44px — fixture and contract values have no semantic token equivalent.
 import { render, screen, fireEvent, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import { AppShell } from './sidebar';
+import { AppShell, type SidebarNavItem } from './sidebar';
 
 const nav = [
   { group: 'Records', items: [{ id: 'a', label: 'The ledger', href: '#', active: true }] },
 ];
 
 describe('AppShell', () => {
+  it('passes the click and the original item to the router before navigation', () => {
+    const onSelect = vi.fn<NonNullable<SidebarNavItem['onSelect']>>();
+    const item = { id: 'x', label: 'Skills', href: '#skills', onSelect };
+    render(<AppShell nav={[{ items: [item] }]}>content</AppShell>);
+    const link = screen.getByRole('link', { name: 'Skills' });
+    fireEvent.click(link);
+    expect(onSelect).toHaveBeenCalledWith(
+      expect.objectContaining({ type: 'click', target: link }),
+      item,
+    );
+    expect(onSelect.mock.calls[0]?.[1]).toBe(item);
+  });
+
+  it('lets a router cancel link navigation without keeping the drawer open', async () => {
+    const item: SidebarNavItem = {
+      id: 'x',
+      label: 'Skills',
+      href: '#skills',
+      onSelect: (event) => event?.preventDefault(),
+    };
+    render(<AppShell nav={[{ items: [item] }]}>content</AppShell>);
+    const toggle = screen.getByRole('button', { name: 'Open navigation' });
+    fireEvent.click(toggle);
+    const dialog = await screen.findByRole('dialog');
+    const link = within(dialog).getByRole('link', { name: 'Skills' });
+    expect(fireEvent.click(link)).toBe(false);
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+  });
+
+  it.each([{}, { navLabel: 'Workspace' }])(
+    'names both navigation landmarks with %o',
+    async (props) => {
+      const name = props.navLabel ?? 'Primary';
+      render(
+        <AppShell nav={nav} {...props}>
+          content
+        </AppShell>,
+      );
+      expect(screen.getByRole('navigation', { name })).toBeDefined();
+      fireEvent.click(screen.getByRole('button', { name: 'Open navigation' }));
+      const dialog = await screen.findByRole('dialog');
+      expect(within(dialog).getByRole('navigation', { name })).toBeDefined();
+    },
+  );
+
   it('marks the active item and collapses to icons', () => {
     render(
       <AppShell nav={nav} mobileTitle="x">

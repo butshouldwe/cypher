@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useState, type MouseEvent, type ReactNode } from 'react';
 import { cn } from '@/lib/cn';
 import { Drawer } from './drawer';
 import { sidebar } from './sidebar.variants';
@@ -9,7 +9,8 @@ export interface SidebarNavItem {
   href?: string;
   icon?: ReactNode;
   active?: boolean;
-  onSelect?: () => void;
+  /** Runs before navigation. Call event.preventDefault() to route the link yourself. */
+  onSelect?: (event: MouseEvent<HTMLElement>, item: SidebarNavItem) => void;
 }
 
 export interface SidebarGroup {
@@ -21,6 +22,8 @@ export interface AppShellProps {
   /** Brand slot at the top of the rail. */
   header?: ReactNode;
   nav: SidebarGroup[];
+  /** Accessible name for the rail and drawer navigation. Defaults to "Primary". */
+  navLabel?: string;
   footer?: ReactNode;
   /** Title for the mobile top bar. */
   mobileTitle?: ReactNode;
@@ -31,11 +34,13 @@ export interface AppShellProps {
 
 function NavList({
   nav,
+  navLabel,
   collapsed,
   touch,
   onNavigate,
 }: {
   nav: SidebarGroup[];
+  navLabel: string;
   collapsed?: boolean;
   /** Enforce 44px tap targets for the mobile drawer instance. */
   touch?: boolean;
@@ -44,7 +49,7 @@ function NavList({
 }) {
   const slots = sidebar();
   return (
-    <nav aria-label="Primary" className="flex flex-1 flex-col">
+    <nav aria-label={navLabel} className="flex flex-1 flex-col">
       {nav.map((section, index) => (
         <div key={section.group ?? index} className="flex flex-col gap-0.5">
           {section.group && !collapsed && (
@@ -64,8 +69,8 @@ function NavList({
                   collapsed && 'justify-center px-0',
                   touch && 'min-h-[var(--cy-target-min)]',
                 )}
-                onClick={() => {
-                  item.onSelect?.();
+                onClick={(event) => {
+                  item.onSelect?.(event, item);
                   onNavigate?.();
                 }}
               >
@@ -90,6 +95,7 @@ function NavList({
 export function AppShell({
   header,
   nav,
+  navLabel = 'Primary',
   footer,
   mobileTitle,
   collapsible = true,
@@ -116,7 +122,7 @@ export function AppShell({
             </button>
           )}
         </div>
-        <NavList nav={nav} collapsed={collapsed} />
+        <NavList nav={nav} navLabel={navLabel} collapsed={collapsed} />
         {!collapsed && footer}
       </aside>
       <div className={slots.main()}>
@@ -141,7 +147,7 @@ export function AppShell({
             title={mobileTitle ?? 'Navigation'}
             className="pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)]"
           >
-            <NavList nav={nav} touch onNavigate={() => setMenuOpen(false)} />
+            <NavList nav={nav} navLabel={navLabel} touch onNavigate={() => setMenuOpen(false)} />
             {footer}
           </Drawer>
           {mobileTitle}
