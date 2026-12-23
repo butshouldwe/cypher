@@ -1,0 +1,7 @@
+$ set -o pipefail; export NO_COLOR=1 pnpm_config_package_import_method=copy; git checkout -q 3cb4d9c4452c -- packages/cypher/src/components/charts/cypher-area-chart.test.tsx && pnpm install --frozen-lockfile --prefer-offline >/dev/null 2>&1 && pnpm --filter '@butshouldwe/cypher...' build >/dev/null 2>&1 && cd packages/cypher && node_modules/.bin/vitest run --reporter=tap-flat src/components/charts/cypher-area-chart.test.tsx 2>&1 | awk '/^(not ok|ok |1\.\.|# (tests|pass|fail))|^ *message:/{print}'
+1..2
+not ok 1 - src/components/charts/cypher-area-chart.test.tsx > R2: excludes absent, undefined and inherited values but draws and reads a real zero # time=186.09ms
+        message: "expected SVGElement{ …(2), …(2) } to be null"
+not ok 2 - src/components/charts/cypher-area-chart.test.tsx > R2: keeps the two sides of a steep shared edge together up to a gap # time=34.12ms
+        message: "expected [ …(6) ] to have a length of 4 but got 6"
+# exit: 1
