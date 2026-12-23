@@ -5,7 +5,15 @@ pr: 0
 repository: butshouldwe/cypher
 created: '2026-12-23'
 kind: fix
+control:
+  base: d970ec465b2411b8c2451e8f1e5eb3a647a15e6b
+  head: a60238616b07f86c490e92175d39c41c9025b555
+  run: 'set -o pipefail; export pnpm_config_package_import_method=copy; pnpm install --frozen-lockfile --prefer-offline >/dev/null 2>&1 && git restore --source=a60238616b07f86c490e92175d39c41c9025b555 -- packages/cypher/src/components/charts/charts.test.tsx && cd packages/cypher && node_modules/.bin/vitest run --reporter=tap-flat src/components/charts/charts.test.tsx -t "chart accessibility" 2>/dev/null | awk "(/^(not )?ok / && !/SKIP/) || /message:/"'
+  base_transcript: receipts/evidence/chart-names/base.txt
+  head_transcript: receipts/evidence/chart-names/head.txt
 files:
+  - receipts/evidence/chart-names/base.txt
+  - receipts/evidence/chart-names/head.txt
   - .changeset/chart-names.md
   - packages/cypher/README.md
   - packages/cypher/src/components/charts/chart-frame.tsx
