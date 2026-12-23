@@ -1,0 +1,8 @@
+$ set -o pipefail; export pnpm_config_package_import_method=copy; pnpm install --frozen-lockfile --prefer-offline >/dev/null 2>&1 && (cd packages/argus && node_modules/.bin/tsdown >/dev/null 2>&1) && git restore --source=86d740d424fe7245456958c0e5b9e51cc021f41a -- packages/cypher/src/components/media/lightbox-v2.stories.tsx packages/cypher/src/stories/plates.ts && cd apps/docs && VITEST_STORYBOOK=true node_modules/.bin/vitest run --reporter=tap-flat ../../packages/cypher/src/components/media/lightbox-v2.stories.tsx 2>/dev/null | awk "/^(not )?ok |expected [0-9]/"
+ok 1 - ../../packages/cypher/src/components/media/lightbox-v2.stories.tsx > Default # time=518.10ms
+ok 2 - ../../packages/cypher/src/components/media/lightbox-v2.stories.tsx > Portrait # time=89.00ms
+ok 3 - ../../packages/cypher/src/components/media/lightbox-v2.stories.tsx > Deep Linked # time=50.50ms
+ok 4 - ../../packages/cypher/src/components/media/lightbox-v2.stories.tsx > Ambience Toggle # time=107.90ms
+ok 5 - ../../packages/cypher/src/components/media/lightbox-v2.stories.tsx > Filmstrip Side # time=37.60ms
+ok 6 - ../../packages/cypher/src/components/media/lightbox-v2.stories.tsx > Snapshot # time=39.20ms
+# exit: 0
