@@ -5,7 +5,15 @@ pr: 0
 repository: butshouldwe/cypher
 created: '2026-12-22'
 kind: fix
+control:
+  base: c5d861125521add9e9d472ed2dab9ecf4ddbb1b5
+  head: 7786316a03714355e76ce77b789ce3cb8c145fe2
+  run: 'set -o pipefail; export pnpm_config_package_import_method=copy; pnpm install --frozen-lockfile --prefer-offline >/dev/null 2>&1 && git restore --source=7786316a03714355e76ce77b789ce3cb8c145fe2 -- packages/cypher/src/components/ui/theme-switcher.test.tsx && cd packages/cypher && node_modules/.bin/vitest run --reporter=tap-flat src/components/ui/theme-switcher.test.tsx 2>/dev/null | awk "/^(not )?ok |message:/"'
+  base_transcript: receipts/evidence/saved-theme-paint/base.txt
+  head_transcript: receipts/evidence/saved-theme-paint/head.txt
 files:
+  - receipts/evidence/saved-theme-paint/base.txt
+  - receipts/evidence/saved-theme-paint/head.txt
   - .changeset/early-theme.md
   - apps/docs/src/Themes.mdx
   - apps/docs/src/component-docs.test.mjs
