@@ -1,4 +1,5 @@
 import { createEvent, render, screen, fireEvent } from '@testing-library/react';
+import { renderToString } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 import { Actions } from './chat/actions';
 import { Conversation } from './chat/conversation';
@@ -110,18 +111,26 @@ describe('Actions', () => {
   });
 });
 
+// Give the initial layout a scroll range. Adding it after mount would
+// simulate a viewport resize, not a reader moving up from the end.
+function sizeLog(log: HTMLDivElement | null) {
+  if (!log) return;
+  Object.defineProperties(log, {
+    scrollHeight: { value: 1000, configurable: true },
+    clientHeight: { value: 200, configurable: true },
+  });
+}
+
 describe('Conversation', () => {
   it('is a labeled log that offers jump-to-latest once unpinned', () => {
     render(
-      <Conversation>
+      <Conversation ref={sizeLog}>
         <p>turn</p>
       </Conversation>,
     );
     const log = screen.getByRole('log', { name: 'Conversation' });
     expect(screen.queryByRole('button', { name: 'Jump to latest' })).toBeNull();
-    // Simulate a reader scrolled up: tall content, viewport far from bottom.
-    Object.defineProperty(log, 'scrollHeight', { value: 1000, configurable: true });
-    Object.defineProperty(log, 'clientHeight', { value: 200, configurable: true });
+    expect(log.scrollTop).toBe(800);
     log.scrollTop = 100;
     fireEvent.scroll(log);
     const jump = screen.getByRole('button', { name: 'Jump to latest' });
@@ -129,5 +138,60 @@ describe('Conversation', () => {
     Object.defineProperty(log, 'scrollTo', { value: scrollTo, configurable: true });
     fireEvent.click(jump);
     expect(scrollTo).toHaveBeenCalledWith({ top: 1000, behavior: 'smooth' });
+  });
+  it('jumps instantly with reduced motion and gives the log focus', () => {
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+    Object.defineProperty(reduced, 'matches', { value: true });
+    const preference = vi.spyOn(window, 'matchMedia').mockReturnValue(reduced);
+    try {
+      render(<Conversation ref={sizeLog} />);
+      const log = screen.getByRole('log');
+      const scrollTo = vi.fn<(options: ScrollToOptions) => void>();
+      Object.defineProperty(log, 'scrollTo', { value: scrollTo });
+      expect(log.scrollTop).toBe(800);
+      fireEvent.scroll(log);
+      expect(screen.queryByRole('button')).toBeNull();
+      log.scrollTop = 799;
+      fireEvent.scroll(log);
+      fireEvent.click(screen.getByRole('button', { name: 'Jump to latest' }));
+      expect(preference).toHaveBeenCalledWith('(prefers-reduced-motion: reduce)');
+      expect(scrollTo).toHaveBeenCalledWith({ top: 1000, behavior: 'instant' });
+      expect(document.activeElement).toBe(log);
+    } finally {
+      preference.mockRestore();
+    }
+  });
+
+  it('does not measure or scroll on a render and disconnects on unmount', () => {
+    const disconnect = vi.spyOn(ResizeObserver.prototype, 'disconnect');
+    try {
+      const { rerender, unmount } = render(<Conversation>Reply</Conversation>);
+      const log = screen.getByRole('log');
+      const read = vi.fn<() => number>(() => 400);
+      const write = vi.fn<(value: number) => void>();
+      Object.defineProperties(log, {
+        scrollHeight: { get: read },
+        scrollTop: { get: read, set: write },
+        clientHeight: { get: read },
+      });
+      rerender(<Conversation>Reply</Conversation>);
+      expect(read).not.toHaveBeenCalled();
+      expect(write).not.toHaveBeenCalled();
+      unmount();
+      expect(disconnect).toHaveBeenCalled();
+    } finally {
+      disconnect.mockRestore();
+    }
+  });
+
+  it('renders without ResizeObserver on the server and client', () => {
+    vi.stubGlobal('ResizeObserver', undefined);
+    try {
+      expect(renderToString(<Conversation>Message</Conversation>)).toContain('Message');
+      render(<Conversation>Message</Conversation>);
+      expect(screen.getByRole('log').textContent).toBe('Message');
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 });

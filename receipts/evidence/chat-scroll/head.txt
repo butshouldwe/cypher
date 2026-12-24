@@ -1,0 +1,13 @@
+$ set -o pipefail; export NO_COLOR=1 pnpm_config_package_import_method=copy; git checkout -q da336de98b1b -- packages/cypher/src/components/ai/chat.stories.tsx && pnpm install --frozen-lockfile --prefer-offline >/dev/null 2>&1 && pnpm --filter '@butshouldwe/cypher...' build >/dev/null 2>&1 && pnpm -C apps/docs test:stories chat.stories.tsx 2>&1 | awk '/^   [✓×]|^expected [0-9]|^ Test Files|^      Tests |^[0-9]+ stories;|^axe ai-chat-kit--/'
+   ✓ Capped Thread  339ms
+   ✓ Capped Wrapper  340ms
+   ✓ Thread Updates  932ms
+   ✓ Streaming With Draft  747ms
+   ✓ Arrow During Reply  423ms
+   ✓ Trackpad During Reply  1264ms
+   ✓ Jump To Latest  540ms
+ Test Files  1 passed (1)
+      Tests  19 passed (19)
+axe ai-chat-kit--reasoned: scrollable-region-focusable
+19 stories; expected failures: 0; axe (report only): 1 violations in 19 audits
+# exit: 0
