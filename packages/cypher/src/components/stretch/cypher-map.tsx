@@ -1,5 +1,5 @@
 import { Graticule, Mercator } from '@visx/geo';
-import { useState, type ComponentPropsWithoutRef, type ReactNode } from 'react';
+import { useState, type ComponentPropsWithoutRef, type CSSProperties, type ReactNode } from 'react';
 import * as topojson from 'topojson-client';
 import type { Topology, GeometryCollection } from 'topojson-specification';
 import world from 'world-atlas/land-110m.json' with { type: 'json' };
@@ -71,6 +71,60 @@ export function CypherMap({
       )}
     </ChartContainer>
   );
+}
+
+type Point = { x: number; y: number };
+
+// Shift the invisible square inward at the map edges, not the ink.
+const offset = (position: number, extent: number) =>
+  `clamp(var(--cy-target-min) - ${extent - position}px, var(--cy-target-min) / 2, ${position}px)`;
+
+// Cut the target at each perpendicular bisector. A later button in paint
+// order must not steal taps on the near side of an earlier marker.
+function markerStyle(
+  pin: Point,
+  pins: Point[],
+  width: number,
+  height: number,
+): CSSProperties & { [key: `--pin-${string}`]: string } {
+  const position = { left: pin.x, top: pin.y };
+  if (pin.x < 0 || pin.x > width || pin.y < 0 || pin.y > height) return position;
+  let cell = [
+    { x: 0, y: 0 },
+    { x: width, y: 0 },
+    { x: width, y: height },
+    { x: 0, y: height },
+  ];
+  for (const other of pins) {
+    if (other === pin) continue;
+    const dx = other.x - pin.x;
+    const dy = other.y - pin.y;
+    const side = (p: Point) => (p.x - pin.x - dx / 2) * dx + (p.y - pin.y - dy / 2) * dy;
+    const next: Point[] = [];
+    for (const [i, a] of cell.entries()) {
+      const b = cell[(i + 1) % cell.length]!;
+      const start = side(a);
+      const end = side(b);
+      const inside = start <= 0;
+      if (inside) next.push(a);
+      const nextInside = end <= 0;
+      if (inside !== nextInside) {
+        const t = start / (start - end);
+        next.push({ x: a.x + t * (b.x - a.x), y: a.y + t * (b.y - a.y) });
+      }
+    }
+    cell = next;
+  }
+
+  const vertices = cell.map(
+    ({ x, y }) => `calc(var(--pin-x) + ${x - pin.x}px) calc(var(--pin-y) + ${y - pin.y}px)`,
+  );
+  return {
+    ...position,
+    '--pin-x': offset(pin.x, width),
+    '--pin-y': offset(pin.y, height),
+    '--pin-cell': vertices.length ? `polygon(${vertices.join(',')})` : 'inset(50%)',
+  };
 }
 
 function MapInner({
@@ -146,10 +200,11 @@ function MapInner({
                     type="button"
                     aria-label={single ? `Marker: ${id}` : `Cluster of ${cluster.items.length}`}
                     onClick={() => onActivate(active === id ? null : id)}
-                    style={{ left: cluster.x, top: cluster.y }}
+                    style={markerStyle(cluster, clusters, width, height)}
                     className={cn(
                       'absolute -translate-x-1/2 -translate-y-1/2 cursor-pointer rounded-full border-[var(--cy-border-strong)] border-accent',
                       'transition-transform duration-[var(--cy-dur-fast)] ease-cy hover:scale-110 motion-reduce:transition-none',
+                      'cy-map-pin pointer-coarse:hover:scale-100',
                       single
                         ? 'size-3 bg-accent'
                         : 'grid size-6 place-items-center bg-accent-soft font-mono text-[0.6rem] font-medium text-accent tabular-nums',

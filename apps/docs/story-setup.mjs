@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, expect } from 'vitest';
 import { commands, userEvent } from 'vitest/browser';
+import './tap-areas.mjs';
 import { expectedFailures } from './story-failures.mjs';
 
 // Storybook creates the tests. Apply Vitest's expected-failure flag only once

@@ -27,6 +27,33 @@
   }
 }
 
+/* Size the control in flow so adjoining labels and wrapped rows keep
+   their own hit areas. Map pins alone must stay on a projected point. */
+@media (pointer: coarse) {
+  .cy-tap-target,
+  .cy-chip > button {
+    min-width: var(--cy-target-min);
+    min-height: var(--cy-target-min);
+  }
+
+  .cy-chip:has(> button) {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    padding-block: 0;
+    padding-right: 0;
+  }
+
+  .cy-map-pin::before {
+    content: '';
+    position: absolute;
+    top: calc(50% - var(--pin-y));
+    left: calc(50% - var(--pin-x));
+    width: var(--cy-target-min);
+    height: var(--cy-target-min);
+    clip-path: var(--pin-cell, inset(50%));
+  }
+}
+
 /* Forced colors drops shadows. Stay outside the layers so outline-none
    utilities cannot suppress the fallback, including on new controls. */
 @media (forced-colors: active) {

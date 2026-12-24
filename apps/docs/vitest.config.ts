@@ -20,6 +20,11 @@ export default defineConfig(() => {
         screenshotFailures: false,
         provider: playwright(),
         commands: {
+          async touchPointer({ provider, sessionId }, enabled: boolean) {
+            const session = await provider.getCDPSession?.(sessionId);
+            if (!session) throw new Error('Touch emulation requires Chromium');
+            await session.send('Emulation.setTouchEmulationEnabled', { enabled });
+          },
           async forcedColors({ page }, active: boolean) {
             await page.emulateMedia({ forcedColors: active ? 'active' : null });
           },

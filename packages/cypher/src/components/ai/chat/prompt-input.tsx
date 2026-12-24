@@ -82,7 +82,7 @@ export const PromptInput = forwardRef<HTMLTextAreaElement, PromptInputProps>(
             {attachments.map((att) => (
               <span
                 key={att.id}
-                className="inline-flex items-center gap-1.5 rounded-control bg-accent-soft px-2 py-0.5 font-mono text-[0.66rem] text-accent"
+                className="inline-flex items-center gap-1.5 rounded-control bg-accent-soft px-2 py-0.5 cy-chip font-mono text-[0.66rem] text-accent"
               >
                 {att.name}
                 {onRemoveAttachment && (

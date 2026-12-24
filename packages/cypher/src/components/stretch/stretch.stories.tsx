@@ -95,6 +95,14 @@ export const Verdict: Story = {
   },
 };
 
+export const ReadOnlyVerdict: Story = {
+  render: () => (
+    <div className="w-40">
+      <Rating value={4} readOnly label="Score" />
+    </div>
+  ),
+};
+
 export const Tags: Story = {
   render: function Render() {
     const [tags, setTags] = useState(['llm', 'risk']);

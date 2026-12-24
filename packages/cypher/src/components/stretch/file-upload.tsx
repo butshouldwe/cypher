@@ -127,7 +127,7 @@ export const FileUpload = forwardRef<HTMLDivElement, FileUploadProps>(
                     type="button"
                     aria-label={`Remove ${file.name}`}
                     onClick={() => onRemove(file.name)}
-                    className="cursor-pointer border-0 bg-transparent p-1 font-mono text-[0.8rem] text-ink-faint hover:text-ink"
+                    className="cy-tap-target cursor-pointer border-0 bg-transparent p-1 font-mono text-[0.8rem] text-ink-faint hover:text-ink"
                   >
                     ×
                   </button>

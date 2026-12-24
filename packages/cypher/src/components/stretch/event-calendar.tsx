@@ -73,7 +73,7 @@ export function EventCalendar({
   return (
     <div
       className={cn(
-        'w-full rounded-surface border border-line bg-paper-raised shadow-card',
+        'w-full rounded-surface border border-line bg-paper-raised shadow-card pointer-coarse:min-w-44',
         className,
       )}
       {...props}
@@ -138,10 +138,13 @@ export function EventCalendar({
           const outside = view === 'month' && day.getMonth() !== anchor.getMonth();
           const dayEvents = eventsOn(day);
           return (
-            <div key={day.getTime()} className={cn('min-h-20 p-1.5', outside && 'bg-pressed/40')}>
+            <div
+              key={day.getTime()}
+              className={cn('min-h-20 p-1.5 pointer-coarse:px-0', outside && 'bg-pressed/40')}
+            >
               <span
                 className={cn(
-                  'font-mono text-[0.66rem] tabular-nums',
+                  'font-mono text-[0.66rem] tabular-nums pointer-coarse:px-1.5',
                   outside ? 'text-ink-faint' : 'text-ink-muted',
                 )}
               >
@@ -154,7 +157,7 @@ export function EventCalendar({
                     type="button"
                     onClick={() => onEventClick?.(event)}
                     style={{ borderColor: event.color ?? chartColor(event.series ?? 0) }}
-                    className="w-full cursor-pointer truncate rounded-[2px] border-t-0 border-r-0 border-b-0 border-l-2 bg-pressed/60 px-1.5 py-0.5 text-left font-mono text-[0.62rem] text-ink hover:bg-accent-soft"
+                    className="w-full cursor-pointer truncate rounded-[2px] border-t-0 border-r-0 border-b-0 border-l-2 bg-pressed/60 px-1.5 py-0.5 text-left font-mono text-[0.62rem] text-ink hover:bg-accent-soft pointer-coarse:min-h-[var(--cy-target-min)] pointer-coarse:min-w-6"
                   >
                     {event.title}
                   </button>

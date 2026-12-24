@@ -6,7 +6,7 @@ export const codeDiff = tv({
     bar: 'flex items-center justify-between gap-3 border-b border-line px-4 py-2',
     filename: 'truncate font-mono text-[0.7rem] text-[var(--cy-code-comment)]',
     copy: [
-      'cursor-pointer rounded-control border border-line-strong bg-transparent px-2.5 py-0.5',
+      'cy-tap-target cursor-pointer rounded-control border border-line-strong bg-transparent px-2.5 py-0.5',
       'font-mono text-[0.6rem] font-medium tracking-[0.1em] text-[var(--cy-code-comment)] uppercase',
       'transition-colors duration-[var(--cy-dur-fast)] ease-cy hover:text-[var(--cy-code-fg)]',
     ],

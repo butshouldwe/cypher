@@ -55,7 +55,7 @@ export const CodeBlock = forwardRef<HTMLElement, CodeBlockProps>(
       >
         {(filename || language || copyable) && (
           <figcaption className="flex items-center justify-between gap-3 border-b border-line px-4 py-2">
-            <span className="flex items-center gap-2.5 font-mono text-[0.7rem] text-[var(--cy-code-comment)]">
+            <span className="flex items-center gap-2.5 pointer-coarse:min-w-0 pointer-coarse:[overflow-wrap:anywhere] font-mono text-[0.7rem] text-[var(--cy-code-comment)]">
               {filename && <span className="text-[var(--cy-code-fg)]">{filename}</span>}
               {language && (
                 <span className="rounded-plate border border-line px-1.5 py-px text-[0.58rem] tracking-[0.08em] uppercase">
@@ -67,7 +67,7 @@ export const CodeBlock = forwardRef<HTMLElement, CodeBlockProps>(
               <button
                 type="button"
                 onClick={copy}
-                className="cursor-pointer rounded-control border border-line px-2.5 py-0.5 font-mono text-[0.6rem] font-medium tracking-[0.1em] text-[var(--cy-code-comment)] uppercase transition-colors duration-[var(--cy-dur-productive)] ease-productive hover:text-[var(--cy-code-fg)]"
+                className="cy-tap-target cursor-pointer rounded-control border border-line px-2.5 py-0.5 font-mono text-[0.6rem] font-medium tracking-[0.1em] text-[var(--cy-code-comment)] uppercase transition-colors duration-[var(--cy-dur-productive)] ease-productive hover:text-[var(--cy-code-fg)]"
               >
                 {copied ? 'copied ✓' : 'copy'}
               </button>
