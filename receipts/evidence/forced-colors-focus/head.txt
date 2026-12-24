@@ -1,0 +1,6 @@
+$ set -o pipefail; export NO_COLOR=1 pnpm_config_package_import_method=copy; git checkout -q ff237813654f -- apps/docs/vitest.config.ts apps/docs/story-setup.mjs && pnpm install --frozen-lockfile --prefer-offline >/dev/null 2>&1 && pnpm --filter '@butshouldwe/cypher...' build >/dev/null 2>&1 && pnpm -C apps/docs test:stories ui/button.stories.tsx ui/slider.stories.tsx media/gallery.stories.tsx ai/chat.stories.tsx stretch/swipe-stage.stories.tsx charts/cypher-line-chart.stories.tsx 2>&1 | awk '/^   ×|^AssertionError|^ Test Files|^      Tests |^[0-9]+ stories;|^axe /'
+ Test Files  6 passed (6)
+      Tests  51 passed (51)
+axe ai-chat-kit--reasoned: scrollable-region-focusable
+51 stories; expected failures: 0; axe (report only): 1 violations in 51 audits
+# exit: 0
