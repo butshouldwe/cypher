@@ -7,7 +7,7 @@ export const gallery = tv({
     // The button lives INSIDE the MediaFrame's aspect box (children mode), so
     // the figure/figcaption apparatus stays valid HTML around it.
     tile: [
-      'absolute inset-0 block h-full w-full cursor-zoom-in rounded-plate border-0 bg-transparent p-0',
+      'cy-gallery-tile cy-focus-inset absolute inset-0 block h-full w-full cursor-zoom-in rounded-plate border-0 bg-transparent p-0',
     ],
     tileImg: 'h-full w-full object-cover',
   },

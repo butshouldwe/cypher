@@ -4,7 +4,7 @@ export const swipeStage = tv({
   slots: {
     root: 'relative h-dvh w-full overflow-hidden bg-canvas',
     scroller: [
-      'h-full w-full snap-y snap-mandatory overflow-y-auto overscroll-y-contain scroll-smooth',
+      'cy-focus-inset h-full w-full snap-y snap-mandatory overflow-y-auto overscroll-y-contain scroll-smooth',
       '[scrollbar-width:none] [&::-webkit-scrollbar]:hidden',
       'motion-reduce:scroll-auto focus-visible:outline-none',
       'focus-visible:shadow-[inset_0_0_0_2px_var(--cy-accent)]',

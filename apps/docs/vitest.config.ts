@@ -19,6 +19,11 @@ export default defineConfig(() => {
         headless: true,
         screenshotFailures: false,
         provider: playwright(),
+        commands: {
+          async forcedColors({ page }, active: boolean) {
+            await page.emulateMedia({ forcedColors: active ? 'active' : null });
+          },
+        },
         instances: [{ browser: 'chromium' as const }],
       },
     },

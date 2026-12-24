@@ -42,7 +42,7 @@ export const Tool = forwardRef<HTMLDivElement, ToolProps>(
           type="button"
           onClick={() => setOpen((o) => !o)}
           aria-expanded={open}
-          className="flex w-full cursor-pointer items-center gap-2.5 bg-transparent px-3 py-2 text-left"
+          className="cy-focus-inset flex w-full cursor-pointer items-center gap-2.5 bg-transparent px-3 py-2 text-left"
         >
           <span
             aria-hidden="true"
