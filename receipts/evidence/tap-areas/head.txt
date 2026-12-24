@@ -1,0 +1,10 @@
+$ NO_COLOR=1 pnpm -C apps/docs test:stories ui/data-table.stories.tsx ai/chat.stories.tsx stretch/stretch.stories.tsx stretch/media.stories.tsx teaching/teaching.stories.tsx ai/ai.stories.tsx ui/truncation-tooltip.stories.tsx
+# Excerpt: failed stories, grouped assertion messages, totals and report-only audits
+ Test Files  7 passed (7)
+      Tests  68 passed (68)
+axe ai-chat-kit--reasoned: scrollable-region-focusable
+axe stretch-data-input--schedule: target-size
+axe stretch-data-input--plan: scrollable-region-focusable
+axe content-teaching--full-walkthrough: scrollable-region-focusable
+68 stories; expected failures: 0; axe (report only): 4 violations in 68 audits
+# exit: 0

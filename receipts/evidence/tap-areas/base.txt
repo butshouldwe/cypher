@@ -1,0 +1,33 @@
+$ NO_COLOR=1 pnpm -C apps/docs test:stories ui/data-table.stories.tsx ai/chat.stories.tsx stretch/stretch.stories.tsx stretch/media.stories.tsx teaching/teaching.stories.tsx ai/ai.stories.tsx ui/truncation-tooltip.stories.tsx
+# Excerpt: failed stories, grouped assertion messages, totals and report-only audits
+   × Composer 415ms
+   × Video 211ms
+   × Audio 214ms
+   × Atlas 110ms
+   × Verdict 107ms
+   × Tags 95ms
+   × Intake 103ms
+   × Swatch 79ms
+   × Schedule 148ms
+   × Diff 83ms
+   × Elements 381ms
+   × Sorted And Sticky 132ms
+   × Clipped 125ms
+AssertionError: cypher: 50 × 21: expected 21 to be greater than or equal to 44
+AssertionError: cypher: 8 × 16: expected 8 to be greater than or equal to 44
+AssertionError: cypher: 89 × 16: expected 16 to be greater than or equal to 44
+AssertionError: daydream: 97 × 44: expected 44 to be greater than or equal to 48
+AssertionError: cypher: 24 × 24: expected 24 to be greater than or equal to 44
+AssertionError: cypher: 20 × 25: expected 20 to be greater than or equal to 44
+AssertionError: cypher: 16 × 28: expected 16 to be greater than or equal to 44
+AssertionError: cypher: 88 × 20: expected 20 to be greater than or equal to 44
+AssertionError: cypher: 50 × 16: expected 16 to be greater than or equal to 44
+AssertionError: cypher: 46 × 19: expected 19 to be greater than or equal to 44
+ Test Files  7 failed (7)
+      Tests  13 failed | 55 passed (68)
+axe ai-chat-kit--reasoned: scrollable-region-focusable
+axe stretch-data-input--schedule: target-size
+axe stretch-data-input--plan: scrollable-region-focusable
+axe content-teaching--full-walkthrough: scrollable-region-focusable
+68 stories; expected failures: 0; axe (report only): 4 violations in 68 audits
+# exit: 1
