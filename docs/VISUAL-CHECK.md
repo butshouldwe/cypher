@@ -35,6 +35,31 @@ For a full capture audit, append `--all`. For example, run
 `pnpm visual:check --base HEAD --all` to compare two renders of the same
 commit instead of taking the empty-scope fast path.
 
+**Settling.** After render/play, theme, fonts, image decoding and any story
+delay, each side has **5 seconds** to settle. The check requires two animation
+frame intervals without changes to the body’s nodes, attributes or text, with
+fonts loaded. Each nonempty visx `ParentSize` box must also contain a plot
+whose SVG width and height match the box. A quiet page can still have a
+pending resize: visx can defer the next draw for 300 ms. Waiting for the
+actual dimensions avoids sleeping that long on every page. Failure to settle
+reports an error at `settle`. Each capture takes one screenshot; a pixel
+difference never triggers another attempt. The outer Vitest budget for an
+explicit `--all` audit is 20 minutes for both sides together (15 minutes
+for the normal check). This does not extend any individual capture stage.
+
+To exercise the resize race after setup, run:
+
+```sh
+pnpm --filter @butshouldwe/argus --filter @butshouldwe/argus-base build
+node apps/docs/visual/core.check.mjs --resize
+```
+
+The probe briefly holds narrow padding through the first chart draw, then
+restores the real padding. It stretches the forced page’s 300 ms timers to
+1,200 ms to keep a slow screenshot inside the race window. It logs the five
+widths in story order (bars, line, donut, scatter, heatmap) and compares
+against an independent, settled capture of the same story.
+
 **Comparison.** The Vitest browser project drives the actual Storybook preview
 in one Chromium. It waits for the story’s initial render/play and web fonts,
 requests reduced motion, and disables CSS and Web Animations API animations
