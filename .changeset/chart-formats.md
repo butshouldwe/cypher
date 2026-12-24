@@ -1,5 +1,5 @@
 ---
-'@butshouldwe/cypher': minor
+'@butshouldwe/cypher': patch
 ---
 
 Format value and category ticks on bar, line and area charts. Line charts also
