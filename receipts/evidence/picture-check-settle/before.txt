@@ -1,0 +1,44 @@
+$ node apps/docs/visual/core.check.mjs --resize
+reference [{"ms":45,"event":"frame","padding":[],"inner":[],"drawn":[]},{"ms":268,"event":"frame","padding":[28,28,28,28,28],"inner":[518,518,358,518,550],"drawn":[null,null,null,null,null]},{"ms":335,"event":"frame","padding":[28,28,28,28,28],"inner":[518,518,358,518,550],"drawn":[518,518,358,518,550]},{"ms":1157,"event":"picture","padding":[28,28,28,28,28],"inner":[518,518,358,518,550],"drawn":[518,518,358,518,550]}]
+forced [{"ms":29,"event":"frame","padding":[],"inner":[],"drawn":[]},{"ms":464,"event":"frame","padding":[20,20,20,20,20],"inner":[534,534,374,534,566],"drawn":[null,null,null,null,null]},{"ms":515,"event":"frame","padding":[20,20,20,20,20],"inner":[534,534,374,534,566],"drawn":[534,534,374,534,566]},{"ms":516,"event":"release padding","padding":[28,28,28,28,28],"inner":[518,518,358,518,550],"drawn":[534,534,374,534,566]},{"ms":678,"event":"picture","padding":[28,28,28,28,28],"inner":[518,518,358,518,550],"drawn":[534,534,374,534,566]}]
+after picture [{"ms":1741,"event":"frame","padding":[28,28,28,28,28],"inner":[518,518,358,518,550],"drawn":[518,518,358,518,566]},{"ms":1750,"event":"frame","padding":[28,28,28,28,28],"inner":[518,518,358,518,550],"drawn":[518,518,358,518,550]},{"ms":1753,"event":"aligned","padding":[28,28,28,28,28],"inner":[518,518,358,518,550],"drawn":[518,518,358,518,550]}]
+visual-regression-charts--snapshot / teaching: 45986 diff pixels
+✖ the same Charts story matches after a late resize (15317.218265ms)
+✔ a harness-only diff does not open the preview (0.753886ms)
+✔ the screenshot readiness signal survives completion between polling ticks (0.626849ms)
+✔ a render wait timeout retains the capture identity and stage (0.743727ms)
+✔ test, declaration and docs changes do not start Storybook (0.223841ms)
+✔ cache identity changes with the base, Chromium build or installed fonts (0.642868ms)
+✔ matches capture eligibility on both sides and detects removed captures (0.318689ms)
+✔ inventory changes survive a dependency result containing only the retained capture (0.13793ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 7
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 15327.145039
+
+✖ failing tests:
+
+test at apps/docs/visual/core.check.mjs:10:3
+✖ the same Charts story matches after a late resize (15317.218265ms)
+  AssertionError [ERR_ASSERTION]: unchanged Charts after resize
+  
+  45986 !== 0
+  
+      at apps/docs/visual/resize-probe.mjs:106:16
+      at async withStorybook (apps/docs/visual/run.mjs:73:12)
+      at async checkResize (apps/docs/visual/resize-probe.mjs:69:5)
+      at async TestContext.<anonymous> (apps/docs/visual/core.check.mjs:12:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 45986,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+# exit: 1
