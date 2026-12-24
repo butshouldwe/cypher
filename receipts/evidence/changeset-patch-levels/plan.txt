@@ -1,0 +1,3 @@
+$ set -o pipefail; pnpm exec changeset status --output=plan.json >/dev/null 2>&1 && jq -r '.releases[] | select(.type != "none") | "\(.name) \(.type) \(.oldVersion) to \(.newVersion)"' plan.json | grep -Fx '@butshouldwe/cypher patch 0.4.2 to 0.4.3'; r=$?; rm -f plan.json; exit $r
+@butshouldwe/cypher patch 0.4.2 to 0.4.3
+# exit: 0

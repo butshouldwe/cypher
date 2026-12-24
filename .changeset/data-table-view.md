@@ -1,5 +1,5 @@
 ---
-'@butshouldwe/cypher': minor
+'@butshouldwe/cypher': patch
 ---
 
 DataTable accepts initialState, aria-label, density and stickyHeader. Use

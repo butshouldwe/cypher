@@ -1,5 +1,5 @@
 ---
-'@butshouldwe/cypher': minor
+'@butshouldwe/cypher': patch
 ---
 
 Adds opt-in tooltips to bar, line and area charts and heatmaps. Hover, tap or
