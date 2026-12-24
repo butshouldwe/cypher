@@ -5,6 +5,14 @@ import * as runner from './run.mjs';
 
 const { baseCacheKey, canAffectPreview, selectCaptures } = core;
 
+// The resize control needs a built workspace, Chromium and the preview port.
+if (process.argv.includes('--resize')) {
+  test('the same Charts story matches after a late resize', async () => {
+    const { checkResize } = await import('./resize-probe.mjs');
+    await checkResize();
+  });
+}
+
 test('a harness-only diff does not open the preview', () => {
   const paths = [
     'apps/docs/visual/cli.mjs',

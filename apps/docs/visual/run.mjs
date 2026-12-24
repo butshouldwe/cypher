@@ -28,7 +28,7 @@ async function assertPortFree() {
   await new Promise((done) => listener.close(done));
 }
 
-async function withStorybook(tree, log, visit) {
+export async function withStorybook(tree, log, visit) {
   await assertPortFree();
   const cwd = join(tree, 'apps/docs');
   const child = spawn(
@@ -97,7 +97,7 @@ function buildDependencies(tree) {
   );
 }
 
-async function inventory(page) {
+export async function inventory(page) {
   // Storybook's index omits inherited parameters; ask its prepared story store.
   // Vite may reload once when first discovering dependencies in a fresh tree.
   for (let attempt = 0; ; attempt += 1) {
@@ -190,7 +190,7 @@ function affectedStories(cwd, base, paths) {
   return result.stories.length ? result.stories.map(({ storyId }) => storyId) : null;
 }
 
-function watchStoryCompletion() {
+export function watchStoryCompletion() {
   // Listen when Storybook creates its channel, before a fast story can finish.
   const statuses = new Map();
   window.cypherVisualStoryStatuses = statuses;
@@ -272,7 +272,7 @@ function imagePath(folder, id, theme) {
   return join(folder, `${encodeURIComponent(id)}.${encodeURIComponent(theme)}.png`);
 }
 
-async function diffImages(base, head, path) {
+export async function diffImages(base, head, path) {
   const a = PNG.sync.read(await readFile(base));
   const b = PNG.sync.read(await readFile(head));
   const diff = new PNG({ width: Math.max(a.width, b.width), height: Math.max(a.height, b.height) });
