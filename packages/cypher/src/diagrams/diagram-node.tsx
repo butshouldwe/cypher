@@ -148,8 +148,8 @@ export function DiagramNode({
         cursor: canMove ? 'grab' : onSelect ? 'pointer' : undefined,
         opacity: dimmed ? 0.28 : 1,
         transition: 'opacity var(--cy-dur-base) var(--cy-ease)',
-        outline: 'none',
       }}
+      className="outline-none"
       onClick={() => onSelect?.(node.id)}
       onClickCapture={(event) => {
         // A completed drag must not read as a click (select / trace).

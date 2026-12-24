@@ -33,7 +33,7 @@ export const slider = tv({
      * the a11y focus ring always wins over the hover and drag halos.
      */
     thumb: [
-      'relative size-4 rounded-control border-[1.5px] border-accent bg-paper-raised outline-none select-none',
+      'cy-slider-thumb relative size-4 rounded-control border-[1.5px] border-accent bg-paper-raised outline-none select-none',
       'cursor-grab pointer-coarse:size-[18px] data-[dragging]:cursor-grabbing',
       '[box-shadow:var(--cy-shadow-raised)]',
       'transition-[transform,box-shadow] duration-[var(--cy-dur-fast)] ease-cy motion-reduce:transition-none',

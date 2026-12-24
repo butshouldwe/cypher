@@ -27,6 +27,38 @@
   }
 }
 
+/* Forced colors drops shadows. Stay outside the layers so outline-none
+   utilities cannot suppress the fallback, including on new controls. */
+@media (forced-colors: active) {
+  :focus-visible,
+  .cy-slider-thumb:has(:focus-visible) {
+    outline: 2px solid CanvasText;
+    outline-offset: 2px;
+  }
+
+  /* The viewport or an overflow boundary clips the outside edge. */
+  .cy-idle-pause:focus-visible,
+  .cy-focus-inset:focus-visible {
+    outline-offset: -4px;
+  }
+
+  /* A paused scene can obscure the controls underneath its veil. */
+  body:has(:focus-visible:not(.cy-idle-pause)) > .cy-idle-stage {
+    visibility: hidden;
+  }
+
+  /* Images keep their colors. Pair the outline with a contrasting edge. */
+  .cy-gallery-tile:focus-visible::after {
+    content: '';
+    position: absolute;
+    inset: 4px;
+    border: 2px solid Canvas;
+    border-radius: inherit;
+    forced-color-adjust: none;
+    pointer-events: none;
+  }
+}
+
 /* Indeterminate progress sweep (reduced-motion callers disable via utility) */
 @keyframes cy-indeterminate {
   0% {
