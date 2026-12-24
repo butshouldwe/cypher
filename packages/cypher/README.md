@@ -119,6 +119,9 @@ formatted strings never set the scale or identify a category.
 for straight segments or `curve="step"` for changes halfway between points.
 The optional `area` fill follows the same curve.
 
+In `CypherAreaChart`, a missing key or an `undefined` value leaves a gap in
+that series, and the series above it move down. A `0` is a value, not a gap.
+
 On `CypherHeatmap`, `formatValue` formats the number in each cell title. Above
 4,096 values it formats each bucket's mean, minimum and maximum separately.
 Row and column names can repeat. Row names get at least 56px and can grow to

@@ -24,6 +24,39 @@ export interface CypherAreaChartProps
   error?: string;
 }
 
+function value(d: AreaDatum, key: string): number | undefined {
+  return Object.hasOwn(d, key) && d[key] !== undefined ? Number(d[key]) : undefined;
+}
+
+// Restart both sides of a shared boundary at the same x positions. Otherwise a
+// band ending at a gap and its continuing neighbour choose different tangents.
+function joinedCurve(joins: Set<number>): typeof curveMonotoneX {
+  if (!joins.size) return curveMonotoneX;
+  return (context) => {
+    const curve = curveMonotoneX(context);
+    // Flush each piece as a first edge so the next one continues with lineTo.
+    // Only the real end of the area should close the path and stroke a seam.
+    function finish() {
+      curve.areaStart();
+      curve.lineEnd();
+    }
+    return {
+      areaStart: () => curve.areaStart(),
+      areaEnd: () => context.closePath(),
+      lineStart: () => curve.lineStart(),
+      lineEnd: finish,
+      point(x, y) {
+        curve.point(x, y);
+        if (joins.has(x)) {
+          finish();
+          curve.lineStart();
+          curve.point(x, y);
+        }
+      },
+    };
+  };
+}
+
 /**
  * Stacked composition over time — printed, no gradients.
  * @summary Shows how contributions to a total change over time.
@@ -32,7 +65,7 @@ export const CypherAreaChart = forwardRef<HTMLDivElement, CypherAreaChartProps>(
   ({ data, keys, height = 280, loading, error, ...props }, ref) => {
     const maxY = Math.max(
       1,
-      ...data.map((d) => keys.reduce((sum, key) => sum + Number(d[key] ?? 0), 0)),
+      ...data.map((d) => keys.reduce((sum, key) => sum + (value(d, key) ?? 0), 0)),
     );
     return (
       <ChartFrame
@@ -46,11 +79,12 @@ export const CypherAreaChart = forwardRef<HTMLDivElement, CypherAreaChartProps>(
           rows: (label) => {
             const datum = data.find((d) => d.x === label);
             return keys.flatMap((key, i) => {
-              if (!datum || !Object.hasOwn(datum, key) || datum[key] === undefined) return [];
+              const amount = datum && value(datum, key);
+              if (amount === undefined) return [];
               return [
                 {
                   name: key || (keys.length > 1 ? `Series ${i + 1}` : ''),
-                  value: Number(datum[key]),
+                  value: amount,
                   color: chartColor(i),
                 },
               ];
@@ -62,6 +96,16 @@ export const CypherAreaChart = forwardRef<HTMLDivElement, CypherAreaChartProps>(
       >
         {({ xScale, yMax, axes }) => {
           const yScale = scaleLinear({ domain: [0, maxY], range: [yMax, 0], nice: true });
+          const joins = new Set<number>();
+          data.forEach((d, i) => {
+            const prev = data[i - 1];
+            if (
+              prev &&
+              keys.some((key) => (value(d, key) === undefined) !== (value(prev, key) === undefined))
+            ) {
+              joins.add(xScale(prev.x) ?? 0).add(xScale(d.x) ?? 0);
+            }
+          });
           return (
             <>
               <AreaStack
@@ -70,13 +114,14 @@ export const CypherAreaChart = forwardRef<HTMLDivElement, CypherAreaChartProps>(
                 x={(d) => xScale(d.data.x) ?? 0}
                 y0={(d) => yScale(d[0])}
                 y1={(d) => yScale(d[1])}
-                curve={curveMonotoneX}
+                value={(d, key) => value(d, key) ?? 0}
+                curve={joinedCurve(joins)}
               >
                 {({ stacks, path }) =>
                   stacks.map((stack, index) => (
                     <path
                       key={stack.key}
-                      d={path(stack) || ''}
+                      d={path.defined((d) => value(d.data, stack.key) !== undefined)(stack) || ''}
                       fill={chartColor(index)}
                       fillOpacity={0.55}
                       stroke={chartColor(index)}
