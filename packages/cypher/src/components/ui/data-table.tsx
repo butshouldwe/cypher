@@ -166,12 +166,15 @@ export function DataTableView<Row>({
                       aria-sort={
                         sorted ? (sorted === 'asc' ? 'ascending' : 'descending') : undefined
                       }
-                      className={slots.th()}
+                      className={cn(slots.th(), canSort && 'pointer-coarse:p-0')}
                     >
                       {canSort ? (
                         <button
                           type="button"
-                          className={slots.sortButton()}
+                          className={cn(
+                            slots.sortButton(),
+                            'pointer-coarse:flex pointer-coarse:w-full cy-tap-target pointer-coarse:px-4',
+                          )}
                           onClick={header.column.getToggleSortingHandler()}
                         >
                           {flexRender(header.column.columnDef.header, header.getContext())}

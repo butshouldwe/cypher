@@ -24,7 +24,11 @@ export const Rating = forwardRef<HTMLDivElement, RatingProps>(
         ref={ref}
         role="radiogroup"
         aria-label={label}
-        className={cn('inline-flex items-center gap-0.5', className)}
+        className={cn(
+          'inline-flex items-center gap-0.5',
+          !readOnly && 'pointer-coarse:flex-wrap',
+          className,
+        )}
         onPointerLeave={() => setHover(0)}
         {...props}
       >
@@ -57,7 +61,7 @@ export const Rating = forwardRef<HTMLDivElement, RatingProps>(
                 'cursor-pointer border-0 bg-transparent p-0.5 text-[1.1rem] leading-none',
                 'transition-[color,transform] duration-[var(--cy-dur-fast)] ease-cy motion-reduce:transition-none',
                 active ? 'text-accent' : 'text-line-strong',
-                !readOnly && 'hover:scale-110',
+                !readOnly && 'cy-tap-target hover:scale-110 pointer-coarse:hover:scale-100',
                 readOnly && 'cursor-default',
               )}
             >

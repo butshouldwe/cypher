@@ -134,7 +134,7 @@ export const AudioPlayer = forwardRef<HTMLAudioElement, AudioPlayerProps>(
         >
           {playing ? '❚❚' : '▶'}
         </button>
-        <div className="relative min-w-0 flex-1">
+        <div className="relative min-w-0 flex-1 cy-tap-target">
           <canvas
             ref={canvasRef}
             aria-hidden="true"

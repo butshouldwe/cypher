@@ -47,7 +47,7 @@ export const TagInput = forwardRef<HTMLDivElement, TagInputProps>(
           {value.map((tag) => (
             <span
               key={tag}
-              className="inline-flex items-center gap-1 rounded-control bg-accent-soft px-2 py-0.5 font-mono text-[0.68rem] tracking-[0.04em] text-accent lowercase"
+              className="inline-flex items-center gap-1 rounded-control bg-accent-soft px-2 py-0.5 cy-chip font-mono text-[0.68rem] tracking-[0.04em] text-accent lowercase"
             >
               #{tag}
               <button

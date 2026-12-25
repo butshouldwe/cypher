@@ -37,14 +37,14 @@ export function TruncationTooltip({ text, className, ...props }: TruncationToolt
       <div
         ref={lineRef}
         title={text}
-        className="overflow-hidden pr-14 text-ellipsis whitespace-nowrap text-ink-soft"
+        className="pointer-coarse:min-h-[calc(var(--cy-target-min)*var(--live-truncated-x,0))] pointer-coarse:content-center overflow-hidden pr-14 text-ellipsis whitespace-nowrap text-ink-soft"
       >
         {text}
         <button
           type="button"
           onClick={() => setExpanded(true)}
           className={cn(
-            'absolute top-1/2 right-0 -translate-y-1/2 cursor-pointer',
+            'cy-tap-target absolute top-1/2 right-0 -translate-y-1/2 cursor-pointer',
             'rounded-control border-0 bg-pressed px-1.5 py-0.5',
             'font-mono text-[0.6rem] tracking-[0.08em] text-ink-muted hover:text-ink',
             'transition-colors duration-[var(--cy-dur-fast)] ease-cy motion-reduce:transition-none',

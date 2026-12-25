@@ -72,15 +72,17 @@ export const ColorPicker = forwardRef<HTMLDivElement, ColorPickerProps>(
             style={{ left: `${s}%`, top: `${100 - (l / (100 - s / 2)) * 100}%`, background: value }}
           />
         </div>
-        <input
-          type="range"
-          min={0}
-          max={360}
-          value={Math.round(h)}
-          aria-label={`${label}: hue`}
-          onChange={(event) => onChange(hslToHex(Number(event.target.value), s, l))}
-          className="h-3 w-full cursor-pointer appearance-none rounded-control [background:linear-gradient(90deg,#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00)]"
-        />
+        <div className="grid items-center before:col-start-1 before:row-start-1 before:h-3 before:rounded-control before:[background:linear-gradient(90deg,#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00)]">
+          <input
+            type="range"
+            min={0}
+            max={360}
+            value={Math.round(h)}
+            aria-label={`${label}: hue`}
+            onChange={(event) => onChange(hslToHex(Number(event.target.value), s, l))}
+            className="cy-tap-target col-start-1 row-start-1 h-3 w-full cursor-pointer appearance-none rounded-control bg-transparent"
+          />
+        </div>
         <div className="flex items-center gap-2.5">
           <span
             aria-hidden="true"

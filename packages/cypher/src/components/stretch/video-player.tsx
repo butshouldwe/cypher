@@ -76,20 +76,22 @@ export const VideoPlayer = forwardRef<HTMLVideoElement, VideoPlayerProps>(
           <span className="font-mono text-[0.64rem] text-ink-faint tabular-nums">
             {formatTime(time)} / {formatTime(duration)}
           </span>
-          <input
-            type="range"
-            min={0}
-            max={duration || 1}
-            step={0.1}
-            value={time}
-            aria-label="Seek"
-            onChange={(event) => {
-              const next = Number(event.target.value);
-              if (videoRef.current) videoRef.current.currentTime = next;
-              setTime(next);
-            }}
-            className="h-[5px] flex-1 cursor-pointer appearance-none rounded-control bg-[var(--cy-chart-track)] accent-[var(--cy-accent)]"
-          />
+          <div className="grid flex-1 items-center [--seek-track:5px] before:col-start-1 before:row-start-1 before:h-[var(--seek-track)] before:rounded-control before:bg-[var(--cy-chart-track)]">
+            <input
+              type="range"
+              min={0}
+              max={duration || 1}
+              step={0.1}
+              value={time}
+              aria-label="Seek"
+              onChange={(event) => {
+                const next = Number(event.target.value);
+                if (videoRef.current) videoRef.current.currentTime = next;
+                setTime(next);
+              }}
+              className="cy-tap-target col-start-1 row-start-1 h-[var(--seek-track)] w-full cursor-pointer appearance-none rounded-control bg-transparent accent-[var(--cy-accent)]"
+            />
+          </div>
           <button
             type="button"
             aria-label={muted ? 'Unmute' : 'Mute'}
