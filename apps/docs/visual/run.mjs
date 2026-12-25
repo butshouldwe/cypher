@@ -12,7 +12,8 @@ import { baseCacheKey, canAffectPreview, selectCaptures } from './core.mjs';
 
 const root = fileURLToPath(new URL('../../../', import.meta.url));
 const origin = 'http://127.0.0.1:6106';
-const run = (cwd, cmd, ...args) => execFileSync(cmd, args, { cwd, encoding: 'utf8' });
+export const run = (cwd, cmd, ...args) =>
+  execFileSync(cmd, args, { cwd, encoding: 'utf8', stdio: 'pipe' });
 const writeJson = (path, data) => writeFile(path, `${JSON.stringify(data, null, 2)}\n`);
 const storybook = 'node_modules/.bin/storybook';
 
@@ -229,6 +230,71 @@ class CaptureError extends Error {
   }
 }
 
+export function reportError(error) {
+  if (error instanceof CaptureError) return error.details;
+  const { status: code, signal, stdout, stderr } = error;
+  return {
+    kind: 'run',
+    message: error.message,
+    command: 'status' in error ? { code, signal, stdout, stderr } : undefined,
+  };
+}
+
+// Full-page Playwright screenshots can briefly shrink Chromium to 1×1.
+// Paint outside the main frame instead, without changing media queries.
+export const captureArgs = [
+  '--disable-partial-raster',
+  '--blink-settings=mainFrameClipsContent=false',
+];
+
+async function fullPage(page, [width, height]) {
+  const client = await page.context().newCDPSession(page);
+  try {
+    const { data } = await client.send('Page.captureScreenshot', {
+      format: 'png',
+      captureBeyondViewport: false,
+      clip: { x: 0, y: 0, width, height, scale: 1 },
+    });
+    return Buffer.from(data, 'base64');
+  } finally {
+    await client.detach();
+  }
+}
+
+// Chromium can silently ignore a launch setting. Two equally blank images
+// would pass comparison, so exercise the actual capture path before either side.
+export async function verifyFullPage(context) {
+  const page = await context.newPage();
+  try {
+    const { width, height } = page.viewportSize();
+    await page.setContent(
+      `<!doctype html><body style="margin:0"><div style="height:200vh"></div><div style="height:16px;background:#17ac39"></div>`,
+    );
+    const bottom = height * 2 + 16;
+    const image = PNG.sync.read(await fullPage(page, [width, bottom]));
+    if (
+      image.width !== width ||
+      image.height !== bottom ||
+      image.data.readUInt32BE(((bottom - 8) * width + 8) * 4) !== 0x17ac39ff
+    )
+      throw new Error('Full-page capture: missing mark below the viewport.');
+  } finally {
+    await page.close();
+  }
+}
+
+function preparePicture() {
+  // Do this before settling: Playwright normally changes inline styles
+  // during the screenshot itself. A fresh navigation resets each attempt.
+  for (const element of document.querySelectorAll('input, textarea, [contenteditable]'))
+    element.style.setProperty('caret-color', 'transparent', 'important');
+  for (const animation of document.getAnimations()) {
+    if (animation.playState === 'idle' || animation.playState === 'finished') continue;
+    if (Number.isFinite(animation.effect?.getComputedTiming().endTime)) animation.finish();
+    else animation.cancel();
+  }
+}
+
 // This runs in the preview. Quiet frames alone cannot detect a pending
 // debounced resize: visx may leave the previous plot in place for 300 ms.
 function settled() {
@@ -287,9 +353,13 @@ function settled() {
     logos: logos.map((logo) => logo.getBoundingClientRect().toJSON()),
   });
   const start = measure();
-  if (start.plots.some(({ width, height, drawnWidth, drawnHeight }) =>
-    width && height && (drawnWidth !== width || drawnHeight !== height),
-  )) return false;
+  if (
+    start.plots.some(
+      ({ width, height, drawnWidth, drawnHeight }) =>
+        width && height && (drawnWidth !== width || drawnHeight !== height),
+    )
+  )
+    return false;
 
   // Arm in the very same frame as the successful settle, not on a later
   // round trip. Endpoints alone miss a layout that changes and changes back.
@@ -300,11 +370,17 @@ function settled() {
     for (const { type, target, attributeName } of records)
       note(type, { node: target.nodeName, attribute: attributeName });
   });
-  changes.observe(document, { childList: true, subtree: true, attributes: true, characterData: true });
-  const controller = new AbortController();
-  const on = (target, type, name) => target.addEventListener(type, () => note(name, measure()), {
-    signal: controller.signal,
+  changes.observe(document, {
+    childList: true,
+    subtree: true,
+    attributes: true,
+    characterData: true,
   });
+  const controller = new AbortController();
+  const on = (target, type, name) =>
+    target.addEventListener(type, () => note(name, measure()), {
+      signal: controller.signal,
+    });
   on(window, 'resize', 'resize');
   on(visualViewport, 'resize', 'visual resize');
   on(breakpoint, 'change', 'breakpoint');
@@ -328,10 +404,10 @@ function settled() {
     changes.disconnect();
     return { start, end: sample(), events };
   };
-  return true;
+  return start.page;
 }
 
-export async function capture(page, side, id, theme, options, path) {
+export async function capture(page, side, id, theme, options, path, retakes = []) {
   // Pixel comparison must render the historical base even if its axe audit
   // would fail. This only changes the addon mode for these capture pages.
   const query = new URLSearchParams({
@@ -339,27 +415,50 @@ export async function capture(page, side, id, theme, options, path) {
     viewMode: 'story',
     globals: `theme:${theme};a11y.manual:!true`,
   });
-  let stage = 'navigation';
-  try {
-    await page.goto(`${origin}/iframe.html?${query}`);
-    stage = 'render';
-    await page.waitForFunction(renderReady, { id, expected: options.theme ?? theme });
-    stage = 'assets';
-    await page.waitForFunction(async () => {
-      await document.fonts.ready;
-      await Promise.all([...document.images].map((image) => image.decode().catch(() => {})));
-      return true;
-    });
-    if (options.delay) await delay(options.delay);
-    stage = 'settle';
-    await page.waitForFunction(settled, undefined, { timeout: 5_000 });
-    stage = 'screenshot';
-    await page.screenshot({ path, type: 'png', fullPage: true, animations: 'disabled' });
-    const record = await page.evaluate(() => window.finishVisualCapture());
-    if (path) await writeJson(`${path}.json`, record);
-    return record;
-  } catch (error) {
-    throw new CaptureError(error, side, id, theme, stage);
+  for (let attempt = 1; ; attempt += 1) {
+    let stage = 'navigation';
+    try {
+      await page.goto(`${origin}/iframe.html?${query}`);
+      stage = 'render';
+      await page.waitForFunction(renderReady, { id, expected: options.theme ?? theme });
+      stage = 'assets';
+      await page.waitForFunction(async () => {
+        await document.fonts.ready;
+        await Promise.all([...document.images].map((image) => image.decode().catch(() => {})));
+        return true;
+      });
+      if (options.delay) await delay(options.delay);
+      stage = 'settle';
+      await page.evaluate(preparePicture);
+      const size = await page.waitForFunction(settled, undefined, { timeout: 5_000 });
+      stage = 'screenshot';
+      const png = await fullPage(page, await size.jsonValue());
+      const record = await page.evaluate(() => window.finishVisualCapture());
+      if (record.events.length) {
+        if (attempt === 3) {
+          const moved = [...new Set(record.events.map(({ type }) => type))].join(', ');
+          const error = new CaptureError(
+            new Error(`page moved on all three attempts: ${moved}`),
+            side,
+            id,
+            theme,
+            stage,
+          );
+          error.details.record = record;
+          throw error;
+        }
+        retakes.push({ side, id, theme, stage, attempt: attempt + 1, record });
+        continue;
+      }
+      if (path) {
+        await writeJson(`${path}.json`, record);
+        await writeFile(path, png);
+      }
+      return record;
+    } catch (error) {
+      if (error instanceof CaptureError) throw error;
+      throw new CaptureError(error, side, id, theme, stage);
+    }
   }
 }
 
@@ -450,6 +549,7 @@ export async function compareRevisions({ context }) {
   let themes;
   let misses = 0;
   const rows = [];
+  const retakes = [];
   const reportData = () => ({
     base,
     head,
@@ -462,6 +562,7 @@ export async function compareRevisions({ context }) {
     themes: themes ?? null,
     misses,
     threshold: 0,
+    retakes,
     rows,
   });
   const captureHead = async (page) => {
@@ -475,10 +576,12 @@ export async function compareRevisions({ context }) {
           theme,
           headInventory.captures[id],
           imagePath(output, id, theme),
+          retakes,
         );
     }
   };
   try {
+    await verifyFullPage(session);
     // The dependency graph needs Git history; builds must not see the source checkout.
     run(
       tools,
@@ -536,7 +639,7 @@ export async function compareRevisions({ context }) {
             if (existsSync(path)) continue;
             const pending = `${path}.${process.pid}.tmp`;
             try {
-              await capture(page, 'base', id, theme, baseInventory.captures[id], pending);
+              await capture(page, 'base', id, theme, baseInventory.captures[id], pending, retakes);
               await rename(`${pending}.json`, `${path}.json`);
               await rename(pending, path);
             } finally {
@@ -573,10 +676,13 @@ export async function compareRevisions({ context }) {
           base: basePath,
           head: headPath,
           diff: pixels ? diff : null,
-          records: pixels === 0 ? undefined : {
-            base: basePath && JSON.parse(await readFile(`${basePath}.json`, 'utf8')),
-            head: headPath && JSON.parse(await readFile(`${headPath}.json`, 'utf8')),
-          },
+          records:
+            pixels === 0
+              ? undefined
+              : {
+                  base: basePath && JSON.parse(await readFile(`${basePath}.json`, 'utf8')),
+                  head: headPath && JSON.parse(await readFile(`${headPath}.json`, 'utf8')),
+                },
         });
       }
     }
@@ -597,8 +703,7 @@ export async function compareRevisions({ context }) {
     await writeJson(report, {
       ...reportData(),
       status: 'error',
-      error:
-        error instanceof CaptureError ? error.details : { kind: 'run', message: error.message },
+      error: reportError(error),
     });
     console.error(`Visual check error: ${error.message}`);
     throw error;

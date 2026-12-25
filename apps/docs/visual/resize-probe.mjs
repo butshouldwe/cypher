@@ -3,7 +3,15 @@ import { mkdtempDisposable } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { chromium } from 'playwright';
-import { capture, diffImages, inventory, watchStoryCompletion, withStorybook } from './run.mjs';
+import {
+  capture,
+  captureArgs,
+  verifyFullPage,
+  diffImages,
+  inventory,
+  watchStoryCompletion,
+  withStorybook,
+} from './run.mjs';
 
 // Hold the narrow padding just through the first measurement. Release it
 // before capture. Stretch the 300 ms debounce on this page only so a slow
@@ -64,7 +72,7 @@ export async function checkResize() {
   const theme = 'teaching';
   await using folder = await mkdtempDisposable(join(tmpdir(), 'resize-'));
   const output = folder.path;
-  const browser = await chromium.launch({ args: ['--disable-partial-raster'] });
+  const browser = await chromium.launch({ args: captureArgs });
   try {
     await withStorybook(
       join(import.meta.dirname, '../../..'),
@@ -77,6 +85,7 @@ export async function checkResize() {
           timezoneId: 'UTC',
         });
         await context.addInitScript(watchStoryCompletion);
+        await verifyFullPage(context);
         const page = await context.newPage();
         const { captures } = await inventory(page);
         const options = captures[id];
