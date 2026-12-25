@@ -28,7 +28,7 @@ async function assertPortFree() {
   await new Promise((done) => listener.close(done));
 }
 
-async function withStorybook(tree, log, visit) {
+export async function withStorybook(tree, log, visit) {
   await assertPortFree();
   const cwd = join(tree, 'apps/docs');
   const child = spawn(
@@ -97,7 +97,7 @@ function buildDependencies(tree) {
   );
 }
 
-async function inventory(page) {
+export async function inventory(page) {
   // Storybook's index omits inherited parameters; ask its prepared story store.
   // Vite may reload once when first discovering dependencies in a fresh tree.
   for (let attempt = 0; ; attempt += 1) {
@@ -190,7 +190,7 @@ function affectedStories(cwd, base, paths) {
   return result.stories.length ? result.stories.map(({ storyId }) => storyId) : null;
 }
 
-function watchStoryCompletion() {
+export function watchStoryCompletion() {
   // Listen when Storybook creates its channel, before a fast story can finish.
   const statuses = new Map();
   window.cypherVisualStoryStatuses = statuses;
@@ -229,6 +229,55 @@ class CaptureError extends Error {
   }
 }
 
+// This runs in the preview. Quiet frames alone cannot detect a pending
+// debounced resize: visx may leave the previous plot in place for 300 ms.
+function settled() {
+  // Playwright polls once per animation frame, in a fresh document per capture.
+  if (!window.cypherVisualSettle) {
+    const observer = new MutationObserver(() => {
+      window.cypherVisualSettle.frames = 0;
+    });
+    observer.observe(document.body, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      characterData: true,
+    });
+    window.cypherVisualSettle = { observer, frames: 0 };
+  }
+  const state = window.cypherVisualSettle;
+  if (document.fonts.status !== 'loaded') {
+    state.frames = 0;
+    return false;
+  }
+  state.frames += 1;
+  if (state.frames < 3) return false;
+
+  for (const box of document.querySelectorAll('div[style]')) {
+    // ParentSize fills a relative wrapper with an absolute measurement box.
+    // Check the SVG's drawing dimensions, not its potentially clipped bounds.
+    const { position, inset, overflow } = box.style;
+    const wrapper = box.parentElement.style;
+    if (
+      position !== 'absolute' ||
+      inset !== '0px' ||
+      overflow !== 'hidden' ||
+      wrapper.position !== 'relative' ||
+      wrapper.width !== '100%' ||
+      wrapper.height !== '100%'
+    )
+      continue;
+    const { width, height } = box.getBoundingClientRect();
+    if (!width || !height) continue;
+    const svg = box.querySelector('svg[role="img"]');
+    if (!svg || svg.width.baseVal.value !== width || svg.height.baseVal.value !== height)
+      return false;
+  }
+
+  state.observer.disconnect();
+  return true;
+}
+
 export async function capture(page, side, id, theme, options, path) {
   // Pixel comparison must render the historical base even if its axe audit
   // would fail. This only changes the addon mode for these capture pages.
@@ -248,8 +297,10 @@ export async function capture(page, side, id, theme, options, path) {
       await Promise.all([...document.images].map((image) => image.decode().catch(() => {})));
       return true;
     });
-    stage = 'screenshot';
     if (options.delay) await delay(options.delay);
+    stage = 'settle';
+    await page.waitForFunction(settled, undefined, { timeout: 5_000 });
+    stage = 'screenshot';
     await page.screenshot({ path, type: 'png', fullPage: true, animations: 'disabled' });
   } catch (error) {
     throw new CaptureError(error, side, id, theme, stage);
@@ -272,7 +323,7 @@ function imagePath(folder, id, theme) {
   return join(folder, `${encodeURIComponent(id)}.${encodeURIComponent(theme)}.png`);
 }
 
-async function diffImages(base, head, path) {
+export async function diffImages(base, head, path) {
   const a = PNG.sync.read(await readFile(base));
   const b = PNG.sync.read(await readFile(head));
   const diff = new PNG({ width: Math.max(a.width, b.width), height: Math.max(a.height, b.height) });

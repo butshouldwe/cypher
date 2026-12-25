@@ -1,0 +1,24 @@
+$ node apps/docs/visual/core.check.mjs --resize
+reference [{"ms":28,"event":"frame","padding":[],"inner":[],"drawn":[]},{"ms":299,"event":"frame","padding":[28,28,28,28,28],"inner":[518,518,358,518,550],"drawn":[null,null,null,null,null]},{"ms":353,"event":"frame","padding":[28,28,28,28,28],"inner":[518,518,358,518,550],"drawn":[518,518,358,518,550]},{"ms":1209,"event":"picture","padding":[28,28,28,28,28],"inner":[518,518,358,518,550],"drawn":[518,518,358,518,550]}]
+forced [{"ms":29,"event":"frame","padding":[],"inner":[],"drawn":[]},{"ms":519,"event":"frame","padding":[20,20,20,20,20],"inner":[534,534,374,534,566],"drawn":[null,null,null,null,null]},{"ms":566,"event":"frame","padding":[20,20,20,20,20],"inner":[534,534,374,534,566],"drawn":[534,534,374,534,566]},{"ms":567,"event":"release padding","padding":[28,28,28,28,28],"inner":[518,518,358,518,550],"drawn":[534,534,374,534,566]},{"ms":1785,"event":"frame","padding":[28,28,28,28,28],"inner":[518,518,358,518,550],"drawn":[518,518,358,518,566]},{"ms":1792,"event":"frame","padding":[28,28,28,28,28],"inner":[518,518,358,518,550],"drawn":[518,518,358,518,550]},{"ms":1923,"event":"picture","padding":[28,28,28,28,28],"inner":[518,518,358,518,550],"drawn":[518,518,358,518,550]}]
+after picture [{"ms":1929,"event":"aligned","padding":[28,28,28,28,28],"inner":[518,518,358,518,550],"drawn":[518,518,358,518,550]}]
+visual-regression-charts--snapshot / teaching: 0 diff pixels
+✔ the same Charts story matches after a late resize (8690.549346ms)
+✔ a harness-only diff does not open the preview (0.727006ms)
+✔ the screenshot readiness signal survives completion between polling ticks (0.422353ms)
+✔ a render wait timeout retains the capture identity and stage (0.613423ms)
+✔ capture waits through a quiet interval before a late responsive draw (663.377832ms)
+✔ a page that never settles reports the capture identity and stage (5189.245085ms)
+✔ test, declaration and docs changes do not start Storybook (0.370647ms)
+✔ cache identity changes with the base, Chromium build or installed fonts (0.842363ms)
+✔ matches capture eligibility on both sides and detects removed captures (0.312908ms)
+✔ inventory changes survive a dependency result containing only the retained capture (0.238127ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 14552.0894
+# exit: 0

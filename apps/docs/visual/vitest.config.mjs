@@ -7,7 +7,8 @@ export default defineConfig({
   cacheDir: process.env.CYPHER_VISUAL_TOOLS && join(process.env.CYPHER_VISUAL_TOOLS, 'vite'),
   test: {
     include: ['compare.browser.mjs'],
-    testTimeout: 15 * 60_000,
+    // A cold full audit performs 1,140 sequential settle checks in one test.
+    testTimeout: (process.env.CYPHER_VISUAL_ALL === '1' ? 20 : 15) * 60_000,
     browser: {
       enabled: true,
       headless: true,

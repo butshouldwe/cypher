@@ -1,9 +1,18 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { chromium } from 'playwright';
 import * as core from './core.mjs';
 import * as runner from './run.mjs';
 
 const { baseCacheKey, canAffectPreview, selectCaptures } = core;
+
+// The resize control needs a built workspace, Chromium and the preview port.
+if (process.argv.includes('--resize')) {
+  test('the same Charts story matches after a late resize', async () => {
+    const { checkResize } = await import('./resize-probe.mjs');
+    await checkResize();
+  });
+}
 
 test('a harness-only diff does not open the preview', () => {
   const paths = [
@@ -55,6 +64,70 @@ test('a render wait timeout retains the capture identity and stage', async () =>
       },
     },
   );
+});
+
+async function resizePage(t, update) {
+  const browser = await chromium.launch();
+  t.after(() => browser.close());
+  const page = await browser.newPage();
+  await page.route('**/iframe.html?*', (route) =>
+    route.fulfill({
+      contentType: 'text/html',
+      body: `<html data-theme="core"><body style="margin:0">
+        <div style="width:100%;height:100%;position:relative">
+          <div style="position:absolute;inset:0;overflow:hidden">
+            <svg role="img" width="100" height="100"></svg>
+          </div>
+        </div>
+        <script>
+          window.cypherVisualStoryStatuses = new Map([['family--snapshot', 'success']]);
+          ${update}
+        </script>`,
+    }),
+  );
+  return page;
+}
+
+test('capture waits through a quiet interval before a late responsive draw', async (t) => {
+  const page = await resizePage(
+    t,
+    `
+    setTimeout(() => {
+      const svg = document.querySelector('svg');
+      const box = svg.parentElement.getBoundingClientRect();
+      svg.setAttribute('width', box.width);
+      svg.setAttribute('height', box.height);
+    }, 450);
+  `,
+  );
+  await runner.capture(page, 'head', 'family--snapshot', 'core', {});
+  assert.equal(await page.locator('svg').getAttribute('width'), String(page.viewportSize().width));
+});
+
+test('a page that never settles reports the capture identity and stage', async (t) => {
+  const page = await resizePage(
+    t,
+    `
+    document.body.replaceChildren();
+    function change() {
+      document.body.textContent = String(performance.now());
+      requestAnimationFrame(change);
+    }
+    change();
+  `,
+  );
+  await assert.rejects(runner.capture(page, 'base', 'family--snapshot', 'core', {}), (error) => {
+    const { message, ...details } = error.details;
+    assert.match(message, /Timeout 5000ms/);
+    assert.deepEqual(details, {
+      kind: 'timeout',
+      stage: 'settle',
+      side: 'base',
+      id: 'family--snapshot',
+      theme: 'core',
+    });
+    return true;
+  });
 });
 
 test('test, declaration and docs changes do not start Storybook', () => {
