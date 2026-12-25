@@ -154,7 +154,7 @@ The public tree is a subset of the source repository.
 
 ## Development
 
-Requirements: Node.js 26 (matching CI), pnpm 12.6.0 (pinned through
+Requirements: Node.js 26 (matching CI), pnpm 12.30.1 (pinned through
 `packageManager`), and Python 3.12 or later for the public-export tooling.
 
 ```bash
