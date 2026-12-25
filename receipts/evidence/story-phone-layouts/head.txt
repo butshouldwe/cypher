@@ -1,0 +1,3 @@
+$ grep -c "max-sm:grid-cols-1!" packages/cypher/src/stories/snapshot.tsx
+2
+# exit: 0
