@@ -33,8 +33,7 @@ export interface CommandPaletteProps {
   className?: string;
 }
 
-// Combobox.Empty consumes Escape even with no results. A live status outside
-// the listbox announces the same message and lets the dialog dismiss instead.
+// A live status outside the listbox, so the message is announced.
 function EmptyResults({ message }: { message: string }) {
   const slots = commandPalette();
   const groups = BaseCombobox.useFilteredItems();
@@ -98,6 +97,9 @@ export function CommandPalette({
         <BaseDialog.Popup className={cn(slots.popup(), className)} aria-label="Command palette">
           <BaseCombobox.Root
             items={grouped}
+            // The list sits in the dialog, not in a popup of its own. Without
+            // `inline` the combobox takes Escape to close a popup that isn't there.
+            inline
             open
             autoHighlight
             itemToStringLabel={(item: CommandItem) => `${item.label} ${item.keywords ?? ''}`}
