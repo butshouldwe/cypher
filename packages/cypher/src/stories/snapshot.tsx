@@ -38,12 +38,17 @@ const headerClass =
 const cornerClass =
   'flex flex-col justify-center gap-0.5 bg-paper px-3 py-2 font-mono text-ink-faint [font-size:var(--cy-type-annotation-size)]';
 const cellClass = 'flex items-center justify-center bg-canvas p-4';
+const stackedLabelClass =
+  'font-mono text-ink-muted [font-size:var(--cy-type-annotation-size)] [letter-spacing:var(--cy-type-annotation-tracking)]';
 const captionClass = 'mt-2 font-mono text-ink-faint [font-size:var(--cy-type-annotation-size)]';
 
 /**
  * A labelled 2-D Cartesian product of one or two prop axes. Column headers run
  * across the top, row headers down the side; every cell is `render`ed from the
  * resolved props. Either axis may be omitted for a single strip.
+ *
+ * Below `sm` a matrix with columns stacks: every cell takes the full width and
+ * carries its own column label, because squeezed columns break words apart.
  *
  * ```tsx
  * <PropMatrix
@@ -77,9 +82,12 @@ export function PropMatrix<const C extends Axis = Axis, const R extends Axis = A
 
   const template = `${hasRowHeader ? 'auto ' : ''}repeat(${colValues.length}, minmax(0, max-content))`;
   const responsive = stackRowsOnMobile && hasRowHeader && !colName;
+  const stacksColumns = colName !== undefined;
   const columns = responsive
     ? 'grid-cols-[minmax(7rem,max-content)_minmax(0,1fr)] max-sm:grid-cols-1'
-    : '';
+    : stacksColumns
+      ? 'max-sm:grid-cols-1!'
+      : '';
 
   return (
     <figure className="inline-block">
@@ -90,13 +98,13 @@ export function PropMatrix<const C extends Axis = Axis, const R extends Axis = A
         {colName !== undefined && (
           <Fragment>
             {hasRowHeader && (
-              <div className={cornerClass}>
+              <div className={`${cornerClass} max-sm:hidden`}>
                 <span>↓ {rowName}</span>
                 <span>→ {colName}</span>
               </div>
             )}
             {colValues.map((colValue, index) => (
-              <div key={`col-${index}`} className={headerClass}>
+              <div key={`col-${index}`} className={`${headerClass} max-sm:hidden`}>
                 {String(colValue)}
               </div>
             ))}
@@ -104,9 +112,22 @@ export function PropMatrix<const C extends Axis = Axis, const R extends Axis = A
         )}
         {rowValues.map((rowValue, rowIndex) => (
           <Fragment key={`row-${rowIndex}`}>
-            {hasRowHeader && <div className={headerClass}>{String(rowValue)}</div>}
+            {hasRowHeader && (
+              <div className={headerClass}>
+                {stacksColumns && <span className="sm:hidden">{rowName}:&nbsp;</span>}
+                {String(rowValue)}
+              </div>
+            )}
             {colValues.map((colValue, colIndex) => (
-              <div key={`cell-${rowIndex}-${colIndex}`} className={cellClass}>
+              <div
+                key={`cell-${rowIndex}-${colIndex}`}
+                className={`${cellClass} ${stacksColumns ? 'max-sm:flex-col max-sm:gap-2 max-sm:*:max-w-full' : ''}`}
+              >
+                {stacksColumns && (
+                  <span className={`${stackedLabelClass} sm:hidden`}>
+                    {colName}: {String(colValue)}
+                  </span>
+                )}
                 {render(cellProps(colValue, rowValue))}
               </div>
             ))}
@@ -124,6 +145,8 @@ export interface GalleryProps {
   children: ReactNode;
   /** Optional line under the grid naming what it proves. */
   caption?: string;
+  /** Give each specimen the full width on phones. Do not combine with `span`. */
+  stackOnMobile?: boolean;
 }
 
 /**
@@ -138,11 +161,11 @@ export interface GalleryProps {
  * </Gallery>
  * ```
  */
-export function Gallery({ cols = 3, children, caption }: GalleryProps) {
+export function Gallery({ cols = 3, children, caption, stackOnMobile = false }: GalleryProps) {
   return (
     <figure className="inline-block">
       <div
-        className="grid gap-4"
+        className={`grid gap-4 ${stackOnMobile ? 'max-sm:grid-cols-1!' : ''}`}
         style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}
       >
         {children}

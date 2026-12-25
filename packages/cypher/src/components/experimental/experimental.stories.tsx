@@ -83,7 +83,7 @@ export const TheBout: Story = {
 export const TheEvidencePlate: Story = {
   render: () => (
     <StayCard
-      className="w-[42rem]"
+      className="w-[42rem] max-w-[calc(100vw-2rem)]"
       name="The Chatwal, Midtown"
       starRating={4.5}
       neighborhood="Theater District"

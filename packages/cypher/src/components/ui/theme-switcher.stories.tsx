@@ -11,7 +11,10 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Full: Story = {};
+// Ten names need about 730px in one row. Below `lg`, let them wrap.
+const wrapped = 'max-lg:flex-wrap max-lg:justify-center max-lg:rounded-surface';
+
+export const Full: Story = { args: { className: wrapped } };
 export const Compact: Story = { args: { variant: 'compact' } };
 
 export const Snapshot: Story = {
@@ -19,7 +22,7 @@ export const Snapshot: Story = {
   render: () => (
     <Gallery cols={1}>
       <Specimen label="full">
-        <ThemeSwitcher />
+        <ThemeSwitcher className={wrapped} />
       </Specimen>
       <Specimen label="compact">
         <ThemeSwitcher variant="compact" />
