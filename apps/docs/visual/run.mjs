@@ -256,10 +256,11 @@ export function reportError(error) {
 }
 
 // Full-page Playwright screenshots can briefly shrink Chromium to 1×1.
-// Paint outside the main frame instead, without changing media queries.
+// Paint outside the frame without resizing it. Chromium uses the last
+// --blink-settings switch, so preserve Playwright's headless mouse settings here.
 export const captureArgs = [
   '--disable-partial-raster',
-  '--blink-settings=mainFrameClipsContent=false',
+  '--blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4,mainFrameClipsContent=false',
 ];
 
 async function fullPage(page, [width, height]) {
@@ -281,6 +282,9 @@ async function fullPage(page, [width, height]) {
 export async function verifyFullPage(context) {
   const page = await context.newPage();
   try {
+    const mouse = '(hover: hover) and (pointer: fine)';
+    if (!(await page.evaluate((query) => matchMedia(query).matches, mouse)))
+      throw new Error(`Full-page capture: expected mouse input matching ${mouse}.`);
     const { width, height } = page.viewportSize();
     await page.setContent(
       `<!doctype html><body style="margin:0"><div style="height:200vh"></div><div style="height:16px;background:#17ac39"></div>`,

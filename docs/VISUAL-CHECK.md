@@ -50,9 +50,12 @@ reports an error at `settle`.
 **Capture.** A normal full-page screenshot can briefly resize Chromium to
 1×1. That switches the responsive padding and queues a chart redraw. Instead,
 the check asks Chromium to paint outside the main frame and clips to the
-settled document dimensions without resizing the viewport. Before either
-revision, it checks a colored mark below the viewport in a tall test page.
-Missing that mark is an error, even if two clipped screenshots would match.
+settled document dimensions without resizing the viewport. Chromium uses only
+its last `--blink-settings` switch, so the same switch also carries Playwright’s
+headless mouse settings. Before drawing either revision, the check requires
+`(hover: hover) and (pointer: fine)` and a colored mark below the viewport on
+a tall test page. Either failure stops the run with an error. Otherwise both
+sides could silently omit mouse-only styles or content below the fold.
 
 From the frame that passes settle until the screenshot returns, a page is
 moving if it reports a window or visual viewport resize, crosses the 40rem

@@ -257,6 +257,12 @@ test('a clipped full page fails the below-viewport check', async (t) => {
   );
 });
 
+test('full-page capture refuses a browser without mouse input', async (t) => {
+  const browser = await chromium.launch({ args: ['--blink-settings=mainFrameClipsContent=false'] });
+  t.after(() => browser.close());
+  await assert.rejects(runner.verifyFullPage(await browser.newContext()), /mouse.*hover.*fine/);
+});
+
 test('full-page capture preserves the viewport and paints the bottom', async (t) => {
   const browser = await chromium.launch({ args: runner.captureArgs });
   t.after(() => browser.close());
