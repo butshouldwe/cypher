@@ -1,5 +1,6 @@
-import { forwardRef, type ComponentPropsWithoutRef } from 'react';
+import { forwardRef, useContext, useState, type ComponentPropsWithoutRef } from 'react';
 import { cn } from '@/lib/cn';
+import { InChatLog } from './chat-log';
 import { streamingText } from './streaming-text.variants';
 
 export interface StreamingTextProps extends ComponentPropsWithoutRef<'div'> {
@@ -14,16 +15,23 @@ export interface StreamingTextProps extends ComponentPropsWithoutRef<'div'> {
  */
 export const StreamingText = forwardRef<HTMLDivElement, StreamingTextProps>(
   ({ text, streaming = false, className, ...props }, ref) => {
+    const inChat = useContext(InChatLog);
+    // Orca can drop a reply inserted alongside other content unless the source
+    // is live. Keep it live after the stream, but don't reannounce history.
+    const [hasStreamed, setHasStreamed] = useState(streaming);
+    if (streaming && !hasStreamed) setHasStreamed(true);
     const slots = streamingText();
     return (
       <div
         ref={ref}
-        aria-live="polite"
-        aria-busy={streaming || undefined}
+        aria-live={!inChat || hasStreamed ? 'polite' : undefined}
+        aria-busy={(!inChat && streaming) || undefined}
         className={cn(slots.root(), className)}
         {...props}
       >
-        {text}
+        {/* Replace the hidden draft with a new text node even when the last
+            token is unchanged. A busy region can discard that last update. */}
+        {inChat && streaming ? <span aria-hidden="true">{text}</span> : text}
         {streaming && <span aria-hidden="true" className={slots.caret()} />}
       </div>
     );

@@ -21,6 +21,8 @@ const exportFromPattern = /export\s+(?:type\s+)?(?:\{[\s\S]*?\}|\*)\s+from\s+['"
 const intentionalInternalModules = [
   // Test-harness configuration, not package API.
   'a11y-audit-options.ts',
+  // Live region ownership is shared by chat components, not set by consumers.
+  'components/ai/chat-log.ts',
   // Theme-specific renderers are private behind the IdleTheatre registry.
   'components/idle/theatres/audit-planetarium-theatre.tsx',
   'components/idle/theatres/bubblegum-theatre.tsx',

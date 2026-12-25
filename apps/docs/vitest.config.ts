@@ -20,6 +20,19 @@ export default defineConfig(() => {
         screenshotFailures: false,
         provider: playwright(),
         commands: {
+          async storyTree({ context, page, frame }) {
+            // CDP defaults to the runner page, not the frame rendering the story.
+            const session = await context.newCDPSession(page);
+            try {
+              const url = (await frame()).url();
+              const { frameTree } = await session.send('Page.getFrameTree');
+              const story = frameTree.childFrames?.find((child) => child.frame.url === url);
+              if (!story) throw new Error('Story frame not found');
+              return await session.send('Accessibility.getFullAXTree', { frameId: story.frame.id });
+            } finally {
+              await session.detach();
+            }
+          },
           async touchPointer({ provider, sessionId }, enabled: boolean) {
             const session = await provider.getCDPSession?.(sessionId);
             if (!session) throw new Error('Touch emulation requires Chromium');
