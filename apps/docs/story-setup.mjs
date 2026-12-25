@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, expect } from 'vitest';
 import { commands, userEvent } from 'vitest/browser';
+import './chat-announcements.mjs';
 import './tap-areas.mjs';
 import { expectedFailures } from './story-failures.mjs';
 

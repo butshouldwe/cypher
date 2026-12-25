@@ -6,6 +6,7 @@ import {
   type ComponentPropsWithoutRef,
 } from 'react';
 import { cn } from '@/lib/cn';
+import { InChatLog, useChatLog } from '../chat-log';
 
 export interface ConversationProps extends ComponentPropsWithoutRef<'div'> {}
 
@@ -16,6 +17,7 @@ export interface ConversationProps extends ComponentPropsWithoutRef<'div'> {}
  */
 export const Conversation = forwardRef<HTMLDivElement, ConversationProps>(
   ({ className, children, onScroll, ...props }, ref) => {
+    const logProps = useChatLog(children);
     const scrollRef = useRef<HTMLDivElement | null>(null);
     const contentRef = useRef<HTMLDivElement>(null);
     const holdRef = useRef<HTMLDivElement>(null);
@@ -140,7 +142,7 @@ export const Conversation = forwardRef<HTMLDivElement, ConversationProps>(
             onScroll?.(event);
           }}
           tabIndex={0}
-          role="log"
+          {...logProps}
           aria-label="Conversation"
           className={cn(
             'relative min-h-0 flex-auto overflow-y-scroll px-1 py-4 [scrollbar-width:thin]',
@@ -149,7 +151,7 @@ export const Conversation = forwardRef<HTMLDivElement, ConversationProps>(
           {...props}
         >
           <div ref={contentRef} className="flex flex-col gap-6">
-            {children}
+            <InChatLog value>{children}</InChatLog>
           </div>
           <div
             ref={holdRef}

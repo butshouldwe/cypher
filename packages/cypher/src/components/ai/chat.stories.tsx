@@ -2,7 +2,9 @@ import type { Meta, StoryObj } from '@storybook/react';
 import { expect, spyOn, waitFor } from 'storybook/test';
 import { Activity, Fragment, useState } from 'react';
 import { flushSync } from 'react-dom';
-import { Message } from './message';
+import { Button } from '../ui/button';
+import { Message, Thread } from './message';
+import { ThinkingIndicator } from './thinking-indicator';
 import { StreamingText } from './streaming-text';
 import { Actions } from './chat/actions';
 import { Conversation } from './chat/conversation';
@@ -78,6 +80,49 @@ export const Reasoned: Story = {
     </div>
   ),
 };
+
+function replySteps(Chat: typeof Thread) {
+  return function Render() {
+    const [step, setStep] = useState(0);
+    const actions = [
+      'Start replies',
+      'Add words',
+      'Finish first',
+      'Stop second',
+      'Retry',
+      'Simulate error',
+      'Reset',
+    ];
+    return (
+      <div className="flex w-80 max-w-[calc(100vw-2rem)] flex-col gap-4">
+        <Chat>
+          <StreamingText text="Previous answer" />
+          {step > 0 && (
+            <>
+              {step < 3 && <ThinkingIndicator />}
+              <StreamingText streaming={step < 3} text={step === 1 ? 'First' : 'First answer'} />
+              <StreamingText streaming={step < 4} text="Second" />
+              {step === 4 && (
+                <Actions
+                  copyText="Second"
+                  actions={[
+                    { id: 'retry', label: 'Retry reply', icon: '↻', onClick: () => setStep(5) },
+                  ]}
+                />
+              )}
+              {step === 5 && <StreamingText streaming text="Retrying" />}
+              {step === 6 && <Message speaker="system">Connection lost</Message>}
+            </>
+          )}
+        </Chat>
+        <Button onClick={() => setStep((step + 1) % actions.length)}>{actions[step]}</Button>
+      </div>
+    );
+  };
+}
+
+export const ConversationReplies: Story = { render: replySteps(Conversation) };
+export const ThreadReplies: Story = { render: replySteps(Thread) };
 
 export const FullThread: Story = {
   render: function Render() {

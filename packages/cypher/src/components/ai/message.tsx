@@ -1,5 +1,6 @@
 import { forwardRef, type ComponentPropsWithoutRef, type ReactNode } from 'react';
 import { cn } from '@/lib/cn';
+import { InChatLog, useChatLog } from './chat-log';
 import { message, type MessageVariants } from './message.variants';
 
 export interface MessageProps extends ComponentPropsWithoutRef<'div'>, MessageVariants {
@@ -26,15 +27,22 @@ export const Message = forwardRef<HTMLDivElement, MessageProps>(
 export interface ThreadProps extends ComponentPropsWithoutRef<'div'> {}
 
 /** The conversation column: turns separated by reading rhythm. */
-export const Thread = forwardRef<HTMLDivElement, ThreadProps>(({ className, ...props }, ref) => (
-  <div
-    ref={ref}
-    role="log"
-    aria-label="Conversation"
-    className={cn('flex w-full flex-col gap-6', className)}
-    {...props}
-  />
-));
+export const Thread = forwardRef<HTMLDivElement, ThreadProps>(
+  ({ className, children, ...props }, ref) => {
+    const logProps = useChatLog(children);
+    return (
+      <div
+        ref={ref}
+        {...logProps}
+        aria-label="Conversation"
+        className={cn('flex w-full flex-col gap-6', className)}
+        {...props}
+      >
+        <InChatLog value>{children}</InChatLog>
+      </div>
+    );
+  },
+);
 
 Message.displayName = 'Message';
 Thread.displayName = 'Thread';
