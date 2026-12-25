@@ -15,6 +15,10 @@ if (process.argv.includes('--resize')) {
     const { checkResize } = await import('./resize-probe.mjs');
     await checkResize();
   });
+  test('the same Charts story matches after movement during capture', async () => {
+    const { checkLateMove } = await import('./late-move.mjs');
+    await checkLateMove();
+  });
 }
 
 test('a harness-only diff does not open the preview', () => {

@@ -89,4 +89,4 @@ export async function checkLateMove() {
   }
 }
 
-await checkLateMove();
+if (import.meta.main) await checkLateMove();

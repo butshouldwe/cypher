@@ -75,7 +75,6 @@ To exercise the resize race after setup, run:
 ```sh
 pnpm --filter @butshouldwe/argus --filter @butshouldwe/argus-base build
 node apps/docs/visual/core.check.mjs --resize
-node apps/docs/visual/late-move.mjs
 ```
 
 The first probe briefly holds narrow padding through the first chart draw, then
@@ -84,7 +83,8 @@ restores the real padding. It stretches the forced page’s 300 ms timers to
 widths in story order (bars, line, donut, scatter, heatmap) and compares
 against an independent, settled capture of the same story. The second changes
 padding during the first screenshot and restores it before the call returns.
-It expects one discarded attempt and zero changed pixels.
+It expects one discarded attempt and zero changed pixels. Run just the second
+probe with `node apps/docs/visual/late-move.mjs`.
 
 **Comparison.** The Vitest browser project drives the actual Storybook preview
 in one Chromium. It waits for the story’s initial render/play and web fonts,
