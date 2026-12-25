@@ -1,0 +1,26 @@
+$ NO_COLOR=1 pnpm -C apps/docs test:stories ai/chat.stories.tsx
+[WARN] Failed to replace env in config: ${GITHUB_TOKEN}
+[WARN] Failed to replace env in config: ${GITHUB_TOKEN} in .npmrc key "_authToken"
+$ VITEST_STORYBOOK=true CYPHER_STORY_CI=true vitest run --maxWorkers=1 ai/chat.stories.tsx
+
+ RUN  v4.1.10 apps/docs
+
+ ✓ |storybook:apps/docs/.storybook (chromium)| ../../packages/cypher/src/components/ai/chat.stories.tsx (21 tests) 7739ms
+   ✓ Composer  504ms
+   ✓ Conversation Replies  674ms
+   ✓ Thread Replies  648ms
+   ✓ Capped Thread  315ms
+   ✓ Thread Updates  911ms
+   ✓ Streaming With Draft  756ms
+   ✓ Arrow During Reply  428ms
+   ✓ Trackpad During Reply  1274ms
+   ✓ Jump To Latest  527ms
+
+ Test Files  1 passed (1)
+      Tests  21 passed (21)
+   Start at  23:02:32
+   Duration  13.32s (transform 0ms, setup 3.77s, import 260ms, tests 7.74s, environment 0ms)
+
+axe ai-chat-kit--reasoned: scrollable-region-focusable
+21 stories; expected failures: 0; axe (report only): 1 violations in 21 audits
+# exit: 0

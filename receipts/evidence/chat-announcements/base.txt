@@ -1,0 +1,67 @@
+$ NO_COLOR=1 pnpm -C apps/docs test:stories ai/chat.stories.tsx
+[WARN] Failed to replace env in config: ${GITHUB_TOKEN}
+[WARN] Failed to replace env in config: ${GITHUB_TOKEN} in .npmrc key "_authToken"
+$ VITEST_STORYBOOK=true CYPHER_STORY_CI=true vitest run --maxWorkers=1 ai/chat.stories.tsx
+
+ RUN  v4.1.10 apps/docs
+
+ ❯ |storybook:apps/docs/.storybook (chromium)| ../../packages/cypher/src/components/ai/chat.stories.tsx (21 tests | 2 failed) 6993ms
+   ✓ Composer  667ms
+   ✓ Reasoned 131ms
+   × Conversation Replies 114ms
+   × Thread Replies 45ms
+   ✓ Full Thread 65ms
+   ✓ Snapshot 40ms
+   ✓ Long Thread 69ms
+   ✓ Wheel At End  348ms
+   ✓ Thread Layout 214ms
+   ✓ Capped Thread  366ms
+   ✓ Capped Wrapper  330ms
+   ✓ Thread Updates  989ms
+   ✓ Reading History 163ms
+   ✓ Delayed Message 112ms
+   ✓ Thinking To Reply 105ms
+   ✓ Streaming With Draft  735ms
+   ✓ Reading Near End 138ms
+   ✓ Restored Thread 151ms
+   ✓ Arrow During Reply  417ms
+   ✓ Trackpad During Reply  1250ms
+   ✓ Jump To Latest  541ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |storybook:apps/docs/.storybook (chromium)| ../../packages/cypher/src/components/ai/chat.stories.tsx > Conversation Replies
+ FAIL  |storybook:apps/docs/.storybook (chromium)| ../../packages/cypher/src/components/ai/chat.stories.tsx > Thread Replies
+AssertionError: expected [ [ 'Previous answer' ] ] to deeply equal []
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [][39m
+[31m+ [[39m
+[31m+   [[39m
+[31m+     "Previous answer",[39m
+[31m+   ],[39m
+[31m+ ][39m
+
+ ❯ check chat-announcements.mjs:53:7
+     51|       replies.map((node) => text(node).map((line) => line.name.value)),
+     52|       action,
+     53|     ).toEqual(liveReplies);
+       |       ^
+     54|     for (const reply of replies) expect(property(reply, 'live')).toBe(…
+     55|     if (action === 'Stop second') {
+ ❯ chat-announcements.mjs:71:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 19 passed (21)
+   Start at  22:01:26
+   Duration  11.26s (transform 0ms, setup 2.39s, import 222ms, tests 6.99s, environment 0ms)
+
+axe ai-chat-kit--reasoned: scrollable-region-focusable
+21 stories; expected failures: 0; axe (report only): 1 violations in 21 audits
+[ELIFECYCLE] Command failed with exit code 1.
+# exit: 1
