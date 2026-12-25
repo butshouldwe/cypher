@@ -36,14 +36,37 @@ For a full capture audit, append `--all`. For example, run
 commit instead of taking the empty-scope fast path.
 
 **Settling.** After render/play, theme, fonts, image decoding and any story
-delay, each side has **5 seconds** to settle. The check requires two animation
-frame intervals without changes to the body’s nodes, attributes or text, with
-fonts loaded. Each nonempty visx `ParentSize` box must also contain a plot
+delay, the check hides text carets and stops animations before measuring the
+page. It defers the first paint of the decorative QR overlay until this point:
+a repaint can change edge opacity without moving its box. The temporary
+visibility rule is gone before settling. Each side has **5 seconds** to settle.
+The check requires two animation frame intervals without changes to the body’s
+nodes, attributes or text, with fonts loaded. Each nonempty visx `ParentSize` box must also contain a plot
 whose SVG width and height match the box. A quiet page can still have a
 pending resize: visx can defer the next draw for 300 ms. Waiting for the
 actual dimensions avoids sleeping that long on every page. Failure to settle
-reports an error at `settle`. Each capture takes one screenshot; a pixel
-difference never triggers another attempt. The outer Vitest budget for an
+reports an error at `settle`.
+
+**Capture.** A normal full-page screenshot can briefly resize Chromium to
+1×1. That switches the responsive padding and queues a chart redraw. Instead,
+the check asks Chromium to paint outside the main frame and clips to the
+settled document dimensions without resizing the viewport. Before either
+revision, it checks a colored mark below the viewport in a tall test page.
+Missing that mark is an error, even if two clipped screenshots would match.
+
+From the frame that passes settle until the screenshot returns, a page is
+moving if it reports a window or visual viewport resize, crosses the 40rem
+breakpoint, mutates document nodes, text or attributes, or changes a sampled
+measurement. Samples include viewport and page size, breakpoint, font status,
+plot padding, box and SVG dimensions, and logo rectangles. The recorder checks
+each animation frame and the final state; it keeps events even when the page
+moves back. It cannot detect every paint-only change.
+
+A moving picture is discarded in memory **before** saving or comparing it.
+The check reloads the story and repeats the whole capture at most twice.
+Movement on the third attempt ends the run with a `screenshot` error naming
+the side, story, theme and movement. A pixel difference never triggers a
+retake. The outer Vitest budget for an
 explicit `--all` audit is 20 minutes for both sides together (15 minutes
 for the normal check). This does not extend any individual capture stage.
 
@@ -52,18 +75,20 @@ To exercise the resize race after setup, run:
 ```sh
 pnpm --filter @butshouldwe/argus --filter @butshouldwe/argus-base build
 node apps/docs/visual/core.check.mjs --resize
+node apps/docs/visual/late-move.mjs
 ```
 
-The probe briefly holds narrow padding through the first chart draw, then
+The first probe briefly holds narrow padding through the first chart draw, then
 restores the real padding. It stretches the forced page’s 300 ms timers to
 1,200 ms to keep a slow screenshot inside the race window. It logs the five
 widths in story order (bars, line, donut, scatter, heatmap) and compares
-against an independent, settled capture of the same story.
+against an independent, settled capture of the same story. The second changes
+padding during the first screenshot and restores it before the call returns.
+It expects one discarded attempt and zero changed pixels.
 
 **Comparison.** The Vitest browser project drives the actual Storybook preview
 in one Chromium. It waits for the story’s initial render/play and web fonts,
-requests reduced motion, and disables CSS and Web Animations API animations
-at capture. It also disables Chromium's partial tile rasterization so prior
+requests reduced motion and disables Chromium's partial tile rasterization so prior
 paints do not change the pixels at translucent, rounded edges. The threshold
 is **zero changed pixels**; a dimension change or
 added/removed capture also blocks. The JSON report names the story, theme,
@@ -71,6 +96,14 @@ changed pixels and available base/head/diff PNGs. A render error, missing
 report or incomplete run is not a pass. A capture timeout reports `status:
 "error"` with its revision side, story, theme and stage. A completed comparison
 that changed pixels instead reports `status: "diff"`.
+
+Each PNG has a `.png.json` record with `start`, `events` and `end`, including
+cached base images. Capture revision 6 redraws both sides instead of reusing
+older pictures. In `report.json`, differing rows include `records.base` and
+`records.head` (null on an absent side). `retakes` lists each new attempt
+and the discarded record that caused it. The last rejected record is in
+`error.record`. If Storybook’s `stories changed` process fails, look under
+`error.command` for `code`, `signal`, `stdout` and `stderr`.
 
 Capture pages use the Storybook accessibility addon's manual mode so the pixel
 check can render historical stories with existing accessibility violations.
