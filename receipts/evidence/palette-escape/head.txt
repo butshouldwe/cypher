@@ -1,0 +1,40 @@
+$ NO_COLOR=1 pnpm -C packages/cypher test src/components/ui/command-palette.test.tsx; NO_COLOR=1 pnpm -C apps/docs test:stories ui/command-palette.stories
+[WARN] Failed to replace env in config: ${GITHUB_TOKEN}
+[WARN] Failed to replace env in config: ${GITHUB_TOKEN} in .npmrc key "_authToken"
+$ vitest run src/components/ui/command-palette.test.tsx
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - `__dirname` (vitest.config.ts:11:20). Use `import.meta.dirname` instead
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 packages/cypher
+
+(node:4020477) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+ Test Files  1 passed (1)
+      Tests  17 passed (17)
+   Start at  05:30:15
+   Duration  1.53s (transform 123ms, setup 32ms, import 331ms, tests 564ms, environment 474ms)
+
+[WARN] Failed to replace env in config: ${GITHUB_TOKEN}
+[WARN] Failed to replace env in config: ${GITHUB_TOKEN} in .npmrc key "_authToken"
+$ VITEST_STORYBOOK=true CYPHER_STORY_CI=true vitest run --maxWorkers=1 ui/command-palette.stories
+
+ RUN  v4.1.10 apps/docs
+
+Port 63315 is in use, trying another one...
+ ✓ |storybook:apps/docs/.storybook (chromium)| ../../packages/cypher/src/components/ui/command-palette.stories.tsx (6 tests) 2609ms
+   ✓ Open  463ms
+   ✓ Keyboard Flow  664ms
+   ✓ Escape Dismisses  913ms
+   ✓ Themes  351ms
+
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+   Start at  05:30:18
+   Duration  5.61s (transform 0ms, setup 1.55s, import 171ms, tests 2.61s, environment 0ms)
+
+axe complex-command-palette--snapshot: color-contrast
+axe complex-command-palette--themes: color-contrast
+6 stories; expected failures: 0; axe (report only): 2 violations in 6 audits
+# exit: 0

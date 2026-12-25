@@ -229,6 +229,47 @@ export const KeyboardFlow: Story = {
   },
 };
 
+// One press closes the palette and gives focus back, whatever the last key did to
+// the list. Moving the highlight must not leave Escape with nothing to do.
+export const EscapeDismisses: Story = {
+  render: function Render() {
+    const [open, setOpen] = useState(false);
+    return (
+      <div className="h-[32rem] w-[40rem]">
+        <Button intent="secondary" size="sm" onClick={() => setOpen(true)}>
+          Open the palette (⌘K)
+        </Button>
+        <CommandPalette open={open} onOpenChange={setOpen} items={items} />
+      </div>
+    );
+  },
+  play: async ({ canvasElement, step }) => {
+    const trigger = within(canvasElement).getByRole('button', { name: /open the palette/i });
+    const closesAfter = (name: string, keys: string, highlighted: RegExp) =>
+      step(`after ${name}`, async () => {
+        await userEvent.click(trigger);
+        const input = await screen.findByRole('combobox', { name: 'Search commands' });
+        await waitFor(() => expect(input).toHaveFocus());
+        await userEvent.keyboard(keys);
+        await waitFor(() =>
+          expect(screen.getByRole('option', { name: highlighted })).toHaveAttribute(
+            'data-highlighted',
+          ),
+        );
+        await userEvent.keyboard('{Escape}');
+        await waitFor(() =>
+          expect(screen.queryByRole('dialog'), `Escape after ${name}`).not.toBeInTheDocument(),
+        );
+        await waitFor(() => expect(trigger).toHaveFocus());
+      });
+
+    await closesAfter('ArrowDown', '{ArrowDown}', /New ledger entry/);
+    await closesAfter('ArrowUp', '{ArrowUp}', /Archive workspace/);
+    await closesAfter('typing', 'theme', /Switch theme/);
+    await closesAfter('typing, then ArrowDown', 'open{ArrowDown}', /Open skills registry/);
+  },
+};
+
 /*
  * Snapshot scaffolding. The live palette portals to <body> and animates in from
  * a hotkey, so a static, deterministic surface is drawn inline for Chromatic. It

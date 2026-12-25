@@ -179,4 +179,24 @@ describe('CommandPalette', () => {
     expect(onSelect).toHaveBeenCalled();
     expect(onOpenChange).toHaveBeenCalledWith(false);
   });
+
+  it.each([
+    ['nothing', []],
+    ['ArrowDown', ['ArrowDown']],
+    ['ArrowUp', ['ArrowUp']],
+    ['typing', ['theme']],
+    ['typing, then ArrowDown', ['theme', 'ArrowDown']],
+  ])('asks to close on the first Escape after %s', async (_name, keys) => {
+    const onOpenChange = vi.fn<(open: boolean) => void>();
+    render(<CommandPalette open onOpenChange={onOpenChange} items={items} />);
+    const input = screen.getByRole('combobox', { name: 'Search commands' });
+    await screen.findAllByRole('option');
+    for (const key of keys) {
+      if (key.startsWith('Arrow')) fireEvent.keyDown(input, { key });
+      else fireEvent.change(input, { target: { value: key } });
+    }
+    fireEvent.keyDown(input, { key: 'Escape' });
+    expect(onOpenChange).toHaveBeenCalledTimes(1);
+    expect(onOpenChange.mock.calls[0]![0]).toBe(false);
+  });
 });
