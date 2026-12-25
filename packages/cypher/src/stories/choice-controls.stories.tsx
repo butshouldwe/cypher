@@ -1,4 +1,9 @@
 import { composeStory, type Meta, type StoryObj } from '@storybook/react';
+import { useState } from 'react';
+import { Rating } from '../components/stretch/rating';
+import { RadioGroup, RadioItem } from '../components/ui/radio-group';
+import { Switch } from '../components/ui/switch';
+import { Tabs } from '../components/ui/tabs';
 import * as ButtonStories from '../components/ui/button.stories';
 import * as CheckboxStories from '../components/ui/checkbox.stories';
 import * as RadioGroupStories from '../components/ui/radio-group.stories';
@@ -13,6 +18,58 @@ const meta = {
   parameters: { layout: 'padded', chromatic: { disableSnapshot: true } },
 } satisfies Meta;
 export default meta;
+
+// The second set mirrors the first so a disabled choice can be checked
+// without changing the markup or trying to interact with a disabled control.
+export const StateMarks: StoryObj<typeof meta> = {
+  render: function Render() {
+    const [checked, setChecked] = useState(false);
+    const [choice, setChoice] = useState('First');
+    const [panel, setPanel] = useState('Notes');
+    const [score, setScore] = useState(2);
+    return (
+      <div className="grid gap-6">
+        {[false, true].map((disabled) => (
+          <fieldset key={String(disabled)} className="grid min-w-0 justify-items-start gap-4">
+            <legend>{disabled ? 'Disabled' : 'Enabled'}</legend>
+            <Switch
+              aria-label="Alerts"
+              disabled={disabled}
+              checked={checked}
+              onCheckedChange={setChecked}
+            />
+            <RadioGroup
+              aria-label="Choice"
+              orientation="horizontal"
+              disabled={disabled}
+              value={choice}
+              onValueChange={(value) => setChoice(String(value))}
+            >
+              {['First', 'Second'].map((value) => (
+                <label key={value} className="flex items-center gap-2">
+                  <RadioItem value={value} />
+                  {value}
+                </label>
+              ))}
+            </RadioGroup>
+            <Tabs
+              aria-label="Details"
+              value={panel}
+              onValueChange={setPanel}
+              tabs={['Notes', 'History'].map((value) => ({
+                value,
+                label: value,
+                content: null,
+                disabled,
+              }))}
+            />
+            <Rating value={score} onChange={setScore} readOnly={disabled} />
+          </fieldset>
+        ))}
+      </div>
+    );
+  },
+};
 
 const snapshotSpecimens = [
   [

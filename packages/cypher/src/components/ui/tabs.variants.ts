@@ -52,7 +52,7 @@ export const tabs = tv({
      * read as a drawn stroke, not a hairline. Presentational, so pointer-none.
      */
     indicator: [
-      'pointer-events-none absolute bottom-0 left-0 h-[2px] rounded-full bg-accent',
+      'pointer-events-none absolute bottom-0 left-0 h-[2px] rounded-full bg-accent forced-colors:border-b-2',
       'w-[var(--active-tab-width)] translate-x-[var(--active-tab-left)]',
       'transition-[translate,width] duration-[var(--cy-dur-base)] ease-cy motion-reduce:transition-none',
     ],

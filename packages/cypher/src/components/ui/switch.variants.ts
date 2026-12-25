@@ -15,7 +15,7 @@ export const switchControl = tv({
     thumb: [
       'aspect-square h-full rounded-control bg-paper-raised shadow-[0_1px_2px_rgba(0,0,0,0.25)]',
       'transition-transform duration-[var(--cy-dur-fast)] ease-cy motion-reduce:transition-none',
-      'data-[checked]:translate-x-[16px]',
+      'data-[checked]:translate-x-[16px] forced-colors:border-4',
     ],
   },
   variants: {},

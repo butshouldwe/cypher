@@ -22,6 +22,7 @@ export const select = tv({
     item: [
       'grid min-h-[var(--cy-target-min)] cursor-pointer grid-cols-[1rem_minmax(0,1fr)] items-center gap-2 px-3 py-2 font-body text-[0.92rem] text-ink outline-none select-none',
       'data-[highlighted]:bg-accent-soft',
+      'forced-colors:data-[highlighted]:[outline:2px_solid_CanvasText] forced-colors:data-[highlighted]:-outline-offset-2',
       'data-[selected]:font-medium',
       'data-[disabled]:pointer-events-none data-[disabled]:opacity-45',
     ],

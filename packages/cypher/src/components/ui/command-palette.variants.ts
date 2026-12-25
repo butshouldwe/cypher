@@ -53,6 +53,7 @@ export const commandPalette = tv({
       'group relative flex min-h-11 cursor-pointer items-center gap-3 px-5 py-2.5',
       'font-body text-[0.95rem] text-ink outline-none select-none',
       'data-[highlighted]:bg-accent-soft data-[highlighted]:[box-shadow:inset_2px_0_0_0_var(--cy-accent)]',
+      'forced-colors:data-[highlighted]:[outline:2px_solid_CanvasText] forced-colors:data-[highlighted]:-outline-offset-2',
       'data-[disabled]:cursor-not-allowed data-[disabled]:text-ink-faint data-[disabled]:opacity-60',
     ],
     icon: [

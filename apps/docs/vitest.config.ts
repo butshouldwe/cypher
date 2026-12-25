@@ -38,8 +38,16 @@ export default defineConfig(() => {
             if (!session) throw new Error('Touch emulation requires Chromium');
             await session.send('Emulation.setTouchEmulationEnabled', { enabled });
           },
-          async forcedColors({ page }, active: boolean) {
-            await page.emulateMedia({ forcedColors: active ? 'active' : null });
+          async forcedColors(
+            { page },
+            active: boolean,
+            colorScheme: 'light' | 'dark' | null = null,
+          ) {
+            await page.emulateMedia({
+              forcedColors: active ? 'active' : null,
+              colorScheme,
+              reducedMotion: colorScheme ? 'reduce' : null,
+            });
           },
         },
         instances: [{ browser: 'chromium' as const }],

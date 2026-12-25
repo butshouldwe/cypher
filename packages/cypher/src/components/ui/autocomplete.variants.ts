@@ -25,6 +25,7 @@ export const autocomplete = tv({
     item: [
       'flex min-h-[var(--cy-target-min)] cursor-pointer items-center px-3 py-2 font-body text-[0.92rem] text-ink outline-none select-none',
       'data-[highlighted]:bg-accent-soft data-[disabled]:pointer-events-none data-[disabled]:opacity-45',
+      'forced-colors:data-[highlighted]:[outline:2px_solid_CanvasText] forced-colors:data-[highlighted]:-outline-offset-2',
     ],
     label: 'min-w-0 flex-1 truncate',
     empty: 'px-3 py-4 font-mono text-[0.72rem] tracking-[0.06em] text-ink-muted',

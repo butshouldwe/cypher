@@ -61,6 +61,9 @@ export const Rating = forwardRef<HTMLDivElement, RatingProps>(
                 'cursor-pointer border-0 bg-transparent p-0.5 text-[1.1rem] leading-none',
                 'transition-[color,transform] duration-[var(--cy-dur-fast)] ease-cy motion-reduce:transition-none',
                 active ? 'text-accent' : 'text-line-strong',
+                // Mark the whole score, including custom icons, without moving the glyph.
+                active &&
+                  'forced-colors:relative forced-colors:after:absolute forced-colors:after:inset-x-0.5 forced-colors:after:bottom-0 forced-colors:after:border-b-2',
                 !readOnly && 'cy-tap-target hover:scale-110 pointer-coarse:hover:scale-100',
                 readOnly && 'cursor-default',
               )}
