@@ -1,0 +1,10 @@
+Packed with pnpm pack before and after, then compared file by file.
+
+package                    files        packed bytes         unpacked bytes
+@butshouldwe/argus         62 / 62      54796 / 54796        180591 / 180591
+@butshouldwe/argus-base    72 / 72      76674 / 76674        246634 / 246634
+@butshouldwe/cypher        1400 / 1400  1478549 / 1478549    4596757 / 4596757
+
+Only difference: package.json of @butshouldwe/argus, devDependencies
+<     "oxlint": "1.82.0",
+>     "oxlint": "1.98.0",

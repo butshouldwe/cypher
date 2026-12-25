@@ -1,0 +1,18 @@
+Full lint census, taken with no package build present.
+Command, in packages/cypher and packages/argus-base: oxlint --format json
+
+                          before   after
+errors                      1341    1341
+  from Effect rules            0       0
+warnings                    2004    2117
+  from Effect rules         1834    1916
+  from other rules           170     201
+
+Added by the new tools: 116 warnings, 0 errors
+  85  effecttsgo(prefer-effect-number)
+  23  react(refs)                 packages/argus-base/src/parts/Close.tsx:24
+   5  react(purity)               packages/cypher/src/components/expressive/pixelate.tsx:167
+   2  react(set-state-in-effect)  packages/argus-base/src/internal/use-filmstrip.ts:152
+   1  react(immutability)         packages/cypher/src/components/expressive/confetti.tsx:298
+No longer reported: 3 warnings
+   3  effecttsgo(process-env)     packages/cypher/src/components/ui/calendar.test.tsx

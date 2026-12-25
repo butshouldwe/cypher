@@ -22,7 +22,7 @@ The benchmark makes no model calls and does not run in CI or ship on npm.
 ## Run locally
 
 Use a full clone with the historical commits, Git, Node 26+, and the
-repository-pinned pnpm (12.6.0). Run from the repository root on a Unix host.
+repository-pinned pnpm (12.30.1). Run from the repository root on a Unix host.
 Cases with an install step use the revision's own lockfile; seed the pnpm store
 first if you need an offline run. No new dependency is required.
 
