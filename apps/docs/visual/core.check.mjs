@@ -284,3 +284,25 @@ test('a failed discovery command retains both streams and termination details', 
     );
   }
 });
+
+test('a decorative canvas overlay first paints after assets and is visible for capture', async (t) => {
+  const page = await resizePage(
+    t,
+    `
+    document.body.innerHTML = '<canvas role="img"></canvas><span aria-hidden="true">?</span><input>';
+    const logo = document.querySelector('span');
+    window.initialVisibility = getComputedStyle(logo).visibility;
+  `,
+  );
+  await page.addInitScript(runner.watchStoryCompletion);
+  const record = await runner.capture(page, 'head', 'family--snapshot', 'core', {});
+  assert.equal(await page.evaluate(() => window.initialVisibility), 'hidden');
+  assert.equal(await page.locator('span').isVisible(), true);
+  assert.equal(
+    await page.locator('input').evaluate((input) => getComputedStyle(input).caretColor),
+    'rgba(0, 0, 0, 0)',
+  );
+  assert.equal(record.start.logos.length, 1);
+  assert.deepEqual(record.start, record.end);
+  assert.deepEqual(record.events, []);
+});

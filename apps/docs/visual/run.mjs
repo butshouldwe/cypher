@@ -211,6 +211,21 @@ export function watchStoryCompletion() {
   }
   // Vite's dev preview leaves bracket-form NODE_ENV reads untouched.
   window.process ??= { env: { NODE_ENV: 'development' } };
+
+  // Repainting the fractional QR logo over an already painted canvas can
+  // change its edge alpha even with identical geometry. Defer its first
+  // paint, not layout. Remove this rule before measuring the real story.
+  if (!new URL(location.href).searchParams.has('id')) return;
+  const style = document.createElement('style');
+  style.textContent =
+    'canvas[role="img"] + span[aria-hidden="true"] { visibility: hidden !important }';
+  const observer = new MutationObserver(() => {
+    if (!document.head) return;
+    observer.disconnect();
+    document.head.append(style);
+  });
+  observer.observe(document, { childList: true, subtree: true });
+  window.showCanvasOverlay = () => style.remove();
 }
 
 export function renderReady({ id, expected, statuses = window.cypherVisualStoryStatuses, actual }) {
@@ -293,6 +308,7 @@ function preparePicture() {
     if (Number.isFinite(animation.effect?.getComputedTiming().endTime)) animation.finish();
     else animation.cancel();
   }
+  window.showCanvasOverlay?.();
 }
 
 // This runs in the preview. Quiet frames alone cannot detect a pending
