@@ -1,4 +1,7 @@
 import assert from 'node:assert/strict';
+import { mkdtempDisposable, readdir } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { test } from 'node:test';
 import { chromium } from 'playwright';
 import * as core from './core.mjs';
@@ -11,6 +14,10 @@ if (process.argv.includes('--resize')) {
   test('the same Charts story matches after a late resize', async () => {
     const { checkResize } = await import('./resize-probe.mjs');
     await checkResize();
+  });
+  test('the same Charts story matches after movement during capture', async () => {
+    const { checkLateMove } = await import('./late-move.mjs');
+    await checkLateMove();
   });
 }
 
@@ -178,4 +185,134 @@ test('inventory changes survive a dependency result containing only the retained
   const base = { [snapshot]: {}, [removed]: {}, [unselected]: {} };
   const head = { [snapshot]: {}, [added]: {}, [unselected]: {} };
   assert.deepEqual(selectCaptures(base, head, [snapshot]), [snapshot, added, removed]);
+});
+
+async function moveDuringScreenshot(t, always) {
+  const page = await resizePage(t, 'document.body.replaceChildren()');
+  const wait = page.waitForFunction.bind(page);
+  let shots = 0;
+  page.waitForFunction = async (fn, ...args) => {
+    const result = await wait(fn, ...args);
+    if (fn.name !== 'settled') return result;
+    shots += 1;
+    if (always || shots === 1) {
+      // Change and restore between samples. Geometry alone cannot see this.
+      await page.evaluate(() => {
+        document.body.textContent = 'moving';
+        document.body.replaceChildren();
+      });
+    }
+    return result;
+  };
+  return { page, count: () => shots };
+}
+
+test('a transient change after settle discards only that shot', async (t) => {
+  const { page, count } = await moveDuringScreenshot(t, false);
+  const retakes = [];
+  const record = await runner.capture(
+    page,
+    'head',
+    'family--snapshot',
+    'core',
+    {},
+    undefined,
+    retakes,
+  );
+  assert.equal(count(), 2);
+  assert.equal(retakes.length, 1);
+  assert.equal(retakes[0].side, 'head');
+  assert.equal(retakes[0].record.events[0].type, 'childList');
+  assert.deepEqual(record.events, []);
+  assert.deepEqual(record.start, record.end);
+});
+
+test('movement after every settle fails without publishing a base picture', async (t) => {
+  const { page, count } = await moveDuringScreenshot(t, true);
+  const retakes = [];
+  await using dir = await mkdtempDisposable(join(tmpdir(), 'moving-'));
+  const path = join(dir.path, 'base.png');
+  await assert.rejects(
+    runner.capture(page, 'base', 'family--snapshot', 'core', {}, path, retakes),
+    (error) => {
+      assert.match(error.message, /base family--snapshot \/ core \(screenshot\).*childList/);
+      assert.equal(error.details.record.events[0].details.node, 'BODY');
+      return true;
+    },
+  );
+  assert.equal(count(), 3);
+  assert.deepEqual(
+    retakes.map(({ attempt }) => attempt),
+    [2, 3],
+  );
+  assert.deepEqual(await readdir(dir.path), []);
+});
+
+test('a clipped full page fails the below-viewport check', async (t) => {
+  const browser = await chromium.launch();
+  t.after(() => browser.close());
+  await assert.rejects(
+    runner.verifyFullPage(await browser.newContext()),
+    /missing.*below the viewport/,
+  );
+});
+
+test('full-page capture refuses a browser without mouse input', async (t) => {
+  const browser = await chromium.launch({ args: ['--blink-settings=mainFrameClipsContent=false'] });
+  t.after(() => browser.close());
+  await assert.rejects(runner.verifyFullPage(await browser.newContext()), /mouse.*hover.*fine/);
+});
+
+test('full-page capture preserves the viewport and paints the bottom', async (t) => {
+  const browser = await chromium.launch({ args: runner.captureArgs });
+  t.after(() => browser.close());
+  await runner.verifyFullPage(await browser.newContext());
+});
+
+test('a failed discovery command retains both streams and termination details', () => {
+  for (const [end, code, signal] of [
+    ['process.exitCode = 7', 7, null],
+    ["process.kill(process.pid, 'SIGTERM')", null, 'SIGTERM'],
+  ]) {
+    assert.throws(
+      () =>
+        runner.run(
+          import.meta.dirname,
+          process.execPath,
+          '-e',
+          `console.log(JSON.stringify({ error: 'discovery' })); console.error('notice'); ${end}`,
+        ),
+      (error) => {
+        assert.deepEqual(runner.reportError(error).command, {
+          code,
+          signal,
+          stdout: '{"error":"discovery"}\n',
+          stderr: 'notice\n',
+        });
+        return true;
+      },
+    );
+  }
+});
+
+test('a decorative canvas overlay first paints after assets and is visible for capture', async (t) => {
+  const page = await resizePage(
+    t,
+    `
+    document.body.innerHTML = '<canvas role="img"></canvas><span aria-hidden="true">?</span><input>';
+    const logo = document.querySelector('span');
+    window.initialVisibility = getComputedStyle(logo).visibility;
+  `,
+  );
+  await page.addInitScript(runner.watchStoryCompletion);
+  const record = await runner.capture(page, 'head', 'family--snapshot', 'core', {});
+  assert.equal(await page.evaluate(() => window.initialVisibility), 'hidden');
+  assert.equal(await page.locator('span').isVisible(), true);
+  assert.equal(
+    await page.locator('input').evaluate((input) => getComputedStyle(input).caretColor),
+    'rgba(0, 0, 0, 0)',
+  );
+  assert.equal(record.start.logos.length, 1);
+  assert.deepEqual(record.start, record.end);
+  assert.deepEqual(record.events, []);
 });

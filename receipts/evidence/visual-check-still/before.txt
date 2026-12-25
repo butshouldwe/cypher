@@ -1,0 +1,25 @@
+$ node apps/docs/visual/late-move.mjs
+padding {"before":[28,28,28,28,28],"during":[20,20,20,20,20],"after":[28,28,28,28,28]}
+visual-regression-charts--snapshot / core: 1 attempts, 58836 diff pixels
+node:internal/modules/run_main:111
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: unchanged Charts after a transient padding change
+
+58836 !== 0
+
+    at apps/docs/visual/late-move.mjs:80:16
+    at async withStorybook (apps/docs/visual/run.mjs:73:12)
+    at async checkLateMove (apps/docs/visual/late-move.mjs:19:5)
+    at async apps/docs/visual/late-move.mjs:92:23 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: 58836,
+  expected: 0,
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v26.12.1
+# exit: 1
