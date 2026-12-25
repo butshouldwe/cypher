@@ -253,28 +253,81 @@ function settled() {
   state.frames += 1;
   if (state.frames < 3) return false;
 
-  for (const box of document.querySelectorAll('div[style]')) {
-    // ParentSize fills a relative wrapper with an absolute measurement box.
-    // Check the SVG's drawing dimensions, not its potentially clipped bounds.
+  const breakpoint = matchMedia('(width >= 40rem)');
+  const boxes = [...document.querySelectorAll('div[style]')].filter((box) => {
     const { position, inset, overflow } = box.style;
     const wrapper = box.parentElement.style;
-    if (
-      position !== 'absolute' ||
-      inset !== '0px' ||
-      overflow !== 'hidden' ||
-      wrapper.position !== 'relative' ||
-      wrapper.width !== '100%' ||
-      wrapper.height !== '100%'
-    )
-      continue;
-    const { width, height } = box.getBoundingClientRect();
-    if (!width || !height) continue;
-    const svg = box.querySelector('svg[role="img"]');
-    if (!svg || svg.width.baseVal.value !== width || svg.height.baseVal.value !== height)
-      return false;
-  }
+    return (
+      position === 'absolute' &&
+      inset === '0px' &&
+      overflow === 'hidden' &&
+      wrapper.position === 'relative' &&
+      wrapper.width === '100%' &&
+      wrapper.height === '100%'
+    );
+  });
+  const logos = [...document.querySelectorAll('canvas[role="img"] + span[aria-hidden="true"]')];
+  const measure = () => ({
+    viewport: { width: innerWidth, height: innerHeight },
+    wide: breakpoint.matches,
+    page: [document.documentElement.scrollWidth, document.documentElement.scrollHeight],
+    fonts: document.fonts.status,
+    plots: boxes.map((box) => {
+      const { width, height } = box.getBoundingClientRect();
+      const svg = box.querySelector('svg[role="img"]');
+      const card = box.closest('figure');
+      return {
+        padding: card ? getComputedStyle(card).padding : null,
+        width,
+        height,
+        drawnWidth: svg?.width.baseVal.value,
+        drawnHeight: svg?.height.baseVal.value,
+      };
+    }),
+    logos: logos.map((logo) => logo.getBoundingClientRect().toJSON()),
+  });
+  const start = measure();
+  if (start.plots.some(({ width, height, drawnWidth, drawnHeight }) =>
+    width && height && (drawnWidth !== width || drawnHeight !== height),
+  )) return false;
 
+  // Arm in the very same frame as the successful settle, not on a later
+  // round trip. Endpoints alone miss a layout that changes and changes back.
   state.observer.disconnect();
+  const events = [];
+  const note = (type, details) => events.push({ type, ms: performance.now(), details });
+  const changes = new MutationObserver((records) => {
+    for (const { type, target, attributeName } of records)
+      note(type, { node: target.nodeName, attribute: attributeName });
+  });
+  changes.observe(document, { childList: true, subtree: true, attributes: true, characterData: true });
+  const controller = new AbortController();
+  const on = (target, type, name) => target.addEventListener(type, () => note(name, measure()), {
+    signal: controller.signal,
+  });
+  on(window, 'resize', 'resize');
+  on(visualViewport, 'resize', 'visual resize');
+  on(breakpoint, 'change', 'breakpoint');
+  let previous = JSON.stringify(start);
+  function sample() {
+    const current = measure();
+    const key = JSON.stringify(current);
+    if (key !== previous) note('geometry', current);
+    previous = key;
+    return current;
+  }
+  let frame;
+  function tick() {
+    sample();
+    frame = requestAnimationFrame(tick);
+  }
+  frame = requestAnimationFrame(tick);
+  window.finishVisualCapture = () => {
+    cancelAnimationFrame(frame);
+    controller.abort();
+    changes.disconnect();
+    return { start, end: sample(), events };
+  };
   return true;
 }
 
@@ -302,6 +355,9 @@ export async function capture(page, side, id, theme, options, path) {
     await page.waitForFunction(settled, undefined, { timeout: 5_000 });
     stage = 'screenshot';
     await page.screenshot({ path, type: 'png', fullPage: true, animations: 'disabled' });
+    const record = await page.evaluate(() => window.finishVisualCapture());
+    if (path) await writeJson(`${path}.json`, record);
+    return record;
   } catch (error) {
     throw new CaptureError(error, side, id, theme, stage);
   }
@@ -481,9 +537,11 @@ export async function compareRevisions({ context }) {
             const pending = `${path}.${process.pid}.tmp`;
             try {
               await capture(page, 'base', id, theme, baseInventory.captures[id], pending);
+              await rename(`${pending}.json`, `${path}.json`);
               await rename(pending, path);
             } finally {
               await rm(pending, { force: true });
+              await rm(`${pending}.json`, { force: true });
             }
             misses += 1;
           }
@@ -515,6 +573,10 @@ export async function compareRevisions({ context }) {
           base: basePath,
           head: headPath,
           diff: pixels ? diff : null,
+          records: pixels === 0 ? undefined : {
+            base: basePath && JSON.parse(await readFile(`${basePath}.json`, 'utf8')),
+            head: headPath && JSON.parse(await readFile(`${headPath}.json`, 'utf8')),
+          },
         });
       }
     }
