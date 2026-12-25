@@ -41,11 +41,11 @@ page. It defers the first paint of the decorative QR overlay until this point:
 a repaint can change edge opacity without moving its box. The temporary
 visibility rule is gone before settling. Each side has **5 seconds** to settle.
 The check requires two animation frame intervals without changes to the body’s
-nodes, attributes or text, with fonts loaded. Each nonempty visx `ParentSize` box must also contain a plot
-whose SVG width and height match the box. A quiet page can still have a
-pending resize: visx can defer the next draw for 300 ms. Waiting for the
-actual dimensions avoids sleeping that long on every page. Failure to settle
-reports an error at `settle`.
+nodes, attributes or text, with fonts loaded. Each nonempty visx `ParentSize`
+box must also contain a plot whose SVG width and height match the box. A quiet
+page can still have a pending resize: visx can defer the next draw for 300 ms.
+Waiting for the actual dimensions avoids sleeping that long on every page.
+Failure to settle reports an error at `settle`.
 
 **Capture.** A normal full-page screenshot can briefly resize Chromium to
 1×1. That switches the responsive padding and queues a chart redraw. Instead,
