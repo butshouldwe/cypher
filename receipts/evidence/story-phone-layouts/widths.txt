@@ -1,0 +1,30 @@
+Chromium 159.0.8154.6, reduced motion, static Storybook builds of main at cc93822b (before)
+and of this change (after). Each number is the worst of the ten stable themes.
+
+wider  pixels the page is wider than the screen
+off    texts that run off the screen
+past   texts that run past their own box
+split  words broken in the middle
+rings  focus rings that are cut off
+
+story                                           px   wider     off       past      split     rings
+foundations-theme-switcher--snapshot            375  161 > 0   6 > 0     0 > 0     0 > 0     6 > 0
+foundations-theme-switcher--snapshot            390  154 > 0   5 > 0     0 > 0     0 > 0     6 > 0
+foundations-theme-switcher--full                375  355 > 0   5 > 0     0 > 0     0 > 0     1 > 0
+foundations-theme-switcher--full                390  340 > 0   5 > 0     0 > 0     0 > 0     1 > 0
+overlays-dialog--snapshot                       375  0 > 0     0 > 0     5 > 0     0 > 0     0 > 0
+overlays-dialog--snapshot                       390  0 > 0     0 > 0     2 > 0     0 > 0     0 > 0
+overlays-dialog--themes                         375  0 > 0     0 > 0     0 > 0     0 > 0     0 > 0
+overlays-dialog--themes                         390  0 > 0     0 > 0     0 > 0     0 > 0     0 > 0
+primitives-badge--snapshot                      375  0 > 0     0 > 0     2 > 0     15 > 0    0 > 0
+primitives-badge--snapshot                      390  0 > 0     0 > 0     2 > 0     15 > 0    0 > 0
+visual-regression-status-indicators--snapshot   375  0 > 0     0 > 0     0 > 0     15 > 0    0 > 0
+visual-regression-status-indicators--snapshot   390  0 > 0     0 > 0     0 > 0     15 > 0    0 > 0
+visual-regression-modal-surfaces--snapshot      375  0 > 0     0 > 0     0 > 0     0 > 0     0 > 0
+visual-regression-modal-surfaces--snapshot      390  0 > 0     0 > 0     0 > 0     0 > 0     0 > 0
+foundations-themes--docs                        375  49 > 0    8 > 0     0 > 0     0 > 0     3 > 3
+foundations-themes--docs                        390  34 > 0    6 > 0     0 > 0     0 > 0     3 > 3
+experimental-relax-booking--snapshot-stay-card  375  329 > 0   10 > 0    0 > 0     0 > 0     0 > 0
+experimental-relax-booking--snapshot-stay-card  390  314 > 0   10 > 0    0 > 0     0 > 0     0 > 0
+experimental-relax-booking--the-evidence-plate  375  329 > 0   10 > 0    0 > 0     0 > 0     0 > 0
+experimental-relax-booking--the-evidence-plate  390  314 > 0   10 > 0    0 > 0     0 > 0     0 > 0

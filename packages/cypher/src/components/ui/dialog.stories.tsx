@@ -211,6 +211,7 @@ export const Snapshot: Story = {
   render: () => (
     <Gallery
       cols={2}
+      stackOnMobile
       caption="Surface states: elevation, radius, header rhythm, and the corner close."
     >
       <Specimen label="with actions">
