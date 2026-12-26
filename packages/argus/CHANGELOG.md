@@ -1,5 +1,12 @@
 # @butshouldwe/argus
 
+## 0.1.4
+
+### Patch Changes
+
+- 314d5cc: Keeps the selected thumbnail focused and fully visible when the filmstrip
+  shifts its window of mounted items, including when reduced motion is on.
+
 ## 0.1.3
 
 ### Patch Changes
