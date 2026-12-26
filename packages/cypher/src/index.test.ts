@@ -45,6 +45,7 @@ const intentionalInternalModules = [
   'components/charts/chart-frame.tsx',
   'components/charts/chart-reader.tsx',
   'components/charts/chart-svg.tsx',
+  'components/charts/fit-row-labels.ts',
   'stories/plates.ts',
   'stories/snapshot.tsx',
   'tokens/blur-gate.ts',

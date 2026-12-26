@@ -230,6 +230,62 @@ export function validateCompositeSyntax(type, css, path, context) {
   return checkReferences(type, refs, tokens.length === 3 && refs.length === 1, path, context);
 }
 
+function isControlTracking([node, ...rest]) {
+  if (!node || rest.length) return false;
+  return (
+    (isToken(node, TokenType.Ident) && node.value[4].value.toLowerCase() === 'normal') ||
+    (isToken(node, TokenType.Number) && node.value[4].value === 0) ||
+    (isToken(node, TokenType.Dimension) &&
+      Number.isFinite(node.value[4].value) &&
+      densityLengthUnits.includes(node.value[4].unit.toLowerCase()))
+  );
+}
+
+const reservedFamilyWords = new Set([
+  'initial',
+  'inherit',
+  'unset',
+  'revert',
+  'revert-layer',
+  'default',
+]);
+const genericFamilies = new Set([
+  'serif',
+  'sans-serif',
+  'cursive',
+  'fantasy',
+  'monospace',
+  'system-ui',
+  'ui-serif',
+  'ui-sans-serif',
+  'ui-monospace',
+  'ui-rounded',
+  'math',
+  'emoji',
+  'fangsong',
+]);
+
+function isFontFamilyList(nodes) {
+  const families = [[]];
+  for (const node of nodes) {
+    if (isToken(node, TokenType.Comma)) families.push([]);
+    else families.at(-1).push(node);
+  }
+  for (const family of families) {
+    const [first] = family;
+    if (!first) return false;
+    if (family.length === 1 && isToken(first, TokenType.String)) continue;
+    for (const node of family) {
+      if (!isToken(node, TokenType.Ident)) return false;
+      const word = node.value[4].value.toLowerCase();
+      if (reservedFamilyWords.has(word) || (family.length > 1 && genericFamilies.has(word))) {
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
 // A syntactically valid CSS value is never rewritten or used as output by this check.
 export function validateCss(type, css, path, context) {
   const { fail } = context;
@@ -243,6 +299,16 @@ export function validateCss(type, css, path, context) {
   const whole = nodes.length === 1 && isVar(nodes[0]);
   const valid = checkReferences(type, refs, whole, path, context);
   if (!valid) return valid;
+  if (path === 'typography.control.tracking' && !isControlTracking(nodes)) {
+    return fail(path, 'expected normal, zero, or a length in px, rem, or em');
+  }
+  if (path === 'typography.control.family') {
+    const family = whole ? context.targets.get(refs[0]).value : css;
+    const names = whole ? parseComponents(family, options) : nodes;
+    if (malformed || !isFontFamilyList(names)) {
+      return fail(path, 'expected a font family list or a font token reference');
+    }
+  }
   // Standalone hex is read verbatim by emitters, so trivia is not allowed here.
   if (nodes.length === 1 && isToken(nodes[0], TokenType.Hash) && nodes[0].value[1] === css)
     return true;

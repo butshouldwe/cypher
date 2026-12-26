@@ -28,7 +28,9 @@ export const toggleGroup = tv({
       'inline-flex min-h-9 items-center justify-center gap-1.5 px-3.5',
       'rounded-[calc(var(--cy-radius-control)-3px)] border border-transparent',
       'cursor-pointer select-none outline-none',
-      'font-mono text-[0.72rem] font-medium tracking-[0.1em] text-ink-soft uppercase',
+      // Control typography: --cy-control-* when a theme sets it; else mono / 500 / 0.1em / uppercase.
+      'font-[family-name:var(--cy-control-font,var(--font-mono))] text-[0.72rem] font-[weight:var(--cy-control-weight,500)] text-ink-soft',
+      'tracking-[var(--cy-control-tracking,0.1em)] [text-transform:var(--cy-control-case,uppercase)]',
       // Touch floor: 44px both axes on coarse pointers; tighter editorial
       // density stays on fine pointers.
       'pointer-coarse:min-h-[var(--cy-target-min)] pointer-coarse:min-w-[var(--cy-target-min)]',
@@ -41,7 +43,9 @@ export const toggleGroup = tv({
       '[&:not([data-pressed]):hover]:bg-paper-raised [&:not([data-pressed]):hover]:text-ink',
       // Selected: the themed accent pane. Fill (luminance) + heavier weight +
       // a defined accent-deep edge carry the state beyond colour alone.
-      'data-[pressed]:border-accent-deep data-[pressed]:bg-accent data-[pressed]:font-semibold data-[pressed]:text-on-accent',
+      // Pressed weight reads --cy-control-weight-pressed, never --cy-control-weight,
+      // so a theme that sets only the rest weight keeps the heavier selection.
+      'data-[pressed]:border-accent-deep data-[pressed]:bg-accent data-[pressed]:font-[weight:var(--cy-control-weight-pressed,600)] data-[pressed]:text-on-accent',
       // Focus lifts the pane above its neighbours so the ring is never clipped.
       'focus-visible:relative focus-visible:z-[1] focus-visible:shadow-[var(--cy-focus-ring)]',
       'disabled:pointer-events-none disabled:opacity-45',

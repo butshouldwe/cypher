@@ -2,7 +2,8 @@ import type { AxisScale } from '@visx/axis';
 import { scaleBand, scalePoint } from '@visx/scale';
 import { Group } from '@visx/group';
 import { forwardRef, useState, type ReactNode } from 'react';
-import { ChartAxisBottom, ChartAxisLeft } from './chart-axis';
+import { fitRowLabels } from './fit-row-labels';
+import { ChartAxisBottom, ChartAxisLeft, compact } from './chart-axis';
 import { ChartContainer, type ChartContainerProps } from './chart-container';
 import { ChartReader, readerProps, type ChartReading } from './chart-reader';
 import type { ChartTooltipDatum } from './chart-tooltip';
@@ -51,6 +52,8 @@ export interface ChartFrameProps
   categories?: {
     domain: string[];
     band?: boolean;
+    /** Candidate value ticks when categories run down the left. */
+    horizontalTicks?: number[];
     rows: (label: string) => ChartTooltipDatum['rows'];
   };
   children: (plot: ChartPlotRegion) => ReactNode;
@@ -79,30 +82,59 @@ export const ChartFrame = forwardRef<HTMLDivElement, ChartFrameProps>(
     },
     ref,
   ) => {
-    const [inset, setInset] = useState({ left: 0, right: 0 });
+    const [inset, setInset] = useState<{ left: number; right: number; names?: string[] }>({
+      left: 0,
+      right: 0,
+    });
+    const horizontal = categories?.horizontalTicks;
+    const labelText = (name: string) => (formatLabel ? formatLabel(name) : name);
+    const valueText = (value: number) => (formatValue ? formatValue(value) : compact.format(value));
     const resolvedMargin = { ...DEFAULT_MARGIN, ...margin };
-    const formatted = formatValue || formatLabel;
+    const formatted = horizontal || formatValue || formatLabel;
     if (formatted) {
       resolvedMargin.left = Math.max(resolvedMargin.left, inset.left);
       resolvedMargin.right = Math.max(resolvedMargin.right, inset.right);
     }
 
     // Measure the actual ticks before paint, including tracking and fallback glyphs.
-    function fitAxes(group: SVGGElement | null) {
+    function fitAxes(group: SVGGElement | null, width: number) {
       if (!group) return undefined;
-      const values = group.querySelectorAll<SVGTextElement>('.visx-axis-left text');
-      const categoryTicks = group.querySelectorAll<SVGTextElement>('.visx-axis-bottom text');
+      const leftTicks = group.querySelectorAll<SVGTextElement>('.visx-axis-left text');
+      const bottomTicks = group.querySelectorAll<SVGTextElement>('.visx-axis-bottom text');
       function measure() {
+        if (horizontal && categories) {
+          const sample = leftTicks[0];
+          if (!sample?.getComputedTextLength) return;
+          const rows = fitRowLabels(
+            categories.domain.map((name) => ({ label: labelText(name) })),
+            width,
+            sample,
+            14,
+          );
+          if (!rows) return;
+          // Measure every candidate, even when the current plot skips some ticks.
+          const right =
+            Math.ceil(Math.max(...horizontal.map((n) => rows.measure(valueText(n)))) / 2) + 2;
+          const { left, names } = rows;
+          if (
+            left !== inset.left ||
+            right !== inset.right ||
+            names.length !== inset.names?.length ||
+            names.some((name, i) => name !== inset.names?.[i])
+          )
+            setInset({ left, right, names });
+          return;
+        }
         // Value ticks end 12px before the axis. Point scales center their outer ticks on the edges.
-        const right = Math.ceil(widest(categoryTicks) / 2) + 2;
-        const left = Math.max(right, Math.ceil(widest(values)) + 14);
+        const right = Math.ceil(widest(bottomTicks) / 2) + 2;
+        const left = Math.max(right, Math.ceil(widest(leftTicks)) + 14);
         setInset((current) =>
           current.left === left && current.right === right ? current : { left, right },
         );
       }
       measure();
       const observer = new ResizeObserver(measure);
-      for (const tick of [...values, ...categoryTicks]) observer.observe(tick);
+      for (const tick of [...leftTicks, ...bottomTicks]) observer.observe(tick);
       return () => observer.disconnect();
     }
     const chartLabel = chartTitle || ariaLabel;
@@ -114,22 +146,44 @@ export const ChartFrame = forwardRef<HTMLDivElement, ChartFrameProps>(
         {({ width, height }) => {
           const xMax = width - resolvedMargin.left - resolvedMargin.right;
           const yMax = height - resolvedMargin.top - resolvedMargin.bottom;
-          const axes: RenderChartAxes = ({ xScale, yScale, xNumTicks, yNumTicks = 4 }) => (
-            <>
-              <ChartAxisLeft
-                scale={yScale}
-                numTicks={yNumTicks}
-                {...(formatValue && { tickFormat: (value) => formatValue(Number(value)) })}
-              />
-              <ChartAxisBottom
-                top={yMax}
-                scale={xScale}
-                {...(formatLabel && { tickFormat: (value) => formatLabel(String(value)) })}
-                {...(xNumTicks !== undefined && { numTicks: xNumTicks })}
-              />
-            </>
-          );
-          const range: [number, number] = [0, xMax];
+          const axes: RenderChartAxes = ({ xScale, yScale, xNumTicks, yNumTicks = 4 }) => {
+            if (horizontal) {
+              // Linear value ticks start at zero and are equally spaced.
+              const spacing = Number(yScale(horizontal[1] ?? 1));
+              const stride = Math.max(1, Math.ceil((inset.right * 2 + 4) / spacing));
+              return (
+                <>
+                  <ChartAxisLeft
+                    scale={xScale}
+                    numTicks={categories.domain.length}
+                    tickFormat={(name, i) => inset.names?.[i] ?? labelText(String(name))}
+                  />
+                  <ChartAxisBottom<AxisScale>
+                    top={yMax}
+                    scale={yScale}
+                    tickValues={horizontal.filter((_, i) => i % stride === 0)}
+                    tickFormat={(n) => valueText(Number(n))}
+                  />
+                </>
+              );
+            }
+            return (
+              <>
+                <ChartAxisLeft
+                  scale={yScale}
+                  numTicks={yNumTicks}
+                  {...(formatValue && { tickFormat: (value) => formatValue(Number(value)) })}
+                />
+                <ChartAxisBottom
+                  top={yMax}
+                  scale={xScale}
+                  {...(formatLabel && { tickFormat: (value) => formatLabel(String(value)) })}
+                  {...(xNumTicks !== undefined && { numTicks: xNumTicks })}
+                />
+              </>
+            );
+          };
+          const range: [number, number] = [0, horizontal ? yMax : xMax];
           const options = { domain: categories?.domain ?? [], range };
           const xScale = categories?.band
             ? scaleBand({ ...options, padding: 0.25 })
@@ -137,7 +191,9 @@ export const ChartFrame = forwardRef<HTMLDivElement, ChartFrameProps>(
           const svg = (
             <ChartSvg width={width} height={height} label={chartLabel} description={summary}>
               <Group
-                {...(formatted && { innerRef: fitAxes })}
+                {...(formatted && {
+                  innerRef: (group: SVGGElement | null) => fitAxes(group, width),
+                })}
                 left={resolvedMargin.left}
                 top={resolvedMargin.top}
               >
@@ -160,7 +216,12 @@ export const ChartFrame = forwardRef<HTMLDivElement, ChartFrameProps>(
               columns={labels.length}
               top={resolvedMargin.top}
               rowHeight={yMax}
-              first={resolvedMargin.left + (xScale(first) ?? 0) + xScale.bandwidth() / 2}
+              {...(horizontal && { rowGuide: { left: resolvedMargin.left, width: xMax } })}
+              first={
+                (horizontal ? resolvedMargin.top : resolvedMargin.left) +
+                (xScale(first) ?? 0) +
+                xScale.bandwidth() / 2
+              }
               step={xScale.step()}
               read={(index) => {
                 const label = labels[index];

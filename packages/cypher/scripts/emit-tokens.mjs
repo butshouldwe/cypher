@@ -18,7 +18,12 @@ import {
   writeGenerated,
 } from './lib/theme-emitter-output.mjs';
 import { solveSpring } from './lib/spring-core.mjs';
-import { chartSeriesProperty, DENSITY_SCALED, TOKEN_MAP } from './lib/theme-token-map.mjs';
+import {
+  chartSeriesProperty,
+  DENSITY_SCALED,
+  OPTIONAL_TOKEN_MAP,
+  TOKEN_MAP,
+} from './lib/theme-token-map.mjs';
 
 const pkgRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const THEMES_DIR = join(pkgRoot, 'themes');
@@ -72,6 +77,10 @@ for (const id of ids) {
         ? `  ${cssVar}: calc(${value} * var(--cy-density, 1));`
         : `  ${cssVar}: ${value};`,
     );
+  }
+  for (const [path, cssVar] of OPTIONAL_TOKEN_MAP) {
+    // An omitted field uses the control's fallback, not the parent theme's value.
+    lines.push(`  ${cssVar}: ${get(tokens, path) ?? 'initial'};`);
   }
   // chart series is variable-length
   const series = tokens.chart?.series ?? [];

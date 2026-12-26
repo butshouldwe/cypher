@@ -658,6 +658,17 @@ const parityCases = /** @type {const} */ ([
   ],
   ['two fonts with a one-style entry', (t) => (t.typography.webFonts[0].styles = ['normal'])],
   ['optional tier', (t) => (t.tier = 'experimental')],
+  [
+    'optional control typography',
+    (t) =>
+      (t.typography.control = {
+        family: 'var(--cy-font-body)',
+        weight: '400',
+        weightPressed: '700',
+        tracking: '0',
+        case: 'none',
+      }),
+  ],
   ['dashboard label with a mapping delimiter', (t) => (t.name = 'Signal: room')],
 ]);
 
@@ -1261,5 +1272,64 @@ for (const [label, mutate] of parityCases) {
       green(input);
       for (const [emitter, outputs] of emitterOutputs) checkEmitter(root, emitter, outputs);
     }, mutate);
+  });
+}
+
+void test('emit-tokens sets or resets control typography in every theme scope', () => {
+  withEmitterFixture(
+    (root, input) => {
+      green(input);
+      const result = runEmitter(root, 'emit-tokens.mjs');
+      assert.equal(result.status, 0, result.stderr || result.stdout);
+      const css = readOutput(root, 'src/tokens/themes.gen.css');
+      const block = (id) =>
+        new RegExp(`^\\[data-theme='${id}'\\] \\{\\n([^}]+)\\n\\}`, 'm').exec(css)?.[1] ?? '';
+      assert.match(block('architect'), /--cy-control-font: var\(--cy-font-body\);/);
+      assert.match(block('architect'), /--cy-control-case: none;/);
+      for (const property of ['weight', 'weight-pressed', 'tracking']) {
+        assert.match(block('architect'), new RegExp(`--cy-control-${property}: initial;`));
+      }
+      for (const property of ['font', 'weight', 'weight-pressed', 'tracking', 'case']) {
+        assert.match(block('core'), new RegExp(`--cy-control-${property}: initial;`));
+      }
+      assert.doesNotMatch(readOutput(root, 'src/tokens/tailwind-theme.gen.css'), /--cy-control-/);
+    },
+    (t) => (t.typography.control = { family: 'var(--cy-font-body)', case: 'none' }),
+  );
+});
+
+for (const [key, value, message] of [
+  ['case', 'upper', 'expected none, uppercase, lowercase, or capitalize'],
+  ['weight', '1001', 'expected a font weight from 1 to 1000, normal, or bold'],
+  ['weightPressed', 'heavy', 'expected a font weight from 1 to 1000, normal, or bold'],
+  ['tracking', 'wide', 'expected normal, zero, or a length in px, rem, or em'],
+  ['tracking', '3 em', 'expected normal, zero, or a length in px, rem, or em'],
+  ['family', '42', 'expected a font family list or a font token reference'],
+  ['family', 'serif,', 'expected a font family list or a font token reference'],
+  ['family', 'var(--cy-surface-canvas)', 'expected a font family list or a font token reference'],
+  ['size', '12px', 'unknown key'],
+]) {
+  void test(`control typography rejects ${key}: ${value}`, () => {
+    withEmitterFixture(
+      (_root, input) => {
+        const result = check(input);
+        assert.equal(result.status, 1, result.stderr || result.stdout);
+        assert.equal(
+          result.stderr,
+          `${join(input, relative)}: typography.control.${key}: ${message}\n`,
+        );
+      },
+      (t) => (t.typography.control = { [key]: value }),
+    );
+  });
+}
+
+for (const tracking of ['normal', '-0.05em']) {
+  void test(`control typography accepts a font stack with tracking: ${tracking}`, () => {
+    withEmitterFixture(
+      (_root, input) => green(input),
+      (t) =>
+        (t.typography.control = { family: 'Red Hat Mono, "Courier New", monospace', tracking }),
+    );
   });
 }
