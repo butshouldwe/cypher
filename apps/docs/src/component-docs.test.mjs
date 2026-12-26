@@ -37,7 +37,8 @@ const exceptions = {
   ErrorStateVariants EventCalendarProps EventHorizonProps FIGCanvasProps FIGNodeProps
   FieldProps FieldState FigureProps FileUploadProps FlexProps FlexVariants
   FlowchartProps FluidCursorProps FootnoteProps FootnotesProps FrameProps FrameVariants
-  GalleryItem GalleryProps GalleryVariants GanttChartProps GanttTask GradientFieldProps
+  GalleryItem GalleryProps GalleryVariants GanttChartProps GanttTask
+  GaugeMark GaugeProps GradientFieldProps
   GradientFieldVariants GradientTextProps GradientTextVariants GridProps GridVariants
   HeroCanvasProps HoverCardProps HoverCardVariants IdleStageName IdleStageProps
   IdleTheatreProps InlineEditProps InlineProps InlineVariants InputProps InputVariants
