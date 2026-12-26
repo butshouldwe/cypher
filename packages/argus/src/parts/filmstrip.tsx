@@ -1,7 +1,7 @@
 import {
-  Fragment,
   useCallback,
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
   type CSSProperties,
@@ -99,6 +99,7 @@ export const Filmstrip = ({
   const strideRef = useRef(ESTIMATED_STRIDE);
   const thumbRefs = useRef(new Map<string, HTMLButtonElement>());
   const pendingFocusIdRef = useRef<string | null>(null);
+  const pendingJumpRef = useRef<number | null>(null);
   const mountedRef = useRef(false);
 
   const [win, setWin] = useState<FilmstripWindow>(() =>
@@ -190,10 +191,20 @@ export const Filmstrip = ({
     const target = targetForActive(activeIndex, stride, count, viewport);
     const instant = !mountedRef.current;
     mountedRef.current = true;
-    writeAbstract(track, target, instant);
+    // The initial window already includes the active thumb. On later jumps
+    // an instant scroll can snap to a neighbour before the new window mounts.
+    if (virtualized && !instant && prefersReducedMotion()) pendingJumpRef.current = target;
+    else writeAbstract(track, target, instant);
     if (virtualized) setWin(windowFor(target, viewport, stride, count, overscan, activeIndex));
     // eslint-disable-next-line react-hooks/exhaustive-deps -- fires on the active id, not every axis/measurement identity
   }, [activeId]);
+
+  useLayoutEffect(() => {
+    const track = trackRef.current;
+    const target = pendingJumpRef.current;
+    pendingJumpRef.current = null;
+    if (track && target !== null) writeAbstract(track, target, true);
+  }, [win, writeAbstract]);
 
   // Roving-tabindex focus: consumed once the pending id's thumb exists,
   // whether that's this render (the ref callback below) or a later one
@@ -445,7 +456,7 @@ export const Filmstrip = ({
     firstCellAssigned = true;
     return (
       <button
-        key={item.id}
+        key={`thumb:${item.id}`}
         type="button"
         ref={cellRef}
         data-argus-thumb=""
@@ -498,14 +509,17 @@ export const Filmstrip = ({
         {virtualized && win.leadPx > 0 ? (
           <div aria-hidden="true" style={{ flex: `0 0 ${win.leadPx}px` }} />
         ) : null}
-        {segments.map((segment, segmentIndex) => (
-          <Fragment key={segment.start}>
-            {segmentIndex > 0 && win.betweenPx > 0 ? (
-              <div aria-hidden="true" style={{ flex: `0 0 ${win.betweenPx}px` }} />
-            ) : null}
-            {items.slice(segment.start, segment.end).map(renderThumb)}
-          </Fragment>
-        ))}
+        {/* A segment's start changes as the window slides. Keep keys on the
+            cells themselves so React never remounts the focused thumb. */}
+        {segments.flatMap((segment, segmentIndex) => {
+          const cells = items.slice(segment.start, segment.end).map(renderThumb);
+          if (segmentIndex > 0 && win.betweenPx > 0) {
+            cells.unshift(
+              <div key="between" aria-hidden="true" style={{ flex: `0 0 ${win.betweenPx}px` }} />,
+            );
+          }
+          return cells;
+        })}
         {virtualized && win.trailPx > 0 ? (
           <div aria-hidden="true" style={{ flex: `0 0 ${win.trailPx}px` }} />
         ) : null}

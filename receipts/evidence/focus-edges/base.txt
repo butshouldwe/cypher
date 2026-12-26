@@ -1,0 +1,14 @@
+$ set -o pipefail; export NO_COLOR=1 pnpm_config_package_import_method=copy; git checkout -q f0337c480e36 -- apps/docs/focus-edges.mjs apps/docs/state-marks.mjs apps/docs/story-setup.mjs packages/cypher/src/components/media/lightbox-v2.stories.tsx && pnpm install --frozen-lockfile --prefer-offline >/dev/null 2>&1 && pnpm --filter '@butshouldwe/cypher...' build >/dev/null 2>&1 && pnpm -C apps/docs test:stories ui/dialog.stories media/lightbox-v2.stories 2>&1 | awk '/^   ×|^AssertionError|^ Test Files|^      Tests |^[0-9]+ stories;|^axe /'
+   × With Form 239ms
+   × Deep Linked 755ms
+   × Filmstrip Side 650ms
+   × Windowed 437ms
+AssertionError: expected [ false, false, false, false ] to deeply equal [ true, true, true, true ]
+AssertionError: expected [ true, true, false, false ] to deeply equal [ true, true, true, true ]
+AssertionError: expected [ true, true, true, false ] to deeply equal [ true, true, true, true ]
+AssertionError: expected -445 to be greater than or equal to 0
+AssertionError: expected 0 to be greater than or equal to 6
+ Test Files  2 failed (2)
+      Tests  4 failed | 13 passed (17)
+17 stories; expected failures: 0; axe (report only): 0 violations in 17 audits
+# exit: 1

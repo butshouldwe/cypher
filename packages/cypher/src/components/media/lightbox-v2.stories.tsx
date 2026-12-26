@@ -182,6 +182,19 @@ export const FilmstripSide: Story = {
   render: () => <Wall filmstripSide="left" />,
 };
 
+/** Arrow through more plates than the rail mounts at once. */
+export const Windowed: Story = {
+  render: () => (
+    <Wall
+      plates={Array.from({ length: 64 }, (_, index) => ({
+        ...items[index % items.length]!,
+        id: `frame-${index}`,
+        alt: `Frame ${index + 1}`,
+      }))}
+    />
+  ),
+};
+
 // Static reconstruction for Chromatic — the live viewer portals to <body>
 // and settles/animates in (Base UI's own dialog transition), so a
 // deterministic surface is drawn inline instead, reusing the component's
