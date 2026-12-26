@@ -103,16 +103,15 @@ export const FiveDials: Story = {
     // A CSS origin override can move the pivot completely off the dial even at the correct angle.
     const hubs = canvasElement.querySelectorAll<SVGCircleElement>('[data-needle] circle');
     await expect(hubs).toHaveLength(4);
-    for (const hub of hubs) {
+    const offsets = Array.from(hubs, (hub) => {
       const face = hub.ownerSVGElement!.getBoundingClientRect();
       const center = hub.getBoundingClientRect();
-      await expect(Math.abs(center.x + center.width / 2 - face.x - face.width / 2)).toBeLessThan(
-        0.5,
+      return Math.hypot(
+        center.x + center.width / 2 - face.x - face.width / 2,
+        center.y + center.height / 2 - face.y - face.height / 2,
       );
-      await expect(Math.abs(center.y + center.height / 2 - face.y - face.height / 2)).toBeLessThan(
-        0.5,
-      );
-    }
+    });
+    await expect(Math.max(...offsets)).toBeLessThan(0.5);
   },
   render: () => (
     <div className="grid gap-4">
