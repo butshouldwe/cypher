@@ -6019,6 +6019,32 @@ export const themes = {
 
 export type ThemeId = keyof typeof themes
 
-export const themeIds = Object.keys(themes) as ThemeId[]
+export const themeIds: ThemeId[] = [
+  "core",
+  "architect",
+  "argument-transit",
+  "audit-planetarium",
+  "blood-cathedral",
+  "bubblegum",
+  "creation-engine",
+  "crt-rain",
+  "cypher",
+  "daydream",
+  "deco-pixel-engine",
+  "field-systems",
+  "frequency-cloister",
+  "hermes",
+  "hud",
+  "living-protocol",
+  "marble-circuit",
+  "masque-of-knives",
+  "pearl-protocol",
+  "riso-proof",
+  "single-source",
+  "tapestry-of-claims",
+  "teaching",
+  "tension-press",
+  "warchiefs-table"
+]
 
 export { stableThemeIds, themeFonts } from './switch-data.gen'

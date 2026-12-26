@@ -4,7 +4,8 @@
  * edge voice, grid system, and animation language all come from
  * tokens.json's diagram group.
  */
-import { themes, type ThemeId } from '../tokens/tokens.gen';
+import { hasTheme } from '../theme/has-theme';
+import { themes } from '../tokens/tokens.gen';
 
 export type NodeShape = 'rounded' | 'sharp-rect' | 'chamfered' | 'hexagon' | 'pill';
 export type EdgeStyle = 'solid' | 'dashed' | 'winged-path' | 'solid-warm';
@@ -39,7 +40,8 @@ const FALLBACK: DiagramGrammar = {
 
 /** Resolve the grammar for a theme id (usually the live data-theme). */
 export function grammarFor(theme: string | null | undefined): DiagramGrammar {
-  const tokens = themes[(theme ?? 'core') as ThemeId];
+  const id = theme ?? 'core';
+  const tokens = hasTheme(themes, id) ? themes[id] : undefined;
   const diagram = tokens?.diagram as
     | {
         node?: { shape?: string; borderWidth?: string; fontSize?: string };
