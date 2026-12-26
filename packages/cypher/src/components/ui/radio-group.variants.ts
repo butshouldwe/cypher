@@ -11,7 +11,7 @@ export const radioGroup = tv({
       'hover:border-ink data-[checked]:border-accent',
       'data-[disabled]:pointer-events-none data-[disabled]:opacity-45',
     ],
-    indicator: 'size-[8px] rounded-full bg-accent data-[unchecked]:hidden',
+    indicator: 'size-[8px] rounded-full bg-accent data-[unchecked]:hidden forced-colors:border-4',
   },
   variants: {
     orientation: {

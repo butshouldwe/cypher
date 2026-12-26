@@ -1,0 +1,48 @@
+$ set -o pipefail; export NO_COLOR=1 pnpm_config_package_import_method=copy; git checkout -q 5a4e27fd5802 -- apps/docs/state-marks.mjs apps/docs/story-setup.mjs apps/docs/vitest.config.ts packages/cypher/src/stories/choice-controls.stories.tsx && pnpm install --frozen-lockfile --prefer-offline >/dev/null 2>&1 && pnpm --filter '@butshouldwe/cypher...' build >/dev/null 2>&1 && pnpm -C apps/docs test:stories choice-controls.stories ui/combobox.stories ui/autocomplete.stories ui/select.stories ui/dropdown-menu.stories ui/command-palette.stories 2>&1 | awk '/^   ×|^AssertionError|^ Test Files|^      Tests |^[0-9]+ stories;|^axe /'
+   × Minimal 1064ms
+   × Selections 741ms
+   × Mobile (long, scrolls) 600ms
+   × Default 725ms
+   × Default 622ms
+   × State Marks 2850ms
+   × Default 713ms
+AssertionError: light Enabled Switch: expected 0 to be greater than or equal to 16
+AssertionError: light Enabled RadioGroup: expected 0 to be greater than or equal to 16
+AssertionError: light Enabled Tabs: expected 0 to be greater than or equal to 16
+AssertionError: light Enabled Rating: expected 0 to be greater than or equal to 16
+AssertionError: light Disabled Switch: expected 0 to be greater than or equal to 16
+AssertionError: light Disabled RadioGroup: expected 0 to be greater than or equal to 16
+AssertionError: light Disabled Tabs: expected 0 to be greater than or equal to 16
+AssertionError: light Disabled Rating: expected 0 to be greater than or equal to 16
+AssertionError: dark Enabled Switch: expected 0 to be greater than or equal to 16
+AssertionError: dark Enabled RadioGroup: expected 0 to be greater than or equal to 16
+AssertionError: dark Enabled Tabs: expected 0 to be greater than or equal to 16
+AssertionError: dark Enabled Rating: expected 0 to be greater than or equal to 16
+AssertionError: dark Disabled Switch: expected 0 to be greater than or equal to 16
+AssertionError: dark Disabled RadioGroup: expected 0 to be greater than or equal to 16
+AssertionError: dark Disabled Tabs: expected 0 to be greater than or equal to 16
+AssertionError: dark Disabled Rating: expected 0 to be greater than or equal to 16
+AssertionError: light complex-autocomplete--default: expected 0 to be greater than or equal to 16
+AssertionError: dark complex-autocomplete--default: expected 0 to be greater than or equal to 16
+AssertionError: light complex-combobox--default: expected 0 to be greater than or equal to 16
+AssertionError: dark complex-combobox--default: expected 0 to be greater than or equal to 16
+AssertionError: light complex-command-palette--minimal: expected 0 to be greater than or equal to 16
+AssertionError: dark complex-command-palette--minimal: expected 0 to be greater than or equal to 16
+AssertionError: light menu radio: expected 0 to be greater than or equal to 16
+AssertionError: dark menu radio: expected 0 to be greater than or equal to 16
+AssertionError: light overlays-dropdown-menu--mobile: expected 0 to be greater than or equal to 16
+AssertionError: dark overlays-dropdown-menu--mobile: expected 0 to be greater than or equal to 16
+AssertionError: light complex-select--default: expected 0 to be greater than or equal to 16
+AssertionError: dark complex-select--default: expected 0 to be greater than or equal to 16
+ Test Files  6 failed (6)
+      Tests  7 failed | 27 passed (34)
+axe complex-combobox--snapshot: color-contrast
+axe complex-combobox--themes: color-contrast
+axe complex-command-palette--snapshot: color-contrast
+axe complex-command-palette--themes: color-contrast
+axe overlays-dropdown-menu--snapshot: color-contrast
+axe overlays-dropdown-menu--themes: color-contrast
+axe complex-select--snapshot: color-contrast
+axe complex-select--themes: color-contrast
+34 stories; expected failures: 0; axe (report only): 8 violations in 34 audits
+# exit: 1

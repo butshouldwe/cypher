@@ -21,8 +21,10 @@ export const menu = tv({
     item: [
       'flex min-h-[var(--cy-target-min)] cursor-pointer items-center gap-2.5 rounded-plate px-3 py-2 font-body text-[0.92rem] text-ink outline-none select-none',
       'data-[highlighted]:bg-accent-soft data-[highlighted]:text-ink',
+      'forced-colors:data-[highlighted]:[outline:2px_solid_CanvasText] forced-colors:data-[highlighted]:-outline-offset-2',
       // Keep the row lit while its submenu is open, so the open path stays legible.
       'data-[popup-open]:bg-accent-soft data-[popup-open]:text-ink',
+      'forced-colors:data-[popup-open]:[outline:2px_solid_CanvasText] forced-colors:data-[popup-open]:-outline-offset-2',
       'data-[disabled]:pointer-events-none data-[disabled]:opacity-45',
     ],
     icon: 'flex shrink-0 text-ink-muted [&_svg]:size-4',
