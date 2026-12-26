@@ -1,0 +1,10 @@
+$ pnpm -C packages/cypher exec vitest run src/components/ui/gauge.test.tsx
+ FAIL  src/components/ui/gauge.test.tsx > Gauge: needle > never presents missing null as zero
+TestingLibraryElementError: Unable to find an accessible element with the role "img" and name "Load: Unknown jobs"
+    aria-valuenow="0"
+ FAIL  src/components/ui/gauge.test.tsx > Gauge: arc > never presents missing null as zero
+TestingLibraryElementError: Unable to find an accessible element with the role "img" and name "Load: Unknown jobs"
+    aria-valuenow="0"
+ Test Files  1 failed (1)
+      Tests  2 failed | 22 passed (24)
+# exit: 1

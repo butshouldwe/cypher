@@ -88,7 +88,7 @@ Every theme fills the same token contract, which ships in the package as
 
 ## Components
 
-**Public component inventory:** 59 `components/ui` modules;
+**Public component inventory:** 60 `components/ui` modules;
 barrel families: `ai`, `brand`, `charts`, `diagrams`, `experimental`,
 `expressive`, `idle`, `layout`, `media`, `stretch`, `teaching`, `ui`.
 

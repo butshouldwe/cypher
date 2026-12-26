@@ -103,6 +103,7 @@ export { Switch, type SwitchProps } from './components/ui/switch';
 export { switchControl, type SwitchVariants } from './components/ui/switch.variants';
 export { Skeleton, type SkeletonProps } from './components/ui/skeleton';
 export { skeleton, type SkeletonVariants } from './components/ui/skeleton.variants';
+export { Gauge, type GaugeProps, type GaugeMark } from './components/ui/gauge';
 export { Progress, type ProgressProps } from './components/ui/progress';
 export { progress, type ProgressVariants } from './components/ui/progress.variants';
 export { Slider, type SliderProps } from './components/ui/slider';
