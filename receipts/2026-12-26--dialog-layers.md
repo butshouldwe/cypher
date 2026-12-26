@@ -37,7 +37,7 @@ supersedes: []
 gate_config: []
 probes:
   - name: dialog-layers
-    run: 'set -o pipefail; NO_COLOR=1 pnpm -C apps/docs test:stories ui/dialog.stories 2>&1 | awk ''/^   ×|Dialog covers the page suggestion|^AssertionError|expected false|^ Test Files|^      Tests |^[0-9]+ stories;|^axe /'''
+    run: 'set -o pipefail; NO_COLOR=1 pnpm -C apps/docs test:stories ui/dialog.stories 2>&1 | awk ''/^   ×|Dialog covers the page suggestion|expected false|^ Test Files|^      Tests |^[0-9]+ stories;|^axe /'''
     transcript: receipts/evidence/dialog-layers/head.txt
 ---
 
@@ -75,7 +75,7 @@ instead could strand a portalled menu beneath its own trigger.
 - `receipts/evidence/dialog-layers/head.txt`: all 11 Dialog stories pass,
   with zero violations in 11 axe audits. The Quality workflow runs the
   Chromium story suite on pull requests. Both excerpts preserve the test
-  exit code; the base filter drops an empty assertion heading.
+  exit code and omit environment-specific paths.
 - `packages/cypher/src/styles.css`: separate built-package checks in Chromium
   at 375 and 1280 px compare each overlap with a contained control. The
   TagInput list and SwipeStage rail intercepted hits on the base. The map

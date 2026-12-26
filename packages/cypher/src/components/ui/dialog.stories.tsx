@@ -143,11 +143,11 @@ export const AboveSuggestions: Story = {
       <TagField />
     </>
   ),
-  play: async ({ canvas, userEvent }) => {
-    await userEvent.type(canvas.getByLabelText('Topic'), 'de');
+  play: async ({ canvas, userEvent: user }) => {
+    await user.type(canvas.getByLabelText('Topic'), 'de');
     const suggestion = canvas.getByRole('button', { name: '#design' });
     await expect(hitAtCenter(suggestion)).toBe(suggestion);
-    await userEvent.click(canvas.getByRole('button', { name: 'Review' }));
+    await user.click(canvas.getByRole('button', { name: 'Review' }));
     const sheet = await within(document.body).findByRole('dialog');
     await waitFor(() =>
       expect(sheet.contains(hitAtCenter(suggestion)), 'Dialog covers the page suggestion').toBe(
@@ -155,7 +155,7 @@ export const AboveSuggestions: Story = {
       ),
     );
     const form = within(sheet);
-    await userEvent.type(form.getByLabelText('Topic'), 'de');
+    await user.type(form.getByLabelText('Topic'), 'de');
     const choice = form.getByRole('button', { name: '#design' });
     await expect(hitAtCenter(choice)).toBe(choice);
   },

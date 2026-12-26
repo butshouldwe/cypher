@@ -1,5 +1,5 @@
 $ set -o pipefail; NO_COLOR=1 pnpm -C apps/docs test:stories ui/dialog.stories 2>&1 | awk '/^   ×|Dialog covers the page suggestion|expected false|^ Test Files|^      Tests |^[0-9]+ stories;|^axe /'
-   × Above Suggestions 1081ms
+   × Above Suggestions 1075ms
 Dialog covers the page suggestion: expected false to be true // Object.is equality
  Test Files  1 failed (1)
       Tests  1 failed | 10 passed (11)
