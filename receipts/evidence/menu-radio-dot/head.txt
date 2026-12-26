@@ -1,0 +1,7 @@
+$ set -o pipefail; export NO_COLOR=1 pnpm_config_package_import_method=copy; git checkout -q 505950ef8be4 -- apps/docs/state-marks.mjs && pnpm install --frozen-lockfile --prefer-offline >/dev/null 2>&1 && pnpm --filter '@butshouldwe/cypher...' build >/dev/null 2>&1 && pnpm -C apps/docs test:stories ui/dropdown-menu.stories ui/menu-entries.stories 2>&1 | awk '/^   ×|^AssertionError|^ Test Files|^      Tests |^[0-9]+ stories;|^axe /'
+ Test Files  2 passed (2)
+      Tests  7 passed (7)
+axe overlays-dropdown-menu--snapshot: color-contrast
+axe overlays-dropdown-menu--themes: color-contrast
+7 stories; expected failures: 0; axe (report only): 2 violations in 7 audits
+# exit: 0
