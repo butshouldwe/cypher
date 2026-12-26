@@ -32,7 +32,7 @@ export function BloomMenu({
   const arc = Math.PI * 0.9;
   const start = Math.PI * 1.05;
   return (
-    <div className={cn('relative inline-flex', className)} {...props}>
+    <div className={cn('relative isolate inline-flex', className)} {...props}>
       <button
         type="button"
         aria-expanded={open}

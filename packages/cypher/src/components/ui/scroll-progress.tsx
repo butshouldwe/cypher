@@ -16,7 +16,10 @@ export const ScrollProgress = forwardRef<HTMLDivElement, ScrollProgressProps>(
     <div
       ref={ref}
       aria-hidden="true"
-      className={cn('pointer-events-none fixed inset-x-0 top-0 z-50 h-0.5', className)}
+      className={cn(
+        'cy-page-progress pointer-events-none fixed inset-x-0 top-0 z-50 h-0.5',
+        className,
+      )}
       {...props}
     >
       <div className="cy-scroll-progress h-full w-full bg-accent" />

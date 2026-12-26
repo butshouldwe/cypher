@@ -41,7 +41,7 @@ export function OrbitCloud({
 
   return (
     <div
-      className={cn('relative', className)}
+      className={cn('relative isolate', className)}
       style={{ width: size, height: size, ...style }}
       {...props}
     >

@@ -42,7 +42,7 @@ export const TagInput = forwardRef<HTMLDivElement, TagInputProps>(
     };
 
     return (
-      <div ref={ref} className={cn('relative w-full', className)} {...props}>
+      <div ref={ref} className={cn('cy-page-float relative w-full', className)} {...props}>
         <div className="flex min-h-[var(--cy-target-min)] w-full flex-wrap items-center gap-1.5 rounded-plate border border-line-strong bg-paper-raised px-2.5 py-1.5 transition-[border-color] duration-[var(--cy-dur-fast)] ease-cy focus-within:border-accent hover:border-ink">
           {value.map((tag) => (
             <span

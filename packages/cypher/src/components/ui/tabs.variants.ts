@@ -25,7 +25,7 @@ export const tabs = tv({
      * scroll width so every tab keeps its underline when scrolled; min-w-full
      * holds the rule edge-to-edge when the tabs do not fill the width.
      */
-    list: 'relative flex w-max min-w-full items-stretch gap-1 border-b border-line',
+    list: 'relative isolate flex w-max min-w-full items-stretch gap-1 border-b border-line',
     tab: [
       // Rounded so the hover/press wash and the focus ring read as a soft chip.
       // min-h target = the theme's 44/48px floor (coarse-pointer safe); shrink-0

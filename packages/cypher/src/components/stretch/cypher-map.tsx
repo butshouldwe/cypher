@@ -149,7 +149,7 @@ function MapInner({
   const scale = (width / 630) * 100 * zoom;
 
   return (
-    <div className="relative size-full">
+    <div className="relative isolate size-full">
       <Mercator data={[land]} scale={scale} translate={[width / 2, height / 2]} center={center}>
         {(mercator) => {
           const projected = markers

@@ -1,0 +1,5 @@
+$ set -o pipefail; NO_COLOR=1 pnpm -C apps/docs test:stories ui/dialog.stories 2>&1 | awk '/^   ×|Dialog covers the page suggestion|^AssertionError|expected false|^ Test Files|^      Tests |^[0-9]+ stories;|^axe /'
+ Test Files  1 passed (1)
+      Tests  11 passed (11)
+11 stories; expected failures: 0; axe (report only): 0 violations in 11 audits
+# exit: 0
