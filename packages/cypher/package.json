@@ -1,6 +1,6 @@
 {
   "name": "@butshouldwe/cypher",
-  "version": "0.4.2",
+  "version": "0.4.3",
   "description": "Cypher — the butshouldwe design system: five theme worlds over one token spine, React 19 components, diagram grammar, CSS-first motion.",
   "homepage": "https://github.com/butshouldwe/cypher#readme",
   "bugs": {
@@ -136,7 +136,7 @@
   },
   "dependencies": {
     "@base-ui/react": "1.9.0",
-    "@butshouldwe/argus": "0.1.3",
+    "@butshouldwe/argus": "0.1.4",
     "@chenglou/pretext": "^0.0.8",
     "@tanstack/react-table": "^8.21.3",
     "@visx/axis": "^4.0.0",

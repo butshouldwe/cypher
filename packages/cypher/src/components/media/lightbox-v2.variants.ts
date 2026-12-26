@@ -106,6 +106,9 @@ export const lightboxV2 = tv({
     filmstripTrack: '[scrollbar-width:none] [&::-webkit-scrollbar]:hidden',
     thumb: [
       'relative h-14 w-20 shrink-0 cursor-pointer overflow-hidden rounded-control border border-[var(--cy-lbx-line)] p-0',
+      // Keep the ring over the image, inside the cell. Padding the track
+      // would change the viewport used for paging and centering.
+      'cy-focus-inset focus-visible:shadow-none focus-visible:after:absolute focus-visible:after:inset-[6px] focus-visible:after:rounded-[inherit] not-forced-colors:focus-visible:after:shadow-[var(--cy-focus-ring)]',
       'opacity-60 transition-opacity duration-[var(--cy-dur-fast)] ease-cy',
       'data-[selected]:border-[var(--cy-lbx-chrome)] data-[selected]:opacity-100',
       '[&_img]:h-full [&_img]:w-full [&_img]:object-cover',

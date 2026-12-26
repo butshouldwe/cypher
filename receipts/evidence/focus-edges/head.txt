@@ -1,0 +1,5 @@
+$ set -o pipefail; export NO_COLOR=1 pnpm_config_package_import_method=copy; git checkout -q f0337c480e36 -- apps/docs/focus-edges.mjs apps/docs/state-marks.mjs apps/docs/story-setup.mjs packages/cypher/src/components/media/lightbox-v2.stories.tsx && pnpm install --frozen-lockfile --prefer-offline >/dev/null 2>&1 && pnpm --filter '@butshouldwe/cypher...' build >/dev/null 2>&1 && pnpm -C apps/docs test:stories ui/dialog.stories media/lightbox-v2.stories 2>&1 | awk '/^   ×|^AssertionError|^ Test Files|^      Tests |^[0-9]+ stories;|^axe /'
+ Test Files  2 passed (2)
+      Tests  17 passed (17)
+17 stories; expected failures: 0; axe (report only): 0 violations in 17 audits
+# exit: 0

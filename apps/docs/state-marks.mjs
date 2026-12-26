@@ -3,7 +3,7 @@ import { commands, page, userEvent } from 'vitest/browser';
 
 // Compare the same box twice, not two labels with different text. Ignore
 // antialiasing noise: require at least 16 pixels changing by 64/255 or more.
-async function pixels(element) {
+export async function pixels(element) {
   const image = new Image();
   image.src = `data:image/png;base64,${await page.screenshot({ element, save: false })}`;
   await image.decode();
@@ -110,6 +110,12 @@ afterEach(async ({ task }) => {
   const check = cases.get(task.meta.storyId);
   if (!check) return;
   try {
+    // A forced-colors border can paint a dot that collapses in ordinary colors.
+    if (check === menu) {
+      expect(matchMedia('(forced-colors: none)').matches).toBe(true);
+      await document.fonts.ready;
+      await menu('ordinary');
+    }
     for (const scheme of ['light', 'dark']) {
       await commands.forcedColors(true, scheme);
       expect(

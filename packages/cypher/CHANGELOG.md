@@ -1,5 +1,50 @@
 # @butshouldwe/cypher
 
+## 0.4.3
+
+### Patch Changes
+
+- e02af87: Keep the mobile `AppShell` bar behind the open navigation drawer so its
+  title and Close button stay visible and usable.
+- 36791e0: Fixes missing values in `CypherAreaChart` so they leave gaps instead of
+  hiding the series. Other series stack on the remaining values. Zero still
+  counts as a value.
+- bdec771: Format value and category ticks on bar, line and area charts. Line charts also
+  support straight and stepped lines with matching fills. Heatmaps fit long row
+  names, accept repeated labels and format values in cell titles.
+- 13f9acf: Adds opt-in tooltips to bar, line and area charts and heatmaps. Hover, tap or
+  use the arrow keys to read exact values. Pass a function to `tooltip` for custom
+  content using the raw labels and values in `ChartTooltipDatum`.
+- cc93822: Announces each finished `StreamingText` reply once in a `Conversation` or
+  `Thread`, and stays quiet while the text is still arriving. In a React Server
+  Component, importing `components/ai/message`, `components/ai/streaming-text` or
+  `components/ai/thinking-indicator` by path now needs a client boundary.
+- 3338098: Keeps long conversations inside their column without pushing the composer off
+  screen. The log follows new replies and size changes until the reader scrolls
+  up. Jump to latest respects reduced motion and returns focus to the log.
+- 763f60d: DataTable accepts initialState, aria-label, density and stickyHeader. Use
+  DataTableView to render a TanStack table with your own state and row models.
+  Sticky headers on both Table and DataTable now stay behind an open Dialog.
+- 314d5cc: Keeps keyboard focus rings visible in Dialog and AlertDialog bodies and on
+  LightboxV2 thumbnails and paging buttons, including in forced colors.
+- 2535629: Keeps keyboard focus visible when forced colors suppress the usual focus
+  shadow, including on slider thumbs, gallery tiles, tool headers and full-screen
+  stages.
+- 9df70d7: Show switch positions, radio choices, active tabs and rating scores in forced
+  colors. Outline highlighted rows in Combobox, Autocomplete, Select,
+  CommandPalette, DropdownMenu, Menubar and ContextMenu. In menus, keep the
+  open submenu's parent outlined and mark the selected radio item with a dot.
+- 7c90ffe: Show a dot next to the selected radio option in DropdownMenu, ContextMenu and
+  Menubar in ordinary colors.
+- 8dcd8f4: `CommandPalette` closes on the first Escape while commands are listed, and focus
+  returns to the button that opened it. Before, Escape only worked when nothing
+  matched or focus had left the search field.
+- 95ee9e5: Makes small controls easier to tap on coarse pointers. Remove buttons leave
+  names alone, map pins split shared space at the nearest pin, and sort, rating,
+  event, range, copy and expansion controls use the theme's target size.
+- Updated dependencies [314d5cc]
+  - @butshouldwe/argus@0.1.4
+
 ## 0.4.2
 
 ### Patch Changes
