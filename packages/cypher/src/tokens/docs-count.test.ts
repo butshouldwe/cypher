@@ -91,13 +91,11 @@ const WORD_COUNTS: Readonly<Record<string, number>> = {
   twelve: 12,
   thirteen: 13,
   fourteen: 14,
-  fifteen: 15,
   twenty: 20,
   'twenty-one': 21,
   'twenty-two': 22,
   'twenty-three': 23,
   'twenty-four': 24,
-  'twenty-five': 25,
 };
 
 function parseCount(raw: string, file: DocPath, label: string): number {

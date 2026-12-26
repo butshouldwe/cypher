@@ -1,0 +1,6 @@
+$ pnpm -C packages/cypher exec vitest run src/tokens/a11y-gates.test.ts -t keeps\ HUD
+ FAIL  src/tokens/a11y-gates.test.ts > keeps HUD text at AA on every surface
+AssertionError: ink-faint on surface-canvas: expected 1 to be greater than or equal to 4.5
+ Test Files  1 failed (1)
+      Tests  1 failed | 62 skipped (63)
+# exit: 1
