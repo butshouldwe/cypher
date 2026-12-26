@@ -1,34 +1,6 @@
-$ NO_COLOR=1 pnpm -C apps/docs test:stories choice-controls.stories ui/combobox.stories ui/autocomplete.stories ui/select.stories ui/dropdown-menu.stories ui/command-palette.stories
-[WARN] Failed to replace env in config: ${GITHUB_TOKEN}
-[WARN] Failed to replace env in config: ${GITHUB_TOKEN} in .npmrc key "_authToken"
-$ VITEST_STORYBOOK=true CYPHER_STORY_CI=true vitest run --maxWorkers=1 choice-controls.stories ui/combobox.stories ui/autocomplete.stories ui/select.stories ui/dropdown-menu.stories ui/command-palette.stories
-
- RUN  v4.1.10 apps/docs
-
- ✓ |storybook:apps/docs/.storybook (chromium)| ../../packages/cypher/src/stories/choice-controls.stories.tsx (3 tests) 4513ms
-   ✓ State Marks  3505ms
-   ✓ Snapshot  422ms
-   ✓ Snapshot Selection  583ms
- ✓ |storybook:apps/docs/.storybook (chromium)| ../../packages/cypher/src/components/ui/dropdown-menu.stories.tsx (5 tests) 1887ms
-   ✓ Full  316ms
-   ✓ Selections  800ms
-   ✓ Mobile (long, scrolls)  617ms
- ✓ |storybook:apps/docs/.storybook (chromium)| ../../packages/cypher/src/components/ui/command-palette.stories.tsx (5 tests) 1981ms
-   ✓ Minimal  663ms
-   ✓ Keyboard Flow  767ms
- ✓ |storybook:apps/docs/.storybook (chromium)| ../../packages/cypher/src/components/ui/select.stories.tsx (8 tests) 1514ms
-   ✓ Default  787ms
-   ✓ Interactions  342ms
- ✓ |storybook:apps/docs/.storybook (chromium)| ../../packages/cypher/src/components/ui/combobox.stories.tsx (7 tests) 1565ms
-   ✓ Default  921ms
- ✓ |storybook:apps/docs/.storybook (chromium)| ../../packages/cypher/src/components/ui/autocomplete.stories.tsx (5 tests) 1152ms
-   ✓ Default  853ms
-
+$ set -o pipefail; export NO_COLOR=1 pnpm_config_package_import_method=copy; git checkout -q 5a4e27fd5802 -- apps/docs/state-marks.mjs apps/docs/story-setup.mjs apps/docs/vitest.config.ts packages/cypher/src/stories/choice-controls.stories.tsx && pnpm install --frozen-lockfile --prefer-offline >/dev/null 2>&1 && pnpm --filter '@butshouldwe/cypher...' build >/dev/null 2>&1 && pnpm -C apps/docs test:stories choice-controls.stories ui/combobox.stories ui/autocomplete.stories ui/select.stories ui/dropdown-menu.stories ui/command-palette.stories 2>&1 | awk '/^   ×|^AssertionError|^ Test Files|^      Tests |^[0-9]+ stories;|^axe /'
  Test Files  6 passed (6)
-      Tests  33 passed (33)
-   Start at  00:46:19
-   Duration  19.04s (transform 0ms, setup 2.48s, import 1.90s, tests 12.61s, environment 0ms)
-
+      Tests  34 passed (34)
 axe complex-combobox--snapshot: color-contrast
 axe complex-combobox--themes: color-contrast
 axe complex-command-palette--snapshot: color-contrast
@@ -37,5 +9,5 @@ axe overlays-dropdown-menu--snapshot: color-contrast
 axe overlays-dropdown-menu--themes: color-contrast
 axe complex-select--snapshot: color-contrast
 axe complex-select--themes: color-contrast
-33 stories; expected failures: 0; axe (report only): 8 violations in 33 audits
+34 stories; expected failures: 0; axe (report only): 8 violations in 34 audits
 # exit: 0

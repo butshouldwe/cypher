@@ -6,9 +6,9 @@ repository: butshouldwe/cypher
 created: '2026-12-25'
 kind: fix
 control:
-  base: cc93822bff9512bde0bb6ddc15cf1e74372caa6f
-  head: 1d6215f5f1e5a80a166615f011cd98e58f7f65a6
-  run: 'NO_COLOR=1 pnpm -C apps/docs test:stories choice-controls.stories ui/combobox.stories ui/autocomplete.stories ui/select.stories ui/dropdown-menu.stories ui/command-palette.stories'
+  base: 232a5cd471f269954db23b063d4d9a5938e6581f
+  head: 5a4e27fd5802a1c479bc15e1bb7dbdc1310b6694
+  run: 'set -o pipefail; export NO_COLOR=1 pnpm_config_package_import_method=copy; git checkout -q 5a4e27fd5802 -- apps/docs/state-marks.mjs apps/docs/story-setup.mjs apps/docs/vitest.config.ts packages/cypher/src/stories/choice-controls.stories.tsx && pnpm install --frozen-lockfile --prefer-offline >/dev/null 2>&1 && pnpm --filter ''@butshouldwe/cypher...'' build >/dev/null 2>&1 && pnpm -C apps/docs test:stories choice-controls.stories ui/combobox.stories ui/autocomplete.stories ui/select.stories ui/dropdown-menu.stories ui/command-palette.stories 2>&1 | awk ''/^   ×|^AssertionError|^ Test Files|^      Tests |^[0-9]+ stories;|^axe /'''
   base_transcript: receipts/evidence/forced-colors-states/base.txt
   head_transcript: receipts/evidence/forced-colors-states/head.txt
 files:
@@ -35,7 +35,7 @@ supersedes: []
 gate_config: []
 probes:
   - name: state-marks
-    run: 'NO_COLOR=1 pnpm -C apps/docs test:stories choice-controls.stories ui/combobox.stories ui/autocomplete.stories ui/select.stories ui/dropdown-menu.stories ui/command-palette.stories'
+    run: 'set -o pipefail; export NO_COLOR=1 pnpm_config_package_import_method=copy; git checkout -q 5a4e27fd5802 -- apps/docs/state-marks.mjs apps/docs/story-setup.mjs apps/docs/vitest.config.ts packages/cypher/src/stories/choice-controls.stories.tsx && pnpm install --frozen-lockfile --prefer-offline >/dev/null 2>&1 && pnpm --filter ''@butshouldwe/cypher...'' build >/dev/null 2>&1 && pnpm -C apps/docs test:stories choice-controls.stories ui/combobox.stories ui/autocomplete.stories ui/select.stories ui/dropdown-menu.stories ui/command-palette.stories 2>&1 | awk ''/^   ×|^AssertionError|^ Test Files|^      Tests |^[0-9]+ stories;|^axe /'''
     transcript: receipts/evidence/forced-colors-states/head.txt
 ---
 
@@ -43,7 +43,7 @@ probes:
 
 In butshouldwe/cypher, choosing a value must leave a mark after focus moves
 away. A list must also show which option a pointer or arrow key targets, even
-when that option is not the one already selected. Base: `main` with #99.
+when that option is not the one already selected. Base: `main` with #103.
 
 ## Decision
 
@@ -76,11 +76,13 @@ forced color adjustment opt-out is needed.
   The disabled controls mirror the live ones. Rating uses its readOnly prop.
 - `receipts/evidence/forced-colors-states/base.txt`: with just the browser
   check, story and test setup applied to the base, all 28 comparisons found
-  zero qualifying pixels. Seven stories failed, 26 passed (exit 1).
-- `receipts/evidence/forced-colors-states/head.txt`: 33 passed (exit 0).
-  Both transcripts omit the absolute checkout prefix. The command and exit
-  lines are unchanged. The eight report-only color-contrast findings in
-  Snapshot and Themes stories match the base.
+  zero qualifying pixels. Seven stories failed, 27 passed (exit 1).
+- `receipts/evidence/forced-colors-states/head.txt`: 34 passed (exit 0).
+  Both transcripts are filtered to failed stories, assertion errors, totals
+  and axe lines. The eight report-only color-contrast findings in Snapshot
+  and Themes stories match the base.
+- `docs/VISUAL-CHECK.md`: the local check, run against the base commit,
+  compared 170 pictures with no changed pixels.
 - `packages/cypher/src/components/ui/dropdown-menu.stories.tsx`: the Mobile
   check clicks the trigger and hovers Open, then Rename. It requires Rename
   to be highlighted without matching `:focus-visible` before counting pixels.
@@ -91,14 +93,16 @@ forced color adjustment opt-out is needed.
   the page, Chromium draws the focus ring on that row in both builds. Arrow
   keys changed 1,960 on both builds. In Menubar the Export row alone changed
   from 0 to 936 pixels when the pointer entered its submenu and left the
-  parent behind.
+  parent behind. These counts were taken on `main` with #99. No menu file has
+  changed on `main` since.
 - `.github/workflows/quality.yml` runs `pnpm -C apps/docs test:stories`.
   Its existing setup loads the new checks after the ordinary story assertions.
 - `packages/cypher/src/stories/choice-controls.stories.tsx`: separate light
-  and dark forced-color captures at 375 and 900 CSS pixels confirmed the
-  enabled and disabled marks. Tab, Space, arrow keys and Enter selected
-  Alerts, Second, History and 3 of 5. The popup captures show the outline
-  and check or dot on separate rows and on the same row.
+  and dark forced-color captures at 375 and 900 CSS pixels, also taken on
+  `main` with #99, confirmed the enabled and disabled marks. Tab, Space, arrow
+  keys and Enter selected Alerts, Second, History and 3 of 5. The popup
+  captures show the outline and check or dot on separate rows and on the same
+  row.
 
 ## Accepted risks
 

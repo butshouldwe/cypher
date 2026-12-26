@@ -1,455 +1,41 @@
-$ NO_COLOR=1 pnpm -C apps/docs test:stories choice-controls.stories ui/combobox.stories ui/autocomplete.stories ui/select.stories ui/dropdown-menu.stories ui/command-palette.stories
-[WARN] Failed to replace env in config: ${GITHUB_TOKEN}
-[WARN] Failed to replace env in config: ${GITHUB_TOKEN} in .npmrc key "_authToken"
-$ VITEST_STORYBOOK=true CYPHER_STORY_CI=true vitest run --maxWorkers=1 choice-controls.stories ui/combobox.stories ui/autocomplete.stories ui/select.stories ui/dropdown-menu.stories ui/command-palette.stories
-│
-●  Storybook collects completely anonymous usage telemetry. We use it to
-│  shape Storybook's roadmap and prioritize features. You can learn more,
-│  including how to opt out, at https://storybook.js.org/telemetry
-
- RUN  v4.1.10 apps/docs
-
-12:43:21 AM [vite] (client) [optimizer] bundling dependencies...
- ❯ |storybook:apps/docs/.storybook (chromium)| ../../packages/cypher/src/components/ui/command-palette.stories.tsx (5 tests | 1 failed) 2280ms
-   ✓ Open  507ms
-   × Minimal 672ms
-   ✓ Keyboard Flow  646ms
-   ✓ Snapshot 84ms
-   ✓ Themes  366ms
- ❯ |storybook:apps/docs/.storybook (chromium)| ../../packages/cypher/src/components/ui/dropdown-menu.stories.tsx (5 tests | 2 failed) 2001ms
-   ✓ Full 239ms
-   × Selections 881ms
-   × Mobile (long, scrolls) 711ms
-   ✓ Snapshot 68ms
-   ✓ Themes 101ms
- ❯ |storybook:apps/docs/.storybook (chromium)| ../../packages/cypher/src/components/ui/combobox.stories.tsx (7 tests | 1 failed) 1248ms
-   × Default 673ms
-   ✓ Filters As You Type 235ms
-   ✓ Long Labels 52ms
-   ✓ Invalid 51ms
-   ✓ Mobile 48ms
-   ✓ Snapshot 65ms
-   ✓ Themes 125ms
- ❯ |storybook:apps/docs/.storybook (chromium)| ../../packages/cypher/src/components/ui/select.stories.tsx (8 tests | 1 failed) 1377ms
-   × Default 722ms
-   ✓ Grouped 65ms
-   ✓ Long Labels 63ms
-   ✓ Invalid 44ms
-   ✓ Mobile 46ms
-   ✓ Interactions 274ms
-   ✓ Snapshot 59ms
-   ✓ Themes 104ms
- ❯ |storybook:apps/docs/.storybook (chromium)| ../../packages/cypher/src/stories/choice-controls.stories.tsx (3 tests | 1 failed) 3818ms
-   × State Marks 3240ms
-   ✓ Snapshot  310ms
-   ✓ Snapshot Selection 267ms
- ❯ |storybook:apps/docs/.storybook (chromium)| ../../packages/cypher/src/components/ui/autocomplete.stories.tsx (5 tests | 1 failed) 1016ms
-   × Default 765ms
-   ✓ Suggests While Typing 90ms
-   ✓ Empty Trail 72ms
-   ✓ Long Labels 59ms
-   ✓ Snapshot 29ms
-
-⎯⎯⎯⎯⎯⎯⎯ Failed Tests 7 ⎯⎯⎯⎯⎯⎯⎯
-
- FAIL  |storybook:apps/docs/.storybook (chromium)| ../../packages/cypher/src/stories/choice-controls.stories.tsx > State Marks
+$ set -o pipefail; export NO_COLOR=1 pnpm_config_package_import_method=copy; git checkout -q 5a4e27fd5802 -- apps/docs/state-marks.mjs apps/docs/story-setup.mjs apps/docs/vitest.config.ts packages/cypher/src/stories/choice-controls.stories.tsx && pnpm install --frozen-lockfile --prefer-offline >/dev/null 2>&1 && pnpm --filter '@butshouldwe/cypher...' build >/dev/null 2>&1 && pnpm -C apps/docs test:stories choice-controls.stories ui/combobox.stories ui/autocomplete.stories ui/select.stories ui/dropdown-menu.stories ui/command-palette.stories 2>&1 | awk '/^   ×|^AssertionError|^ Test Files|^      Tests |^[0-9]+ stories;|^axe /'
+   × Minimal 1064ms
+   × Selections 741ms
+   × Mobile (long, scrolls) 600ms
+   × Default 725ms
+   × Default 622ms
+   × State Marks 2850ms
+   × Default 713ms
 AssertionError: light Enabled Switch: expected 0 to be greater than or equal to 16
- ❯ changed state-marks.mjs:24:29
-     22|     if ([0, 1, 2].some((c) => Math.abs(after.data[i + c] - before.data…
-     23|   }
-     24|   expect.soft(count, label).toBeGreaterThanOrEqual(16);
-       |                             ^
-     25| }
-     26|
- ❯ controls state-marks.mjs:62:5
- ❯ state-marks.mjs:119:7
-
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/28]⎯
-
- FAIL  |storybook:apps/docs/.storybook (chromium)| ../../packages/cypher/src/stories/choice-controls.stories.tsx > State Marks
 AssertionError: light Enabled RadioGroup: expected 0 to be greater than or equal to 16
- ❯ changed state-marks.mjs:24:29
-     22|     if ([0, 1, 2].some((c) => Math.abs(after.data[i + c] - before.data…
-     23|   }
-     24|   expect.soft(count, label).toBeGreaterThanOrEqual(16);
-       |                             ^
-     25| }
-     26|
- ❯ controls state-marks.mjs:62:5
- ❯ state-marks.mjs:119:7
-
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/28]⎯
-
- FAIL  |storybook:apps/docs/.storybook (chromium)| ../../packages/cypher/src/stories/choice-controls.stories.tsx > State Marks
 AssertionError: light Enabled Tabs: expected 0 to be greater than or equal to 16
- ❯ changed state-marks.mjs:24:29
-     22|     if ([0, 1, 2].some((c) => Math.abs(after.data[i + c] - before.data…
-     23|   }
-     24|   expect.soft(count, label).toBeGreaterThanOrEqual(16);
-       |                             ^
-     25| }
-     26|
- ❯ controls state-marks.mjs:62:5
- ❯ state-marks.mjs:119:7
-
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/28]⎯
-
- FAIL  |storybook:apps/docs/.storybook (chromium)| ../../packages/cypher/src/stories/choice-controls.stories.tsx > State Marks
 AssertionError: light Enabled Rating: expected 0 to be greater than or equal to 16
- ❯ changed state-marks.mjs:24:29
-     22|     if ([0, 1, 2].some((c) => Math.abs(after.data[i + c] - before.data…
-     23|   }
-     24|   expect.soft(count, label).toBeGreaterThanOrEqual(16);
-       |                             ^
-     25| }
-     26|
- ❯ controls state-marks.mjs:62:5
- ❯ state-marks.mjs:119:7
-
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/28]⎯
-
- FAIL  |storybook:apps/docs/.storybook (chromium)| ../../packages/cypher/src/stories/choice-controls.stories.tsx > State Marks
 AssertionError: light Disabled Switch: expected 0 to be greater than or equal to 16
- ❯ changed state-marks.mjs:24:29
-     22|     if ([0, 1, 2].some((c) => Math.abs(after.data[i + c] - before.data…
-     23|   }
-     24|   expect.soft(count, label).toBeGreaterThanOrEqual(16);
-       |                             ^
-     25| }
-     26|
- ❯ controls state-marks.mjs:62:5
- ❯ state-marks.mjs:119:7
-
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/28]⎯
-
- FAIL  |storybook:apps/docs/.storybook (chromium)| ../../packages/cypher/src/stories/choice-controls.stories.tsx > State Marks
 AssertionError: light Disabled RadioGroup: expected 0 to be greater than or equal to 16
- ❯ changed state-marks.mjs:24:29
-     22|     if ([0, 1, 2].some((c) => Math.abs(after.data[i + c] - before.data…
-     23|   }
-     24|   expect.soft(count, label).toBeGreaterThanOrEqual(16);
-       |                             ^
-     25| }
-     26|
- ❯ controls state-marks.mjs:62:5
- ❯ state-marks.mjs:119:7
-
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/28]⎯
-
- FAIL  |storybook:apps/docs/.storybook (chromium)| ../../packages/cypher/src/stories/choice-controls.stories.tsx > State Marks
 AssertionError: light Disabled Tabs: expected 0 to be greater than or equal to 16
- ❯ changed state-marks.mjs:24:29
-     22|     if ([0, 1, 2].some((c) => Math.abs(after.data[i + c] - before.data…
-     23|   }
-     24|   expect.soft(count, label).toBeGreaterThanOrEqual(16);
-       |                             ^
-     25| }
-     26|
- ❯ controls state-marks.mjs:62:5
- ❯ state-marks.mjs:119:7
-
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/28]⎯
-
- FAIL  |storybook:apps/docs/.storybook (chromium)| ../../packages/cypher/src/stories/choice-controls.stories.tsx > State Marks
 AssertionError: light Disabled Rating: expected 0 to be greater than or equal to 16
- ❯ changed state-marks.mjs:24:29
-     22|     if ([0, 1, 2].some((c) => Math.abs(after.data[i + c] - before.data…
-     23|   }
-     24|   expect.soft(count, label).toBeGreaterThanOrEqual(16);
-       |                             ^
-     25| }
-     26|
- ❯ controls state-marks.mjs:62:5
- ❯ state-marks.mjs:119:7
-
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/28]⎯
-
- FAIL  |storybook:apps/docs/.storybook (chromium)| ../../packages/cypher/src/stories/choice-controls.stories.tsx > State Marks
 AssertionError: dark Enabled Switch: expected 0 to be greater than or equal to 16
- ❯ changed state-marks.mjs:24:29
-     22|     if ([0, 1, 2].some((c) => Math.abs(after.data[i + c] - before.data…
-     23|   }
-     24|   expect.soft(count, label).toBeGreaterThanOrEqual(16);
-       |                             ^
-     25| }
-     26|
- ❯ controls state-marks.mjs:62:5
- ❯ state-marks.mjs:119:7
-
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/28]⎯
-
- FAIL  |storybook:apps/docs/.storybook (chromium)| ../../packages/cypher/src/stories/choice-controls.stories.tsx > State Marks
 AssertionError: dark Enabled RadioGroup: expected 0 to be greater than or equal to 16
- ❯ changed state-marks.mjs:24:29
-     22|     if ([0, 1, 2].some((c) => Math.abs(after.data[i + c] - before.data…
-     23|   }
-     24|   expect.soft(count, label).toBeGreaterThanOrEqual(16);
-       |                             ^
-     25| }
-     26|
- ❯ controls state-marks.mjs:62:5
- ❯ state-marks.mjs:119:7
-
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/28]⎯
-
- FAIL  |storybook:apps/docs/.storybook (chromium)| ../../packages/cypher/src/stories/choice-controls.stories.tsx > State Marks
 AssertionError: dark Enabled Tabs: expected 0 to be greater than or equal to 16
- ❯ changed state-marks.mjs:24:29
-     22|     if ([0, 1, 2].some((c) => Math.abs(after.data[i + c] - before.data…
-     23|   }
-     24|   expect.soft(count, label).toBeGreaterThanOrEqual(16);
-       |                             ^
-     25| }
-     26|
- ❯ controls state-marks.mjs:62:5
- ❯ state-marks.mjs:119:7
-
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/28]⎯
-
- FAIL  |storybook:apps/docs/.storybook (chromium)| ../../packages/cypher/src/stories/choice-controls.stories.tsx > State Marks
 AssertionError: dark Enabled Rating: expected 0 to be greater than or equal to 16
- ❯ changed state-marks.mjs:24:29
-     22|     if ([0, 1, 2].some((c) => Math.abs(after.data[i + c] - before.data…
-     23|   }
-     24|   expect.soft(count, label).toBeGreaterThanOrEqual(16);
-       |                             ^
-     25| }
-     26|
- ❯ controls state-marks.mjs:62:5
- ❯ state-marks.mjs:119:7
-
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/28]⎯
-
- FAIL  |storybook:apps/docs/.storybook (chromium)| ../../packages/cypher/src/stories/choice-controls.stories.tsx > State Marks
 AssertionError: dark Disabled Switch: expected 0 to be greater than or equal to 16
- ❯ changed state-marks.mjs:24:29
-     22|     if ([0, 1, 2].some((c) => Math.abs(after.data[i + c] - before.data…
-     23|   }
-     24|   expect.soft(count, label).toBeGreaterThanOrEqual(16);
-       |                             ^
-     25| }
-     26|
- ❯ controls state-marks.mjs:62:5
- ❯ state-marks.mjs:119:7
-
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/28]⎯
-
- FAIL  |storybook:apps/docs/.storybook (chromium)| ../../packages/cypher/src/stories/choice-controls.stories.tsx > State Marks
 AssertionError: dark Disabled RadioGroup: expected 0 to be greater than or equal to 16
- ❯ changed state-marks.mjs:24:29
-     22|     if ([0, 1, 2].some((c) => Math.abs(after.data[i + c] - before.data…
-     23|   }
-     24|   expect.soft(count, label).toBeGreaterThanOrEqual(16);
-       |                             ^
-     25| }
-     26|
- ❯ controls state-marks.mjs:62:5
- ❯ state-marks.mjs:119:7
-
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/28]⎯
-
- FAIL  |storybook:apps/docs/.storybook (chromium)| ../../packages/cypher/src/stories/choice-controls.stories.tsx > State Marks
 AssertionError: dark Disabled Tabs: expected 0 to be greater than or equal to 16
- ❯ changed state-marks.mjs:24:29
-     22|     if ([0, 1, 2].some((c) => Math.abs(after.data[i + c] - before.data…
-     23|   }
-     24|   expect.soft(count, label).toBeGreaterThanOrEqual(16);
-       |                             ^
-     25| }
-     26|
- ❯ controls state-marks.mjs:62:5
- ❯ state-marks.mjs:119:7
-
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/28]⎯
-
- FAIL  |storybook:apps/docs/.storybook (chromium)| ../../packages/cypher/src/stories/choice-controls.stories.tsx > State Marks
 AssertionError: dark Disabled Rating: expected 0 to be greater than or equal to 16
- ❯ changed state-marks.mjs:24:29
-     22|     if ([0, 1, 2].some((c) => Math.abs(after.data[i + c] - before.data…
-     23|   }
-     24|   expect.soft(count, label).toBeGreaterThanOrEqual(16);
-       |                             ^
-     25| }
-     26|
- ❯ controls state-marks.mjs:62:5
- ❯ state-marks.mjs:119:7
-
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/28]⎯
-
- FAIL  |storybook:apps/docs/.storybook (chromium)| ../../packages/cypher/src/components/ui/autocomplete.stories.tsx > Default
 AssertionError: light complex-autocomplete--default: expected 0 to be greater than or equal to 16
- ❯ changed state-marks.mjs:24:29
-     22|     if ([0, 1, 2].some((c) => Math.abs(after.data[i + c] - before.data…
-     23|   }
-     24|   expect.soft(count, label).toBeGreaterThanOrEqual(16);
-       |                             ^
-     25| }
-     26|
- ❯ highlight state-marks.mjs:85:3
- ❯ state-marks.mjs:119:7
-
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[17/28]⎯
-
- FAIL  |storybook:apps/docs/.storybook (chromium)| ../../packages/cypher/src/components/ui/autocomplete.stories.tsx > Default
 AssertionError: dark complex-autocomplete--default: expected 0 to be greater than or equal to 16
- ❯ changed state-marks.mjs:24:29
-     22|     if ([0, 1, 2].some((c) => Math.abs(after.data[i + c] - before.data…
-     23|   }
-     24|   expect.soft(count, label).toBeGreaterThanOrEqual(16);
-       |                             ^
-     25| }
-     26|
- ❯ highlight state-marks.mjs:85:3
- ❯ state-marks.mjs:119:7
-
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[18/28]⎯
-
- FAIL  |storybook:apps/docs/.storybook (chromium)| ../../packages/cypher/src/components/ui/combobox.stories.tsx > Default
 AssertionError: light complex-combobox--default: expected 0 to be greater than or equal to 16
- ❯ changed state-marks.mjs:24:29
-     22|     if ([0, 1, 2].some((c) => Math.abs(after.data[i + c] - before.data…
-     23|   }
-     24|   expect.soft(count, label).toBeGreaterThanOrEqual(16);
-       |                             ^
-     25| }
-     26|
- ❯ highlight state-marks.mjs:85:3
- ❯ state-marks.mjs:119:7
-
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[19/28]⎯
-
- FAIL  |storybook:apps/docs/.storybook (chromium)| ../../packages/cypher/src/components/ui/combobox.stories.tsx > Default
 AssertionError: dark complex-combobox--default: expected 0 to be greater than or equal to 16
- ❯ changed state-marks.mjs:24:29
-     22|     if ([0, 1, 2].some((c) => Math.abs(after.data[i + c] - before.data…
-     23|   }
-     24|   expect.soft(count, label).toBeGreaterThanOrEqual(16);
-       |                             ^
-     25| }
-     26|
- ❯ highlight state-marks.mjs:85:3
- ❯ state-marks.mjs:119:7
-
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[20/28]⎯
-
- FAIL  |storybook:apps/docs/.storybook (chromium)| ../../packages/cypher/src/components/ui/command-palette.stories.tsx > Minimal
 AssertionError: light complex-command-palette--minimal: expected 0 to be greater than or equal to 16
- ❯ changed state-marks.mjs:24:29
-     22|     if ([0, 1, 2].some((c) => Math.abs(after.data[i + c] - before.data…
-     23|   }
-     24|   expect.soft(count, label).toBeGreaterThanOrEqual(16);
-       |                             ^
-     25| }
-     26|
- ❯ highlight state-marks.mjs:85:3
- ❯ state-marks.mjs:119:7
-
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[21/28]⎯
-
- FAIL  |storybook:apps/docs/.storybook (chromium)| ../../packages/cypher/src/components/ui/command-palette.stories.tsx > Minimal
 AssertionError: dark complex-command-palette--minimal: expected 0 to be greater than or equal to 16
- ❯ changed state-marks.mjs:24:29
-     22|     if ([0, 1, 2].some((c) => Math.abs(after.data[i + c] - before.data…
-     23|   }
-     24|   expect.soft(count, label).toBeGreaterThanOrEqual(16);
-       |                             ^
-     25| }
-     26|
- ❯ highlight state-marks.mjs:85:3
- ❯ state-marks.mjs:119:7
-
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[22/28]⎯
-
- FAIL  |storybook:apps/docs/.storybook (chromium)| ../../packages/cypher/src/components/ui/dropdown-menu.stories.tsx > Selections
 AssertionError: light menu radio: expected 0 to be greater than or equal to 16
- ❯ changed state-marks.mjs:24:29
-     22|     if ([0, 1, 2].some((c) => Math.abs(after.data[i + c] - before.data…
-     23|   }
-     24|   expect.soft(count, label).toBeGreaterThanOrEqual(16);
-       |                             ^
-     25| }
-     26|
- ❯ menu state-marks.mjs:94:3
- ❯ state-marks.mjs:119:7
-
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[23/28]⎯
-
- FAIL  |storybook:apps/docs/.storybook (chromium)| ../../packages/cypher/src/components/ui/dropdown-menu.stories.tsx > Selections
 AssertionError: dark menu radio: expected 0 to be greater than or equal to 16
- ❯ changed state-marks.mjs:24:29
-     22|     if ([0, 1, 2].some((c) => Math.abs(after.data[i + c] - before.data…
-     23|   }
-     24|   expect.soft(count, label).toBeGreaterThanOrEqual(16);
-       |                             ^
-     25| }
-     26|
- ❯ menu state-marks.mjs:94:3
- ❯ state-marks.mjs:119:7
-
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[24/28]⎯
-
- FAIL  |storybook:apps/docs/.storybook (chromium)| ../../packages/cypher/src/components/ui/dropdown-menu.stories.tsx > Mobile (long, scrolls)
 AssertionError: light overlays-dropdown-menu--mobile: expected 0 to be greater than or equal to 16
- ❯ changed state-marks.mjs:24:29
-     22|     if ([0, 1, 2].some((c) => Math.abs(after.data[i + c] - before.data…
-     23|   }
-     24|   expect.soft(count, label).toBeGreaterThanOrEqual(16);
-       |                             ^
-     25| }
-     26|
- ❯ highlight state-marks.mjs:85:3
- ❯ state-marks.mjs:119:7
-
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[25/28]⎯
-
- FAIL  |storybook:apps/docs/.storybook (chromium)| ../../packages/cypher/src/components/ui/dropdown-menu.stories.tsx > Mobile (long, scrolls)
 AssertionError: dark overlays-dropdown-menu--mobile: expected 0 to be greater than or equal to 16
- ❯ changed state-marks.mjs:24:29
-     22|     if ([0, 1, 2].some((c) => Math.abs(after.data[i + c] - before.data…
-     23|   }
-     24|   expect.soft(count, label).toBeGreaterThanOrEqual(16);
-       |                             ^
-     25| }
-     26|
- ❯ highlight state-marks.mjs:85:3
- ❯ state-marks.mjs:119:7
-
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[26/28]⎯
-
- FAIL  |storybook:apps/docs/.storybook (chromium)| ../../packages/cypher/src/components/ui/select.stories.tsx > Default
 AssertionError: light complex-select--default: expected 0 to be greater than or equal to 16
- ❯ changed state-marks.mjs:24:29
-     22|     if ([0, 1, 2].some((c) => Math.abs(after.data[i + c] - before.data…
-     23|   }
-     24|   expect.soft(count, label).toBeGreaterThanOrEqual(16);
-       |                             ^
-     25| }
-     26|
- ❯ highlight state-marks.mjs:85:3
- ❯ state-marks.mjs:119:7
-
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[27/28]⎯
-
- FAIL  |storybook:apps/docs/.storybook (chromium)| ../../packages/cypher/src/components/ui/select.stories.tsx > Default
 AssertionError: dark complex-select--default: expected 0 to be greater than or equal to 16
- ❯ changed state-marks.mjs:24:29
-     22|     if ([0, 1, 2].some((c) => Math.abs(after.data[i + c] - before.data…
-     23|   }
-     24|   expect.soft(count, label).toBeGreaterThanOrEqual(16);
-       |                             ^
-     25| }
-     26|
- ❯ highlight state-marks.mjs:85:3
- ❯ state-marks.mjs:119:7
-
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[28/28]⎯
-
-
  Test Files  6 failed (6)
-      Tests  7 failed | 26 passed (33)
-   Start at  00:43:19
-   Duration  18.17s (transform 0ms, setup 1.98s, import 1.32s, tests 11.74s, environment 0ms)
-
+      Tests  7 failed | 27 passed (34)
 axe complex-combobox--snapshot: color-contrast
 axe complex-combobox--themes: color-contrast
 axe complex-command-palette--snapshot: color-contrast
@@ -458,6 +44,5 @@ axe overlays-dropdown-menu--snapshot: color-contrast
 axe overlays-dropdown-menu--themes: color-contrast
 axe complex-select--snapshot: color-contrast
 axe complex-select--themes: color-contrast
-33 stories; expected failures: 0; axe (report only): 8 violations in 33 audits
-[ELIFECYCLE] Command failed with exit code 1.
+34 stories; expected failures: 0; axe (report only): 8 violations in 34 audits
 # exit: 1
