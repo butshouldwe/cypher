@@ -8,7 +8,7 @@ kind: fix
 control:
   base: cb937d0584793363a1961e4034e60e71017b0630
   head: 66605074906b3a8bdd4adbe97ef0ee6ab7c45243
-  run: 'pnpm -C apps/docs test:stories ui/dialog.stories'
+  run: 'set -o pipefail; NO_COLOR=1 pnpm -C apps/docs test:stories ui/dialog.stories 2>&1 | awk ''/^   ×|Dialog covers the page suggestion|expected false|^ Test Files|^      Tests |^[0-9]+ stories;|^axe /'''
   base_transcript: receipts/evidence/dialog-layers/base.txt
   head_transcript: receipts/evidence/dialog-layers/head.txt
 files:
