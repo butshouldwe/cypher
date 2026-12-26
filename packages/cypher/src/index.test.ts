@@ -48,6 +48,8 @@ const intentionalInternalModules = [
   'components/charts/fit-row-labels.ts',
   'stories/plates.ts',
   'stories/snapshot.tsx',
+  // Each renderer checks its own registry, not a public list of themes.
+  'theme/has-theme.ts',
   'tokens/blur-gate.ts',
   // Internal motion enforcement scanner.
   'tokens/motion-gate.ts',
