@@ -93,3 +93,35 @@ it.each([false, true])(
     expect(errors).not.toHaveBeenCalled();
   },
 );
+
+it.each(['grouped', 'stacked'] as const)(
+  'lays out %s bars in input order down the plot',
+  async (mode) => {
+    render(
+      <CypherBarChart
+        orientation="horizontal"
+        mode={mode}
+        data={[
+          { label: 'Zulu', values: [20, 10] },
+          { label: 'Alpha', values: [10, 0] },
+        ]}
+        formatValue={(n) => `${n} min`}
+        formatLabel={(name) => `Team ${name}`}
+      />,
+    );
+    const svg = await screen.findByRole('img', { name: 'Bar chart' });
+    const ticks = (axis: string) =>
+      Array.from(svg.querySelectorAll(`.visx-axis-${axis} text`), (t) => t.textContent);
+    expect(ticks('left')).toEqual(['Team Zulu', 'Team Alpha']);
+    expect(ticks('bottom')).toContain('0 min');
+    const bars = svg.querySelectorAll('rect');
+    const at = (index: number, prop: string) => Number(bars.item(index).getAttribute(prop));
+    expect(at(0, 'x')).toBe(0);
+    expect(at(0, 'width')).toBeCloseTo(2 * at(1, 'width'));
+    expect(at(3, 'width')).toBe(0);
+    expect(at(2, 'y')).toBeGreaterThan(at(1, 'y'));
+    expect(at(1, 'x')).toBe(mode === 'grouped' ? 0 : at(0, 'width'));
+    expect(at(1, 'y') > at(0, 'y')).toBe(mode === 'grouped');
+    expect(at(1, 'y') === at(0, 'y')).toBe(mode === 'stacked');
+  },
+);

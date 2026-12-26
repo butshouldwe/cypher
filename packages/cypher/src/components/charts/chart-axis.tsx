@@ -22,7 +22,7 @@ export function ChartAxisBottom<Scale extends AxisScale>(props: SharedAxisProps<
   );
 }
 
-const compact = new Intl.NumberFormat('en', { notation: 'compact' });
+export const compact = new Intl.NumberFormat('en', { notation: 'compact' });
 
 /**
  * Left axis in the theme's instrument voice; big numbers render compact.

@@ -37,7 +37,9 @@ interface ReaderProps {
   columns: number;
   rows?: number;
   width: number;
-  /** Center of the first column, and distance between centers. */
+  /** Horizontal bars read one category per row instead of per column. */
+  rowGuide?: { left: number; width: number };
+  /** Center of the first category, and distance between centers. */
   first: number;
   step: number;
   top: number;
@@ -63,12 +65,13 @@ export function ChartReader({
   step,
   top,
   rowHeight,
+  rowGuide,
 }: ReaderProps) {
   const root = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState<number>();
   const column = (active ?? 0) % columns;
   const row = Math.floor((active ?? 0) / columns);
-  const x = first + column * step;
+  const center = first + column * step;
   const datum =
     active !== undefined && columns && row < (rows ?? 1) ? read(column, row) : undefined;
   const hide = () => setActive(undefined);
@@ -95,7 +98,8 @@ export function ChartReader({
   }, [open]);
   function point(event: PointerEvent<HTMLDivElement>) {
     const box = event.currentTarget.getBoundingClientRect();
-    const i = clamp(Math.round((event.clientX - box.left - first) / step), columns);
+    const position = rowGuide ? event.clientY - box.top : event.clientX - box.left;
+    const i = clamp(Math.round((position - first) / step), columns);
     const j = rows ? Math.floor((event.clientY - box.top - top) / rowHeight) : 0;
     setActive(j < 0 || j >= (rows ?? 1) ? undefined : j * columns + i);
   }
@@ -124,8 +128,8 @@ export function ChartReader({
         }
         let i = column,
           j = row;
-        if (key === 'ArrowLeft') i--;
-        else if (key === 'ArrowRight') i++;
+        if (key === (rowGuide ? 'ArrowUp' : 'ArrowLeft')) i--;
+        else if (key === (rowGuide ? 'ArrowDown' : 'ArrowRight')) i++;
         else if (key === 'Home') i = 0;
         else if (key === 'End') i = columns - 1;
         else if (rows && key === 'ArrowUp') j--;
@@ -140,12 +144,16 @@ export function ChartReader({
         <div
           aria-hidden="true"
           className="pointer-events-none absolute border border-ink outline outline-paper"
-          style={{
-            top: top + row * rowHeight,
-            left: x - (rows ? step / 2 : 1),
-            width: rows ? step : 2,
-            height: rowHeight,
-          }}
+          style={
+            rowGuide
+              ? { ...rowGuide, top: center - 1, height: 2 }
+              : {
+                  top: top + row * rowHeight,
+                  left: center - (rows ? step / 2 : 1),
+                  width: rows ? step : 2,
+                  height: rowHeight,
+                }
+          }
         />
       )}
       <div
@@ -153,9 +161,9 @@ export function ChartReader({
         aria-atomic="true"
         className={cn(
           'pointer-events-none absolute w-max max-w-full wrap-anywhere',
-          rows && row < rows / 2 ? 'bottom-1' : 'top-1',
+          (rowGuide ? center < top + rowHeight / 2 : rows && row < rows / 2) ? 'bottom-1' : 'top-1',
         )}
-        style={x < width / 2 ? { right: 0 } : { left: 0 }}
+        style={rowGuide || center < width / 2 ? { right: 0 } : { left: 0 }}
       >
         {datum &&
           (tooltip !== true ? (

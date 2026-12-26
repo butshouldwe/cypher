@@ -107,11 +107,21 @@ Without `chartTitle`, the chart keeps its default name. When you name a
 heatmap with more than 4,096 values, its description also explains that each
 cell shows a mean.
 
+## Horizontal bars
+
+For ranked lists with long names, set `orientation="horizontal"` on
+`CypherBarChart`. The first category appears at the top. In `grouped` mode,
+series run from top to bottom. In `stacked` mode, they run from left to right.
+The chart reserves up to half its width for names. Set `tooltip` to read the
+full label when the axis shortens it with an ellipsis. Omit `orientation` to
+keep vertical bars.
+
 ## Formatting charts
 
 On `CypherBarChart`, `CypherLineChart` and `CypherAreaChart`, `formatValue`
-formats numeric ticks on the vertical axis and `formatLabel` formats category
-labels on the horizontal axis. For example, `formatValue={n => Math.round(n * 100) + "%"}`
+formats numeric ticks and `formatLabel` formats category labels. On horizontal
+bars, values run along the bottom and categories down the left.
+For example, `formatValue={n => Math.round(n * 100) + "%"}`
 displays ratios as percentages. Both functions receive one raw value. The
 formatted strings never set the scale or identify a category.
 
@@ -131,9 +141,11 @@ title and the cell titles retain the full name.
 ### Reading exact values
 
 Set `tooltip` on a bar, line or area chart or a heatmap to show values on
-hover, tap or keyboard focus. Tab to the chart and use Left and Right to move
-between categories. Home and End select the first and last column. On a heatmap,
-Up and Down change rows. Escape or a tap elsewhere dismisses the reading.
+hover, tap or keyboard focus. Tab to the chart and use Up and Down to move
+between horizontal bars, or Left and Right for vertical bars, lines and areas.
+Home and End select the first and last category. On a heatmap, Left and Right
+move between columns, Home and End go to the ends of a row, and Up and Down
+change rows. Escape or a tap elsewhere dismisses the reading.
 
 The default tooltip lists each series separately, even in a stack. It shows
 `12,345` rather than the axis abbreviation `12K`. If `formatValue` rounds a
