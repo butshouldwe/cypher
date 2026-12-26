@@ -27,6 +27,12 @@ describe.each(['needle', 'arc'] as const)('Gauge: %s', (variant) => {
     expect(hand?.style.transform).toBe(variant === 'needle' ? `rotate(${degrees}deg)` : undefined);
     expect(arc?.style.strokeDashoffset).toBe(variant === 'arc' ? String(offset) : undefined);
     expect(arc?.getAttribute('pathLength')).toBe(variant === 'arc' ? '100' : undefined);
+    if (variant === 'arc' && value <= 0) {
+      // R3: a second dash starting exactly at the maximum paints a round cap there.
+      const [dash, gap] = arc!.getAttribute('stroke-dasharray')!.split(' ');
+      const nextStart = Number(dash) + Number(gap) - Number(arc!.style.strokeDashoffset);
+      expect(nextStart).toBeGreaterThan(100);
+    }
   });
   it.each([null, NaN, Infinity, -Infinity])('never presents missing %s as zero', (value) => {
     render(<Gauge {...props} value={value} valueText="0" staleAt="12:05" warnAt={0} />);

@@ -155,7 +155,7 @@ export function Gauge({
                   stroke="currentColor"
                   strokeWidth="7"
                   strokeLinecap="round"
-                  strokeDasharray="100 100"
+                  strokeDasharray="100 200"
                   style={{ strokeDashoffset: String(100 - 100 * fraction(value)) }}
                   className={`forced-colors:stroke-[CanvasText] transition-[stroke-dashoffset] ${movement}`}
                 />
