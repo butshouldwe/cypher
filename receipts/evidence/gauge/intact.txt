@@ -1,0 +1,4 @@
+$ pnpm -C packages/cypher exec vitest run src/components/ui/gauge.test.tsx
+ Test Files  1 passed (1)
+      Tests  24 passed (24)
+# exit: 0
