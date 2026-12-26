@@ -4,7 +4,7 @@ import { Group } from '@visx/group';
 import { forwardRef, useState, type ReactNode } from 'react';
 import { fitRowLabels } from './fit-row-labels';
 import { ChartAxisBottom, ChartAxisLeft, compact } from './chart-axis';
-import { ChartContainer, type ChartContainerProps } from './chart-container';
+import { ChartPanel, type ChartContainerProps, type ChartTableProps } from './chart-container';
 import { ChartReader, readerProps, type ChartReading } from './chart-reader';
 import type { ChartTooltipDatum } from './chart-tooltip';
 import { ChartSvg, type ChartAccessibilityProps } from './chart-svg';
@@ -46,6 +46,7 @@ export interface ChartFormatters extends ChartReading {
 
 export interface ChartFrameProps
   extends Omit<ChartContainerProps, 'children'>, ChartAccessibilityProps, ChartFormatters {
+  getTable?: ChartTableProps['getTable'];
   ariaLabel: string;
   margin?: Partial<ChartMargin>;
   svgTitle?: string | undefined;
@@ -142,7 +143,14 @@ export const ChartFrame = forwardRef<HTMLDivElement, ChartFrameProps>(
     const summary =
       description ?? (chartTitle && svgTitle !== undefined ? '' : tooltip ? svgTitle : undefined);
     return (
-      <ChartContainer ref={ref} {...props} {...(tooltip && readerProps(props))}>
+      <ChartPanel
+        caption={chartLabel}
+        formatValue={formatValue}
+        formatLabel={formatLabel}
+        ref={ref}
+        {...props}
+        {...(tooltip && readerProps(props))}
+      >
         {({ width, height }) => {
           const xMax = width - resolvedMargin.left - resolvedMargin.right;
           const yMax = height - resolvedMargin.top - resolvedMargin.bottom;
@@ -233,7 +241,7 @@ export const ChartFrame = forwardRef<HTMLDivElement, ChartFrameProps>(
             </ChartReader>
           );
         }}
-      </ChartContainer>
+      </ChartPanel>
     );
   },
 );

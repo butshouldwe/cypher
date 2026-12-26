@@ -21,3 +21,16 @@ export const Example = meta.story({
     ],
   },
 });
+
+export const DataTable = meta.story({
+  render: (args) => <CypherScatterChart {...args} />,
+  args: {
+    dataTable: true,
+    chartTitle: 'Orders and returns by store',
+    points: [
+      { label: 'West', x: 20, y: 3, r: 2, series: 0 },
+      { label: 'North', x: 48, y: 5, r: 3, series: 1 },
+      { label: 'East', x: 39, y: 8, r: 4, series: 0 },
+    ],
+  },
+});

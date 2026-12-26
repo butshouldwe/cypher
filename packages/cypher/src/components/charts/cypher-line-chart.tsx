@@ -42,6 +42,16 @@ export const CypherLineChart = forwardRef<HTMLDivElement, CypherLineChartProps>(
       <ChartFrame
         ref={ref}
         ariaLabel="Line chart"
+        getTable={(format) => [
+          ['Category', 'Series', 'Value'],
+          series.flatMap(({ points, label, id }, i) =>
+            points.map(({ x, y }): [string, string, string] => [
+              x,
+              (label ?? id) || `Series ${i + 1}`,
+              format(y),
+            ]),
+          ),
+        ]}
         height={height}
         {...(loading !== undefined && { loading })}
         error={error}

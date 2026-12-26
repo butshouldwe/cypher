@@ -2,7 +2,7 @@ import { Group } from '@visx/group';
 import { scaleLinear } from '@visx/scale';
 import { forwardRef, useState, type ComponentPropsWithoutRef } from 'react';
 import { fitRowLabels } from './fit-row-labels';
-import { ChartContainer } from './chart-container';
+import { ChartPanel } from './chart-container';
 import { ChartReader, readerProps, type ChartReading } from './chart-reader';
 import { ChartSvg, type ChartAccessibilityProps } from './chart-svg';
 
@@ -161,7 +161,19 @@ export const CypherHeatmap = forwardRef<HTMLDivElement, CypherHeatmapProps>(
     }
     const opacity = scaleLinear({ domain: [0, max], range: [0.06, 1] });
     return (
-      <ChartContainer
+      <ChartPanel
+        caption={chartTitle || 'Heatmap'}
+        formatValue={formatValue}
+        getTable={(format) => [
+          [
+            'Row',
+            ...Array.from(
+              { length: matrix.reduce((n, row) => Math.max(n, row.length), 0) },
+              (_, i) => colLabels?.[i] ?? String(i),
+            ),
+          ],
+          matrix.map((row, i) => [rowLabels?.[i] ?? String(i), ...row.map((n) => format(n))]),
+        ]}
         ref={ref}
         height={height}
         {...(loading !== undefined && { loading })}
@@ -345,7 +357,7 @@ export const CypherHeatmap = forwardRef<HTMLDivElement, CypherHeatmapProps>(
             </ChartReader>
           );
         }}
-      </ChartContainer>
+      </ChartPanel>
     );
   },
 );

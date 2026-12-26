@@ -73,3 +73,15 @@ export const Tooltip = meta.story({
     await expect(canvas.getByRole('status')).toBeEmptyDOMElement();
   },
 });
+
+export const DataTable = meta.story({
+  render: (args) => <CypherHeatmap {...args} />,
+  args: {
+    dataTable: true,
+    chartTitle: 'Activity by location',
+    data: Array.from({ length: 64 }, (_, r) =>
+      Array.from({ length: 64 }, (_cell, c) => (r * 7 + c * 3) % 19),
+    ),
+    tooltip: true,
+  },
+});

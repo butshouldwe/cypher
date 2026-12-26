@@ -1,7 +1,9 @@
 import { useId, type ReactNode } from 'react';
 
 export interface ChartAccessibilityProps {
-  /** Accessible name only. Adds no visible heading or hover tooltip. */
+  /** Add a closed “View data” disclosure below the plot. Defaults to false. */
+  dataTable?: boolean;
+  /** Accessible name and optional table caption. Adds no visible heading or hover tooltip. */
   chartTitle?: string;
   /** A short summary of the data for screen readers. */
   description?: string;

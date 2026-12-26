@@ -2,7 +2,7 @@ import { Group } from '@visx/group';
 import { Pie } from '@visx/shape';
 import { forwardRef, type ComponentPropsWithoutRef } from 'react';
 import { chartColor } from './chart-color-scale';
-import { ChartContainer } from './chart-container';
+import { ChartPanel } from './chart-container';
 import { ChartSvg, type ChartAccessibilityProps } from './chart-svg';
 
 export interface DonutSlice {
@@ -43,7 +43,9 @@ export const CypherDonutChart = forwardRef<HTMLDivElement, CypherDonutChartProps
     },
     ref,
   ) => (
-    <ChartContainer
+    <ChartPanel
+      caption={chartTitle || 'Donut chart'}
+      getTable={() => [['Slice', 'Value'], slices.map((s) => [s.label, s.value])]}
       ref={ref}
       height={height}
       {...(loading !== undefined && { loading })}
@@ -109,7 +111,7 @@ export const CypherDonutChart = forwardRef<HTMLDivElement, CypherDonutChartProps
           </ChartSvg>
         );
       }}
-    </ChartContainer>
+    </ChartPanel>
   ),
 );
 

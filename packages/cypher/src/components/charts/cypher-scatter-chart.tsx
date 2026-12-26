@@ -32,6 +32,16 @@ export const CypherScatterChart = forwardRef<HTMLDivElement, CypherScatterChartP
       <ChartFrame
         ref={ref}
         ariaLabel="Scatter plot"
+        getTable={() => [
+          ['Point', 'X', 'Y', 'Weight', 'Series'],
+          points.map(({ x, y, r, label, series }, i) => [
+            label || String(i + 1),
+            x,
+            y,
+            r,
+            series?.toString(),
+          ]),
+        ]}
         height={height}
         margin={{ right: 12 }}
         {...(loading !== undefined && { loading })}

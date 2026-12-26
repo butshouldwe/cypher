@@ -71,6 +71,16 @@ export const CypherAreaChart = forwardRef<HTMLDivElement, CypherAreaChartProps>(
       <ChartFrame
         ref={ref}
         ariaLabel="Area chart"
+        getTable={(format) => [
+          ['Category', ...keys.map((key, i) => key || `Series ${i + 1}`)],
+          data.map((d) => [
+            d.x,
+            ...keys.map((key) => {
+              const n = value(d, key);
+              return n === undefined ? undefined : format(n);
+            }),
+          ]),
+        ]}
         height={height}
         {...(loading !== undefined && { loading })}
         error={error}
