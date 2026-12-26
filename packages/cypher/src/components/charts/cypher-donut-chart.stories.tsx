@@ -21,3 +21,15 @@ export const Example = meta.story({
     centerSub: 'messages',
   },
 });
+
+export const DataTable = meta.story({
+  render: (args) => <CypherDonutChart {...args} />,
+  args: {
+    dataTable: true,
+    chartTitle: 'Message breakdown',
+    slices: [
+      { label: 'Received', value: 48 },
+      { label: 'Sent', value: 26 },
+    ],
+  },
+});

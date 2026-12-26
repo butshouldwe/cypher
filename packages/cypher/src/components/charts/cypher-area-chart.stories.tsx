@@ -91,3 +91,35 @@ export const Tooltip = meta.story({
     await expect(canvas.getByRole('status')).toBeEmptyDOMElement();
   },
 });
+
+export const DataTable = meta.story({
+  render: (args) => <CypherAreaChart {...args} />,
+  args: {
+    dataTable: true,
+    chartTitle: 'Support requests',
+    keys: ['Calls', 'Email'],
+    data: [
+      { x: 'Monday', Calls: 8, Email: 5 },
+      { x: 'Tuesday', Email: 6 },
+      { x: 'Wednesday', Calls: 0, Email: 9 },
+    ],
+    formatLabel: (day) => day.slice(0, 3),
+    tooltip: true,
+  },
+  play: async ({ canvas, userEvent }) => {
+    const summary = canvas.getByText('View data');
+    // Synthetic key events don't activate a native summary in the preview.
+    // SAFETY: Vite supplies MODE as a string. Other runners may omit env.
+    if ((import.meta as ImportMeta & { env?: { MODE: string } }).env?.MODE === 'test') {
+      const browser = await import('vitest/browser');
+      summary.focus();
+      await browser.userEvent.keyboard('{Enter}');
+    } else {
+      await userEvent.click(summary);
+    }
+    const table = await canvas.findByRole('table', { name: 'Support requests' });
+    await expect(table).toHaveTextContent(/TueNo value6Wed09/);
+    await userEvent.tab();
+    await expect(canvas.getByRole('region', { name: 'Support requests' })).toHaveFocus();
+  },
+});

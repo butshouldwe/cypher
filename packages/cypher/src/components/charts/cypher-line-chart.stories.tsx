@@ -71,3 +71,8 @@ export const Tooltip = meta.story({
     await expect(canvas.getByRole('status')).toBeEmptyDOMElement();
   },
 });
+
+export const DataTable = meta.story({
+  render: (args) => <CypherLineChart {...args} />,
+  args: { dataTable: true, ...dailyCounts, tooltip: true, curve: 'linear' },
+});

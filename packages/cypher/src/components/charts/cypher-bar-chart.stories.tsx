@@ -110,3 +110,33 @@ export const HorizontalStacked = meta.story({
     tooltip: true,
   },
 });
+
+export const DataTable = meta.story({
+  render: (args) => <CypherBarChart {...args} />,
+  args: {
+    dataTable: true,
+    chartTitle: 'Time by team',
+    orientation: 'horizontal',
+    data: ranked,
+    series: ['Build', 'Test'],
+    mode: 'stacked',
+    tooltip: true,
+    formatValue: (minutes) => `${minutes} min`,
+  },
+  play: async ({ canvas, userEvent }) => {
+    const summary = canvas.getByText('View data');
+    // Synthetic key events don't activate a native summary in the preview.
+    // SAFETY: Vite supplies MODE as a string. Other runners may omit env.
+    if ((import.meta as ImportMeta & { env?: { MODE: string } }).env?.MODE === 'test') {
+      const browser = await import('vitest/browser');
+      summary.focus();
+      await browser.userEvent.keyboard('{Enter}');
+    } else {
+      await userEvent.click(summary);
+    }
+    const table = await canvas.findByRole('table', { name: 'Time by team' });
+    await expect(table).toHaveTextContent(/Customer support90 min30 min/);
+    await userEvent.tab();
+    await expect(canvas.getByRole('region', { name: 'Time by team' })).toHaveFocus();
+  },
+});

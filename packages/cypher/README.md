@@ -91,6 +91,7 @@ import { CypherBarChart } from '@butshouldwe/cypher/charts';
 export function Inbox() {
   return (
     <CypherBarChart
+      dataTable
       chartTitle="Messages received by month"
       description="Monthly volume rose from 28 in January to 48 in March."
       data={[
@@ -137,6 +138,24 @@ On `CypherHeatmap`, `formatValue` formats the number in each cell title. Above
 Row and column names can repeat. Row names get at least 56px and can grow to
 half the chart width. An ellipsis marks a shortened name. By default, its SVG
 title and the cell titles retain the full name.
+
+### View data
+
+Set `dataTable` on any of the six charts to add a closed **View data**
+disclosure below the plot. `height` sets the plot height, not the combined
+height. Allow space below the plot for the disclosure and its contents.
+The table uses `chartTitle` as its caption, or the chart's default name.
+
+Tab to **View data** and press Enter or Space. Tab again to reach the table's
+scroll area and use the arrow keys to read across wide rows. The table works
+with or without `tooltip`. Loading, error and empty states replace both the
+plot and the disclosure.
+
+Rows are built only while open. Stacks show individual values, not totals.
+Blank cells announce “No value”. Line charts list each point with its series.
+Heatmaps list the original matrix even when the plot groups cells, so opening
+a large table can take time. Where supported, `formatValue` formats numbers
+and `formatLabel` formats categories. Omit `dataTable` to keep the plot alone.
 
 ### Reading exact values
 

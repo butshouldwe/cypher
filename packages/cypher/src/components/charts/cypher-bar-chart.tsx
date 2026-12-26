@@ -60,6 +60,19 @@ export const CypherBarChart = forwardRef<HTMLDivElement, CypherBarChartProps>(
         {...(loading !== undefined && { loading })}
         error={error}
         isEmpty={data.length === 0}
+        getTable={(format) => {
+          const count = data.reduce((n, d) => Math.max(n, d.values.length), 0);
+          return [
+            [
+              'Category',
+              ...Array.from(
+                { length: count },
+                (_, i) => series?.[i] || (count > 1 ? `Series ${i + 1}` : 'Value'),
+              ),
+            ],
+            data.map(({ label, values }) => [label, ...values.map((n) => format(n))]),
+          ];
+        }}
         categories={{
           domain: data.map((d) => d.label),
           band: true,
