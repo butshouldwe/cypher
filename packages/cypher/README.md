@@ -15,7 +15,7 @@
 **Change the theme, keep the components.**
 
 Cypher is a React 19 design system from butshouldwe. Every component reads one
-set of semantic tokens, and each of the 24 themes fills that same set. Set
+set of semantic tokens, and each of the 25 themes fills that same set. Set
 `data-theme` on the page root and every component restyles at runtime. Your
 markup does not change.
 
@@ -54,9 +54,9 @@ export function App() {
 }
 ```
 
-Change `riso-proof` to any other theme id and the button restyles. The package
-exports the `ThemeId` type with every valid id. Cypher also needs React 19 and
-React DOM 19.
+Change `riso-proof` to `hud` for cyan on dark glass, or use any other theme id.
+The package exports the `ThemeId` type with every valid id. Cypher also needs
+React 19 and React DOM 19.
 
 ## Choosing a data table
 

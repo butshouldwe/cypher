@@ -24,7 +24,7 @@ test('converting every legacy theme file and building it reproduces the file byt
     );
     const built = new Map(files.map(({ url, contents }) => [url.href, String(contents)]));
 
-    expect(legacyFiles).toHaveLength(24);
+    expect(legacyFiles).toHaveLength(25);
     for (const file of legacyFiles) {
       expect(built.get(file.href), file.pathname).toBe(await readFile(file, 'utf8'));
     }

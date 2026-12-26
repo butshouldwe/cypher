@@ -261,3 +261,14 @@ export const FieldSystems: Story = {
     />
   ),
 };
+
+export const Hud: Story = {
+  name: 'HUD',
+  render: () => (
+    <ThemeProof
+      theme="hud"
+      tagline="Hold the line"
+      sub="The scale stays put. A cyan trace shows where the reading falls, even as the numbers change."
+    />
+  ),
+};

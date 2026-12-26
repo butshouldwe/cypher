@@ -1100,6 +1100,14 @@
   filter: drop-shadow(0 0 6px color-mix(in srgb, var(--cy-accent) 30%, transparent));
 }
 
+/* A steady stroke keeps the progress reading distinct from the track. */
+[data-theme='hud'] .cy-mark-track {
+  stroke: var(--cy-line-strong);
+}
+[data-theme='hud'] .cy-mark-fill {
+  stroke: var(--cy-accent);
+}
+
 /* ---- riso-proof · Misregistration breath: two ink layers drift and re-register */
 @keyframes cy-mark-misregister {
   0%,

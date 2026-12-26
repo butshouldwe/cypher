@@ -40,6 +40,6 @@ test('every length, time, cubic-bezier, numeral and font stack in the source has
     const theme = JSON.parse(await readFile(new URL(name, themesDir), 'utf8')) as Node;
     untyped.push(...untypedPaths(theme, '').map((entry) => `${name} ${entry}`));
   }
-  expect(files).toHaveLength(24);
+  expect(files).toHaveLength(25);
   expect(untyped).toEqual([]);
 });

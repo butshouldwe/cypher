@@ -1,9 +1,9 @@
 # Cypher theme token contract
 
-Each `themes/<id>/tokens.json` is one theme. This contract describes the 24
-existing themes. Objects allow only their listed keys. Required keys are
-required wherever their containing object appears; counts describe the source
-snapshot, not a fixed theme count.
+Each `themes/<id>/tokens.json` is one theme. All 25 themes follow this contract.
+Objects allow only their listed keys. Required keys apply wherever their
+containing object appears. Counts below describe the original 24-theme
+snapshot, not the current inventory.
 
 ## Density-scaled spacing
 

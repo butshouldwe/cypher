@@ -81,10 +81,11 @@ React DOM 19.
   rendered in eight Cypher themes: butshouldwe Core, Cypher, Riso Proof, CRT Rain, Pearl
   Protocol, Blood Cathedral, Tension Press, Frequency Cloister.">
 
-**Theme inventory:** 24 complete themes.
+**Theme inventory:** 25 complete themes.
 
 Every theme fills the same token contract, which ships in the package as
-`themes/schema.md`. A check in CI holds all 24 themes to it.
+`themes/schema.md`. A check in CI holds all 25 themes to it.
+Set `data-theme="hud"` for cyan instruments on dark glass.
 
 ## Components
 

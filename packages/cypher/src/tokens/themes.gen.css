@@ -1957,6 +1957,143 @@
   --cy-spring-settle-dur: 485ms;
 }
 
+/* HUD — cyan instruments etched on dark glass */
+[data-theme='hud'] {
+  --cy-surface-canvas: #060b12;
+  --cy-surface-paper: #0b1520;
+  --cy-surface-paper-raised: #10202f;
+  --cy-surface-pressed: #04080d;
+  --cy-ink: #f1fcff;
+  --cy-ink-soft: #e3f6fa;
+  --cy-ink-muted: #cce6ed;
+  --cy-ink-faint: #91b3bf;
+  --cy-line: rgba(127, 220, 240, 0.2);
+  --cy-line-strong: rgba(127, 220, 240, 0.52);
+  --cy-line-grid: rgba(127, 220, 240, 0.065);
+  --cy-accent: #74d9ee;
+  --cy-accent-deep: #b9effa;
+  --cy-accent-soft: rgba(116, 217, 238, 0.1);
+  --cy-on-accent: #04080d;
+  --cy-flag: #ff7972;
+  --cy-affirm: #6fe3b4;
+  --cy-status-accepted: #6fe3b4;
+  --cy-status-proposed: #ffce61;
+  --cy-status-superseded: #91b3bf;
+  --cy-status-rejected: #ff7972;
+  --cy-code-bg: #04080d;
+  --cy-code-fg: #f1fcff;
+  --cy-code-key: #74d9ee;
+  --cy-code-string: #6fe3b4;
+  --cy-code-comment: #91b3bf;
+  --cy-code-keyword: #b9effa;
+  --cy-code-symbol: #e3f6fa;
+  --cy-code-constant: #ffce61;
+  --cy-code-fn: #74d9ee;
+  --cy-font-display: 'Red Hat Mono', 'RHM Fallback', 'Courier New', monospace;
+  --cy-font-body: 'Red Hat Mono', 'RHM Fallback', 'Courier New', monospace;
+  --cy-font-mono: 'Red Hat Mono', 'RHM Fallback', 'Courier New', monospace;
+  --cy-type-display-size: clamp(2rem, 9cqi, 4rem);
+  --cy-type-display-leading: 1.12;
+  --cy-type-display-tracking: -0.01em;
+  --cy-type-display-weight: 600;
+  --cy-type-headline-size: clamp(1.4rem, 3vw, 2.1rem);
+  --cy-type-headline-leading: 1.1;
+  --cy-type-headline-tracking: 0;
+  --cy-type-headline-weight: 600;
+  --cy-type-title-size: 1.15rem;
+  --cy-type-title-leading: 1.25;
+  --cy-type-title-tracking: 0.01em;
+  --cy-type-title-weight: 600;
+  --cy-type-body-size: 1.125rem;
+  --cy-type-body-leading: 1.55;
+  --cy-type-body-tracking: 0;
+  --cy-type-body-weight: 400;
+  --cy-type-label-size: 1rem;
+  --cy-type-label-leading: 1.35;
+  --cy-type-label-tracking: 0.025em;
+  --cy-type-label-weight: 500;
+  --cy-type-annotation-size: 1rem;
+  --cy-type-annotation-leading: 1.5;
+  --cy-type-annotation-tracking: 0;
+  --cy-type-annotation-weight: 500;
+  --cy-type-meta-size: 1rem;
+  --cy-type-meta-leading: 1.45;
+  --cy-type-meta-tracking: 0;
+  --cy-type-meta-weight: 500;
+  --cy-page-inline: clamp(20px, 4.5vw, 64px);
+  --cy-section-block: calc(clamp(44px, 6.5vw, 80px) * var(--cy-density, 1));
+  --cy-page-max: 1360px;
+  --cy-measure: 68ch;
+  --cy-measure-essay: 68ch;
+  --cy-stack-tight: calc(8px * var(--cy-density, 1));
+  --cy-stack: calc(14px * var(--cy-density, 1));
+  --cy-stack-loose: calc(24px * var(--cy-density, 1));
+  --cy-radius-surface: 3px;
+  --cy-radius-plate: 3px;
+  --cy-radius-control: 3px;
+  --cy-radius-focus: 2px;
+  --cy-border-hairline: 1px;
+  --cy-border-strong: 1.5px;
+  --cy-border-heavy: 2px;
+  --cy-shadow-card: 0 1px 2px rgba(0,0,0,0.3);
+  --cy-shadow-card-hover: 0 2px 6px rgba(0,0,0,0.4);
+  --cy-shadow-rest: 0 1px 2px rgba(0,0,0,0.3);
+  --cy-shadow-raised: 0 2px 6px rgba(0,0,0,0.4);
+  --cy-shadow-overlay: 0 10px 28px rgba(0,0,0,0.6);
+  --cy-shadow-popover: 0 4px 12px rgba(0,0,0,0.5);
+  --cy-shadow-toast: 0 6px 16px rgba(0,0,0,0.5);
+  --cy-focus-ring: 0 0 0 2px var(--cy-surface-canvas), 0 0 0 4px var(--cy-accent);
+  --cy-shadow-color: 0,0,0;
+  --cy-texture-image: linear-gradient(var(--cy-line-grid) 1px, transparent 1px), linear-gradient(90deg, var(--cy-line-grid) 1px, transparent 1px);
+  --cy-texture-size: 32px 32px;
+  --cy-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --cy-ease-settle: cubic-bezier(0.22, 1, 0.36, 1);
+  --cy-dur-fast: 100ms;
+  --cy-dur-base: 190ms;
+  --cy-dur-slow: 380ms;
+  --cy-diagram-node-stroke: 1.6px;
+  --cy-diagram-edge-stroke: 1.6px;
+  --cy-diagram-label-size: 12px;
+  --cy-diagram-label-tracking: 0.025em;
+  --cy-chart-track: var(--cy-surface-pressed);
+  --cy-chart-series-1: #74d9ee;
+  --cy-chart-series-2: #ffce61;
+  --cy-chart-series-3: #6fe3b4;
+  --cy-chart-series-4: #ff7972;
+  --cy-chart-series-5: #c7aeff;
+  --cy-chart-bar-radius: 1px;
+  --cy-logo-font: 'Literata', 'Literata Fallback', Georgia, serif;
+  --cy-diagram-node-border-width: 1.6px;
+  --cy-diagram-node-border: var(--cy-line-strong);
+  --cy-diagram-node-bg: var(--cy-surface-paper-raised);
+  --cy-diagram-node-font: var(--cy-font-mono);
+  --cy-diagram-node-font-size: 13px;
+  --cy-diagram-edge: var(--cy-accent);
+  --cy-diagram-grid-size: 32px;
+  --cy-diagram-grid: var(--cy-line-grid);
+  --cy-diagram-label-font: var(--cy-font-mono);
+  --cy-diagram-label-bg: var(--cy-surface-pressed);
+  --cy-diagram-label-padding: 2px 6px;
+  --cy-target-min: 44px;
+  --cy-state-hover: rgba(127, 220, 240, 0.05);
+  --cy-state-press: rgba(127, 220, 240, 0.09);
+  --cy-ease-productive: cubic-bezier(0.2, 0, 0.38, 0.9);
+  --cy-ease-expressive: cubic-bezier(0.4, 0.14, 0.3, 1);
+  --cy-dur-productive: 100ms;
+  --cy-dur-expressive: 420ms;
+  --cy-hover-lift: 0px;
+  --cy-press-shift: 1px;
+  --cy-chart-1: #74d9ee;
+  --cy-chart-2: #ffce61;
+  --cy-chart-3: #6fe3b4;
+  --cy-chart-4: #ff7972;
+  --cy-chart-5: #c7aeff;
+  --cy-spring-pop: cubic-bezier(0.22, 1, 0.36, 1);
+  --cy-spring-pop-dur: 373ms;
+  --cy-spring-settle: cubic-bezier(0.22, 1, 0.36, 1);
+  --cy-spring-settle-dur: 451ms;
+}
+
 /* Living Protocol — Cultivated Intelligence — systems are grown, not shipped — a night garden under glass, every route a choice, every choice leaving evidence */
 [data-theme='living-protocol'] {
   --cy-surface-canvas: #0a0d09;
@@ -3384,6 +3521,10 @@
   }
   [data-theme='hermes'] {
     --cy-spring-pop: linear(0, 0.0156, 0.0569, 0.1164, 0.188, 0.2665, 0.3481, 0.4294, 0.5082, 0.5826, 0.6516, 0.7144, 0.7705, 0.82, 0.8629, 0.8995, 0.9303, 0.9558, 0.9764, 0.9928, 1.0054, 1.0149, 1.0216, 1.026, 1.0286, 1.0297, 1.0297, 1.0288, 1.0272, 1.0252, 1.0229, 1.0205, 1.0181, 1.0157, 1.0134, 1.0113, 1.0093, 1.0076, 1.006, 1.0046, 1);
+    --cy-spring-settle: linear(0, 0.0087, 0.0318, 0.0655, 0.1066, 0.1527, 0.2018, 0.2523, 0.3031, 0.3532, 0.4021, 0.4491, 0.4939, 0.5364, 0.5763, 0.6137, 0.6484, 0.6807, 0.7105, 0.7379, 0.7631, 0.7861, 0.8072, 0.8264, 0.8438, 0.8596, 0.874, 0.887, 0.8987, 0.9093, 0.9189, 0.9275, 0.9352, 0.9422, 0.9484, 0.954, 0.959, 0.9635, 0.9675, 0.9711, 1);
+  }
+  [data-theme='hud'] {
+    --cy-spring-pop: linear(0, 0.0087, 0.0318, 0.0655, 0.1066, 0.1527, 0.2018, 0.2523, 0.3031, 0.3532, 0.4021, 0.4491, 0.4939, 0.5364, 0.5763, 0.6137, 0.6484, 0.6807, 0.7105, 0.7379, 0.7631, 0.7861, 0.8072, 0.8264, 0.8438, 0.8596, 0.874, 0.887, 0.8987, 0.9093, 0.9189, 0.9275, 0.9352, 0.9422, 0.9484, 0.954, 0.959, 0.9635, 0.9675, 0.9711, 1);
     --cy-spring-settle: linear(0, 0.0087, 0.0318, 0.0655, 0.1066, 0.1527, 0.2018, 0.2523, 0.3031, 0.3532, 0.4021, 0.4491, 0.4939, 0.5364, 0.5763, 0.6137, 0.6484, 0.6807, 0.7105, 0.7379, 0.7631, 0.7861, 0.8072, 0.8264, 0.8438, 0.8596, 0.874, 0.887, 0.8987, 0.9093, 0.9189, 0.9275, 0.9352, 0.9422, 0.9484, 0.954, 0.959, 0.9635, 0.9675, 0.9711, 1);
   }
   [data-theme='living-protocol'] {

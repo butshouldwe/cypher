@@ -55,7 +55,7 @@ function GalleryDemo() {
   );
 }
 
-/** All twenty-one signatures, one live canvas at a time. */
+/** All signatures, one live canvas at a time. */
 export const Gallery: Story = {
   render: () => <GalleryDemo />,
 };

@@ -74,6 +74,11 @@
             "$ref": "themes/hermes.tokens.json"
           }
         ],
+        "hud": [
+          {
+            "$ref": "themes/hud.tokens.json"
+          }
+        ],
         "living-protocol": [
           {
             "$ref": "themes/living-protocol.tokens.json"
@@ -143,6 +148,7 @@
             "field-systems": ["default"],
             "frequency-cloister": ["default"],
             "hermes": ["default"],
+            "hud": ["default"],
             "living-protocol": ["default"],
             "marble-circuit": ["default"],
             "masque-of-knives": ["default"],

@@ -33,6 +33,7 @@ export const idleTheatres: Partial<Record<ThemeId, ComponentType>> = {
   'living-protocol': LivingProtocolTheatre,
   'single-source': SingleSourceTheatre,
   hermes: makeShaderTheatre('hermes'),
+  hud: makeShaderTheatre('hud'),
   teaching: makeShaderTheatre('teaching'),
   architect: makeShaderTheatre('architect'),
   'marble-circuit': makeShaderTheatre('marble-circuit'),

@@ -1,5 +1,5 @@
 /*
- * The signature shader per world — twenty-one fragments, one per theme, all on
+ * The signature shader per world — one fragment per theme, all on
  * the ShaderCanvas contract (u_time, u_resolution, u_c0 accent, u_c1..u_c3
  * series, u_c4 canvas). Shared helpers keep each main() small and bespoke.
  * Every fragment composes a presentable frame at u_time == 0: that exact
@@ -167,6 +167,19 @@ export const themeShaders: Record<ThemeId, ThemeShaderEntry> = {
 }`,
   ),
 
+  hud: entry(
+    'a level horizon between fixed reticles',
+    `void main() {
+  vec2 p = (gl_FragCoord.xy - 0.5 * u_resolution) / u_resolution.y;
+  float px = 1.0 / u_resolution.y;
+  vec2 corner = abs(p) - vec2(0.30, 0.18);
+  float edge = max(corner.x, corner.y);
+  float frame = (1.0 - smoothstep(px, 2.0 * px, abs(edge))) * step(-0.04, min(corner.x, corner.y));
+  float level = abs(p.y - 0.04 * sin(u_time * 0.3));
+  float horizon = (1.0 - smoothstep(0.0, 2.0 * px, level)) * (1.0 - smoothstep(0.2, 0.28, abs(p.x)));
+  gl_FragColor = vec4(mix(u_c4, u_c0, 0.45 * frame + 0.65 * horizon), 1.0);
+}`,
+  ),
   hermes: entry(
     'the carrier hum under the message',
     `void main() {
