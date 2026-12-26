@@ -55,7 +55,9 @@ export const dialog = tv({
     title: 'shrink-0 font-display text-[1.35rem] leading-[1.2] font-medium text-ink',
     description:
       'mt-2.5 max-w-[46ch] shrink-0 font-body text-[0.98rem] leading-[1.6] text-ink-soft',
-    body: 'mt-4 min-h-0 flex-1 overflow-y-auto overscroll-contain',
+    // Borrow 6px from the surrounding space for the widest focus ring.
+    // Scroll padding keeps that clearance when Tab reveals another field.
+    body: 'mt-[calc(1rem-6px)] -mx-[6px] -mb-[6px] min-h-0 flex-1 overflow-y-auto overscroll-contain p-[6px] scroll-p-[6px]',
     footer: 'mt-7 flex shrink-0 flex-wrap items-center justify-end gap-3',
   },
   variants: {

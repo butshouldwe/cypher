@@ -75,7 +75,8 @@
   }
 
   /* Images keep their colors. Pair the outline with a contrasting edge. */
-  .cy-gallery-tile:focus-visible::after {
+  .cy-gallery-tile:focus-visible::after,
+  .cy-lightbox-v2 [data-argus-thumb]:focus-visible::after {
     content: '';
     position: absolute;
     inset: 4px;
@@ -421,6 +422,11 @@
   color: var(--cy-lbx-chrome);
   font: inherit;
   transition: border-color var(--cy-dur-fast) var(--cy-ease);
+}
+/* The paging gap is narrower than the widest ring. Paint above the track. */
+.cy-lightbox-v2 [data-argus-filmstrip-prev]:focus-visible,
+.cy-lightbox-v2 [data-argus-filmstrip-next]:focus-visible {
+  z-index: 1;
 }
 .cy-lightbox-v2 [data-argus-filmstrip-prev]:hover,
 .cy-lightbox-v2 [data-argus-filmstrip-next]:hover {

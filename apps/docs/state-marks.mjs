@@ -3,7 +3,7 @@ import { commands, page, userEvent } from 'vitest/browser';
 
 // Compare the same box twice, not two labels with different text. Ignore
 // antialiasing noise: require at least 16 pixels changing by 64/255 or more.
-async function pixels(element) {
+export async function pixels(element) {
   const image = new Image();
   image.src = `data:image/png;base64,${await page.screenshot({ element, save: false })}`;
   await image.decode();
