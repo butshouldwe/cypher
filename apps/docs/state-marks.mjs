@@ -110,6 +110,12 @@ afterEach(async ({ task }) => {
   const check = cases.get(task.meta.storyId);
   if (!check) return;
   try {
+    // A forced-colors border can paint a dot that collapses in ordinary colors.
+    if (check === menu) {
+      expect(matchMedia('(forced-colors: none)').matches).toBe(true);
+      await document.fonts.ready;
+      await menu('ordinary');
+    }
     for (const scheme of ['light', 'dark']) {
       await commands.forcedColors(true, scheme);
       expect(

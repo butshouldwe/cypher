@@ -138,7 +138,7 @@ export function MenuEntries({ entries }: { entries: MenuEntry[] }) {
             >
               <span aria-hidden="true" className={slots.indicator()}>
                 <BaseMenu.RadioItemIndicator>
-                  <span className="size-1.5 rounded-full bg-current forced-colors:block forced-colors:border-3" />
+                  <span className="block size-1.5 rounded-full bg-current forced-colors:border-3" />
                 </BaseMenu.RadioItemIndicator>
               </span>
               {option.label}
