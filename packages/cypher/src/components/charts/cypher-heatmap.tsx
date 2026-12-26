@@ -1,6 +1,7 @@
 import { Group } from '@visx/group';
 import { scaleLinear } from '@visx/scale';
 import { forwardRef, useState, type ComponentPropsWithoutRef } from 'react';
+import { fitRowLabels } from './fit-row-labels';
 import { ChartContainer } from './chart-container';
 import { ChartReader, readerProps, type ChartReading } from './chart-reader';
 import { ChartSvg, type ChartAccessibilityProps } from './chart-svg';
@@ -101,29 +102,6 @@ function summarizeLabels(
   );
 }
 
-function fitRowLabels(labels: { label: string }[], width: number, element: SVGTextElement) {
-  const context = document.createElement('canvas').getContext('2d');
-  if (!context) return undefined;
-  const style = getComputedStyle(element);
-  context.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
-  context.letterSpacing = style.letterSpacing;
-  const measure = (name: string) => context.measureText(name).width;
-  const limit = Math.max(56, Math.floor(width / 2));
-  let left = 56;
-  const names = labels.map(({ label }) => {
-    const size = Math.ceil(measure(label)) + 8;
-    left = Math.max(left, Math.min(limit, size));
-    if (size <= limit) return label;
-    let prefix = '';
-    for (const { segment } of new Intl.Segmenter().segment(label)) {
-      if (measure(`${prefix}${segment}…`) > limit - 8) break;
-      prefix += segment;
-    }
-    return `${prefix}…`;
-  });
-  return { left, names };
-}
-
 export interface CypherHeatmapProps
   extends Omit<ComponentPropsWithoutRef<'div'>, 'children'>, ChartAccessibilityProps, ChartReading {
   /**
@@ -163,7 +141,7 @@ export const CypherHeatmap = forwardRef<HTMLDivElement, CypherHeatmapProps>(
     ref,
   ) => {
     const titleValue = formatValue ?? String;
-    const [gutter, setGutter] = useState<ReturnType<typeof fitRowLabels>>();
+    const [gutter, setGutter] = useState<{ left: number; names: string[] }>();
     const matrix = data ?? [];
     const summary = summarizeMatrix(matrix);
     const chartLabel = chartTitle || (summary ? 'Heatmap (mean-aggregated summary)' : 'Heatmap');
@@ -241,7 +219,7 @@ export const CypherHeatmap = forwardRef<HTMLDivElement, CypherHeatmapProps>(
                 namesChanged ||
                 (gutter && next.names.length !== gutter.names.length)
               )
-                setGutter(next);
+                setGutter({ left: next.left, names: next.names });
             };
             update();
             const observer = new ResizeObserver(update);

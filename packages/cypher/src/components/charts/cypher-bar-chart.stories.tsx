@@ -61,3 +61,52 @@ export const Tooltip = meta.story({
     await expect(canvas.getByRole('status')).toBeEmptyDOMElement();
   },
 });
+
+const ranked = [
+  { label: 'Customer support', values: [90, 30] },
+  { label: 'Infrastructure and reliability', values: [75, 24] },
+  { label: 'Developer tools', values: [42, 18] },
+];
+
+export const HorizontalGrouped = meta.story({
+  render: (args) => <CypherBarChart {...args} />,
+  args: {
+    chartTitle: 'Queue time by team',
+    description: 'Customer support waited the longest for both builds and tests.',
+    orientation: 'horizontal',
+    data: ranked,
+    series: ['Build', 'Test'],
+    formatValue: (minutes) => `${Math.floor(minutes / 60)}h ${minutes % 60}m`,
+    tooltip: true,
+  },
+  play: async ({ canvas, userEvent }) => {
+    const chart = await canvas.findByRole('application');
+    chart.focus();
+    const reading = canvas.getByRole('status');
+    await userEvent.keyboard('{ArrowDown}');
+    await expect(reading).toHaveTextContent(
+      /Infrastructure and reliability.*Build.*1h 15m.*Test.*0h 24m/,
+    );
+    await userEvent.keyboard('{End}');
+    await expect(reading).toHaveTextContent('Developer tools');
+    await userEvent.keyboard('{ArrowUp}');
+    await expect(reading).toHaveTextContent('Infrastructure and reliability');
+    await userEvent.keyboard('{Home}');
+    await expect(reading).toHaveTextContent('Customer support');
+    await userEvent.keyboard('{Escape}');
+    await expect(reading).toBeEmptyDOMElement();
+  },
+});
+
+export const HorizontalStacked = meta.story({
+  render: (args) => <CypherBarChart {...args} />,
+  args: {
+    chartTitle: 'Tickets by team',
+    description: 'Customer support closed 90 of its 120 tickets.',
+    orientation: 'horizontal',
+    mode: 'stacked',
+    data: ranked,
+    series: ['Closed', 'Open'],
+    tooltip: true,
+  },
+});

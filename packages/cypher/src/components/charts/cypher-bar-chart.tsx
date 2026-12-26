@@ -18,6 +18,8 @@ export interface CypherBarChartProps
   data: BarDatum[];
   /** One name per position in each datum's values array. */
   series?: string[];
+  /** Use horizontal bars for ranked lists with long category names. Defaults to vertical. */
+  orientation?: 'vertical' | 'horizontal';
   mode?: 'grouped' | 'stacked';
   height?: number;
   loading?: boolean;
@@ -29,14 +31,27 @@ export interface CypherBarChartProps
  * @summary Compares categories with grouped or stacked bars.
  */
 export const CypherBarChart = forwardRef<HTMLDivElement, CypherBarChartProps>(
-  ({ data, series, mode = 'grouped', height = 280, loading, error, ...props }, ref) => {
+  (
+    {
+      data,
+      series,
+      mode = 'grouped',
+      orientation = 'vertical',
+      height = 280,
+      loading,
+      error,
+      ...props
+    },
+    ref,
+  ) => {
+    const horizontal = orientation === 'horizontal';
+    const stacked = mode === 'stacked';
     const seriesCount = data[0]?.values.length ?? 0;
     const maxValue = Math.max(
       1,
-      ...data.map((d) =>
-        mode === 'stacked' ? d.values.reduce((a, b) => a + b, 0) : Math.max(...d.values),
-      ),
+      ...data.map((d) => (stacked ? d.values.reduce((a, b) => a + b, 0) : Math.max(...d.values))),
     );
+    const valueScale = scaleLinear<number>({ domain: [0, maxValue], nice: true });
     return (
       <ChartFrame
         ref={ref}
@@ -48,6 +63,7 @@ export const CypherBarChart = forwardRef<HTMLDivElement, CypherBarChartProps>(
         categories={{
           domain: data.map((d) => d.label),
           band: true,
+          ...(horizontal && { horizontalTicks: valueScale.ticks(4) }),
           rows: (label) => {
             const values = data.find((d) => d.label === label)?.values ?? [];
             return values.map((value, i) => ({
@@ -60,45 +76,38 @@ export const CypherBarChart = forwardRef<HTMLDivElement, CypherBarChartProps>(
         svgTitle={series?.join(', ')}
         {...props}
       >
-        {({ xScale, yMax, axes }) => {
-          const yScale = scaleLinear({ domain: [0, maxValue], range: [yMax, 0], nice: true });
-          const band = xScale.bandwidth();
-          const barWidth = mode === 'grouped' ? band / Math.max(1, seriesCount) : band;
+        {({ xScale: categories, xMax, yMax, axes }) => {
+          const scale = valueScale.copy().range(horizontal ? [0, xMax] : [yMax, 0]);
+          const band = categories.bandwidth();
+          const slot = stacked ? band : band / Math.max(1, seriesCount);
+          const thickness = stacked ? slot : Math.max(1, slot - 2);
           return (
             <>
               {data.map((datum) => {
-                let stackY = yMax;
-                return datum.values.map((value, seriesIndex) => {
-                  const color = chartColor(seriesIndex);
-                  if (mode === 'stacked') {
-                    const barHeight = yMax - yScale(value);
-                    stackY -= barHeight;
-                    return (
-                      <Bar
-                        key={`${datum.label}-${seriesIndex}`}
-                        x={xScale(datum.label)}
-                        y={stackY}
-                        width={barWidth}
-                        height={barHeight}
-                        fill={color}
-                        rx={1}
-                      />
-                    );
+                let cursor = horizontal ? 0 : yMax;
+                return datum.values.map((value, index) => {
+                  const offset = (categories(datum.label) ?? 0) + (stacked ? 0 : index * slot);
+                  const end = scale(value);
+                  const length = horizontal ? end : yMax - end;
+                  let start = horizontal ? 0 : end;
+                  if (stacked) {
+                    start = horizontal ? cursor : cursor - length;
+                    cursor += horizontal ? length : -length;
                   }
                   return (
                     <Bar
-                      key={`${datum.label}-${seriesIndex}`}
-                      x={(xScale(datum.label) ?? 0) + seriesIndex * barWidth}
-                      y={yScale(value)}
-                      width={Math.max(1, barWidth - 2)}
-                      height={yMax - yScale(value)}
-                      fill={color}
+                      key={`${datum.label}-${index}`}
+                      x={horizontal ? start : offset}
+                      y={horizontal ? offset : start}
+                      width={horizontal ? length : thickness}
+                      height={horizontal ? thickness : length}
+                      fill={chartColor(index)}
                       rx={1}
                     />
                   );
                 });
               })}
-              {axes({ xScale, yScale })}
+              {axes({ xScale: categories, yScale: scale })}
             </>
           );
         }}
