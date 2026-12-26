@@ -7,7 +7,7 @@ created: '2026-12-26'
 kind: fix
 control:
   base: cb937d0584793363a1961e4034e60e71017b0630
-  head: HEAD
+  head: 66605074906b3a8bdd4adbe97ef0ee6ab7c45243
   run: 'pnpm -C apps/docs test:stories ui/dialog.stories'
   base_transcript: receipts/evidence/dialog-layers/base.txt
   head_transcript: receipts/evidence/dialog-layers/head.txt
