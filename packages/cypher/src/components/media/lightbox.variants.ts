@@ -6,7 +6,7 @@ export const lightbox = tv({
     // themes retint the whole room with one CSS block. Backdrop and popup are
     // portal siblings — both carry a hook class that defines the vars.
     backdrop: [
-      'cy-lightbox-backdrop fixed inset-0',
+      'cy-lightbox-backdrop cy-modal-backdrop fixed inset-0',
       'bg-[var(--cy-lb-scrim)] backdrop-blur-[calc(6px*var(--cy-transparency))]',
       'transition-opacity duration-[var(--cy-dur-base)] ease-cy motion-reduce:transition-none',
       'data-[starting-style]:opacity-0 data-[ending-style]:opacity-0',

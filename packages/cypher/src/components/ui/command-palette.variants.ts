@@ -6,7 +6,7 @@ export const commandPalette = tv({
     // lit surface. Opacity is the only animated property, and it snaps flat
     // under reduced motion.
     backdrop: [
-      'fixed inset-0 bg-[color-mix(in_oklab,var(--cy-ink)_calc(100%-55%*var(--cy-transparency)),transparent)] backdrop-blur-[calc(6px*var(--cy-transparency))]',
+      'cy-modal-backdrop fixed inset-0 bg-[color-mix(in_oklab,var(--cy-ink)_calc(100%-55%*var(--cy-transparency)),transparent)] backdrop-blur-[calc(6px*var(--cy-transparency))]',
       'transition-opacity duration-[var(--cy-dur-base)] ease-cy motion-reduce:transition-none',
       'data-[starting-style]:opacity-0 data-[ending-style]:opacity-0',
     ],
