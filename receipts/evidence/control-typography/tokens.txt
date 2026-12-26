@@ -1,0 +1,18 @@
+$ set -o pipefail; cd packages/cypher && node --test --test-reporter=tap --test-name-pattern="control typography" scripts/check-theme-tokens.test.mjs | grep -E "^(ok|not ok|# (tests|pass|fail))"
+ok 1 - checker/emitter parity: optional control typography
+ok 2 - emit-tokens sets or resets control typography in every theme scope
+ok 3 - control typography rejects case: upper
+ok 4 - control typography rejects weight: 1001
+ok 5 - control typography rejects weightPressed: heavy
+ok 6 - control typography rejects tracking: wide
+ok 7 - control typography rejects tracking: 3 em
+ok 8 - control typography rejects family: 42
+ok 9 - control typography rejects family: serif,
+ok 10 - control typography rejects family: var(--cy-surface-canvas)
+ok 11 - control typography rejects size: 12px
+ok 12 - control typography accepts a font stack with tracking: normal
+ok 13 - control typography accepts a font stack with tracking: -0.05em
+# tests 13
+# pass 13
+# fail 0
+# exit: 0

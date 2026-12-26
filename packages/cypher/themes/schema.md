@@ -117,6 +117,25 @@ beginning `--cy-` and no fallback.
 A whole reference is a `var()` call with no other significant component.
 `CSS string` fields do not allow `var()` at any depth.
 
+## Control typography
+
+`typography.control` is optional and every field in it is optional. It lets a
+theme set the type of four controls: Button, Badge, ToggleGroup and Label. The
+emitter writes `--cy-control-font`, `--cy-control-weight`,
+`--cy-control-weight-pressed`, `--cy-control-tracking` and `--cy-control-case`
+in every theme block. An omitted field resets to `initial`, so a nested theme
+does not inherit another theme's settings. Each control falls back to its
+own typography: the mono family, its own weight and letter spacing, uppercase
+where it uses it, and the heavier pressed weight of a ToggleGroup item.
+`weightPressed` applies only to a pressed ToggleGroup item; without it a
+pressed item keeps its own pressed weight even when `weight` is set. Size and
+line height stay with each control. `case` must be `none`, `uppercase`,
+`lowercase` or `capitalize`. `weight` and `weightPressed` must be a number
+from 1 to 1000, `normal` or `bold`. `tracking` accepts `normal`, unitless zero,
+or a signed length in `px`, `rem`, or `em`. `family` accepts a comma-separated
+font stack or a whole `var(--cy-*)` reference to a font stack in the same theme.
+No shipped theme sets these fields.
+
 ## Fields
 
 This single unindented GFM table is the machine-readable source for field
@@ -222,6 +241,12 @@ chart series colors. Two themes have one web font and 22 have two. Of those
 | `typography.scale.meta.leading` | Required | CSS string | 24 | Line height for metadata. |
 | `typography.scale.meta.tracking` | Required | CSS string | 24 | Letter spacing for metadata. |
 | `typography.scale.meta.weight` | Required | CSS string | 24 | Font weight for metadata. |
+| `typography.control` | Optional | object | 0 | Opt-in typography for Button, Badge, ToggleGroup and Label. |
+| `typography.control.family` | Optional | font family or reference | 0 | Font stack or font token for the four controls. |
+| `typography.control.weight` | Optional | CSS string | 0 | Font weight for the four controls at rest. |
+| `typography.control.weightPressed` | Optional | CSS string | 0 | Font weight for a pressed ToggleGroup item. |
+| `typography.control.tracking` | Optional | CSS string | 0 | Letter spacing for the four controls. |
+| `typography.control.case` | Optional | CSS string | 0 | Text transform for the four controls. |
 | `space` | Required | object | 24 | Layout spacing and line measures. |
 | `space.pageInline` | Required | CSS string | 24 | Horizontal page gutter. |
 | `space.sectionBlock` | Required | CSS string | 24 | Vertical section gutter. |

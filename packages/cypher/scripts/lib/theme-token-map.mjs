@@ -135,4 +135,18 @@ export const TOKEN_MAP = [
   ['interaction.pressShift', '--cy-press-shift'],
 ];
 
+/**
+ * Optional control typography (Button, Badge, ToggleGroup, Label).
+ * path in tokens.json → CSS custom property. Unset fields reset at each theme
+ * boundary so each control's own var() fallback applies, even in nested themes.
+ * No Tailwind bridge: components read these properties directly.
+ */
+export const OPTIONAL_TOKEN_MAP = [
+  ['typography.control.family', '--cy-control-font'],
+  ['typography.control.weight', '--cy-control-weight'],
+  ['typography.control.weightPressed', '--cy-control-weight-pressed'],
+  ['typography.control.tracking', '--cy-control-tracking'],
+  ['typography.control.case', '--cy-control-case'],
+];
+
 export const chartSeriesProperty = (index) => `--cy-chart-${index + 1}`;
