@@ -80,6 +80,11 @@ underline marks selection independently of the global focus outline.
 - The chip needs visible, noninteractive label content. An initial choice
   still requires a value or defaultValue. ToggleGroup can still clear its
   selection and has no equivalent forced-colors underline.
+- The variant context calls `createContext`, which React's server build does
+  not export. A React Server Component that imports `components/ui/radio-group`
+  by path now needs a client boundary, even for dots. The changeset says so.
+  This comes from reading the built module and React's server build, not from
+  running a server component app.
 
 ## Confidence
 
