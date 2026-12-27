@@ -16,7 +16,7 @@ export const sidebar = tv({
       'mt-5 mb-1.5 px-2 font-mono text-[0.6rem] font-medium tracking-[0.14em] text-ink-faint uppercase',
     item: [
       'flex w-full cursor-pointer items-center gap-2.5 rounded-plate border border-transparent bg-transparent px-2.5 py-2 text-left',
-      'font-body text-[0.9rem] text-ink-soft no-underline',
+      'font-body text-[length:var(--cy-type-compact-size,0.9rem)] leading-[var(--cy-type-compact-leading,inherit)] pointer-coarse:min-h-[var(--cy-target-min)] text-ink-soft no-underline',
       'transition-colors duration-[var(--cy-dur-fast)] ease-cy hover:bg-accent-soft/50 hover:text-ink',
       'aria-[current=page]:bg-accent-soft aria-[current=page]:text-ink',
     ],

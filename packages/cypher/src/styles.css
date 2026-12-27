@@ -27,6 +27,27 @@
   }
 }
 
+/* Editable copy can follow a larger scale, but smaller type on touch
+   would increase the risk of zoom on focus. Keep both InlineEdit states
+   on the same side of that floor. */
+@layer components {
+  .cy-compact-field {
+    --field-size: 0.95rem;
+    font-size: var(--cy-type-compact-size, var(--field-size));
+    line-height: var(--cy-type-compact-leading, inherit);
+  }
+
+  textarea.cy-compact-field {
+    line-height: var(--cy-type-compact-leading, 1.5);
+  }
+
+  @media (pointer: coarse) {
+    .cy-compact-field {
+      font-size: max(var(--field-size), var(--cy-type-compact-size, var(--field-size)));
+    }
+  }
+}
+
 /* A list or memory card needs to overlap later siblings in its own form.
    Contain it only on the covered page, never inside the sheet. Raising the
    sheet instead would also raise it above popups opened from its controls. */

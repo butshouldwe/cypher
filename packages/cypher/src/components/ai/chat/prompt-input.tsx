@@ -116,7 +116,7 @@ export const PromptInput = forwardRef<HTMLTextAreaElement, PromptInputProps>(
           rows={1}
           aria-label="Message"
           disabled={disabled}
-          className="w-full resize-none border-0 bg-transparent font-body text-[0.95rem] leading-[1.5] text-ink outline-none placeholder:text-ink-faint"
+          className="w-full resize-none border-0 bg-transparent font-body cy-compact-field text-ink outline-none placeholder:text-ink-faint"
         />
         <div className="flex items-center gap-2">
           {onAttach && (

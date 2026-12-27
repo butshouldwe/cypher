@@ -59,7 +59,9 @@ export const button = tv({
       // pointers keep the tighter editorial density.
       sm: { root: 'min-h-8 px-4 text-[0.72rem] pointer-coarse:min-h-[var(--cy-target-min)]' },
       md: { root: 'min-h-[var(--cy-target-min)] px-6 text-[0.8rem]' },
-      lg: { root: 'min-h-12 px-7 text-[0.85rem]' },
+      lg: {
+        root: 'min-h-12 px-7 text-[length:var(--cy-type-compact-size,0.85rem)] leading-[var(--cy-type-compact-leading,inherit)]',
+      },
     },
     /** Working: the label is held in place (no layout shift) but hidden. */
     loading: {

@@ -30,7 +30,7 @@ export const callout = tv({
       '[font-family:var(--cy-logo-font)] text-[clamp(1.05rem,3.4cqw,1.2rem)]',
       'leading-[1.45] font-medium italic text-pretty text-ink',
     ],
-    body: 'mt-2.5 font-body text-[0.95rem] leading-[1.6] text-pretty text-ink-soft',
+    body: 'mt-2.5 font-body text-[length:var(--cy-type-compact-size,0.95rem)] leading-[var(--cy-type-compact-leading,1.6)] text-pretty text-ink-soft',
   },
   variants: {
     /** How loud the doubt is. Recolors the marks, border, and soft wash only. */

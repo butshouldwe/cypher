@@ -79,7 +79,7 @@ export const FileUpload = forwardRef<HTMLDivElement, FileUploadProps>(
             dragging && 'border-accent bg-accent-soft/40',
           )}
         >
-          <span className="font-body text-[0.95rem] text-ink">
+          <span className="font-body text-[length:var(--cy-type-compact-size,0.95rem)] leading-[var(--cy-type-compact-leading,inherit)] pointer-coarse:min-h-[1.425rem] text-ink">
             Drop files here, or{' '}
             <span className="text-accent underline underline-offset-[3px]">browse</span>
           </span>

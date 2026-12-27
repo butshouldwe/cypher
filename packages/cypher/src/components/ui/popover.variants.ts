@@ -40,7 +40,7 @@ export const popover = tv({
     // note scrolls here between the eyebrow and the edge; the focus ring draws
     // when a keyboard user tabs in to scroll it.
     body: [
-      'min-h-0 overflow-y-auto overscroll-contain rounded-plate font-body text-[0.95rem] leading-[1.6] text-ink-soft',
+      'min-h-0 overflow-y-auto overscroll-contain rounded-plate font-body text-[length:var(--cy-type-compact-size,0.95rem)] leading-[var(--cy-type-compact-leading,1.6)] text-ink-soft',
       'outline-none focus-visible:shadow-[var(--cy-focus-ring)]',
     ],
   },

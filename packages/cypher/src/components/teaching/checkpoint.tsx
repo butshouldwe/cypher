@@ -34,7 +34,7 @@ export const Checkpoint = forwardRef<HTMLDivElement, CheckpointProps>(
           </span>
           {title}
         </p>
-        <div className="font-body text-[0.95rem] leading-[1.6] text-ink-soft [&>p]:my-1.5">
+        <div className="font-body text-[length:var(--cy-type-compact-size,0.95rem)] leading-[var(--cy-type-compact-leading,1.6)] text-ink-soft [&>p]:my-1.5">
           {children}
         </div>
         {answer && (
@@ -48,7 +48,7 @@ export const Checkpoint = forwardRef<HTMLDivElement, CheckpointProps>(
               {shown ? 'hide answer' : 'reveal answer'}
             </button>
             {shown && (
-              <div className="mt-2.5 border-t border-line pt-2.5 font-body text-[0.9rem] leading-[1.6] text-ink">
+              <div className="mt-2.5 border-t border-line pt-2.5 font-body text-[length:var(--cy-type-compact-size,0.9rem)] leading-[var(--cy-type-compact-leading,1.6)] text-ink">
                 {answer}
               </div>
             )}

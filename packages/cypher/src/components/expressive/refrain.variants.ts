@@ -37,7 +37,8 @@ export const refrain = tv({
     ],
     cardEyebrow: 'm-0 font-mono text-[0.6rem] tracking-[0.14em] text-ink-faint uppercase',
     cardLine: 'm-0 mt-1.5 font-body text-[1.1rem] leading-snug text-ink italic',
-    cardBody: 'm-0 mt-2.5 text-[0.9rem] leading-relaxed text-ink-muted',
+    cardBody:
+      'm-0 mt-2.5 text-[length:var(--cy-type-compact-size,0.9rem)] leading-[var(--cy-type-compact-leading,var(--leading-relaxed))] text-ink-muted',
   },
   variants: {
     held: {

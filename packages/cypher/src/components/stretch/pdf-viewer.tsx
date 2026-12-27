@@ -37,10 +37,14 @@ export const PDFViewer = forwardRef<HTMLElement, PDFViewerProps>(
         className="block w-full"
         style={{ height }}
       >
-        <div className="grid place-items-center px-8 py-16 text-center">
-          <p className="m-0 max-w-[40ch] font-body text-[0.95rem] leading-[1.6] text-ink-soft">
+        <div className="grid place-items-center px-4 py-16 text-center sm:px-8">
+          <p className="m-0 max-w-[40ch] font-body text-[length:var(--cy-type-compact-size,0.95rem)] leading-[var(--cy-type-compact-leading,1.6)] text-ink-soft">
             This browser won’t embed PDFs.{' '}
-            <Link href={src} external>
+            <Link
+              href={src}
+              external
+              className="pointer-coarse:text-[length:max(0.95rem,1em)] pointer-coarse:leading-[1.6]"
+            >
               Open the document directly
             </Link>
             .

@@ -11,7 +11,8 @@ export const priceAnatomy = tv({
     headline: 'flex items-baseline gap-2.5',
     total:
       'font-display text-[2.1rem] leading-none font-medium tracking-[-0.01em] tabular-nums text-ink',
-    strike: 'font-mono text-[0.95rem] text-ink-faint line-through tabular-nums',
+    strike:
+      'font-mono text-[length:var(--cy-type-compact-size,0.95rem)] leading-[var(--cy-type-compact-leading,inherit)] text-ink-faint line-through tabular-nums',
     per: 'font-mono text-[0.66rem] tracking-[0.1em] text-ink-muted uppercase',
     bar: 'mt-3 flex h-[10px] w-full overflow-hidden rounded-[2px] bg-pressed',
     seg: 'h-full transition-[width] duration-[var(--cy-dur-base)] ease-cy',

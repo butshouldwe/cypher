@@ -13,8 +13,9 @@ export const alert = tv({
     // The severity mark: a stroked glyph whose silhouette differs per tone.
     mark: 'mt-px inline-block size-[1.05rem] shrink-0',
     content: 'min-w-0 flex-1',
-    title: 'font-body text-[0.95rem] leading-snug font-semibold text-ink',
-    body: 'mt-1 font-body text-[0.9rem] leading-[1.55] text-ink-soft',
+    title:
+      'font-body text-[length:var(--cy-type-compact-size,0.95rem)] leading-[var(--cy-type-compact-leading,var(--leading-snug))] font-semibold text-ink',
+    body: 'mt-1 font-body text-[length:var(--cy-type-compact-size,0.9rem)] leading-[var(--cy-type-compact-leading,1.55)] text-ink-soft',
     // Optional dismiss: a real control, floored to the touch target on coarse pointers.
     dismiss: [
       '-my-1 -mr-1.5 inline-flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-focus',

@@ -4,7 +4,7 @@ export const select = tv({
   slots: {
     trigger: [
       'flex min-h-[var(--cy-target-min)] w-full cursor-pointer items-center justify-between gap-3 rounded-plate border border-line-strong bg-paper-raised px-3.5',
-      'font-body text-[0.95rem] text-ink',
+      'font-body text-[length:var(--cy-type-compact-size,0.95rem)] leading-[var(--cy-type-compact-leading,inherit)] text-ink',
       'transition-[border-color,box-shadow] duration-[var(--cy-dur-fast)] ease-cy',
       'hover:border-ink data-[popup-open]:border-ink',
       'data-[disabled]:pointer-events-none data-[disabled]:opacity-45',
@@ -20,7 +20,7 @@ export const select = tv({
       'data-[ending-style]:scale-97 data-[ending-style]:opacity-0',
     ],
     item: [
-      'grid min-h-[var(--cy-target-min)] cursor-pointer grid-cols-[1rem_minmax(0,1fr)] items-center gap-2 px-3 py-2 font-body text-[0.92rem] text-ink outline-none select-none',
+      'grid min-h-[var(--cy-target-min)] cursor-pointer grid-cols-[1rem_minmax(0,1fr)] items-center gap-2 px-3 py-2 font-body text-[length:var(--cy-type-compact-size,0.92rem)] leading-[var(--cy-type-compact-leading,inherit)] text-ink outline-none select-none',
       'data-[highlighted]:bg-accent-soft',
       'forced-colors:data-[highlighted]:[outline:2px_solid_CanvasText] forced-colors:data-[highlighted]:-outline-offset-2',
       'data-[selected]:font-medium',

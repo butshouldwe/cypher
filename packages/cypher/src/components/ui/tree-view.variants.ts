@@ -2,7 +2,7 @@ import { tv, type VariantProps } from 'tailwind-variants';
 
 export const treeView = tv({
   slots: {
-    root: 'font-body text-[0.92rem] text-ink',
+    root: 'font-body text-[length:var(--cy-type-compact-size,0.92rem)] leading-[var(--cy-type-compact-leading,inherit)] text-ink',
     item: '',
     row: [
       'group flex w-full cursor-pointer items-center gap-1.5 rounded-plate border border-transparent bg-transparent px-2 py-1.5 text-left',

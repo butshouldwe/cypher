@@ -11,7 +11,8 @@ export const citationCard = tv({
       'flex items-baseline gap-2 font-mono text-[0.62rem] font-medium tracking-[0.1em] text-accent uppercase',
     index:
       'inline-flex size-[16px] items-center justify-center rounded-[2px] bg-accent-soft text-[0.58rem] text-accent',
-    title: 'font-body text-[0.9rem] leading-snug font-semibold text-ink',
+    title:
+      'font-body text-[length:var(--cy-type-compact-size,0.9rem)] leading-[var(--cy-type-compact-leading,var(--leading-snug))] font-semibold text-ink',
     excerpt: 'font-body text-[0.82rem] leading-[1.55] text-ink-soft',
     score: 'ml-auto font-mono text-[0.62rem] tracking-[0.06em] text-ink-faint tabular-nums',
   },
