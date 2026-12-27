@@ -1,7 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/react';
+import { expect } from 'storybook/test';
 import { PropMatrix } from '@/stories/snapshot';
 import { RadioGroup, RadioItem } from './radio-group';
 import { Text } from './text';
+import { ToggleGroup } from './toggle-group';
 
 const meta = {
   title: 'Primitives/Radio Group',
@@ -72,5 +74,86 @@ export const Horizontal: Story = {
         </label>
       ))}
     </RadioGroup>
+  ),
+};
+const filters = ['All', 'Apps', 'Components', 'Patterns', 'Guides', 'Tools', 'Archive'];
+
+/** Selecting the active filter again keeps it checked. */
+export const Chips: Story = {
+  parameters: { layout: 'padded' },
+  render: () => (
+    <RadioGroup variant="chip" defaultValue="Apps" aria-label="Filter library" name="kind">
+      {filters.map((filter) => (
+        <RadioItem key={filter} value={filter} disabled={filter === 'Archive'}>
+          {filter}
+        </RadioItem>
+      ))}
+    </RadioGroup>
+  ),
+  play: async ({ canvas, userEvent }) => {
+    const apps = canvas.getByRole('radio', { name: /apps/i });
+    await userEvent.click(apps);
+    await expect(apps).toBeChecked();
+  },
+};
+
+export const DisabledChips: Story = {
+  render: () => (
+    <RadioGroup
+      variant="chip"
+      orientation="vertical"
+      aria-label="Filter library"
+      defaultValue="All"
+      disabled
+    >
+      <RadioItem value="All">All</RadioItem>
+      <RadioItem value="Apps">Apps</RadioItem>
+      <RadioItem value="Components">Components</RadioItem>
+    </RadioGroup>
+  ),
+};
+
+const themes = [
+  'core',
+  'cypher',
+  'architect',
+  'hermes',
+  'teaching',
+  'creation-engine',
+  'crt-rain',
+  'marble-circuit',
+  'bubblegum',
+  'daydream',
+  'hud',
+] as const;
+const views = ['Day', 'Week', 'Month', 'Year'].map((label) => ({
+  label,
+  value: label,
+  disabled: label === 'Year',
+}));
+
+/** RadioGroup keeps one view selected. ToggleGroup lets the user turn it off. */
+export const ChipThemes: Story = {
+  parameters: { layout: 'fullscreen' },
+  render: () => (
+    <div className="grid gap-px bg-line">
+      {themes.map((theme) => (
+        <div
+          key={theme}
+          data-theme={theme}
+          className="flex flex-wrap items-center gap-4 bg-canvas p-4"
+        >
+          <p className="w-40 font-mono text-sm text-ink">{theme}</p>
+          <RadioGroup variant="chip" aria-label={`${theme} view`} defaultValue="Week">
+            {views.map(({ label, value, disabled }) => (
+              <RadioItem key={value} value={value} disabled={disabled}>
+                {label}
+              </RadioItem>
+            ))}
+          </RadioGroup>
+          <ToggleGroup aria-label={`${theme} toggle view`} defaultValue={['Week']} items={views} />
+        </div>
+      ))}
+    </div>
   ),
 };
