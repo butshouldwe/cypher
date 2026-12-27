@@ -1,0 +1,5 @@
+$ pnpm -C packages/cypher exec vitest run src/components/ui/icon.test.tsx
+TypeError: .toMatch() expects to receive a string, but got undefined
+ Test Files  1 failed (1)
+      Tests  24 failed | 2 passed (26)
+# exit: 1
