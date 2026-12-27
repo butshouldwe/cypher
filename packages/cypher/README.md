@@ -246,4 +246,4 @@ cn('rounded-control', 'rounded-md'); // 'rounded-md'
 ## License
 
 Cypher is MIT licensed. The Material Symbols Rounded paths by Google are
-licensed under Apache 2.0. See [third-party notices](./THIRD_PARTY_NOTICES.md).
+licensed under Apache 2.0. See `THIRD_PARTY_NOTICES.md` in this package.

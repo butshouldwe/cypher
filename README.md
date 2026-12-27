@@ -210,4 +210,4 @@ Read [SECURITY.md](SECURITY.md).
 ## License
 
 Cypher is [MIT licensed](LICENSE). The Material Symbols Rounded paths by
-Google are [Apache 2.0 licensed](packages/cypher/THIRD_PARTY_NOTICES.md).
+Google are Apache 2.0 licensed. See `packages/cypher/THIRD_PARTY_NOTICES.md`.
