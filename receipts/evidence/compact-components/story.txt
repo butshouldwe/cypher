@@ -1,0 +1,4 @@
+$ set -o pipefail; VITEST_STORYBOOK=true pnpm -C apps/docs exec vitest run alert.stories.tsx --maxWorkers=1 2>&1 | awk '/Test Files|Tests  /'
+ Test Files  1 passed (1)
+      Tests  9 passed (9)
+# exit: 0
