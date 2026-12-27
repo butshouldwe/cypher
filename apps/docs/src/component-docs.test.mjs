@@ -10,7 +10,7 @@ const exceptions = {
   AlertDialogVariants AlertProps AlertVariants AnimatedCounterProps AppShellProps ApplySavedThemeOptions
   ArchitectureDiagramProps AreaDatum ArtifactPreviewProps ArtifactPreviewVariants
   AspectRatioProps AspectRatioVariants AudioPlayerProps AutocompleteOption
-  AutocompleteProps AutocompleteVariants AvatarProps AvatarVariants BadgeProps
+  AutocompleteProps AutocompleteVariants AvatarProps AvatarVariants BadgeProps BadgeSeriesProps
   BadgeVariants BarDatum BatteryMeterProps BleedProps BleedVariants BlockquoteProps
   BlockquoteVariants BloomMenuItem BloomMenuProps BorderBeamProps BorderBeamVariants
   BoutContender BoxProps BoxVariants BrandMarkProps BrandMarkVariant BreadcrumbItem
@@ -189,6 +189,12 @@ function checkDocs({ values, components }, entries) {
     const table = markdown.split('\n## Props\n')[1]?.split('```')[1];
     if (!table || !/(?:\b\w+\??: |\([1-9]\d* props?\))/.test(table))
       problems.push(`${name}: empty props`);
+    if (name === 'Badge') {
+      for (const prop of ['series', 'tone']) {
+        const documented = new RegExp(`/\\*\\*\\s+[^*\\s][^*]*\\*/\\s+${prop}\\?: `);
+        if (!documented.test(table ?? '')) problems.push(`${name}: undocumented ${prop}`);
+      }
+    }
     if (name === 'Prose' || name === 'ScrollProgress') {
       // An inherited count alone hides how these wrappers handle their content.
       for (const [prop, type] of [

@@ -2,6 +2,7 @@
 import type { Meta, StoryObj } from '@storybook/react';
 import { useState } from 'react';
 import { Gallery, PropMatrix, Specimen } from '@/stories/snapshot';
+import { CypherDonutChart } from '../charts/cypher-donut-chart';
 import { Badge } from './badge';
 import { themeIds } from '../../tokens/tokens.gen';
 
@@ -246,6 +247,54 @@ const THEMES = [
 ] as const;
 
 const TONES = ['neutral', 'accent', 'affirm', 'warning', 'flag'] as const;
+
+const teams = [
+  { label: 'Design', value: 32 },
+  { label: 'Product', value: 26 },
+  { label: 'Support', value: 19 },
+  { label: 'Research', value: 15 },
+  { label: 'Sales', value: 8 },
+] as const;
+
+/**
+ * Categories, not statuses. Use the same index for the badge and chart slice.
+ * Switch variant to compare the three emphases. Labels and counts keep the
+ * breakdown readable even when the colors disappear.
+ */
+export const Series: Story = {
+  parameters: { layout: 'fullscreen', controls: { include: ['variant'] } },
+  render: ({ variant }) => (
+    <div className="grid grid-cols-1 gap-px bg-line md:grid-cols-2">
+      {[...THEMES, 'hud'].map((theme) => (
+        <section
+          key={theme}
+          data-theme={theme}
+          className="bg-canvas p-4 text-ink md:last:col-span-2"
+        >
+          <h2 className="mb-3 font-mono text-sm">{theme}</h2>
+          <div className="flex items-center justify-center gap-4">
+            <div className="w-1/2 max-w-48">
+              <CypherDonutChart chartTitle="Requests by team" slices={[...teams]} height={160} />
+            </div>
+            <div className="flex flex-col items-start gap-2">
+              {([0, 1, 2, 3, 4] as const).map((series) => (
+                <Badge
+                  key={series}
+                  series={series}
+                  variant={variant}
+                  count={teams[series].value}
+                  dot
+                >
+                  {teams[series].label}
+                </Badge>
+              ))}
+            </div>
+          </div>
+        </section>
+      ))}
+    </div>
+  ),
+};
 
 /** Every tone against every emphasis: the full chip surface. */
 export const Snapshot: Story = {

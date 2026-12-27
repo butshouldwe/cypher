@@ -129,3 +129,32 @@ export const badge = tv({
 });
 
 export type BadgeVariants = VariantProps<typeof badge>;
+
+// Keep the status recipe (including its neutral default) out of category colors.
+// A raw series hue can be too pale for text. Reverse the ink mix for solid
+// and leave the dot and outline unmixed so they match the chart exactly.
+export const seriesBadge = tv({
+  slots: { ...badge.slots, dot: [badge.slots.dot, 'bg-(--badge-series)'] },
+  variants: {
+    interactive: badge.variants.interactive,
+    series: {
+      0: { root: '[--badge-series:var(--cy-chart-series-1)]' },
+      1: { root: '[--badge-series:var(--cy-chart-series-2)]' },
+      2: { root: '[--badge-series:var(--cy-chart-series-3)]' },
+      3: { root: '[--badge-series:var(--cy-chart-series-4)]' },
+      4: { root: '[--badge-series:var(--cy-chart-series-5)]' },
+    },
+    variant: {
+      soft: {
+        root: 'border-transparent bg-[color-mix(in_srgb,var(--badge-series)_15%,transparent)] text-[color-mix(in_srgb,var(--badge-series)_40%,var(--cy-ink))]',
+      },
+      solid: {
+        root: 'border-transparent bg-[color-mix(in_srgb,var(--badge-series)_40%,var(--cy-ink))] text-canvas',
+      },
+      outline: {
+        root: 'border-(--badge-series) bg-transparent text-[color-mix(in_srgb,var(--badge-series)_40%,var(--cy-ink))]',
+      },
+    },
+  },
+  defaultVariants: { variant: 'soft', interactive: false },
+});

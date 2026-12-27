@@ -1,0 +1,16 @@
+$ pnpm -C packages/cypher exec vitest run src/components/ui/badge --reporter=verbose
+ ✓ src/components/ui/badge-contrast.test.ts > soft series 4 / daydream on canvas clears AA (5.0927:1) 0ms
+ ✓ src/components/ui/badge-contrast.test.ts > solid series 4 / daydream on canvas clears AA (5.5907:1) 0ms
+ ✓ src/components/ui/badge-contrast.test.ts > outline series 4 / daydream on canvas clears AA (5.5907:1) 0ms
+ ✓ src/components/ui/badge.test.tsx > Badge > R2: requires a label and a single non-repeating category 1ms
+ ✓ src/components/ui/badge.test.tsx > Badge > R2: accepts props from wrappers that extend BadgeProps 1ms
+ ✓ src/components/ui/badge.test.tsx > Badge > R2: accepts mixed text and numbers as a category label 28ms
+ ✓ src/components/ui/badge.test.tsx > Badge > R2: matches chart series 0 without cycling 3ms
+ ✓ src/components/ui/badge.test.tsx > Badge > R2: matches chart series 1 without cycling 2ms
+ ✓ src/components/ui/badge.test.tsx > Badge > R2: matches chart series 2 without cycling 2ms
+ ✓ src/components/ui/badge.test.tsx > Badge > R2: matches chart series 3 without cycling 2ms
+ ✓ src/components/ui/badge.test.tsx > Badge > R2: matches chart series 4 without cycling 1ms
+ ✓ src/components/ui/badge.test.tsx > Badge > R2: uses the category rather than a status if both reach it from JavaScript 1ms
+ Test Files  2 passed (2)
+      Tests  1099 passed (1099)
+# exit: 0

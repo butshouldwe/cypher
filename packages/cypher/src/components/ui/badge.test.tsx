@@ -1,11 +1,55 @@
 import { fireEvent, render, screen } from '@testing-library/react';
-import { createRef } from 'react';
-import { describe, expect, it, vi } from 'vitest';
-import { Badge } from './badge';
+import { createRef, type ComponentProps } from 'react';
+import { describe, expect, expectTypeOf, it, vi } from 'vitest';
+import { chartColor } from '../charts/chart-color-scale';
+import { Badge, type BadgeProps } from './badge';
 
 const root = (el: HTMLElement) => el.firstElementChild as HTMLElement;
 
 describe('Badge', () => {
+  it('R2: requires a label and a single non-repeating category', () => {
+    type Props = ComponentProps<typeof Badge>;
+    expectTypeOf<Props['series']>().toEqualTypeOf<0 | 1 | 2 | 3 | 4 | undefined>();
+    expectTypeOf<{ series: 0 }>().not.toExtend<Props>();
+    expectTypeOf<{ series: 0; children: null }>().not.toExtend<Props>();
+    expectTypeOf<{ series: 0; children: [] }>().not.toExtend<Props>();
+    expectTypeOf<{ series: 5; children: string }>().not.toExtend<Props>();
+  });
+
+  it('R2: accepts props from wrappers that extend BadgeProps', () => {
+    interface Wrapped extends BadgeProps {
+      trackingId: string;
+    }
+    const props: Wrapped = { trackingId: 'review', tone: 'affirm' };
+    const element = <Badge {...props}>Accepted</Badge>;
+    expect(element.props.tone).toBe('affirm');
+  });
+
+  it('R2: accepts mixed text and numbers as a category label', () => {
+    const n = 2;
+    render(<Badge series={0}>Team {n}</Badge>);
+    expect(screen.getByText('Team 2')).toBeDefined();
+  });
+
+  it.each([0, 1, 2, 3, 4] as const)('R2: matches chart series %i without cycling', (series) => {
+    const { container } = render(
+      <Badge series={series} dot>
+        Design
+      </Badge>,
+    );
+    expect(root(container).className).toContain(`[--badge-series:${chartColor(series)}]`);
+    expect(root(container).hasAttribute('series')).toBe(false);
+    expect(screen.getByText('Design')).toBeDefined();
+  });
+
+  it('R2: uses the category rather than a status if both reach it from JavaScript', () => {
+    const props = { series: 0, tone: 'warning' } as const;
+    // @ts-expect-error Categories and statuses are mutually exclusive.
+    const { container } = render(<Badge {...props}>Design</Badge>);
+    expect(root(container).className).toContain(chartColor(0));
+    expect(root(container).className).not.toContain('--cy-status-proposed');
+  });
+
   describe('tones resolve from semantic --cy-* tokens', () => {
     it('soft tones deepen their own hue toward ink', () => {
       const { container: a } = render(<Badge tone="accent">x</Badge>);
