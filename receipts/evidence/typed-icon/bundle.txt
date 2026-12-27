@@ -1,0 +1,4 @@
+$ pnpm -C apps/docs check:icons
+Name lookup: 9353 bytes, 3551 gzip, 24/24 paths
+Home: 665 bytes, 449 gzip, 1/24 paths
+# exit: 0

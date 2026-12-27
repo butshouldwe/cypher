@@ -89,7 +89,7 @@ Set `data-theme="hud"` for cyan instruments on dark glass.
 
 ## Components
 
-**Public component inventory:** 60 `components/ui` modules;
+**Public component inventory:** 61 `components/ui` modules;
 barrel families: `ai`, `brand`, `charts`, `diagrams`, `experimental`,
 `expressive`, `idle`, `layout`, `media`, `stretch`, `teaching`, `ui`.
 
@@ -100,6 +100,29 @@ Each family also has its own entry point. For example, a client island that
 only renders scroll progress can import `ScrollProgress` from
 `@butshouldwe/cypher/reading` and leave the rest of the library out of that
 bundle.
+
+### Inline icons
+
+Import the symbols you use by name. `Icon` draws a decorative inline SVG in
+the surrounding text color, without a font or network request. The default
+size is 20 CSS pixels. Label the button, not the icon.
+
+```tsx
+import { Button, Icon } from '@butshouldwe/cypher';
+import { search } from '@butshouldwe/cypher/icons';
+
+export function SearchButton() {
+  return (
+    <Button aria-label="Search">
+      <Icon icon={search} size={16} />
+    </Button>
+  );
+}
+```
+
+Use `IconData` from `@butshouldwe/cypher` for a prop that accepts any of the
+symbols. Looking up a string in the whole icons module keeps every path in
+your bundle.
 
 ### AppShell with a client-side router
 
@@ -186,4 +209,5 @@ Read [SECURITY.md](SECURITY.md).
 
 ## License
 
-MIT. See [LICENSE](LICENSE).
+Cypher is [MIT licensed](LICENSE). The Material Symbols Rounded paths by
+Google are Apache 2.0 licensed. See `packages/cypher/THIRD_PARTY_NOTICES.md`.

@@ -22,6 +22,7 @@
   "entry": [
     // Build roots from packages/cypher/tsdown.config.ts, not the source wildcard.
     "packages/cypher/src/index.ts",
+    "packages/cypher/src/icons.ts",
     "packages/cypher/src/entries/ai.ts",
     "packages/cypher/src/entries/brand.ts",
     "packages/cypher/src/entries/charts.ts",

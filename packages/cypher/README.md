@@ -58,6 +58,29 @@ Change `riso-proof` to any other theme id and the button restyles. The package
 exports the `ThemeId` type with every valid id. Cypher also needs React 19 and
 React DOM 19.
 
+## Inline icons
+
+Import the symbols you use by name. `Icon` draws a decorative inline SVG in
+the surrounding text color, without a font or network request. The default
+size is 20 CSS pixels. Label the button, not the icon.
+
+```tsx
+import { Button, Icon } from '@butshouldwe/cypher';
+import { search } from '@butshouldwe/cypher/icons';
+
+export function SearchButton() {
+  return (
+    <Button aria-label="Search">
+      <Icon icon={search} size={16} />
+    </Button>
+  );
+}
+```
+
+Use `IconData` from `@butshouldwe/cypher` for a prop that accepts any of the
+symbols. Looking up a string in the whole icons module keeps every path in
+your bundle.
+
 ## Choosing a data table
 
 Use `DataTable` from `@butshouldwe/cypher/ui` for client-side sorting,
@@ -222,4 +245,5 @@ cn('rounded-control', 'rounded-md'); // 'rounded-md'
 
 ## License
 
-MIT
+Cypher is MIT licensed. The Material Symbols Rounded paths by Google are
+licensed under Apache 2.0. See `THIRD_PARTY_NOTICES.md` in this package.
