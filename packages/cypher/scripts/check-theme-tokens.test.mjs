@@ -304,7 +304,10 @@ for (const [annotation, compact, body, error] of [
   void test(`compact scale: ${annotation}, ${compact}, ${body}`, () => {
     withEmitterFixture(
       (_root, input) => {
-        if (!error) return green(input);
+        if (!error) {
+          green(input);
+          return;
+        }
         const result = check(input);
         assert.equal(result.status, 1, result.stderr || result.stdout);
         assert.ok(
