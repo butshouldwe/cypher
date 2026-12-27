@@ -1,4 +1,5 @@
 import { forwardRef, useEffect, useState, type ComponentPropsWithoutRef } from 'react';
+import { hasTheme } from '../../theme/has-theme';
 import type { ThemeId } from '../../tokens/tokens.gen';
 import { ShaderCanvas, type ShaderCanvasProps } from './shader-canvas';
 import { themeShaders } from './theme-shaders';
@@ -21,12 +22,12 @@ export interface ThemeShaderProps
 /** @summary Displays the shader associated with a theme. */
 export const ThemeShader = forwardRef<HTMLDivElement, ThemeShaderProps>(
   ({ theme: forced, ...props }, ref) => {
-    const [observed, setObserved] = useState<ThemeId | undefined>(undefined);
+    const [observed, setObserved] = useState<string | undefined>(undefined);
 
     useEffect(() => {
       if (forced !== undefined) return;
       const root = document.documentElement;
-      const read = () => setObserved(root.dataset['theme'] as ThemeId | undefined);
+      const read = () => setObserved(root.dataset['theme']);
       read();
       const observer = new MutationObserver(read);
       observer.observe(root, { attributes: true, attributeFilter: ['data-theme'] });
@@ -34,7 +35,7 @@ export const ThemeShader = forwardRef<HTMLDivElement, ThemeShaderProps>(
     }, [forced]);
 
     const theme = forced ?? observed ?? 'core';
-    const signature = themeShaders[theme] ?? themeShaders.core;
+    const signature = hasTheme(themeShaders, theme) ? themeShaders[theme] : themeShaders.core;
     return <ShaderCanvas ref={ref} key={theme} fragment={signature.fragment} {...props} />;
   },
 );

@@ -36,6 +36,7 @@ export const themeFonts: Record<ThemeId, readonly { family: string; styles: read
   "field-systems": [{"family":"Red Hat Mono","styles":["normal"]},{"family":"Literata","styles":["normal","italic"]}],
   "frequency-cloister": [{"family":"Literata","styles":["normal","italic"]},{"family":"Red Hat Mono","styles":["normal"]}],
   "hermes": [{"family":"Literata","styles":["normal","italic"]},{"family":"Red Hat Mono","styles":["normal","italic"]}],
+  "hud": [{"family":"Red Hat Mono","styles":["normal","italic"]},{"family":"Literata","styles":["normal","italic"]}],
   "living-protocol": [{"family":"Literata","styles":["normal","italic"]},{"family":"Red Hat Mono","styles":["normal"]}],
   "marble-circuit": [{"family":"Literata","styles":["normal","italic"]},{"family":"Red Hat Mono","styles":["normal","italic"]}],
   "masque-of-knives": [{"family":"Literata","styles":["normal","italic"]},{"family":"Red Hat Mono","styles":["normal"]}],

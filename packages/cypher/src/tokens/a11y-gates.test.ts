@@ -175,6 +175,52 @@ function roleSpec(block: string, role: (typeof ROLES)[number]): { px: number; we
 
 /* ----------------------------------------------------------------------- */
 
+it('keeps HUD text at AA on every surface', () => {
+  expect(themeIds).toContain('hud');
+  const block = themeBlock('hud');
+  const color = (name: string) => parseColor(varOf(block, `--cy-${name}`));
+  const text = [
+    'ink',
+    'ink-soft',
+    'ink-muted',
+    'ink-faint',
+    'accent',
+    'accent-deep',
+    'affirm',
+    'flag',
+    'status-accepted',
+    'status-proposed',
+    'status-superseded',
+    'status-rejected',
+    'code-fg',
+    'code-key',
+    'code-string',
+    'code-comment',
+    'code-keyword',
+    'code-symbol',
+    'code-constant',
+    'code-fn',
+  ];
+  for (const surface of [
+    'surface-canvas',
+    'surface-paper',
+    'surface-paper-raised',
+    'surface-pressed',
+    'code-bg',
+  ]) {
+    const bg = color(surface);
+    for (const ink of text) {
+      expect(wcagRatio(color(ink), bg), `${ink} on ${surface}`).toBeGreaterThanOrEqual(4.5);
+    }
+  }
+  for (const fill of ['accent', 'accent-deep', 'affirm', 'flag', 'status-proposed']) {
+    expect(
+      wcagRatio(color('on-accent'), color(fill)),
+      `on-accent on ${fill}`,
+    ).toBeGreaterThanOrEqual(4.5);
+  }
+});
+
 describe('composited non-text contrast — --cy-line-strong ≥ 3:1 (SC 1.4.11)', () => {
   // Burn-down list. Values measured by THIS test on 2026-07-24; each entry
   // is themeId → the surfaces it currently fails against. Delete entries as

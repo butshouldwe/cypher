@@ -15,7 +15,7 @@
 **Change the theme, keep the components.**
 
 Cypher is a React 19 design system from butshouldwe. Every component reads one
-set of semantic tokens, and each of the 24 themes fills that same set. Set
+set of semantic tokens, and each of the 25 themes fills that same set. Set
 `data-theme` on the page root and every component restyles at runtime. Your
 markup does not change.
 

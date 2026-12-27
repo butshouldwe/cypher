@@ -94,7 +94,7 @@ describe('IdleTheatre', () => {
     expect(document.body.querySelector('.cy-idle-stage canvas')).not.toBeNull();
   });
 
-  it('every world stages something: the registry covers all twenty-one themes', () => {
+  it('every world stages something: the registry covers all themes', () => {
     expect(Object.keys(idleTheatres).sort()).toEqual([...themeIds].sort());
   });
 });

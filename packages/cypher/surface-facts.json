@@ -37,7 +37,7 @@
   },
   "tagline": "Change the theme, keep the components.",
   "themes": {
-    "count": 24,
+    "count": 25,
     "ids": [
       "architect",
       "argument-transit",
@@ -53,6 +53,7 @@
       "field-systems",
       "frequency-cloister",
       "hermes",
+      "hud",
       "living-protocol",
       "marble-circuit",
       "masque-of-knives",

@@ -51,12 +51,13 @@ export function ThemeSwitcher({
     // Strict Mode can replay the effect before switchTheme finishes loading fonts.
     if (initialized.current) return;
     initialized.current = true;
-    const current = document.documentElement.dataset['theme'] as ThemeId | undefined;
+    const name = document.documentElement.dataset['theme'];
+    const current = themes.find((id) => id === name);
     const saved = storageKey && readSavedTheme(storageKey, themes);
     if (saved && saved !== current) {
       // eslint-disable-next-line react-hooks/set-state-in-effect -- Restore through the user choice path when no bootstrap ran.
       pick(saved);
-    } else if (current && themes.includes(current)) {
+    } else if (current) {
       setTheme(current);
     }
     // oxlint-disable-next-line react-hooks/exhaustive-deps

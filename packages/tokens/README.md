@@ -1,6 +1,6 @@
 # @cypher/tokens
 
-The DTCG 2025.10 source for Cypher's 24 themes, and the Terrazzo build that writes Cypher's
+The DTCG 2025.10 source for Cypher's 25 themes, and the Terrazzo build that writes Cypher's
 theme files from it.
 
 ## Files

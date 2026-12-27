@@ -1,4 +1,5 @@
 import { useEffect, useState, type ComponentType } from 'react';
+import { hasTheme } from '../../theme/has-theme';
 import type { ThemeId } from '../../tokens/tokens.gen';
 import { IdleStage, type IdleStageProps } from './idle-stage';
 import { CoreTheatre } from './theatres/core-theatre';
@@ -33,6 +34,7 @@ export const idleTheatres: Partial<Record<ThemeId, ComponentType>> = {
   'living-protocol': LivingProtocolTheatre,
   'single-source': SingleSourceTheatre,
   hermes: makeShaderTheatre('hermes'),
+  hud: makeShaderTheatre('hud'),
   teaching: makeShaderTheatre('teaching'),
   architect: makeShaderTheatre('architect'),
   'marble-circuit': makeShaderTheatre('marble-circuit'),
@@ -57,12 +59,12 @@ export interface IdleTheatreProps extends Omit<IdleStageProps, 'children'> {
  * flagship implementation.
  */
 export function IdleTheatre({ theme: forced, ...stageProps }: IdleTheatreProps) {
-  const [observed, setObserved] = useState<ThemeId | undefined>(undefined);
+  const [observed, setObserved] = useState<string | undefined>(undefined);
 
   useEffect(() => {
     if (forced !== undefined) return;
     const root = document.documentElement;
-    const read = () => setObserved(root.dataset['theme'] as ThemeId | undefined);
+    const read = () => setObserved(root.dataset['theme']);
     read();
     const observer = new MutationObserver(read);
     observer.observe(root, { attributes: true, attributeFilter: ['data-theme'] });
@@ -70,7 +72,7 @@ export function IdleTheatre({ theme: forced, ...stageProps }: IdleTheatreProps) 
   }, [forced]);
 
   const theme = forced ?? observed;
-  const Theatre = theme ? idleTheatres[theme] : undefined;
+  const Theatre = hasTheme(idleTheatres, theme) ? idleTheatres[theme] : undefined;
   if (!Theatre) return null;
 
   return (

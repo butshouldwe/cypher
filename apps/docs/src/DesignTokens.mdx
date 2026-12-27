@@ -26,9 +26,9 @@ and TypeScript by `scripts/emit-tokens.mjs`.
 ## Why semantic-only
 
 A component that writes `bg-accent` (mapped to `var(--cy-accent)`) works in
-all twenty-four themes with zero changes. A component that writes `bg-[#2352c8]`
+all 25 themes with zero changes. A component that writes `bg-[#2352c8]`
 works in one. That's the whole difference between 170 components and 170 ×
-24 themes of rework.
+25 themes of rework.
 
 **The one sanctioned bridge** between the token layer and prop-for-that
 runtime state: `--cy-motion: calc(1 - var(--live-prefer-reduced-motion, 0))`.

@@ -178,7 +178,7 @@ export const themes = ${JSON.stringify(themes, null, 2)} as const
 
 export type ThemeId = keyof typeof themes
 
-export const themeIds = Object.keys(themes) as ThemeId[]
+export const themeIds: ThemeId[] = ${JSON.stringify(ids, null, 2)}
 
 export { stableThemeIds, themeFonts } from './switch-data.gen'
 `;

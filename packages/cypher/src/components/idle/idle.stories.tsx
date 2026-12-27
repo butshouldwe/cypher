@@ -217,8 +217,8 @@ export const TheatreSingleSource: Story = {
   name: 'Theatre · Single Source',
   render: () => <TheatreStory theme="single-source" />,
 };
-/** Wave-3 pattern: the theme's signature shader takes the stage (all ten
- * remaining worlds stage this way — sweep them in the Theme Shader gallery). */
+/** Wave-3 pattern: the theme's signature shader takes the stage (see the
+ * Theme Shader gallery for every signature). */
 export const TheatreFrequencyCloister: Story = {
   name: 'Theatre · Frequency Cloister (shader-staged)',
   render: () => <TheatreStory theme="frequency-cloister" />,
