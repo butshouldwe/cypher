@@ -71,7 +71,11 @@ export const Playground = forwardRef<HTMLElement, PlaygroundProps>(
           <span className="font-mono text-[0.6rem] font-medium tracking-[0.16em] text-accent uppercase">
             Explore
           </span>
-          {title && <span className="text-[0.85rem] text-ink-muted">{title}</span>}
+          {title && (
+            <span className="text-[length:var(--cy-type-compact-size,0.85rem)] leading-[var(--cy-type-compact-leading,inherit)] text-ink-muted">
+              {title}
+            </span>
+          )}
         </div>
         <div className="bg-canvas p-5">{children(values)}</div>
         <div className="flex flex-wrap gap-x-7 gap-y-3 border-t border-line bg-paper-raised px-4 py-3">

@@ -48,7 +48,7 @@ export const InlineEdit = forwardRef<HTMLDivElement, InlineEditProps>(
             }}
             className={cn(
               'w-full min-w-32 rounded-plate border border-accent bg-paper-raised px-2 py-1',
-              'font-body text-[0.95rem] text-ink',
+              'font-body cy-compact-field text-ink',
             )}
           />
         ) : (
@@ -61,7 +61,7 @@ export const InlineEdit = forwardRef<HTMLDivElement, InlineEditProps>(
             }}
             className={cn(
               'cursor-text rounded-plate border border-transparent bg-transparent px-2 py-1 text-left',
-              'font-body text-[0.95rem] text-ink transition-colors duration-[var(--cy-dur-fast)] ease-cy',
+              'font-body cy-compact-field text-ink transition-colors duration-[var(--cy-dur-fast)] ease-cy',
               'hover:border-line-strong',
               !value && 'text-ink-faint italic',
             )}

@@ -51,7 +51,7 @@ export const commandPalette = tv({
     // accent. `group` lets the icon read the row's highlighted state.
     item: [
       'group relative flex min-h-11 cursor-pointer items-center gap-3 px-5 py-2.5',
-      'font-body text-[0.95rem] text-ink outline-none select-none',
+      'font-body text-[length:var(--cy-type-compact-size,0.95rem)] leading-[var(--cy-type-compact-leading,inherit)] text-ink outline-none select-none',
       'data-[highlighted]:bg-accent-soft data-[highlighted]:[box-shadow:inset_2px_0_0_0_var(--cy-accent)]',
       'forced-colors:data-[highlighted]:[outline:2px_solid_CanvasText] forced-colors:data-[highlighted]:-outline-offset-2',
       'data-[disabled]:cursor-not-allowed data-[disabled]:text-ink-faint data-[disabled]:opacity-60',
@@ -71,7 +71,8 @@ export const commandPalette = tv({
     empty: 'text-ink-muted',
     emptyBox: 'flex flex-col items-center gap-2.5 px-6 py-12 text-center',
     emptyMark: 'font-display text-[2.75rem] leading-none text-accent italic opacity-25 select-none',
-    emptyText: 'max-w-[30ch] font-body text-[0.9rem] leading-[1.5] text-ink-muted',
+    emptyText:
+      'max-w-[30ch] font-body text-[length:var(--cy-type-compact-size,0.9rem)] leading-[var(--cy-type-compact-leading,1.5)] text-ink-muted',
     // The keyboard legend. It clears the home indicator via safe-area padding.
     footer: [
       'flex shrink-0 items-center gap-4 border-t border-line px-5 pt-2.5',

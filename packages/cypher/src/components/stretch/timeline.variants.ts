@@ -8,8 +8,9 @@ export const timeline = tv({
     dot: 'relative z-[1] mt-[5px] size-[11px] shrink-0 rounded-full border-[1.5px] border-accent bg-paper-raised',
     content: 'min-w-0 flex-1 -mt-0.5',
     when: 'font-mono text-[0.64rem] font-medium tracking-[0.12em] text-ink-faint uppercase',
-    title: 'mt-0.5 font-body text-[0.95rem] leading-snug font-semibold text-ink',
-    body: 'mt-1 font-body text-[0.88rem] leading-[1.55] text-ink-soft',
+    title:
+      'mt-0.5 font-body text-[length:var(--cy-type-compact-size,0.95rem)] leading-[var(--cy-type-compact-leading,var(--leading-snug))] font-semibold text-ink',
+    body: 'mt-1 font-body text-[length:var(--cy-type-compact-size,0.88rem)] leading-[var(--cy-type-compact-leading,1.55)] text-ink-soft',
   },
   variants: {
     flag: {

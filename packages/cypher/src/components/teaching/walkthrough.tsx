@@ -69,7 +69,7 @@ export const Walkthrough = forwardRef<HTMLDivElement, WalkthroughProps>(
                   href={`#step-${i + 1}`}
                   aria-current={active === i ? 'step' : undefined}
                   className={cn(
-                    'flex items-baseline gap-2.5 border-l-2 py-2 pl-3 font-body text-[0.85rem] no-underline transition-colors duration-[var(--cy-dur-productive)] ease-productive',
+                    'flex items-baseline gap-2.5 border-l-2 py-2 pl-3 font-body text-[length:var(--cy-type-compact-size,0.85rem)] leading-[var(--cy-type-compact-leading,inherit)] no-underline transition-colors duration-[var(--cy-dur-productive)] ease-productive',
                     active === i
                       ? 'border-l-accent text-ink'
                       : 'border-l-line text-ink-muted hover:text-ink',

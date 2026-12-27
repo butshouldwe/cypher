@@ -21,7 +21,8 @@ export const drawer = tv({
     header: 'flex items-center justify-between gap-4 border-b border-line px-6 py-4',
     heading: 'flex min-w-0 flex-col gap-1',
     title: 'font-display text-[1.15rem] leading-[1.25] font-medium text-ink',
-    description: 'font-body text-[0.9rem] leading-[1.5] text-ink-soft',
+    description:
+      'font-body text-[length:var(--cy-type-compact-size,0.9rem)] leading-[var(--cy-type-compact-leading,1.5)] text-ink-soft',
     // A quiet printed instrument. The mono label stays small; the tap area is
     // floored at the theme target (>=44px) so a thumb always lands it, and
     // focus draws the token ring. WCAG 2.5.5.

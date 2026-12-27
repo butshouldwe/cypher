@@ -1,6 +1,7 @@
 // TODO(token): allow 375px, 375px — specimen and fixture values have no semantic token equivalent.
 import type { Meta, StoryObj } from '@storybook/react';
 import { useState } from 'react';
+import { expect } from 'storybook/test';
 import { PropMatrix } from '@/stories/snapshot';
 import { Alert } from './alert';
 
@@ -190,4 +191,34 @@ export const Themes: Story = {
       ))}
     </div>
   ),
+};
+
+/** A custom theme can opt into compact copy without changing its other tokens. */
+export const CompactCopy: Story = {
+  render: () => (
+    <div className="grid gap-3">
+      {/* Clear the canvas theme's inherited values to emulate a pre-compact theme. */}
+      <div
+        data-theme="custom"
+        className="[--cy-type-compact-size:initial] [--cy-type-compact-leading:initial]"
+      >
+        <Alert title="Default metrics">Original copy</Alert>
+      </div>
+      <div
+        data-theme="custom"
+        className="[--cy-type-compact-size:1rem] [--cy-type-compact-leading:1.7]"
+      >
+        <Alert title="Custom metrics">Themed copy</Alert>
+      </div>
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+    const original = getComputedStyle(canvas.getByText('Original copy'));
+    const themed = getComputedStyle(canvas.getByText('Themed copy'));
+    await expect(parseFloat(original.fontSize)).toBeCloseTo(rem * 0.9);
+    await expect(parseFloat(original.lineHeight)).toBeCloseTo(rem * 0.9 * 1.55);
+    await expect(parseFloat(themed.fontSize)).toBeCloseTo(rem);
+    await expect(parseFloat(themed.lineHeight)).toBeCloseTo(rem * 1.7);
+  },
 };

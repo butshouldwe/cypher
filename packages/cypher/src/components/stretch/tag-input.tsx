@@ -66,7 +66,7 @@ export const TagInput = forwardRef<HTMLDivElement, TagInputProps>(
             placeholder={value.length === 0 ? placeholder : undefined}
             onChange={(event) => setDraft(event.target.value)}
             onKeyDown={onKeyDown}
-            className="min-w-24 flex-1 border-0 bg-transparent py-0.5 font-body text-[0.9rem] text-ink outline-none placeholder:text-ink-faint"
+            className="min-w-24 flex-1 border-0 bg-transparent py-0.5 font-body cy-compact-field [--field-size:0.9rem] text-ink outline-none placeholder:text-ink-faint"
           />
         </div>
         {matches.length > 0 && (

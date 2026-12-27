@@ -46,7 +46,7 @@ export const ReviewScorecard = forwardRef<HTMLDivElement, ReviewScorecardProps>(
             >
               {overall.score.toFixed(1)}
             </span>
-            <span className="font-body text-[0.9rem] font-semibold text-ink">
+            <span className="font-body text-[length:var(--cy-type-compact-size,0.9rem)] leading-[var(--cy-type-compact-leading,inherit)] font-semibold text-ink">
               {label(overall.score)}
             </span>
             <span className="font-mono text-[0.66rem] tracking-[0.06em] text-ink-faint tabular-nums">

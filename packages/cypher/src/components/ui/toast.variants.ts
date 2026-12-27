@@ -28,8 +28,10 @@ export const toast = tv({
     // The severity mark: a stroked glyph whose silhouette differs per tone.
     mark: 'mt-px inline-block size-[1.05rem] shrink-0',
     content: 'min-w-0 flex-1',
-    title: 'font-body text-[0.92rem] leading-snug font-semibold text-ink',
-    description: 'mt-0.5 font-body text-[0.85rem] leading-[1.5] text-ink-soft',
+    title:
+      'font-body text-[length:var(--cy-type-compact-size,0.92rem)] leading-[var(--cy-type-compact-leading,var(--leading-snug))] font-semibold text-ink',
+    description:
+      'mt-0.5 font-body text-[length:var(--cy-type-compact-size,0.85rem)] leading-[var(--cy-type-compact-leading,1.5)] text-ink-soft',
     // min-h floors the action chip to the touch target on every pointer.
     action:
       'mt-2 inline-flex min-h-[var(--cy-target-min)] cursor-pointer items-center rounded-control border border-line-strong bg-transparent px-3 font-mono text-[0.68rem] font-medium tracking-[0.1em] text-ink-muted uppercase transition-colors duration-[var(--cy-dur-fast)] ease-cy motion-reduce:transition-none hover:border-ink hover:text-ink',

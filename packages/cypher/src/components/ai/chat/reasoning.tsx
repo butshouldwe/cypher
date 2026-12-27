@@ -50,7 +50,7 @@ export const Reasoning = forwardRef<HTMLDivElement, ReasoningProps>(
           {duration != null && !streaming && <span className="text-ink-faint">· {duration}s</span>}
         </button>
         {open && (
-          <div className="border-t border-line px-3 py-2.5 font-body text-[0.85rem] leading-[1.6] text-ink-soft [&_p]:my-1.5">
+          <div className="border-t border-line px-3 py-2.5 font-body text-[length:var(--cy-type-compact-size,0.85rem)] leading-[var(--cy-type-compact-leading,1.6)] text-ink-soft [&_p]:my-1.5">
             {children}
           </div>
         )}

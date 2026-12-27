@@ -81,7 +81,7 @@ export const prose = tv({
     // Tables: a printed ledger that scrolls inside its own box on a phone.
     // block + w-max lets a narrow table stay natural and a wide one scroll.
     // Figures align on tabular numerals.
-    '[&_table]:mt-6 [&_table]:block [&_table]:w-max [&_table]:max-w-full [&_table]:overflow-x-auto [&_table]:border-collapse [&_table]:text-[0.9rem] [&_table]:tabular-nums',
+    '[&_table]:mt-6 [&_table]:block [&_table]:w-max [&_table]:max-w-full [&_table]:overflow-x-auto [&_table]:border-collapse [&_table]:text-[length:var(--cy-type-compact-size,0.9rem)] [&_table]:leading-[var(--cy-type-compact-leading,inherit)] [&_table]:tabular-nums',
     '[&_caption]:mb-3 [&_caption]:text-left [&_caption]:font-mono [&_caption]:text-[0.72rem] [&_caption]:tracking-[0.08em] [&_caption]:text-ink-muted [&_caption]:uppercase',
     '[&_th]:border-b [&_th]:border-line-strong [&_th]:px-3 [&_th]:py-2.5 [&_th]:text-left [&_th]:font-display [&_th]:font-semibold',
     '[&_td]:border-b [&_td]:border-line [&_td]:px-3 [&_td]:py-2.5 [&_td]:align-baseline',

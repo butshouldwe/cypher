@@ -23,7 +23,7 @@ export const autocomplete = tv({
       'data-[starting-style]:scale-95 data-[starting-style]:opacity-0 data-[ending-style]:opacity-0',
     ],
     item: [
-      'flex min-h-[var(--cy-target-min)] cursor-pointer items-center px-3 py-2 font-body text-[0.92rem] text-ink outline-none select-none',
+      'flex min-h-[var(--cy-target-min)] cursor-pointer items-center px-3 py-2 font-body text-[length:var(--cy-type-compact-size,0.92rem)] leading-[var(--cy-type-compact-leading,inherit)] text-ink outline-none select-none',
       'data-[highlighted]:bg-accent-soft data-[disabled]:pointer-events-none data-[disabled]:opacity-45',
       'forced-colors:data-[highlighted]:[outline:2px_solid_CanvasText] forced-colors:data-[highlighted]:-outline-offset-2',
     ],

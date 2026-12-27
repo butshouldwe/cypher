@@ -118,7 +118,7 @@ export function KanbanBoard({ columns, onChange, className, ...props }: KanbanBo
               }}
               className="cursor-grab rounded-plate border border-line bg-paper-raised px-3 py-2.5 shadow-card focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none active:cursor-grabbing"
             >
-              <p className="m-0 font-body text-[0.88rem] leading-snug font-medium text-ink">
+              <p className="m-0 font-body text-[length:var(--cy-type-compact-size,0.88rem)] leading-[var(--cy-type-compact-leading,var(--leading-snug))] font-medium text-ink">
                 {card.title}
               </p>
               {card.meta && (

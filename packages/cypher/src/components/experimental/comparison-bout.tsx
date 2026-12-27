@@ -58,7 +58,7 @@ export const ComparisonBout = forwardRef<HTMLDivElement, ComparisonBoutProps>(
                 >
                   <span
                     className={cn(
-                      'block font-display text-[0.95rem] font-medium',
+                      'block font-display text-[length:var(--cy-type-compact-size,0.95rem)] leading-[var(--cy-type-compact-leading,inherit)] font-medium',
                       i === champ ? 'text-accent' : 'text-ink',
                     )}
                   >

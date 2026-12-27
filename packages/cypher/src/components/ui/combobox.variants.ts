@@ -37,7 +37,7 @@ export const combobox = tv({
     item: [
       // min-h holds a >=44px touch target even when a label is one short line;
       // minmax(0,1fr) lets the label truncate instead of widening the popup.
-      'grid min-h-[var(--cy-target-min)] cursor-pointer grid-cols-[1rem_minmax(0,1fr)] items-center gap-2 px-3 py-2 font-body text-[0.92rem] text-ink outline-none select-none',
+      'grid min-h-[var(--cy-target-min)] cursor-pointer grid-cols-[1rem_minmax(0,1fr)] items-center gap-2 px-3 py-2 font-body text-[length:var(--cy-type-compact-size,0.92rem)] leading-[var(--cy-type-compact-leading,inherit)] text-ink outline-none select-none',
       'data-[highlighted]:bg-accent-soft',
       'forced-colors:data-[highlighted]:[outline:2px_solid_CanvasText] forced-colors:data-[highlighted]:-outline-offset-2',
       'data-[selected]:font-medium',
