@@ -2,5 +2,5 @@
 '@butshouldwe/cypher': patch
 ---
 
-Adds Icon for decorative inline SVGs. Import only the paths you use from
-`@butshouldwe/cypher/icons` and pass them with a typed name. No font is required.
+Adds `Icon` and `IconData` for decorative inline SVGs. Import `search` from
+`@butshouldwe/cypher/icons` and use `<Icon icon={search} />` without an icon font.

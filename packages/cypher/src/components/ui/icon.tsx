@@ -1,14 +1,12 @@
 import type { ReactElement } from 'react';
 
-import type { IconName } from '../../icons';
+import type { IconData } from '../../icons';
 
-export type { IconName } from '../../icons';
+export type { IconData } from '../../icons';
 
-export interface IconProps<Name extends IconName = IconName> {
-  /** Name of an icon in the imported subset. */
-  name: Name;
-  /** Only import the paths this screen needs from `@butshouldwe/cypher/icons`. */
-  paths: Record<Name, string>;
+export interface IconProps {
+  /** Import the symbol by name from `@butshouldwe/cypher/icons`. */
+  icon: IconData;
   /** Width and height in CSS pixels. Defaults to 20. */
   size?: number;
   /** Classes on the SVG. The path inherits the text color. */
@@ -16,7 +14,7 @@ export interface IconProps<Name extends IconName = IconName> {
 }
 
 /**
- * Import paths by name. Passing the whole namespace keeps every path in your bundle.
+ * Use a named import so the bundler can drop the other symbols.
  * The SVG is decorative: put the accessible name on the button, not the icon.
  *
  * ```tsx
@@ -24,17 +22,12 @@ export interface IconProps<Name extends IconName = IconName> {
  * import { search } from '@butshouldwe/cypher/icons';
  *
  * <Button aria-label="Search">
- *   <Icon name="search" paths={{ search }} />
+ *   <Icon icon={search} />
  * </Button>
  * ```
- * @summary Draws a named Material Symbol inline in the surrounding text color.
+ * @summary Draws a Material Symbol inline in the surrounding text color.
  */
-export function Icon<Name extends IconName>({
-  name,
-  paths,
-  size = 20,
-  className,
-}: IconProps<Name>): ReactElement {
+export function Icon({ icon, size = 20, className }: IconProps): ReactElement {
   return (
     <svg
       aria-hidden="true"
@@ -45,7 +38,7 @@ export function Icon<Name extends IconName>({
       height={size}
       className={className}
     >
-      <path d={paths[name]} />
+      <path d={icon.path} />
     </svg>
   );
 }

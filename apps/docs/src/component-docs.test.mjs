@@ -40,7 +40,7 @@ const exceptions = {
   GalleryItem GalleryProps GalleryVariants GanttChartProps GanttTask
   GaugeMark GaugeProps GradientFieldProps
   GradientFieldVariants GradientTextProps GradientTextVariants GridProps GridVariants
-  HeroCanvasProps HoverCardProps HoverCardVariants IconName IconProps IdleStageName IdleStageProps
+  HeroCanvasProps HoverCardProps HoverCardVariants IconData IconProps IdleStageName IdleStageProps
   IdleTheatreProps InlineEditProps InlineProps InlineVariants InputProps InputVariants
   InteractiveGridProps KanbanBoardProps KanbanCard KanbanColumn KbdProps KbdVariants
   LabelProps LabelVariants LampHeadingProps LegendEntry LensProps LensTreatment
@@ -196,7 +196,7 @@ function checkDocs({ values, components }, entries) {
       }
     }
     if (name === 'Icon') {
-      for (const prop of ['name', 'paths', 'size', 'className']) {
+      for (const prop of ['icon', 'size', 'className']) {
         if (!new RegExp(`\\b${prop}\\??:`).test(table ?? ''))
           problems.push(`Icon: undocumented ${prop}`);
       }

@@ -8,12 +8,14 @@ const entry = 'icon-consumer.js';
 const names = Object.keys(icons);
 assert.ok(names.length > 1);
 for (const all of [true, false]) {
-  const imports = all ? '* as paths' : '{ home }';
+  const imports = all ? '* as icons' : '{ home }';
   const source = `
     import { createElement } from 'react';
     import { Icon } from '@butshouldwe/cypher';
     import ${imports} from '@butshouldwe/cypher/icons';
-    export const app = createElement(Icon, { name: 'home', paths: ${all ? 'paths' : '{ home }'} });
+    export function app(${all ? 'name' : ''}) {
+      return createElement(Icon, { icon: ${all ? 'icons[name]' : 'home'} });
+    }
   `;
   const result = await build({
     configFile: false,
@@ -40,9 +42,9 @@ for (const all of [true, false]) {
     .filter((file) => file.type === 'chunk')
     .map((chunk) => chunk.code)
     .join('');
-  const kept = names.filter((name) => code.includes(icons[name]));
+  const kept = names.filter((name) => code.includes(icons[name].path));
   console.log(
-    `${all ? 'All' : 'Home'}: ${Buffer.byteLength(code)} bytes, ${gzipSync(code).length} gzip, ${kept.length}/${names.length} paths`,
+    `${all ? 'Name lookup' : 'Home'}: ${Buffer.byteLength(code)} bytes, ${gzipSync(code).length} gzip, ${kept.length}/${names.length} paths`,
   );
   assert.deepEqual(kept, all ? names : ['home']);
 }

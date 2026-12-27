@@ -53,8 +53,8 @@ const icons = await Promise.all(
     return { id, path: match[1] };
   }),
 );
-for (const { id, path } of icons) lines.push(`export const ${id}: string = '${path}';`);
-lines.push(`export type IconName = ${icons.map(({ id }) => `'${id}'`).join(' | ')};`);
+for (const { id, path } of icons) lines.push(`export const ${id} = { path: '${path}' } as const;`);
+lines.push(`export type IconData = ${icons.map(({ id }) => `typeof ${id}`).join(' | ')};`);
 const license = await download('LICENSE');
 await writeFile(new URL('../LICENSE-Material-Symbols.txt', import.meta.url), license);
 await writeFile(new URL('../src/icons.ts', import.meta.url), `${lines.join('\n')}\n`);
