@@ -1,7 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/react';
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { Gallery, Specimen } from '@/stories/snapshot';
+import { TagInput } from '../stretch/tag-input';
 import { Button } from './button';
 import { Dialog, DialogClose } from './dialog';
 import { dialog } from './dialog.variants';
@@ -113,6 +114,50 @@ export const Mobile: Story = {
       </div>
     ),
     footer: <DialogClose render={<Button size="sm" />}>Attach</DialogClose>,
+  },
+};
+
+function TagField() {
+  const [tags, setTags] = useState<string[]>([]);
+  return (
+    <div className="w-64">
+      <TagInput label="Topic" value={tags} suggestions={['design']} onChange={setTags} />
+      <p className="relative h-20 bg-paper">Suggested topics come from the index.</p>
+    </div>
+  );
+}
+
+function hitAtCenter(element: HTMLElement) {
+  const { x, y, width, height } = element.getBoundingClientRect();
+  return document.elementFromPoint(x + width / 2, y + height / 2);
+}
+
+// A portalled dialog must cover an open list, but the same list inside the
+// dialog must still paint over positioned content later in the form.
+export const AboveSuggestions: Story = {
+  render: () => (
+    <>
+      <Dialog size="full" trigger={<Button>Review</Button>} title="Review topics">
+        <TagField />
+      </Dialog>
+      <TagField />
+    </>
+  ),
+  play: async ({ canvas, userEvent: user }) => {
+    await user.type(canvas.getByLabelText('Topic'), 'de');
+    const suggestion = canvas.getByRole('button', { name: '#design' });
+    await expect(hitAtCenter(suggestion)).toBe(suggestion);
+    await user.click(canvas.getByRole('button', { name: 'Review' }));
+    const sheet = await within(document.body).findByRole('dialog');
+    await waitFor(() =>
+      expect(sheet.contains(hitAtCenter(suggestion)), 'Dialog covers the page suggestion').toBe(
+        true,
+      ),
+    );
+    const form = within(sheet);
+    await user.type(form.getByLabelText('Topic'), 'de');
+    const choice = form.getByRole('button', { name: '#design' });
+    await expect(hitAtCenter(choice)).toBe(choice);
   },
 };
 

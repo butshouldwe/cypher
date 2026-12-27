@@ -1,0 +1,9 @@
+$ set -o pipefail; NO_COLOR=1 pnpm -C apps/docs test:stories ui/command-palette.stories 2>&1 | awk '/^   ×|CommandPalette covers the page suggestion|expected false|^ Test Files|^      Tests |^[0-9]+ stories;|^axe /'
+   × Above Suggestions 1210ms
+CommandPalette covers the page suggestion: expected false to be true // Object.is equality
+ Test Files  1 failed (1)
+      Tests  1 failed | 6 passed (7)
+axe complex-command-palette--snapshot: color-contrast
+axe complex-command-palette--themes: color-contrast
+7 stories; expected failures: 0; axe (report only): 2 violations in 6 audits
+# exit: 1

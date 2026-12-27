@@ -27,6 +27,26 @@
   }
 }
 
+/* A list or memory card needs to overlap later siblings in its own form.
+   Contain it only on the covered page, never inside the sheet. Raising the
+   sheet instead would also raise it above popups opened from its controls. */
+body:has(.cy-modal-backdrop) {
+  .cy-page-float:not([role='dialog'] *, [role='alertdialog'] *) {
+    isolation: isolate;
+  }
+
+  .cy-page-progress {
+    z-index: auto;
+  }
+
+  /* The idle scene is portalled to the body. Hide it with its pause button
+     while focus is trapped away from that button, even on a late mount. */
+  > .cy-idle-stage,
+  > .cy-idle-pause {
+    display: none;
+  }
+}
+
 /* Size the control in flow so adjoining labels and wrapped rows keep
    their own hit areas. Map pins alone must stay on a projected point. */
 @media (pointer: coarse) {

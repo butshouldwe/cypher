@@ -7,7 +7,7 @@ import { tv, type VariantProps } from 'tailwind-variants';
  */
 export const refrain = tv({
   slots: {
-    root: 'relative w-full',
+    root: 'cy-page-float relative w-full',
     band: [
       'relative flex min-h-14 w-full items-center overflow-hidden',
       'border-y border-line bg-paper-raised',

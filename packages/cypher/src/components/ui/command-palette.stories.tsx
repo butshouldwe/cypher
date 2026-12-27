@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { useState } from 'react';
 import { expect, screen, userEvent, waitFor, within } from 'storybook/test';
 import { Gallery, Specimen } from '@/stories/snapshot';
+import { TagInput } from '../stretch/tag-input';
 import { Button } from './button';
 import { CommandPalette, type CommandItem } from './command-palette';
 import { commandPalette } from './command-palette.variants';
@@ -158,6 +159,35 @@ export const Minimal: Story = {
           placeholder="Run a command…"
         />
       </div>
+    );
+  },
+};
+
+// Keep the draft under the palette so Ctrl+K exercises a real pointer overlap.
+export const AboveSuggestions: Story = {
+  parameters: { layout: 'fullscreen' },
+  render: function Render() {
+    const [open, setOpen] = useState(false);
+    const [tags, setTags] = useState<string[]>([]);
+    return (
+      <div className="mx-auto max-w-xs pt-4 sm:pt-[18svh]">
+        <TagInput label="Topic" value={tags} suggestions={['design']} onChange={setTags} />
+        <CommandPalette open={open} onOpenChange={setOpen} items={items} />
+      </div>
+    );
+  },
+  play: async ({ canvas, userEvent: user }) => {
+    await user.type(canvas.getByLabelText('Topic'), 'de');
+    const suggestion = canvas.getByRole('button', { name: '#design' });
+    const { x, y, width, height } = suggestion.getBoundingClientRect();
+    const hit = () => document.elementFromPoint(x + width / 2, y + height / 2);
+    await expect(hit()).toBe(suggestion);
+    await user.keyboard('{Control>}k{/Control}');
+    const palette = await screen.findByRole('dialog', { name: 'Command palette' });
+    await waitFor(() => expect(within(palette).getByRole('combobox')).toHaveFocus());
+    await expect(suggestion).toBeVisible();
+    await waitFor(() =>
+      expect(palette.contains(hit()), 'CommandPalette covers the page suggestion').toBe(true),
     );
   },
 };

@@ -17,7 +17,7 @@ export const calendar = tv({
      * parent (e.g. the 375px frame) without ever depending on `cqw` for extent.
      */
     root: [
-      'relative w-[22rem] max-w-full [container-type:inline-size]',
+      'relative isolate w-[22rem] max-w-full [container-type:inline-size]',
       'rounded-surface border border-line bg-paper-raised p-3 shadow-card',
       'font-body text-ink',
     ],

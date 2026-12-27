@@ -2,7 +2,7 @@ import { tv, type VariantProps } from 'tailwind-variants';
 
 export const timeline = tv({
   slots: {
-    root: 'relative flex flex-col',
+    root: 'relative isolate flex flex-col',
     item: 'relative flex gap-4 pb-7 last:pb-0',
     rail: 'absolute top-[16px] bottom-0 left-[5.5px] w-px bg-line',
     dot: 'relative z-[1] mt-[5px] size-[11px] shrink-0 rounded-full border-[1.5px] border-accent bg-paper-raised',

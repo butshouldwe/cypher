@@ -3,7 +3,7 @@ import { tv, type VariantProps } from 'tailwind-variants';
 export const drawer = tv({
   slots: {
     backdrop: [
-      'fixed inset-0 bg-[color-mix(in_oklab,var(--cy-ink)_45%,transparent)]',
+      'cy-modal-backdrop fixed inset-0 bg-[color-mix(in_oklab,var(--cy-ink)_45%,transparent)]',
       'transition-opacity duration-[var(--cy-dur-base)] ease-cy motion-reduce:transition-none',
       'data-[starting-style]:opacity-0 data-[ending-style]:opacity-0',
     ],

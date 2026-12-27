@@ -2,7 +2,7 @@ import { tv, type VariantProps } from 'tailwind-variants';
 
 export const toolCallTimeline = tv({
   slots: {
-    root: 'flex flex-col',
+    root: 'isolate flex flex-col',
     step: 'relative flex gap-3 pb-4 pl-1 last:pb-0',
     rail: 'absolute top-[18px] bottom-0 left-[7.5px] w-px bg-line',
     dot: 'relative z-[1] mt-[5px] inline-flex size-[13px] shrink-0 items-center justify-center rounded-full border-[1.5px] bg-paper-raised',

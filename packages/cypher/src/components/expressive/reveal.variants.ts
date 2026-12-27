@@ -7,7 +7,7 @@ import { tv, type VariantProps } from 'tailwind-variants';
  */
 export const reveal = tv({
   slots: {
-    root: 'relative',
+    root: 'relative isolate',
     content: [
       'transition-[opacity,transform,filter] duration-[var(--cy-dur-expressive)] ease-expressive',
       'motion-reduce:transition-none motion-reduce:opacity-100 motion-reduce:blur-none motion-reduce:translate-y-0',
