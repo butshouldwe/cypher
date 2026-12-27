@@ -1,6 +1,6 @@
 import { render, screen, fireEvent } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import { RadioGroup, RadioItem } from './radio-group';
+import { RadioGroup, type RadioGroupProps, RadioItem } from './radio-group';
 import { Text } from './text';
 
 const verdicts = (
@@ -142,5 +142,108 @@ describe('RadioGroup', () => {
     // A centered ::before extends the clickable region to --cy-target-min (44/48px).
     expect(radio('a').className).toContain('relative');
     expect(radio('a').className).toContain('before:size-[var(--cy-target-min)]');
+  });
+});
+const chips = (
+  <>
+    <RadioItem value="all">All</RadioItem>
+    <RadioItem value="apps">Apps</RadioItem>
+    <RadioItem value="parts" disabled>
+      Components
+    </RadioItem>
+  </>
+);
+
+describe('RadioGroup chips', () => {
+  it('names radios from their children and submits only the last selection, even on repeat clicks', () => {
+    render(
+      <form aria-label="Search">
+        <RadioGroup variant="chip" aria-label="Filter" defaultValue="all" name="kind">
+          {chips}
+        </RadioGroup>
+      </form>,
+    );
+    const form = screen.getByRole<HTMLFormElement>('form');
+    expect(radio('All').getAttribute('aria-checked')).toBe('true');
+    expect(new FormData(form).getAll('kind')).toEqual(['all']);
+    fireEvent.click(radio('Apps'));
+    fireEvent.click(radio('Apps'));
+    expect(radio('Apps').getAttribute('aria-checked')).toBe('true');
+    expect(radio('All').getAttribute('aria-checked')).toBe('false');
+    expect(new FormData(form).getAll('kind')).toEqual(['apps']);
+  });
+
+  it('wraps by default and sizes the chip itself rather than a dot overlay', () => {
+    const { rerender } = render(
+      <RadioGroup variant="chip" aria-label="Filter">
+        {chips}
+      </RadioGroup>,
+    );
+    const group = screen.getByRole('radiogroup');
+    expect(group.className).toContain('flex-wrap');
+    expect(group.className).not.toContain('flex-col');
+    expect(radio('All').className).not.toContain('before:');
+    expect(radio('All').className).toContain('pointer-coarse:min-w-[var(--cy-target-min)]');
+    expect(radio('All').className).toContain('pointer-coarse:min-h-[var(--cy-target-min)]');
+    rerender(
+      <RadioGroup variant="chip" orientation="vertical" aria-label="Filter">
+        {chips}
+      </RadioGroup>,
+    );
+    expect(group.className).toContain('flex-col');
+  });
+
+  it('leaves a controlled selection to the parent and skips disabled options', () => {
+    const onValueChange = vi.fn<NonNullable<RadioGroupProps['onValueChange']>>();
+    const { rerender } = render(
+      <RadioGroup variant="chip" aria-label="Filter" value="all" onValueChange={onValueChange}>
+        {chips}
+      </RadioGroup>,
+    );
+    expect(radio('Components').hasAttribute('data-disabled')).toBe(true);
+    fireEvent.click(radio('Components'));
+    expect(onValueChange).not.toHaveBeenCalled();
+    fireEvent.click(radio('Apps'));
+    expect(onValueChange).toHaveBeenCalledWith('apps', expect.anything());
+    expect(radio('All').getAttribute('aria-checked')).toBe('true');
+    rerender(
+      <RadioGroup variant="chip" aria-label="Filter" value="apps" onValueChange={onValueChange}>
+        {chips}
+      </RadioGroup>,
+    );
+    expect(radio('Apps').getAttribute('aria-checked')).toBe('true');
+  });
+
+  it('disables every chip with the group', () => {
+    render(
+      <RadioGroup variant="chip" aria-label="Filter" defaultValue="all" disabled>
+        {chips}
+      </RadioGroup>,
+    );
+    for (const item of screen.getAllByRole('radio')) {
+      expect(item.getAttribute('aria-disabled')).toBe('true');
+      expect(item.hasAttribute('data-disabled')).toBe(true);
+    }
+    fireEvent.click(radio('Apps'));
+    expect(radio('All').getAttribute('aria-checked')).toBe('true');
+  });
+
+  it('keeps the default dot identical to an explicit dot and ignores children', () => {
+    const item = (
+      <RadioItem value="all" aria-label="All">
+        Ignored
+      </RadioItem>
+    );
+    const { rerender } = render(<RadioGroup defaultValue="all">{item}</RadioGroup>);
+    const group = screen.getByRole('radiogroup');
+    const original = group.outerHTML;
+    expect(radio('All').textContent).toBe('');
+    expect(group.className).toContain('flex-col');
+    rerender(
+      <RadioGroup variant="dot" defaultValue="all">
+        {item}
+      </RadioGroup>,
+    );
+    expect(group.outerHTML).toBe(original);
   });
 });
