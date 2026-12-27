@@ -189,6 +189,16 @@ function checkDocs({ values, components }, entries) {
     const table = markdown.split('\n## Props\n')[1]?.split('```')[1];
     if (!table || !/(?:\b\w+\??: |\([1-9]\d* props?\))/.test(table))
       problems.push(`${name}: empty props`);
+    if (name === 'Prose' || name === 'ScrollProgress') {
+      // An inherited count alone hides how these wrappers handle their content.
+      for (const [prop, type] of [
+        ['className', 'string'],
+        ['children', 'ReactNode'],
+      ]) {
+        const documented = new RegExp(`/\\*\\*\\s+[^*\\s][^*]*\\*/\\s+${prop}\\?: ${type};`);
+        if (!documented.test(table ?? '')) problems.push(`${name}: undocumented ${prop}`);
+      }
+    }
     if (!summary?.trim() || summary.includes('\n')) problems.push(`${name}: missing @summary`);
   }
   return [...problems, ...[...absent].map((name) => `${name}: missing entry`)].sort();

@@ -1,0 +1,9 @@
+$ pnpm -C apps/docs exec vitest run src/component-docs.test.mjs
+ FAIL  src/component-docs.test.mjs > R2: Storybook component documentation > reports the public API through docs.show without a running server
++   "Prose: undocumented children",
++   "Prose: undocumented className",
++   "ScrollProgress: undocumented children",
++   "ScrollProgress: undocumented className",
+ Test Files  1 failed (1)
+      Tests  1 failed | 5 passed (6)
+# exit: 1

@@ -1,7 +1,12 @@
 import { forwardRef, type ComponentPropsWithoutRef } from 'react';
 import { cn } from '@/lib/cn';
 
-export interface ScrollProgressProps extends ComponentPropsWithoutRef<'div'> {}
+export interface ScrollProgressProps extends ComponentPropsWithoutRef<'div'> {
+  /** Classes merged onto the fixed wrapper, not the inner bar. */
+  className?: ComponentPropsWithoutRef<'div'>['className'];
+  /** Ignored. The wrapper always renders its own progress bar. */
+  children?: ComponentPropsWithoutRef<'div'>['children'];
+}
 
 /*
  * ScrollProgress — how far through the page the reader is, as a hairline

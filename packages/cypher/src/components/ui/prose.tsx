@@ -2,7 +2,12 @@ import { forwardRef, useCallback, useEffect, useRef, type ComponentPropsWithoutR
 import { cn } from '@/lib/cn';
 import { prose } from './prose.variants';
 
-export interface ProseProps extends ComponentPropsWithoutRef<'div'> {}
+export interface ProseProps extends ComponentPropsWithoutRef<'div'> {
+  /** Classes merged onto the reading column. */
+  className?: ComponentPropsWithoutRef<'div'>['className'];
+  /** Content styled by the column, such as rendered Markdown. */
+  children?: ComponentPropsWithoutRef<'div'>['children'];
+}
 
 /**
  * Reading rhythm for markup you don't author: MDX, CMS, or rendered Markdown.
