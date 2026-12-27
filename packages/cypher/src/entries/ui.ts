@@ -36,7 +36,7 @@ export {
 } from '../components/ui/toast';
 export { toast, type ToastVariants } from '../components/ui/toast.variants';
 export { Badge, type BadgeProps, type BadgeSeriesProps } from '../components/ui/badge';
-export { badge, type BadgeVariants } from '../components/ui/badge.variants';
+export { badge, type BadgeVariants, type StatusTone } from '../components/ui/badge.variants';
 export { Avatar, type AvatarProps } from '../components/ui/avatar';
 export { avatar, type AvatarVariants } from '../components/ui/avatar.variants';
 export { Separator, type SeparatorProps } from '../components/ui/separator';

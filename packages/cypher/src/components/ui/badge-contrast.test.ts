@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { themeIds, themes } from '../../tokens/tokens.gen';
 import { seriesBadge, badge } from './badge.variants';
+import { text as textRecipe } from './text.variants';
 
 type RGB = [number, number, number];
 const rgb = (hex: string): RGB => {
@@ -110,6 +111,25 @@ for (const variant of ['soft', 'solid', 'outline'] as const) {
           expect(ratio).toBeGreaterThanOrEqual(4.5);
         });
       }
+    }
+  }
+}
+
+for (const tone of ['affirm', 'warning'] as const) {
+  const token = tone === 'affirm' ? '--cy-affirm' : '--cy-status-proposed';
+  const colorMix = /text-\[color-mix\(in_srgb,var\((--cy-[\w-]+)\)_(\d+)%,var\(--cy-ink\)\)\]/.exec(
+    textRecipe({ tone }),
+  );
+  for (const id of themeIds) {
+    const { state, status, ink, surface } = themes[id].color;
+    const hue = tone === 'affirm' ? state.affirm : status.proposed;
+    const label = mix(rgb(hue), rgb(ink.default), Number(colorMix?.[2]) / 100);
+    for (const backdrop of ['canvas', 'paper'] as const) {
+      const ratio = contrast(label, rgb(surface[backdrop]));
+      it(`Text ${tone} / ${id} on ${backdrop} clears AA (${ratio.toFixed(4)}:1)`, () => {
+        expect(colorMix?.[1]).toBe(token);
+        expect(ratio).toBeGreaterThanOrEqual(4.5);
+      });
     }
   }
 }

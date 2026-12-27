@@ -1,10 +1,18 @@
 import { forwardRef, type ComponentPropsWithoutRef, type ReactNode } from 'react';
 import { cn } from '@/lib/cn';
 import { alert, type AlertVariants } from './alert.variants';
+import type { StatusTone } from './badge.variants';
 
-type Tone = NonNullable<AlertVariants['tone']>;
+function statusTone(tone: NonNullable<AlertVariants['tone']>): StatusTone {
+  if (tone === 'info') return 'accent';
+  if (tone === 'success') return 'affirm';
+  if (tone === 'error') return 'flag';
+  return tone;
+}
 
 export interface AlertProps extends Omit<ComponentPropsWithoutRef<'div'>, 'title'>, AlertVariants {
+  /** Shared status. The aliases info (accent), success (affirm) and error (flag) are deprecated. */
+  tone?: AlertVariants['tone'];
   title: ReactNode;
   /** When provided, renders a real, labelled dismiss control. */
   onDismiss?: () => void;
@@ -12,16 +20,19 @@ export interface AlertProps extends Omit<ComponentPropsWithoutRef<'div'>, 'title
   dismissLabel?: string;
 }
 
-/**
- * One severity language, shared with Toast. Each tone pairs a plain word (the
- * assistive-tech signal) with a glyph whose SHAPE differs per severity (the
- * signal for a colour-blind reader), so the notice never rests on colour alone
- * (WCAG 1.4.1). FLAG: this map is duplicated in toast.tsx by design, because
- * the two components may not import one another today. It wants a shared `severity`
- * module (word + glyph + tone token) once the system allows it, to stop drift.
- */
-const severity: Record<Tone, { word: string; glyph: ReactNode }> = {
-  info: {
+// The four original signals match Toast. Each status has its own shape and
+// spoken word so the notice never relies on color alone (WCAG 1.4.1).
+const severity: Record<StatusTone, { word: string; glyph: ReactNode }> = {
+  neutral: {
+    word: 'Update',
+    glyph: (
+      <>
+        <rect x="2.5" y="2.5" width="11" height="11" rx="1" />
+        <path d="M5.5 8h5" />
+      </>
+    ),
+  },
+  accent: {
     word: 'Note',
     glyph: (
       <>
@@ -30,7 +41,7 @@ const severity: Record<Tone, { word: string; glyph: ReactNode }> = {
       </>
     ),
   },
-  success: {
+  affirm: {
     word: 'Success',
     glyph: <path d="M3.25 8.5l3.25 3.25L12.75 4.75" />,
   },
@@ -43,7 +54,7 @@ const severity: Record<Tone, { word: string; glyph: ReactNode }> = {
       </>
     ),
   },
-  error: {
+  flag: {
     word: 'Error',
     glyph: (
       <>
@@ -63,9 +74,10 @@ export const Alert = forwardRef<HTMLDivElement, AlertProps>(
     { tone = 'info', title, onDismiss, dismissLabel = 'Dismiss', className, children, ...props },
     ref,
   ) => {
+    const status = statusTone(tone);
     const slots = alert({ tone });
     // Urgent tones interrupt (assertive); the rest wait their turn (polite).
-    const role = tone === 'error' || tone === 'warning' ? 'alert' : 'status';
+    const role = status === 'flag' || status === 'warning' ? 'alert' : 'status';
     return (
       <div ref={ref} role={role} className={cn(slots.root(), className)} {...props}>
         <svg
@@ -78,11 +90,11 @@ export const Alert = forwardRef<HTMLDivElement, AlertProps>(
           aria-hidden="true"
           className={slots.mark()}
         >
-          {severity[tone].glyph}
+          {severity[status].glyph}
         </svg>
         <div className={slots.content()}>
           <p className={cn(slots.title(), 'm-0')}>
-            <span className="sr-only">{severity[tone].word}: </span>
+            <span className="sr-only">{severity[status].word}: </span>
             {title}
           </p>
           {children && <div className={slots.body()}>{children}</div>}

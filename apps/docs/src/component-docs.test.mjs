@@ -65,7 +65,7 @@ const exceptions = {
   ShaderCanvasProps ShakeMotionEvent SidebarGroup SidebarNavItem SidebarVariants
   SignaturePadHandle SignaturePadProps SkeletonProps SkeletonVariants SliderProps
   SliderVariants SlotTextProps SpacerProps SpacerVariants SpotlightCardProps SpringCurve
-  SpringOptions SpringPreset StackProps StackVariants StayCardProps StepProps
+  SpringOptions SpringPreset StackProps StackVariants StatusTone StayCardProps StepProps
   StreamingTextProps StreamingTextVariants SuggestionsProps SwipeStageProps
   SwipeStageVariants SwitchProps SwitchThemeOptions SwitchVariants TLDRProps TableColumn
   TableOfContentsProps TableProps TableVariants TabsItem TabsProps TabsVariants

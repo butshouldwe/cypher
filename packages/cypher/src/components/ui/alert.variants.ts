@@ -1,5 +1,9 @@
 import { tv, type VariantProps } from 'tailwind-variants';
 
+const accent = { mark: 'text-accent', root: 'border-accent/30' };
+const affirm = { mark: 'text-affirm', root: 'border-affirm/30' };
+const flag = { mark: 'text-flag', root: 'border-flag/40' };
+
 /**
  * Inline notice. Each severity resolves from semantic --cy-* tokens, so a
  * data-theme swap re-pigments it with no per-theme code. Tone rides on three
@@ -27,10 +31,17 @@ export const alert = tv({
   variants: {
     /** The severity: recolours the mark and the hairline edge only. */
     tone: {
-      info: { mark: 'text-accent', root: 'border-accent/30' },
-      success: { mark: 'text-affirm', root: 'border-affirm/30' },
+      neutral: { mark: 'text-ink', root: 'border-line' },
+      accent,
+      affirm,
       warning: { mark: 'text-status-proposed', root: 'border-status-proposed/35' },
-      error: { mark: 'text-flag', root: 'border-flag/40' },
+      flag,
+      /** @deprecated Use accent. */
+      info: accent,
+      /** @deprecated Use affirm. */
+      success: affirm,
+      /** @deprecated Use flag. */
+      error: flag,
     },
   },
   defaultVariants: { tone: 'info' },

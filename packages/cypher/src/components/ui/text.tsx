@@ -3,6 +3,8 @@ import { cn } from '@/lib/cn';
 import { text, type TextVariants } from './text.variants';
 
 export interface TextProps extends ComponentPropsWithoutRef<'p'>, TextVariants {
+  /** Neutral uses full ink for every role. Default keeps the role's own color. */
+  tone?: TextVariants['tone'];
   /** Rendered element; pick for semantics (h1–h6, p, span…), not style. */
   as?: ElementType;
 }

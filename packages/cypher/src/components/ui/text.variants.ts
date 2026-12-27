@@ -71,9 +71,12 @@ export const text = tv({
     },
     tone: {
       default: '',
+      neutral: 'text-ink',
       ink: 'text-ink',
       muted: 'text-ink-muted',
       accent: 'text-accent',
+      affirm: 'text-[color-mix(in_srgb,var(--cy-affirm)_75%,var(--cy-ink))]',
+      warning: 'text-[color-mix(in_srgb,var(--cy-status-proposed)_60%,var(--cy-ink))]',
       flag: 'text-flag',
     },
   },

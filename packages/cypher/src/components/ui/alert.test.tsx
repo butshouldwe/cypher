@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { Alert } from './alert';
 
 const cases = [
+  { tone: 'neutral', role: 'status', word: 'Update', mark: 'text-ink' },
   { tone: 'info', role: 'status', word: 'Note', mark: 'text-accent' },
   { tone: 'success', role: 'status', word: 'Success', mark: 'text-affirm' },
   { tone: 'warning', role: 'alert', word: 'Warning', mark: 'text-status-proposed' },
@@ -39,7 +40,7 @@ describe('Alert', () => {
         unmount();
         return geometry;
       });
-      // Four distinct silhouettes: circle, check, triangle, octagon.
+      // Square, circle, check, triangle, octagon.
       expect(new Set(shapes).size).toBe(cases.length);
     });
 
@@ -51,6 +52,17 @@ describe('Alert', () => {
         unmount();
       }
     });
+  });
+
+  it.each([
+    ['info', 'accent'],
+    ['success', 'affirm'],
+    ['error', 'flag'],
+  ] as const)('renders %s exactly like %s', (alias, tone) => {
+    const { container, rerender } = render(<Alert title="Review" tone={alias} />);
+    const original = container.innerHTML;
+    rerender(<Alert title="Review" tone={tone} />);
+    expect(container.innerHTML).toBe(original);
   });
 
   it('defaults to the info tone', () => {

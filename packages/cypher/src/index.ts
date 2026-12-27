@@ -78,7 +78,7 @@ export { cluster, type ClusterVariants } from './components/layout/cluster.varia
 
 // Batch 1 — display & basic input
 export { Badge, type BadgeProps, type BadgeSeriesProps } from './components/ui/badge';
-export { badge, type BadgeVariants } from './components/ui/badge.variants';
+export { badge, type BadgeVariants, type StatusTone } from './components/ui/badge.variants';
 export { Avatar, type AvatarProps } from './components/ui/avatar';
 export { avatar, type AvatarVariants } from './components/ui/avatar.variants';
 export { Separator, type SeparatorProps } from './components/ui/separator';

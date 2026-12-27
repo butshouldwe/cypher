@@ -4,6 +4,7 @@
  * themes.gen.css. Guards the emit pipeline, not the browser.
  */
 import { readFileSync } from 'node:fs';
+import { compile } from 'tailwindcss';
 import { describe, expect, it } from 'vitest';
 import { springCurve } from '../lib/spring';
 import { stableThemeIds, themeIds, themes } from './tokens.gen';
@@ -27,6 +28,14 @@ describe('token contract', () => {
     expect(styles).toContain("@import './tokens/tailwind-theme.gen.css';");
     expect(styles).not.toContain('@theme inline');
     expect(tailwindTheme).toContain('@theme inline');
+  });
+
+  it.each([
+    ['', '--cy-status-proposed'],
+    ['@theme inline { --color-warning: var(--app-warning); }', '--app-warning'],
+  ])('resolves text-warning with app theme "%s" to %s', async (appTheme, expected) => {
+    const compiler = await compile(`${tailwindTheme}\n${appTheme}\n@tailwind utilities;`);
+    expect(compiler.build(['text-warning'])).toContain(`color: var(${expected});`);
   });
 
   it('resolves every Tailwind mapping against every emitted theme', () => {
