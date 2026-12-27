@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react';
-import { createRef } from 'react';
+import { createRef, type ComponentProps } from 'react';
 import { describe, expect, expectTypeOf, it, vi } from 'vitest';
 import { chartColor } from '../charts/chart-color-scale';
 import { Badge, type BadgeProps } from './badge';
@@ -8,9 +8,27 @@ const root = (el: HTMLElement) => el.firstElementChild as HTMLElement;
 
 describe('Badge', () => {
   it('R2: requires a label and a single non-repeating category', () => {
-    expectTypeOf<BadgeProps['series']>().toEqualTypeOf<0 | 1 | 2 | 3 | 4 | undefined>();
-    expectTypeOf<{ series: 0 }>().not.toExtend<BadgeProps>();
-    expectTypeOf<{ series: 0; children: null }>().not.toExtend<BadgeProps>();
+    type Props = ComponentProps<typeof Badge>;
+    expectTypeOf<Props['series']>().toEqualTypeOf<0 | 1 | 2 | 3 | 4 | undefined>();
+    expectTypeOf<{ series: 0 }>().not.toExtend<Props>();
+    expectTypeOf<{ series: 0; children: null }>().not.toExtend<Props>();
+    expectTypeOf<{ series: 0; children: [] }>().not.toExtend<Props>();
+    expectTypeOf<{ series: 5; children: string }>().not.toExtend<Props>();
+  });
+
+  it('R2: accepts props from wrappers that extend BadgeProps', () => {
+    interface Wrapped extends BadgeProps {
+      trackingId: string;
+    }
+    const props: Wrapped = { trackingId: 'review', tone: 'affirm' };
+    const element = <Badge {...props}>Accepted</Badge>;
+    expect(element.props.tone).toBe('affirm');
+  });
+
+  it('R2: accepts mixed text and numbers as a category label', () => {
+    const n = 2;
+    render(<Badge series={0}>Team {n}</Badge>);
+    expect(screen.getByText('Team 2')).toBeDefined();
   });
 
   it.each([0, 1, 2, 3, 4] as const)('R2: matches chart series %i without cycling', (series) => {

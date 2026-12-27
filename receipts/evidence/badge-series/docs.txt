@@ -1,0 +1,4 @@
+$ pnpm -C apps/docs exec vitest run src/component-docs.test.mjs
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+# exit: 0

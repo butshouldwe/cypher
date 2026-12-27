@@ -16,17 +16,21 @@ interface BadgeBaseProps extends ComponentPropsWithoutRef<'span'>, Pick<BadgeVar
   dismissLabel?: string;
 }
 
-export type BadgeProps = BadgeBaseProps &
-  (
-    | { tone?: BadgeVariants['tone']; series?: never }
-    | {
-        /** Zero-based chart category, not a status. */
-        series: 0 | 1 | 2 | 3 | 4;
-        tone?: never;
-        /** Visible category label; color is only reinforcement. */
-        children: string | number;
-      }
-  );
+export interface BadgeProps extends BadgeBaseProps {
+  /** Semantic status. Use series instead for a chart category. */
+  tone?: BadgeVariants['tone'];
+  series?: never;
+}
+
+type LabelPart = string | number;
+
+export interface BadgeSeriesProps extends BadgeBaseProps {
+  /** Zero-based chart category, not a status. */
+  series: 0 | 1 | 2 | 3 | 4;
+  tone?: never;
+  /** Visible category label; color is only reinforcement. */
+  children: LabelPart | readonly [LabelPart, ...LabelPart[]];
+}
 
 /**
  * Use `tone` for a status such as accepted or rejected. Use `series` for a
@@ -37,7 +41,7 @@ export type BadgeProps = BadgeBaseProps &
  * Pass `onDismiss` to make the badge a removable chip.
  * @summary Labels an item with a status, count or category.
  */
-export const Badge = forwardRef<HTMLSpanElement, BadgeProps>(
+export const Badge = forwardRef<HTMLSpanElement, BadgeProps | BadgeSeriesProps>(
   (
     {
       tone,
