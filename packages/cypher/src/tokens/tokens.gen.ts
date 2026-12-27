@@ -100,6 +100,12 @@ export const themes = {
           "tracking": "0",
           "weight": "400"
         },
+        "compact": {
+          "size": "0.9375rem",
+          "leading": "1.5",
+          "tracking": "0",
+          "weight": "400"
+        },
         "label": {
           "size": "0.7rem",
           "leading": "1.4",
@@ -338,6 +344,12 @@ export const themes = {
         "body": {
           "size": "1.0625rem",
           "leading": "1.7",
+          "tracking": "0",
+          "weight": "400"
+        },
+        "compact": {
+          "size": "0.90625rem",
+          "leading": "1.5",
           "tracking": "0",
           "weight": "400"
         },
@@ -582,6 +594,12 @@ export const themes = {
           "tracking": "0",
           "weight": "400"
         },
+        "compact": {
+          "size": "0.90625rem",
+          "leading": "1.5",
+          "tracking": "0",
+          "weight": "400"
+        },
         "label": {
           "size": "0.68rem",
           "leading": "1.4",
@@ -820,6 +838,12 @@ export const themes = {
         "body": {
           "size": "1.0625rem",
           "leading": "1.72",
+          "tracking": "0",
+          "weight": "400"
+        },
+        "compact": {
+          "size": "0.90625rem",
+          "leading": "1.5",
           "tracking": "0",
           "weight": "400"
         },
@@ -1064,6 +1088,12 @@ export const themes = {
           "tracking": "0.002em",
           "weight": "400"
         },
+        "compact": {
+          "size": "1.0625rem",
+          "leading": "1.5",
+          "tracking": "0.002em",
+          "weight": "400"
+        },
         "label": {
           "size": "1rem",
           "leading": "1.35",
@@ -1296,6 +1326,12 @@ export const themes = {
         "body": {
           "size": "1.125rem",
           "leading": "1.7",
+          "tracking": "0",
+          "weight": "450"
+        },
+        "compact": {
+          "size": "0.9375rem",
+          "leading": "1.5",
           "tracking": "0",
           "weight": "450"
         },
@@ -1540,6 +1576,12 @@ export const themes = {
           "tracking": "0",
           "weight": "400"
         },
+        "compact": {
+          "size": "0.90625rem",
+          "leading": "1.5",
+          "tracking": "0",
+          "weight": "400"
+        },
         "label": {
           "size": "0.66rem",
           "leading": "1.35",
@@ -1778,6 +1820,12 @@ export const themes = {
         "body": {
           "size": "1rem",
           "leading": "1.62",
+          "tracking": "0",
+          "weight": "400"
+        },
+        "compact": {
+          "size": "0.875rem",
+          "leading": "1.5",
           "tracking": "0",
           "weight": "400"
         },
@@ -2022,6 +2070,12 @@ export const themes = {
           "tracking": "0",
           "weight": "400"
         },
+        "compact": {
+          "size": "0.90625rem",
+          "leading": "1.5",
+          "tracking": "0",
+          "weight": "400"
+        },
         "label": {
           "size": "0.66rem",
           "leading": "1.35",
@@ -2253,6 +2307,12 @@ export const themes = {
         "body": {
           "size": "1.1rem",
           "leading": "1.75",
+          "tracking": "0",
+          "weight": "400"
+        },
+        "compact": {
+          "size": "0.9375rem",
+          "leading": "1.5",
           "tracking": "0",
           "weight": "400"
         },
@@ -2497,6 +2557,12 @@ export const themes = {
           "tracking": "0",
           "weight": "400"
         },
+        "compact": {
+          "size": "0.90625rem",
+          "leading": "1.5",
+          "tracking": "0",
+          "weight": "400"
+        },
         "label": {
           "size": "0.66rem",
           "leading": "1.35",
@@ -2735,6 +2801,12 @@ export const themes = {
         "body": {
           "size": "1.0625rem",
           "leading": "1.66",
+          "tracking": "0",
+          "weight": "400"
+        },
+        "compact": {
+          "size": "0.90625rem",
+          "leading": "1.5",
           "tracking": "0",
           "weight": "400"
         },
@@ -2979,6 +3051,12 @@ export const themes = {
           "tracking": "0",
           "weight": "400"
         },
+        "compact": {
+          "size": "0.90625rem",
+          "leading": "1.5",
+          "tracking": "0",
+          "weight": "400"
+        },
         "label": {
           "size": "0.66rem",
           "leading": "1.4",
@@ -3217,6 +3295,12 @@ export const themes = {
         "body": {
           "size": "1.0625rem",
           "leading": "1.7",
+          "tracking": "0",
+          "weight": "400"
+        },
+        "compact": {
+          "size": "0.90625rem",
+          "leading": "1.5",
           "tracking": "0",
           "weight": "400"
         },
@@ -3462,6 +3546,12 @@ export const themes = {
           "tracking": "0",
           "weight": "400"
         },
+        "compact": {
+          "size": "1.0625rem",
+          "leading": "1.5",
+          "tracking": "0",
+          "weight": "400"
+        },
         "label": {
           "size": "1rem",
           "leading": "1.35",
@@ -3700,6 +3790,12 @@ export const themes = {
         "body": {
           "size": "1.0625rem",
           "leading": "1.8",
+          "tracking": "0",
+          "weight": "400"
+        },
+        "compact": {
+          "size": "0.90625rem",
+          "leading": "1.5",
           "tracking": "0",
           "weight": "400"
         },
@@ -3944,6 +4040,12 @@ export const themes = {
           "tracking": "0",
           "weight": "400"
         },
+        "compact": {
+          "size": "0.9375rem",
+          "leading": "1.5",
+          "tracking": "0",
+          "weight": "400"
+        },
         "label": {
           "size": "0.7rem",
           "leading": "1.4",
@@ -4182,6 +4284,12 @@ export const themes = {
         "body": {
           "size": "1.0625rem",
           "leading": "1.7",
+          "tracking": "0.004em",
+          "weight": "400"
+        },
+        "compact": {
+          "size": "1.0625rem",
+          "leading": "1.5",
           "tracking": "0.004em",
           "weight": "400"
         },
@@ -4426,6 +4534,12 @@ export const themes = {
           "tracking": "0",
           "weight": "400"
         },
+        "compact": {
+          "size": "0.90625rem",
+          "leading": "1.5",
+          "tracking": "0",
+          "weight": "400"
+        },
         "label": {
           "size": "0.68rem",
           "leading": "1.4",
@@ -4664,6 +4778,12 @@ export const themes = {
         "body": {
           "size": "1.0625rem",
           "leading": "1.68",
+          "tracking": "0",
+          "weight": "400"
+        },
+        "compact": {
+          "size": "0.90625rem",
+          "leading": "1.5",
           "tracking": "0",
           "weight": "400"
         },
@@ -4908,6 +5028,12 @@ export const themes = {
           "tracking": "0",
           "weight": "400"
         },
+        "compact": {
+          "size": "0.90625rem",
+          "leading": "1.5",
+          "tracking": "0",
+          "weight": "400"
+        },
         "label": {
           "size": "0.66rem",
           "leading": "1.4",
@@ -5146,6 +5272,12 @@ export const themes = {
         "body": {
           "size": "1.0625rem",
           "leading": "1.72",
+          "tracking": "0.004em",
+          "weight": "400"
+        },
+        "compact": {
+          "size": "1.0625rem",
+          "leading": "1.5",
           "tracking": "0.004em",
           "weight": "400"
         },
@@ -5390,6 +5522,12 @@ export const themes = {
           "tracking": "0",
           "weight": "400"
         },
+        "compact": {
+          "size": "0.95rem",
+          "leading": "1.5",
+          "tracking": "0",
+          "weight": "400"
+        },
         "label": {
           "size": "0.74rem",
           "leading": "1.4",
@@ -5631,6 +5769,12 @@ export const themes = {
           "tracking": "0",
           "weight": "400"
         },
+        "compact": {
+          "size": "0.90625rem",
+          "leading": "1.5",
+          "tracking": "0",
+          "weight": "400"
+        },
         "label": {
           "size": "0.66rem",
           "leading": "1.35",
@@ -5869,6 +6013,12 @@ export const themes = {
         "body": {
           "size": "1.0625rem",
           "leading": "1.65",
+          "tracking": "0.002em",
+          "weight": "400"
+        },
+        "compact": {
+          "size": "1.0625rem",
+          "leading": "1.5",
           "tracking": "0.002em",
           "weight": "400"
         },

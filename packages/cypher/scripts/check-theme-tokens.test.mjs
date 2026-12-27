@@ -291,6 +291,37 @@ function green(root) {
   return result.stdout.trim();
 }
 
+// R2: compact must preserve a theme's reading floor, even on a flat scale.
+for (const [annotation, compact, body, error] of [
+  ['0.75rem', undefined, '1rem', 'required key is missing'],
+  ['0.75rem', '0.75rem', '1rem', 'expected annotation < compact < body'],
+  ['0.75rem', '1rem', '1rem', 'expected annotation < compact < body'],
+  ['1rem', '0.9rem', '1rem', 'expected compact to match body'],
+  ['0.75rem', '0.875em', '1rem', 'expected a positive size in rem or px'],
+  ['1rem', '16px', '1rem'],
+  ['0.75rem', '0.875rem', '1rem'],
+]) {
+  void test(`compact scale: ${annotation}, ${compact}, ${body}`, () => {
+    withEmitterFixture(
+      (_root, input) => {
+        if (!error) return green(input);
+        const result = check(input);
+        assert.equal(result.status, 1, result.stderr || result.stdout);
+        assert.ok(
+          result.stderr.includes(`typography.scale.compact${compact ? '.size' : ''}: ${error}`),
+          result.stderr,
+        );
+      },
+      ({ typography: { scale } }) => {
+        scale.annotation.size = annotation;
+        scale.body.size = body;
+        if (compact) scale.compact = { ...scale.body, size: compact };
+        else delete scale.compact;
+      },
+    );
+  });
+}
+
 void test('density-scaled zero needs a length unit even when used in a shadow', () => {
   withEmitterFixture(
     (_root, input) => {

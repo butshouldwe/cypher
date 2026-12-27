@@ -445,6 +445,31 @@
           "$value": 400
         }
       },
+      "compact": {
+        "size": {
+          "$type": "dimension",
+          "$value": {
+            "value": 1.0625,
+            "unit": "rem"
+          }
+        },
+        "leading": {
+          "$type": "number",
+          "$value": 1.5
+        },
+        "tracking": {
+          "$value": "0.004em",
+          "$extensions": {
+            "com.butshouldwe.cypher": {
+              "css": "0.004em"
+            }
+          }
+        },
+        "weight": {
+          "$type": "fontWeight",
+          "$value": 400
+        }
+      },
       "label": {
         "size": {
           "$type": "dimension",

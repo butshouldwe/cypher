@@ -39,6 +39,14 @@ export const text = tv({
         '[font-weight:var(--cy-type-body-weight)]',
         'text-pretty',
       ],
+      compact: [
+        'font-body text-ink-soft max-w-[var(--cy-measure)]',
+        'text-[length:var(--cy-type-compact-size)]',
+        'leading-[var(--cy-type-compact-leading)]',
+        'tracking-[var(--cy-type-compact-tracking)]',
+        '[font-weight:var(--cy-type-compact-weight)]',
+        'text-pretty',
+      ],
       label: [
         'font-mono text-ink-muted uppercase',
         'text-[length:var(--cy-type-label-size)]',

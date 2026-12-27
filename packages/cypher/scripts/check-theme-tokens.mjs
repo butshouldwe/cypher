@@ -295,6 +295,26 @@ function validate(rule, value, path, context) {
   }
 }
 
+function validateCompactSize(scale, fail) {
+  const sizes = ['annotation', 'compact', 'body'].map((role) => {
+    const match = /^(\d*\.?\d+)(rem|px)$/.exec(scale[role].size);
+    const px = match && Number(match[1]) * (match[2] === 'rem' ? 16 : 1);
+    if (!Number.isFinite(px) || px <= 0) {
+      fail(`typography.scale.${role}.size`, 'expected a positive size in rem or px');
+      return undefined;
+    }
+    return px;
+  });
+  if (sizes.includes(undefined)) return;
+  const [annotation, compact, body] = sizes;
+  const path = 'typography.scale.compact.size';
+  if (annotation === body) {
+    if (compact !== body) fail(path, 'expected compact to match body when annotation equals body');
+  } else if (!(annotation < compact && compact < body)) {
+    fail(path, 'expected annotation < compact < body');
+  }
+}
+
 export async function checkThemeTokens(root) {
   const contract = await readContract(root);
   const dirs = await readdir(root, { withFileTypes: true });
@@ -327,6 +347,7 @@ export async function checkThemeTokens(root) {
     // Resolve references only after their source fields pass the contract.
     // Otherwise the same bad token would also be reported at each consumer.
     if (diagnostics.length === before) {
+      validateCompactSize(theme.typography.scale, fail);
       for (const { property, value, path } of composites) {
         if (!matchesComposite(property, value, targets))
           fail(path, 'expected valid CSS color positions');

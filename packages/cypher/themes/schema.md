@@ -117,6 +117,15 @@ beginning `--cy-` and no fallback.
 A whole reference is a `var()` call with no other significant component.
 `CSS string` fields do not allow `var()` at any depth.
 
+## Compact text
+
+`typography.scale.compact` is dense prose in the body face and soft ink.
+Use static sizes in `rem` or `px` for `annotation`, `compact` and `body`.
+The check compares them at a 16px root, as the contrast tests do. Compact
+must be larger than annotation and smaller than body. If both sizes are
+equal, use that same size for compact to preserve the theme's reading floor.
+The original snapshot predates compact, so its observed counts are zero.
+
 ## Control typography
 
 `typography.control` is optional and every field in it is optional. It lets a
@@ -226,6 +235,11 @@ chart series colors. Two themes have one web font and 22 have two. Of those
 | `typography.scale.body.leading` | Required | CSS string | 24 | Line height for running text. |
 | `typography.scale.body.tracking` | Required | CSS string | 24 | Letter spacing for running text. |
 | `typography.scale.body.weight` | Required | CSS string | 24 | Font weight for running text. |
+| `typography.scale.compact` | Required | object | 0 | Type scale for dense prose. |
+| `typography.scale.compact.size` | Required | CSS string | 0 | Font size for dense prose. |
+| `typography.scale.compact.leading` | Required | CSS string | 0 | Line height for dense prose. |
+| `typography.scale.compact.tracking` | Required | CSS string | 0 | Letter spacing for dense prose. |
+| `typography.scale.compact.weight` | Required | CSS string | 0 | Font weight for dense prose. |
 | `typography.scale.label` | Required | object | 24 | Type scale for labels. |
 | `typography.scale.label.size` | Required | CSS string | 24 | Font size for labels. |
 | `typography.scale.label.leading` | Required | CSS string | 24 | Line height for labels. |
