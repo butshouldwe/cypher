@@ -1,0 +1,52 @@
+$ pnpm -C packages/cypher exec vitest run src/components/ui/alert.test src/components/ui/badge-contrast src/components/ui/toast.test src/components/ui/text.test src/tokens/tokens-contract
+Test Files  5 passed (5)
+Tests  1139 passed (1139)
+# exit: 0
+
+$ pnpm -C apps/demo typecheck
+$ tsc --noEmit
+src/status-tones.test.tsx(9,8): error TS2305: Module '"@butshouldwe/cypher"' has no exported member 'StatusTone'.
+# exit: 1
+
+$ pnpm -C packages/cypher exec vitest run src/components/ui/alert.test.tsx
+TypeError: Cannot read properties of undefined (reading 'glyph')
+Test Files  1 failed (1)
+Tests  7 failed | 7 passed (14)
+# exit: 1
+
+$ pnpm -C packages/cypher exec vitest run src/components/ui/text.test src/components/ui/badge-contrast
+AssertionError: expected undefined to be '--cy-affirm' // Object.is equality
+AssertionError: expected undefined to be '--cy-status-proposed' // Object.is equality
+AssertionError: expected "m-0 font-mono text-accent italic text-[length:var(--cy-type-annotation-size)] leading-[var(--cy-type-annotation-leading)] tracking-[var(--cy-type-annotation-tracking)] [font-weight:var(--cy-type-annotation-weight)]" to contain "text-ink"
+Test Files  2 failed (2)
+Tests  101 failed | 1079 passed (1180)
+# exit: 1
+
+$ pnpm -C packages/cypher exec vitest run src/components/ui/text.test src/components/ui/badge-contrast
+FAIL  src/components/ui/badge-contrast.test.ts > Text affirm / argument-transit clears AA on canvas
+AssertionError: expected 4.478616656940033 to be greater than or equal to 4.5
+FAIL  src/components/ui/badge-contrast.test.ts > Text affirm / field-systems clears AA on canvas
+AssertionError: expected 4.301129791810366 to be greater than or equal to 4.5
+FAIL  src/components/ui/badge-contrast.test.ts > Text affirm / pearl-protocol clears AA on canvas
+AssertionError: expected 4.311273485377415 to be greater than or equal to 4.5
+FAIL  src/components/ui/badge-contrast.test.ts > Text affirm / riso-proof clears AA on canvas
+AssertionError: expected 4.306948171700675 to be greater than or equal to 4.5
+FAIL  src/components/ui/badge-contrast.test.ts > Text warning / argument-transit clears AA on canvas
+AssertionError: expected 3.443603311295484 to be greater than or equal to 4.5
+FAIL  src/components/ui/badge-contrast.test.ts > Text warning / argument-transit clears AA on paper
+AssertionError: expected 3.6296749326147535 to be greater than or equal to 4.5
+FAIL  src/components/ui/badge-contrast.test.ts > Text warning / pearl-protocol clears AA on canvas
+AssertionError: expected 3.2745045912482103 to be greater than or equal to 4.5
+FAIL  src/components/ui/badge-contrast.test.ts > Text warning / pearl-protocol clears AA on paper
+AssertionError: expected 3.578970723839103 to be greater than or equal to 4.5
+FAIL  src/components/ui/badge-contrast.test.ts > Text warning / tension-press clears AA on canvas
+AssertionError: expected 4.476408720579093 to be greater than or equal to 4.5
+Test Files  1 failed | 1 passed (2)
+Tests  9 failed | 1171 passed (1180)
+# exit: 1
+
+$ pnpm -C packages/cypher exec vitest run src/tokens/tokens-contract.test.ts
+AssertionError: expected '/*! tailwindcss v4.3.5 | MIT License …' to contain 'color: var(--cy-status-proposed);'
+Test Files  1 failed (1)
+Tests  1 failed | 34 passed (35)
+# exit: 1

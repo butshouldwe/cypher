@@ -1,0 +1,14 @@
+$ pnpm -C packages/cypher exec vitest run src/components/ui/alert.test src/components/ui/badge-contrast src/components/ui/toast.test src/components/ui/text.test src/tokens/tokens-contract --reporter=verbose
+✓ src/tokens/tokens-contract.test.ts > token contract > resolves text-warning with app theme "" to --cy-status-proposed 11ms
+✓ src/tokens/tokens-contract.test.ts > token contract > resolves text-warning with app theme "@theme inline { --color-warning: var(--app-warning); }" to --app-warning 2ms
+✓ src/components/ui/text.test.tsx > Text > uses full ink for neutral even on an accented annotation 4ms
+✓ src/components/ui/badge-contrast.test.ts > Text affirm / pearl-protocol on canvas clears AA (5.7277:1) 0ms
+✓ src/components/ui/badge-contrast.test.ts > Text affirm / pearl-protocol on paper clears AA (6.2603:1) 0ms
+✓ src/components/ui/badge-contrast.test.ts > Text warning / pearl-protocol on canvas clears AA (5.6831:1) 0ms
+✓ src/components/ui/badge-contrast.test.ts > Text warning / pearl-protocol on paper clears AA (6.2115:1) 0ms
+✓ src/components/ui/alert.test.tsx > Alert > renders info exactly like accent 2ms
+✓ src/components/ui/alert.test.tsx > Alert > renders success exactly like affirm 1ms
+✓ src/components/ui/alert.test.tsx > Alert > renders error exactly like flag 1ms
+Test Files  5 passed (5)
+Tests  1245 passed (1245)
+# exit: 0
