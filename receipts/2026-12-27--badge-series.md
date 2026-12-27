@@ -102,6 +102,9 @@ public `badge()` status recipe keeps its existing options.
 
 - Callers must supply meaningful text. TypeScript rejects an empty tuple,
   but not an empty string. Custom palettes need their own contrast checks.
+- `packages/cypher/src/components/ui/badge.test.tsx` shows one removed line
+  that contains `expect`: the `vitest` import, which gained `expectTypeOf`.
+  No existing assertion was removed or changed.
 
 ## Confidence
 
