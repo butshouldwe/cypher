@@ -11,6 +11,7 @@ describe('Text', () => {
       'headline',
       'title',
       'body',
+      'compact',
       'label',
       'annotation',
       'meta',
@@ -18,7 +19,17 @@ describe('Text', () => {
       const html = renderToStaticMarkup(<Text variant={variant}>x</Text>);
       expect(html).toContain(`--cy-type-${variant}-size`);
       expect(html).toContain(`--cy-type-${variant}-weight`);
+      expect(html).toContain(`--cy-type-${variant}-leading`);
+      expect(html).toContain(`--cy-type-${variant}-tracking`);
     }
+  });
+
+  it('R2: keeps compact prose in the body face and ink', () => {
+    const { getByText } = render(<Text variant="compact">A short note</Text>);
+    const classes = getByText('A short note').classList;
+    expect(classes).toContain('font-body');
+    expect(classes).toContain('text-ink-soft');
+    for (const style of ['font-mono', 'uppercase', 'italic']) expect(classes).not.toContain(style);
   });
 
   it('renders the requested element and forwards refs', () => {

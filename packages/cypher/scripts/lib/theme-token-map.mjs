@@ -63,11 +63,12 @@ export const TOKEN_MAP = [
   ['typography.families.display', '--cy-font-display', '--font-display'],
   ['typography.families.body', '--cy-font-body', '--font-body'],
   ['typography.families.mono', '--cy-font-mono', '--font-mono'],
-  ...['display', 'headline', 'title', 'body', 'label', 'annotation', 'meta'].flatMap((role) =>
-    ['size', 'leading', 'tracking', 'weight'].map((axis) => [
-      `typography.scale.${role}.${axis}`,
-      `--cy-type-${role}-${axis}`,
-    ]),
+  ...['display', 'headline', 'title', 'body', 'compact', 'label', 'annotation', 'meta'].flatMap(
+    (role) =>
+      ['size', 'leading', 'tracking', 'weight'].map((axis) => [
+        `typography.scale.${role}.${axis}`,
+        `--cy-type-${role}-${axis}`,
+      ]),
   ),
   ['space.pageInline', '--cy-page-inline'],
   ['space.sectionBlock', '--cy-section-block'],

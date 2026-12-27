@@ -44,6 +44,11 @@ typography:
     fontSize: "1.0625rem"
     fontWeight: 400
     lineHeight: 1.65
+  compact:
+    fontFamily: "Literata, 'Literata Fallback', Georgia, serif"
+    fontSize: "0.90625rem"
+    fontWeight: 400
+    lineHeight: 1.5
   label:
     fontFamily: "'Red Hat Mono', 'RHM Fallback', 'Courier New', monospace"
     fontSize: "0.66rem"
@@ -149,6 +154,7 @@ An ink-on-stage monochrome with a single teal signal; state colors appear only w
 - **Headline** (600 mono, clamp(1.4rem–2.1rem), 1.1): section headings; often ends with an accent period or italic accent `?`.
 - **Title** (600 mono, 1.15rem, +0.01em): card titles and h2s.
 - **Body** (400 serif, 1.0625rem, 1.65): prose at a 68ch measure (60–75ch band).
+- **Compact** (400 serif, 0.90625rem, 1.5): dense prose in captions and list rows.
 - **Label** (500 mono, 0.66rem, +0.14em, uppercase): field labels, meta, readouts — "TOKENS", "LATENCY", "FIG. 01".
 - **Annotation** (400 mono, 0.72rem): the instrument's hand in margins and plates.
 

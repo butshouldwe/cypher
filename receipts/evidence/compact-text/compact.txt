@@ -1,0 +1,9 @@
+$ node --test --test-name-pattern=compact packages/cypher/scripts/check-theme-tokens.test.mjs
+ℹ tests 7
+ℹ pass 7
+ℹ fail 0
+# exit: 0
+$ pnpm -C packages/cypher exec vitest run src/components/ui/text.test.tsx src/tokens/a11y-gates.test.ts src/tokens/tokens-contract.test.ts
+ Test Files  3 passed (3)
+      Tests  126 passed (126)
+# exit: 0

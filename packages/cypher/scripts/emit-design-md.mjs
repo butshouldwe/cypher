@@ -70,7 +70,7 @@ Header row order: | token | ${order.join(' | ')} |
 ## Token contract (12 groups)
 
 color (surface/ink/line/accent/state/status/code) · typography (families,
-7-role scale: display/headline/title/body/label/annotation/meta) · space ·
+8-role scale: display/headline/title/body/compact/label/annotation/meta) · space ·
 radius · border · shadow · texture · motion · diagram (node/edge/grid/
 label/export) · chart (series 1–5 as CSS vars) · interaction · logo.
 

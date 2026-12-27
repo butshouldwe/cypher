@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react';
 import { PropMatrix } from '@/stories/snapshot';
+import { stableThemeIds } from '@/tokens/switch-data.gen';
 import { Text } from './text';
 
 const meta = {
@@ -10,7 +11,7 @@ const meta = {
   argTypes: {
     variant: {
       control: 'select',
-      options: ['display', 'headline', 'title', 'body', 'label', 'annotation', 'meta'],
+      options: ['display', 'headline', 'title', 'body', 'compact', 'label', 'annotation', 'meta'],
     },
     tone: { control: 'select', options: ['default', 'ink', 'muted', 'accent', 'flag'] },
   },
@@ -40,6 +41,7 @@ export const Roles: Story = {
         risk tolerance: who is accountable when the model is wrong, and what does “wrong” mean in
         your domain?
       </Text>
+      <Text variant="compact">Review the flagged answers before publishing the report.</Text>
       <Text as="span" variant="label">
         How we work · Fig. 01
       </Text>
@@ -53,13 +55,35 @@ export const Roles: Story = {
   ),
 };
 
+/** Compare the same line in three roles, including HUD's larger reading sizes. */
+export const Compact: Story = {
+  render: () => (
+    <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+      {[...stableThemeIds, 'hud'].map((theme) => (
+        <section key={theme} data-theme={theme} className="grid gap-3 rounded-plate bg-paper p-4">
+          <Text as="h2" variant="title">
+            {theme}
+          </Text>
+          {(['body', 'compact', 'annotation'] as const).map((variant) => (
+            <Text key={variant} variant={variant}>
+              {variant}: Review the next draft.
+            </Text>
+          ))}
+        </section>
+      ))}
+    </div>
+  ),
+};
+
 // variant is the load-bearing axis (the type scale); tone is a colour swap left
 // to the Roles story. Wrapped in an @container so display's cqi clamp resolves.
 export const Snapshot: Story = {
   parameters: { chromatic: { disableSnapshot: true } },
   render: () => (
     <PropMatrix
-      rows={{ variant: ['display', 'headline', 'title', 'body', 'label', 'annotation', 'meta'] }}
+      rows={{
+        variant: ['display', 'headline', 'title', 'body', 'compact', 'label', 'annotation', 'meta'],
+      }}
       render={(props) => (
         <div className="@container w-72">
           <Text {...props}>Evidence beats vibes?</Text>

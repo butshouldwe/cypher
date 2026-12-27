@@ -66,6 +66,16 @@ describe('token contract', () => {
     }
   });
 
+  it.each(themeIds)('R2: emits all compact metrics for %s', (id) => {
+    const block = themeBlock(id);
+    expect(themes[id].typography.scale.compact).toBeDefined();
+    for (const axis of ['size', 'leading', 'tracking', 'weight'] as const) {
+      expect(block).toContain(
+        `--cy-type-compact-${axis}: ${themes[id].typography.scale.compact[axis]};`,
+      );
+    }
+  });
+
   it('every theme carries the full elevation scale', () => {
     for (const id of themeIds) {
       const block = themeBlock(id);

@@ -415,6 +415,27 @@
           "$value": 400
         }
       },
+      "compact": {
+        "size": {
+          "$type": "dimension",
+          "$value": {
+            "value": 0.90625,
+            "unit": "rem"
+          }
+        },
+        "leading": {
+          "$type": "number",
+          "$value": 1.5
+        },
+        "tracking": {
+          "$type": "number",
+          "$value": 0
+        },
+        "weight": {
+          "$type": "fontWeight",
+          "$value": 400
+        }
+      },
       "label": {
         "size": {
           "$type": "dimension",

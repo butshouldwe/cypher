@@ -160,6 +160,8 @@ function requiredLc(px: number, weight: number): number {
   return 125;
 }
 
+// Compact uses the WCAG AA test below: some themes cannot meet APCA at
+// any size between annotation and body with the actual soft ink.
 /** type roles under the gate: [role, sizeVar as rem, weightVar] */
 const ROLES = ['body', 'annotation', 'meta', 'label'] as const;
 
@@ -174,6 +176,18 @@ function roleSpec(block: string, role: (typeof ROLES)[number]): { px: number; we
 }
 
 /* ----------------------------------------------------------------------- */
+
+it.each(themeIds)('R2: compact text meets WCAG AA on canvas and paper in %s', (id) => {
+  const block = themeBlock(id);
+  const ink = parseColor(varOf(block, '--cy-ink-soft'));
+  for (const surface of ['canvas', 'paper']) {
+    const bg = parseColor(varOf(block, `--cy-surface-${surface}`));
+    expect(
+      wcagRatio(composite(ink, bg), bg),
+      `${id}: compact on ${surface}`,
+    ).toBeGreaterThanOrEqual(4.5);
+  }
+});
 
 it('keeps HUD text at AA on every surface', () => {
   expect(themeIds).toContain('hud');
