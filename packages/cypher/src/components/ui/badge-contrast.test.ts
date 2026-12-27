@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { themeIds, themes } from '../../tokens/tokens.gen';
-import { badge } from './badge.variants';
+import { seriesBadge, badge } from './badge.variants';
 
 type RGB = [number, number, number];
 const rgb = (hex: string): RGB => {
@@ -71,5 +71,45 @@ for (const id of themeIds) {
       expect(mixed ? Number(weight) > 50 : tokens.includes(token)).toBe(true);
       expect(ratio).toBeGreaterThanOrEqual(4.5);
     });
+  }
+}
+
+// R2: measure the actual utility weights; a chart color alone need not pass AA.
+for (const variant of ['soft', 'solid', 'outline'] as const) {
+  for (const series of [0, 1, 2, 3, 4] as const) {
+    const utilities = seriesBadge({ series, variant }).root();
+    const inkMix =
+      /(bg|text)-\[color-mix\(in_srgb,var\(--badge-series\)_(\d+)%,var\(--cy-ink\)\)\]/.exec(
+        utilities,
+      );
+    const wash = /bg-\[color-mix\(in_srgb,var\(--badge-series\)_(\d+)%,transparent\)\]/.exec(
+      utilities,
+    );
+    const solid = variant === 'solid';
+    if (
+      inkMix?.[1] !== (solid ? 'bg' : 'text') ||
+      (variant === 'soft' && !wash) ||
+      (solid && !utilities.includes('text-canvas')) ||
+      (variant === 'outline' && !utilities.includes('bg-transparent'))
+    )
+      throw new Error(`Update the gate for the ${variant} Badge color syntax`);
+
+    for (const id of themeIds) {
+      const { chart, color } = themes[id];
+      const hue = rgb(chart.series[series]);
+      const deep = mix(hue, rgb(color.ink.default), Number(inkMix[2]) / 100);
+      const surfaces = solid
+        ? (['canvas'] as const)
+        : (['canvas', 'paper', 'paperRaised'] as const);
+      for (const surface of surfaces) {
+        const backdrop = rgb(color.surface[surface]);
+        const ratio = solid
+          ? contrast(backdrop, deep)
+          : contrast(deep, mix(hue, backdrop, Number(wash?.[1] ?? 0) / 100));
+        it(`${variant} series ${series} / ${id} on ${surface} clears AA (${ratio.toFixed(4)}:1)`, () => {
+          expect(ratio).toBeGreaterThanOrEqual(4.5);
+        });
+      }
+    }
   }
 }

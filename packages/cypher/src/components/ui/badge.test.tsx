@@ -1,11 +1,37 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { createRef } from 'react';
-import { describe, expect, it, vi } from 'vitest';
-import { Badge } from './badge';
+import { describe, expect, expectTypeOf, it, vi } from 'vitest';
+import { chartColor } from '../charts/chart-color-scale';
+import { Badge, type BadgeProps } from './badge';
 
 const root = (el: HTMLElement) => el.firstElementChild as HTMLElement;
 
 describe('Badge', () => {
+  it('R2: requires a label and a single non-repeating category', () => {
+    expectTypeOf<BadgeProps['series']>().toEqualTypeOf<0 | 1 | 2 | 3 | 4 | undefined>();
+    expectTypeOf<{ series: 0 }>().not.toExtend<BadgeProps>();
+    expectTypeOf<{ series: 0; children: null }>().not.toExtend<BadgeProps>();
+  });
+
+  it.each([0, 1, 2, 3, 4] as const)('R2: matches chart series %i without cycling', (series) => {
+    const { container } = render(
+      <Badge series={series} dot>
+        Design
+      </Badge>,
+    );
+    expect(root(container).className).toContain(`[--badge-series:${chartColor(series)}]`);
+    expect(root(container).hasAttribute('series')).toBe(false);
+    expect(screen.getByText('Design')).toBeDefined();
+  });
+
+  it('R2: uses the category rather than a status if both reach it from JavaScript', () => {
+    const props = { series: 0, tone: 'warning' } as const;
+    // @ts-expect-error Categories and statuses are mutually exclusive.
+    const { container } = render(<Badge {...props}>Design</Badge>);
+    expect(root(container).className).toContain(chartColor(0));
+    expect(root(container).className).not.toContain('--cy-status-proposed');
+  });
+
   describe('tones resolve from semantic --cy-* tokens', () => {
     it('soft tones deepen their own hue toward ink', () => {
       const { container: a } = render(<Badge tone="accent">x</Badge>);

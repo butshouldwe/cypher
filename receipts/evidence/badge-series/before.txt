@@ -1,0 +1,22 @@
+$ pnpm -C packages/cypher exec vitest run src/components/ui/badge
+ FAIL  src/components/ui/badge.test.tsx > Badge > matches chart series 0 without cycling
+Expected: "[--badge-series:var(--cy-chart-series-1)]"
+Received: "inline-flex max-w-full items-center gap-1.5 align-middle rounded-control border px-2.5 py-0.5 font-[family-name:var(--cy-control-font,var(--font-mono))] text-[0.66rem] leading-[1.35] font-[weight:var(--cy-control-weight,500)] tracking-[var(--cy-control-tracking,0.08em)] [text-transform:var(--cy-control-case,uppercase)] border-line bg-paper-raised text-ink-muted"
+ FAIL  src/components/ui/badge.test.tsx > Badge > matches chart series 1 without cycling
+Expected: "[--badge-series:var(--cy-chart-series-2)]"
+Received: "inline-flex max-w-full items-center gap-1.5 align-middle rounded-control border px-2.5 py-0.5 font-[family-name:var(--cy-control-font,var(--font-mono))] text-[0.66rem] leading-[1.35] font-[weight:var(--cy-control-weight,500)] tracking-[var(--cy-control-tracking,0.08em)] [text-transform:var(--cy-control-case,uppercase)] border-line bg-paper-raised text-ink-muted"
+ FAIL  src/components/ui/badge.test.tsx > Badge > matches chart series 2 without cycling
+Expected: "[--badge-series:var(--cy-chart-series-3)]"
+Received: "inline-flex max-w-full items-center gap-1.5 align-middle rounded-control border px-2.5 py-0.5 font-[family-name:var(--cy-control-font,var(--font-mono))] text-[0.66rem] leading-[1.35] font-[weight:var(--cy-control-weight,500)] tracking-[var(--cy-control-tracking,0.08em)] [text-transform:var(--cy-control-case,uppercase)] border-line bg-paper-raised text-ink-muted"
+ FAIL  src/components/ui/badge.test.tsx > Badge > matches chart series 3 without cycling
+Expected: "[--badge-series:var(--cy-chart-series-4)]"
+Received: "inline-flex max-w-full items-center gap-1.5 align-middle rounded-control border px-2.5 py-0.5 font-[family-name:var(--cy-control-font,var(--font-mono))] text-[0.66rem] leading-[1.35] font-[weight:var(--cy-control-weight,500)] tracking-[var(--cy-control-tracking,0.08em)] [text-transform:var(--cy-control-case,uppercase)] border-line bg-paper-raised text-ink-muted"
+ FAIL  src/components/ui/badge.test.tsx > Badge > matches chart series 4 without cycling
+Expected: "[--badge-series:var(--cy-chart-series-5)]"
+Received: "inline-flex max-w-full items-center gap-1.5 align-middle rounded-control border px-2.5 py-0.5 font-[family-name:var(--cy-control-font,var(--font-mono))] text-[0.66rem] leading-[1.35] font-[weight:var(--cy-control-weight,500)] tracking-[var(--cy-control-tracking,0.08em)] [text-transform:var(--cy-control-case,uppercase)] border-line bg-paper-raised text-ink-muted"
+ FAIL  src/components/ui/badge.test.tsx > Badge > uses the category rather than a status if both reach it from JavaScript
+Expected: "var(--cy-chart-series-1)"
+Received: "inline-flex max-w-full items-center gap-1.5 align-middle rounded-control border px-2.5 py-0.5 font-[family-name:var(--cy-control-font,var(--font-mono))] text-[0.66rem] leading-[1.35] font-[weight:var(--cy-control-weight,500)] tracking-[var(--cy-control-tracking,0.08em)] [text-transform:var(--cy-control-case,uppercase)] border-transparent bg-status-proposed/15 text-[color-mix(in_srgb,var(--cy-status-proposed)_60%,var(--cy-ink))]"
+ Test Files  1 failed | 1 passed (2)
+      Tests  6 failed | 215 passed (221)
+# exit: 1

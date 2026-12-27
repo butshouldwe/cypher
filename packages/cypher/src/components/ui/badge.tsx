@@ -1,10 +1,9 @@
 import { forwardRef, type ComponentPropsWithoutRef, type ReactNode } from 'react';
 import { cn } from '@/lib/cn';
-import { badge, type BadgeVariants } from './badge.variants';
+import { badge, seriesBadge, type BadgeVariants } from './badge.variants';
 
-export interface BadgeProps
-  extends ComponentPropsWithoutRef<'span'>, Pick<BadgeVariants, 'tone' | 'variant'> {
-  /** Leading status dot in the current tone. Pair with a text label so the
+interface BadgeBaseProps extends ComponentPropsWithoutRef<'span'>, Pick<BadgeVariants, 'variant'> {
+  /** Leading dot in the status or chart color. Pair with a text label so the
    *  signal never rests on color alone. */
   dot?: boolean;
   /** Leading glyph slot. Decorative reinforcement; the label carries meaning. */
@@ -17,21 +16,32 @@ export interface BadgeProps
   dismissLabel?: string;
 }
 
+export type BadgeProps = BadgeBaseProps &
+  (
+    | { tone?: BadgeVariants['tone']; series?: never }
+    | {
+        /** Zero-based chart category, not a status. */
+        series: 0 | 1 | 2 | 3 | 4;
+        tone?: never;
+        /** Visible category label; color is only reinforcement. */
+        children: string | number;
+      }
+  );
+
 /**
- * A mono record label for status chips, counts, and category marks. The chip
- * takes the active theme's control radius (a pill in Core, a chamfer in
- * Architect), and every tone resolves from semantic tokens: accent, affirm,
- * warning, flag, or a quiet neutral. Three emphases (soft, solid, outline)
- * trade fill for air. Tone never rides on color alone: a text label (and dot or
- * icon) always carries the signal, and soft labels are ink-deepened to hold AA
- * contrast across all ten themes. Pass onDismiss to make it a removable chip
- * with a real, touch-sized control.
+ * Use `tone` for a status such as accepted or rejected. Use `series` for a
+ * category such as a team, with the same zero-based index (0–4) as its chart
+ * slice. Supply the category name as children. The optional dot matches the
+ * chart exactly; the label and solid fill mix the hue with ink for contrast.
+ * Choose one: if JavaScript supplies both, `series` takes precedence.
+ * Pass `onDismiss` to make the badge a removable chip.
  * @summary Labels an item with a status, count or category.
  */
 export const Badge = forwardRef<HTMLSpanElement, BadgeProps>(
   (
     {
       tone,
+      series,
       variant,
       dot,
       icon,
@@ -44,7 +54,11 @@ export const Badge = forwardRef<HTMLSpanElement, BadgeProps>(
     },
     ref,
   ) => {
-    const slots = badge({ tone, variant, interactive: onDismiss != null });
+    const interactive = onDismiss != null;
+    const slots =
+      series === undefined
+        ? badge({ tone, variant, interactive })
+        : seriesBadge({ series, variant, interactive });
     return (
       <span ref={ref} className={cn(slots.root(), className)} {...props}>
         {dot ? <span aria-hidden="true" className={slots.dot()} /> : null}
