@@ -20,17 +20,20 @@ it('draws a decorative SVG at the requested size without adding a tab stop', () 
   expect(svg?.textContent).toBe('');
 });
 
-it.each(Object.keys(paths) as IconName[])('renders the %s path', (name) => {
-  const { container } = render(<Icon name={name} paths={paths} />);
-  expect(paths[name]).toMatch(/^[Mm].+[zZ]$/);
-  expect(container.querySelector('svg > path')?.getAttribute('d')).toBe(paths[name]);
-});
+it.each(Object.keys(paths).filter((name): name is IconName => Object.hasOwn(paths, name)))(
+  'renders the %s path',
+  (name) => {
+    const { container } = render(<Icon name={name} paths={paths} />);
+    expect(paths[name]).toMatch(/^[Mm].+[zZ]$/);
+    expect(container.querySelector('svg > path')?.getAttribute('d')).toBe(paths[name]);
+  },
+);
 
 it('limits names to the catalogue and the chosen subset', () => {
   expectTypeOf<'house'>().not.toExtend<IconName>();
   expectTypeOf<'home'>().toExtend<IconName>();
   // @ts-expect-error An extra path cannot introduce an unknown name.
-  void (<Icon name="house" paths={{ house: paths.home }} />);
+  expectTypeOf(<Icon name="house" paths={{ house: paths.home }} />).toBeObject();
   // @ts-expect-error A valid name still needs its own path.
-  void (<Icon name="home" paths={{ search: paths.search }} />);
+  expectTypeOf(<Icon name="home" paths={{ search: paths.search }} />).toBeObject();
 });

@@ -7,7 +7,7 @@ import { EmptyState } from './empty-state';
 import { Icon, type IconName } from './icon';
 import { AppShell } from './sidebar';
 
-const names = Object.keys(paths) as IconName[];
+const names = Object.keys(paths).filter((name): name is IconName => Object.hasOwn(paths, name));
 const meta = {
   title: 'Primitives/Icon',
   component: Icon,
