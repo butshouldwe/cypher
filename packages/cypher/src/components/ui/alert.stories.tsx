@@ -11,7 +11,10 @@ const meta = {
   parameters: { chromatic: { disableSnapshot: true }, layout: 'centered' },
   tags: ['autodocs'],
   argTypes: {
-    tone: { control: 'inline-radio', options: ['info', 'success', 'warning', 'error'] },
+    tone: {
+      control: 'select',
+      options: ['neutral', 'accent', 'affirm', 'warning', 'flag', 'info', 'success', 'error'],
+    },
   },
   args: { tone: 'info', title: 'Heads up.', children: 'The eval set was refreshed overnight.' },
 } satisfies Meta<typeof Alert>;
@@ -50,7 +53,7 @@ export const Playground: Story = {
 };
 
 /**
- * The four severities. Each carries a distinct glyph shape, a hairline tone
+ * The four original severities. Each carries a distinct glyph shape, a hairline tone
  * edge, and a spoken word, so the tone reads the same to a screen reader, to a
  * colour-blind reader, and to the eye.
  */
@@ -67,6 +70,20 @@ export const Tones: Story = {
       <Alert tone="error" title="Red flag.">
         The benchmark doesn&apos;t match production traffic.
       </Alert>
+    </div>
+  ),
+};
+
+/** Shared status names. Neutral announces an update without interrupting. */
+export const SharedStatus: Story = {
+  parameters: { layout: 'padded' },
+  render: () => (
+    <div className="grid max-w-lg gap-3">
+      <Alert tone="neutral" title="Review scheduled for Friday." />
+      <Alert tone="accent" title="Two reviewers joined." />
+      <Alert tone="affirm" title="Both reviewers approved." />
+      <Alert tone="warning" title="One source is out of date." />
+      <Alert tone="flag" title="The draft could not be saved." />
     </div>
   ),
 };

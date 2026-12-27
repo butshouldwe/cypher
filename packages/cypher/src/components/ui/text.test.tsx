@@ -42,6 +42,16 @@ describe('Text', () => {
     expect(ref.current?.tagName).toBe('H1');
   });
 
+  it('uses full ink for neutral even on an accented annotation', () => {
+    const { getByText } = render(
+      <Text variant="annotation" tone="neutral">
+        Draft
+      </Text>,
+    );
+    expect(getByText('Draft').classList).toContain('text-ink');
+    expect(getByText('Draft').classList).not.toContain('text-accent');
+  });
+
   it('applies tones on top of roles', () => {
     expect(
       renderToStaticMarkup(

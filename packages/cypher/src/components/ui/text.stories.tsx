@@ -13,7 +13,10 @@ const meta = {
       control: 'select',
       options: ['display', 'headline', 'title', 'body', 'compact', 'label', 'annotation', 'meta'],
     },
-    tone: { control: 'select', options: ['default', 'ink', 'muted', 'accent', 'flag'] },
+    tone: {
+      control: 'select',
+      options: ['default', 'ink', 'muted', 'neutral', 'accent', 'affirm', 'warning', 'flag'],
+    },
   },
   args: { children: 'Every claim earns its keep.', variant: 'headline' },
 } satisfies Meta<typeof Text>;
@@ -51,6 +54,21 @@ export const Roles: Story = {
       <Text as="span" variant="meta">
         No. 001 · Mar 22, 2026 · 64,172 installs
       </Text>
+    </div>
+  ),
+};
+
+/** Neutral uses full ink. Affirm and warning mix their hue with ink for readability. */
+export const SharedStatus: Story = {
+  render: () => (
+    <div className="grid max-w-3xl gap-4 sm:grid-cols-2">
+      {(['bg-canvas', 'bg-paper'] as const).map((surface) => (
+        <div key={surface} className={`${surface} grid gap-2 rounded-plate p-4`}>
+          <Text tone="neutral">Review scheduled for Friday.</Text>
+          <Text tone="affirm">Both reviewers approved.</Text>
+          <Text tone="warning">One source is out of date.</Text>
+        </div>
+      ))}
     </div>
   ),
 };

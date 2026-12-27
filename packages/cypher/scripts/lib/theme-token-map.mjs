@@ -48,7 +48,7 @@ export const TOKEN_MAP = [
   ['color.state.flag', '--cy-flag', '--color-flag', '--color-destructive'],
   ['color.state.affirm', '--cy-affirm', '--color-affirm'],
   ['color.status.accepted', '--cy-status-accepted', '--color-status-accepted'],
-  ['color.status.proposed', '--cy-status-proposed', '--color-status-proposed'],
+  ['color.status.proposed', '--cy-status-proposed', '--color-status-proposed', '--color-warning'],
   ['color.status.superseded', '--cy-status-superseded', '--color-status-superseded'],
   ['color.status.rejected', '--cy-status-rejected', '--color-status-rejected'],
   ['color.code.bg', '--cy-code-bg'],

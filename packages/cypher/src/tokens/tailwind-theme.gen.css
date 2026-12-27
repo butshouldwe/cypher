@@ -40,6 +40,7 @@
   --color-affirm: var(--cy-affirm);
   --color-status-accepted: var(--cy-status-accepted);
   --color-status-proposed: var(--cy-status-proposed);
+  --color-warning: var(--cy-status-proposed);
   --color-status-superseded: var(--cy-status-superseded);
   --color-status-rejected: var(--cy-status-rejected);
   --font-display: var(--cy-font-display);

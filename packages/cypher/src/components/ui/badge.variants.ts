@@ -129,6 +129,8 @@ export const badge = tv({
 });
 
 export type BadgeVariants = VariantProps<typeof badge>;
+/** Semantic statuses accepted by Badge, Text and Alert. */
+export type StatusTone = NonNullable<BadgeVariants['tone']>;
 
 // Keep the status recipe (including its neutral default) out of category colors.
 // A raw series hue can be too pale for text. Reverse the ink mix for solid
