@@ -1,5 +1,34 @@
 # @butshouldwe/cypher
 
+## 0.4.4
+
+### Patch Changes
+
+- cb937d0: Adds an optional `dataTable` to all six charts. Open “View data” below the
+  plot to read individual values without hovering. Existing charts need no changes.
+- aeeee30: Themes can set the font, weight, letter spacing and case of Button, Badge,
+  ToggleGroup and Label with the new optional `typography.control` tokens. A pressed
+  ToggleGroup item has its own weight. Existing themes look the same. To opt in, add the
+  fields you want to the theme's `tokens.json` and regenerate the tokens. A nested theme
+  does not inherit these settings from the theme around it.
+- 0ca9f9d: Keeps page controls and decorations behind Dialog, AlertDialog, Drawer,
+  CommandPalette and Lightbox. TagInput suggestions still cover the next field,
+  including inside a dialog. Content placed inside components such as Reveal,
+  SwipeStage and Tabs now stays in that component's layer. Use a portal if it must
+  cover the rest of the page.
+- 9e7f407: Adds Gauge, a needle or arc meter that distinguishes a missing reading from
+  zero and keeps the original value visible beyond the scale.
+- b9fe842: Adds `orientation="horizontal"` to `CypherBarChart` for ranked lists with long
+  names. Grouped and stacked bars support Up and Down to read values with `tooltip`
+  enabled.
+- 3a13c32: Adds the experimental `hud` theme. Set `data-theme="hud"` for cyan readings
+  on dark panels with monospaced type. The default theme list is unchanged.
+  TypeScript objects that must list every `ThemeId` need a `hud` entry.
+
+  Checks page theme names against the offered choices and registries. Names
+  such as `constructor` now use the core shader and leave idle theatre off.
+  The generated `themeIds` array keeps its order and `ThemeId[]` type.
+
 ## 0.4.3
 
 ### Patch Changes
