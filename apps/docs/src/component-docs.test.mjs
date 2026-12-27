@@ -40,7 +40,7 @@ const exceptions = {
   GalleryItem GalleryProps GalleryVariants GanttChartProps GanttTask
   GaugeMark GaugeProps GradientFieldProps
   GradientFieldVariants GradientTextProps GradientTextVariants GridProps GridVariants
-  HeroCanvasProps HoverCardProps HoverCardVariants IdleStageName IdleStageProps
+  HeroCanvasProps HoverCardProps HoverCardVariants IconName IconProps IdleStageName IdleStageProps
   IdleTheatreProps InlineEditProps InlineProps InlineVariants InputProps InputVariants
   InteractiveGridProps KanbanBoardProps KanbanCard KanbanColumn KbdProps KbdVariants
   LabelProps LabelVariants LampHeadingProps LegendEntry LensProps LensTreatment
@@ -193,6 +193,12 @@ function checkDocs({ values, components }, entries) {
       for (const prop of ['series', 'tone']) {
         const documented = new RegExp(`/\\*\\*\\s+[^*\\s][^*]*\\*/\\s+${prop}\\?: `);
         if (!documented.test(table ?? '')) problems.push(`${name}: undocumented ${prop}`);
+      }
+    }
+    if (name === 'Icon') {
+      for (const prop of ['name', 'paths', 'size', 'className']) {
+        if (!new RegExp(`\\b${prop}\\??:`).test(table ?? ''))
+          problems.push(`Icon: undocumented ${prop}`);
       }
     }
     if (name === 'Prose' || name === 'ScrollProgress') {

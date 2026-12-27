@@ -89,7 +89,7 @@ Set `data-theme="hud"` for cyan instruments on dark glass.
 
 ## Components
 
-**Public component inventory:** 60 `components/ui` modules;
+**Public component inventory:** 61 `components/ui` modules;
 barrel families: `ai`, `brand`, `charts`, `diagrams`, `experimental`,
 `expressive`, `idle`, `layout`, `media`, `stretch`, `teaching`, `ui`.
 

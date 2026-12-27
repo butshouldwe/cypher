@@ -2,7 +2,11 @@ import { defineConfig } from 'tsdown';
 import { entries } from './scripts/families.ts';
 
 export default defineConfig({
-  entry: ['./src/index.ts', ...entries.map((entry) => `./src/entries/${entry}.ts`)],
+  entry: [
+    './src/index.ts',
+    './src/icons.ts',
+    ...entries.map((entry) => `./src/entries/${entry}.ts`),
+  ],
   format: ['esm'],
   tsconfig: './tsconfig.lib.json',
   dts: true,

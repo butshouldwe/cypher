@@ -1,5 +1,6 @@
 // Cypher UI Components
 // Barrel exports — explicit, no `export *` (preserves tree-shaking)
+export { Icon, type IconName, type IconProps } from './components/ui/icon';
 export { Button, type ButtonProps } from './components/ui/button';
 export { button, type ButtonVariants } from './components/ui/button.variants';
 export {
