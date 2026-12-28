@@ -1,0 +1,9 @@
+$ set -o pipefail; node --test-name-pattern=^ThemeSwitcher apps/docs/visual/readability.check.mjs 2>&1 | awk "/^(picker|docs) [0-9]|^ℹ (tests|pass|fail) /"
+picker 320: 0 choices outside
+picker 375: 0 choices outside
+picker 768: 0 choices outside
+docs 375: 375px
+ℹ tests 2
+ℹ pass 2
+ℹ fail 0
+# exit: 0
