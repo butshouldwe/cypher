@@ -1,0 +1,8 @@
+$ pnpm -C packages/cypher exec vitest run src/components/ui/table.test.tsx -t 'keeps an edit and focus on the same occurrence through a sort cycle'
+ FAIL  src/components/ui/table.test.tsx > Table: sorting > keeps an edit and focus on the same occurrence through a sort cycle
+AssertionError: expected 'A' to be 'edited B' // Object.is equality
+Expected: "edited B"
+Received: "A"
+ Test Files  1 failed (1)
+      Tests  1 failed | 14 skipped (15)
+# exit: 1
