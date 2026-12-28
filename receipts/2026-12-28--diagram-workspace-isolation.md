@@ -7,7 +7,7 @@ created: '2026-12-28'
 kind: fix
 control:
   base: 7204a5bc7a0b3271190f5bbd8a9d4757ce6ec5c2
-  head: 2a452466214f5c683e4cd13c6af98d584d0037b5
+  head: 179b876414603917d61d21ef34e3966f07ece69c
   run: "set -o pipefail; pnpm -C packages/cypher exec vitest run src/diagrams/use-node-overrides.test.tsx --reporter=verbose 2>&1 | awk '/ > |AssertionError:|^ +Tests  /'"
   base_transcript: receipts/evidence/diagram-workspace-isolation/base.txt
   head_transcript: receipts/evidence/diagram-workspace-isolation/head.txt
@@ -51,8 +51,9 @@ and save before the next render. The storage format and public props stay the sa
 
 ## Verification
 
-Both runs use the final test file. The control revisions identify the hook
-under test. To reproduce the failure, use a disposable checkout of the base
+Both runs use the test file from `179b876414603917d61d21ef34e3966f07ece69c`,
+including the typed assertion helper. The passing run uses that commit's hook.
+To reproduce the failure, use a disposable checkout of the base
 and copy in only `packages/cypher/src/diagrams/use-node-overrides.test.tsx` from this branch.
 
 - `receipts/evidence/diagram-workspace-isolation/base.txt`: the original hook at
@@ -65,6 +66,11 @@ and copy in only `packages/cypher/src/diagrams/use-node-overrides.test.tsx` from
 
 ## Accepted risks
 
+- `packages/cypher/src/diagrams/use-node-overrides.test.tsx`: the import of
+  `expect` now also imports `vi`. No assertion was dropped. `expectSavedA`
+  compares the full stored layout with `toEqual` at all four original call
+  sites: after moving, after resetting B, after abandoning the switch and
+  after ArrowRight. The checks on B remain separate.
 - This prevents new writes to the wrong workspace. It cannot identify or
   repair previously misplaced positions. Storage errors still leave moves
   in memory only.
