@@ -1,4 +1,4 @@
-import { tv, type VariantProps } from 'tailwind-variants';
+import { tv, type VariantProps } from '../../lib/tv';
 
 /** Designed for arrival, not apologized for — the shipped empty grammar. */
 export const emptyState = tv({

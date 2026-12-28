@@ -1,4 +1,4 @@
-import { tv, type VariantProps } from 'tailwind-variants';
+import { tv, type VariantProps } from '../../lib/tv';
 
 /** The essay interruption: the brand asking its own question mid-argument. */
 export const callout = tv({

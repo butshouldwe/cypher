@@ -1,0 +1,3 @@
+$ cd packages/cypher && node --input-type=module -e 'import {button} from "@butshouldwe/cypher/ui"; const classes = button().label({className:"gap-4"}).split(" "); if (!classes.includes("gap-4") || classes.includes("gap-2.5")) throw Error("label override lost"); console.log("label override wins");'
+label override wins
+# exit: 0

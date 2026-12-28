@@ -1,4 +1,4 @@
-import { tv, type VariantProps } from 'tailwind-variants';
+import { tv, type VariantProps } from '../../lib/tv';
 
 /** The five-worlds switch: compact cycling button or segmented picker. */
 export const themeSwitcher = tv({

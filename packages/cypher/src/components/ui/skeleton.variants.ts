@@ -1,4 +1,4 @@
-import { tv, type VariantProps } from 'tailwind-variants';
+import { tv, type VariantProps } from '../../lib/tv';
 
 export const skeleton = tv({
   base: 'animate-pulse bg-pressed motion-reduce:animate-none',

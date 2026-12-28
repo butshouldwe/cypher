@@ -1,4 +1,4 @@
-import { tv, type VariantProps } from 'tailwind-variants';
+import { tv, type VariantProps } from '../../lib/tv';
 
 /** Vertical rhythm from the theme's stack tokens. */
 export const stack = tv({

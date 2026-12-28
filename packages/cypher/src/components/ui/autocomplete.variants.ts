@@ -1,4 +1,4 @@
-import { tv, type VariantProps } from 'tailwind-variants';
+import { tv, type VariantProps } from '../../lib/tv';
 
 /*
  * Autocomplete owns its variants (split-file) rather than borrowing Combobox's,

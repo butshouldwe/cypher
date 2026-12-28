@@ -1,4 +1,4 @@
-import { tv, type VariantProps } from 'tailwind-variants';
+import { tv, type VariantProps } from '../../lib/tv';
 
 // The track and target are shared. Base UI exposes different state attributes
 // on a toggle button and a radio, so each keeps its own state selectors.

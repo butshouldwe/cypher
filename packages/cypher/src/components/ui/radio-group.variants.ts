@@ -1,4 +1,4 @@
-import { tv, type VariantProps } from 'tailwind-variants';
+import { tv, type VariantProps } from '../../lib/tv';
 import { chipStyles } from './toggle-group.variants';
 
 export const radioGroup = tv({

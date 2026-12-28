@@ -1,4 +1,4 @@
-import { tv, type VariantProps } from 'tailwind-variants';
+import { tv, type VariantProps } from '../../lib/tv';
 
 /** The annotator's/inspector's side column — sticky, hairline-topped. */
 export const rail = tv({

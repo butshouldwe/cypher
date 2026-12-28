@@ -1,4 +1,4 @@
-import { tv, type VariantProps } from 'tailwind-variants';
+import { tv, type VariantProps } from '../../lib/tv';
 
 /**
  * Shared menu surface grammar for DropdownMenu, ContextMenu and Menubar. One

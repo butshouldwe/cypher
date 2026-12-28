@@ -1,4 +1,4 @@
-import { tv, type VariantProps } from 'tailwind-variants';
+import { tv, type VariantProps } from '../../lib/tv';
 
 /*
  * Shared ledger chrome. Consumed by BOTH Table (data-table.tsx's v1) and
