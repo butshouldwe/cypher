@@ -136,7 +136,7 @@ export const Flat: Story = {
  */
 export const Mobile: Story = {
   render: () => (
-    <div style={{ width: 375 }} className="p-4">
+    <div style={{ width: 375 }} className="max-w-[calc(100vw-2rem)] p-4">
       <Card interactive accent>
         <CardHeader>
           <Text as="span" variant="label">

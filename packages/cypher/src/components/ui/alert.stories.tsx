@@ -59,7 +59,7 @@ export const Playground: Story = {
  */
 export const Tones: Story = {
   render: () => (
-    <div className="flex w-[30rem] max-w-full flex-col gap-3">
+    <div className="flex w-[30rem] max-w-[calc(100vw-2rem)] flex-col gap-3">
       <Alert title="Heads up.">The eval set was refreshed overnight.</Alert>
       <Alert tone="success" title="Claim accepted.">
         Three sources verified.
@@ -91,7 +91,7 @@ export const SharedStatus: Story = {
 /** Title only. The notice can carry a single line with no body. */
 export const TitleOnly: Story = {
   render: () => (
-    <div className="flex w-[30rem] max-w-full flex-col gap-3">
+    <div className="flex w-[30rem] max-w-[calc(100vw-2rem)] flex-col gap-3">
       <Alert tone="success" title="Saved. Every field is on the record." />
       <Alert tone="warning" title="Two claims still need a second source." />
     </div>
@@ -101,7 +101,7 @@ export const TitleOnly: Story = {
 function DismissibleList() {
   const [open, setOpen] = useState<(typeof TONES)[number][]>([...TONES]);
   return (
-    <div className="flex w-[30rem] max-w-full flex-col gap-3">
+    <div className="flex w-[30rem] max-w-[calc(100vw-2rem)] flex-col gap-3">
       {open.map((tone) => (
         <Alert
           key={tone}
