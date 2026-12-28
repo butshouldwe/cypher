@@ -111,5 +111,47 @@
         "callSites": 7
       }
     }
+  ],
+  "interactions": [
+    {
+      "surface": "StreamingText",
+      "operation": "append 8 chunks",
+      "source": "src/components/ai/streaming-text.tsx:34",
+      "reason": "Each new token updates a live reply."
+    },
+    {
+      "surface": "CommandPalette",
+      "operation": "type a query over 32 commands",
+      "source": "src/components/ui/command-palette.tsx:102",
+      "reason": "Every keystroke filters the shared command list."
+    },
+    {
+      "surface": "DataTable",
+      "operation": "sort 64 rows",
+      "source": "src/components/ui/data-table.tsx:172",
+      "reason": "A header click reorders the visible page."
+    },
+    {
+      "surface": "CypherBarChart",
+      "operation": "resize 16 bars",
+      "source": "src/components/charts/chart-container.tsx:39",
+      "reason": "A width change recomputes the plot and its marks."
+    },
+    {
+      "surface": "cn",
+      "operation": "merge 1024 overrides",
+      "source": "src/components/ui/button.tsx:29",
+      "reason": "Controls resolve consumer classes on every render."
+    },
+    {
+      "surface": "Badge",
+      "operation": "override 16 badges",
+      "source": "src/components/ui/badge.tsx:67",
+      "reason": "Repeated labels combine variant slots with consumer spacing."
+    }
+  ],
+  "excludedInteractions": [
+    "Network delivery and typing delays would measure IO or the driver, not rendering.",
+    "Layout and paint require a browser; jsdom can only deliver a synthetic resize."
   ]
 }

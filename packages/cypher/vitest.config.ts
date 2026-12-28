@@ -17,7 +17,7 @@ export default defineConfig({
     setupFiles: ['./vitest.setup.ts'],
     include: ['src/**/*.test.{ts,tsx}'],
     benchmark: {
-      include: ['test/perf/hot-components.bench.tsx'],
+      include: ['test/perf/*.bench.tsx'],
     },
     coverage: {
       provider: 'v8',
