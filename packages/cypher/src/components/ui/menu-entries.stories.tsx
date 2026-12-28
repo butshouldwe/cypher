@@ -26,7 +26,7 @@ const GRAMMAR: MenuEntry[] = [
   { label: 'Open', shortcut: '↵' },
   { label: 'Annotate', shortcut: '⌘A' },
   { type: 'separator' },
-  { type: 'checkbox', label: 'Wrap long lines', defaultChecked: true, shortcut: '⌘L' },
+  { type: 'checkbox', id: 'wrap', label: 'Wrap long lines', defaultChecked: true, shortcut: '⌘L' },
   { type: 'checkbox', label: 'Show line gutters' },
   { type: 'separator' },
   {
@@ -46,7 +46,16 @@ const GRAMMAR: MenuEntry[] = [
   { label: 'Retract', shortcut: '⌫', disabled: true },
 ];
 
-/** Every entry kind in one model: label group, shortcut items, checkboxes, a radio group, separators, a submenu and a disabled row. Open the menu to walk the grammar. */
+/**
+ * Open the menu to try each entry kind. Reorder entries with distinct text
+ * labels without losing focus or choices. Radio options follow their `value`.
+ * Give an entry a stable `id` (like `wrap` below) for JSX, missing or repeated
+ * labels, or to keep state when renaming it. The id overrides the label and
+ * never becomes a DOM id. Otherwise a new text label means a new entry.
+ * Within one group or menu, entries of the same kind with duplicate ids,
+ * repeated text without ids, or no text or id match by occurrence, not by
+ * which copy moved. Use distinct ids to tell those copies apart.
+ */
 export const EveryEntryKind: Story = {
   render: () => (
     <DropdownMenu
