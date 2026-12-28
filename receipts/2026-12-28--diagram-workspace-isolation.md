@@ -51,6 +51,10 @@ and save before the next render. The storage format and public props stay the sa
 
 ## Verification
 
+Both runs use the final test file. The control revisions identify the hook
+under test. To reproduce the failure, use a disposable checkout of the base
+and copy in only `packages/cypher/src/diagrams/use-node-overrides.test.tsx` from this branch.
+
 - `receipts/evidence/diagram-workspace-isolation/base.txt`: the original hook at
   `7204a5bc7a0b3271190f5bbd8a9d4757ce6ec5c2` with the new test file fails all four
   suspended cases. The original two tests and the storage fallback case pass.

@@ -82,7 +82,9 @@ async function suspendSwitch(diagram: (key: string) => ReactNode) {
   };
 }
 
-const savedA = (): unknown => JSON.parse(localStorage.getItem('cy-diagram:a') ?? 'null');
+const expectSavedA = (expected: NodeOverrides) => {
+  expect(JSON.parse(localStorage.getItem('cy-diagram:a') ?? 'null')).toEqual(expected);
+};
 const moved = { a: { x: 1, y: 2 }, moved: { x: 9, y: 10 } };
 const harness = (key: string) => <OverrideHarness persistKey={key} />;
 const click = (name: string) => fireEvent.click(screen.getByRole('button', { name }));
@@ -91,14 +93,14 @@ const click = (name: string) => fireEvent.click(screen.getByRole('button', { nam
 it('saves moves to the visible workspace until a suspended switch commits', async () => {
   const { finish } = await suspendSwitch(harness);
   click('move');
-  expect(savedA()).toEqual(moved);
+  expectSavedA(moved);
   expect(localStorage.getItem('cy-diagram:b')).toBe(b);
 
   await finish();
   expect(screen.getByRole('status').textContent).toBe(b);
   click('reset');
   expect(localStorage.getItem('cy-diagram:b')).toBeNull();
-  expect(savedA()).toEqual(moved);
+  expectSavedA(moved);
 });
 
 // R1: reset must not delete the pending workspace's layout.
@@ -116,7 +118,7 @@ it('keeps a drag when a suspended switch is abandoned before save', async () => 
   click('drag');
   abandon();
   click('save');
-  expect(savedA()).toEqual(moved);
+  expectSavedA(moved);
   expect(localStorage.getItem('cy-diagram:b')).toBe(b);
 });
 
@@ -126,7 +128,7 @@ it('saves a Flowchart arrow key move during a suspended switch', async () => {
     <Flowchart mermaid={'flowchart TD\n a[Start] --> b[End]'} draggable persistKey={key} />
   ));
   fireEvent.keyDown(screen.getByRole('button', { name: 'Start' }), { key: 'ArrowRight' });
-  expect(savedA()).toEqual({ a: { x: 9, y: 2 } });
+  expectSavedA({ a: { x: 9, y: 2 } });
   expect(localStorage.getItem('cy-diagram:b')).toBe(b);
 });
 
