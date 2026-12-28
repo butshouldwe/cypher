@@ -140,20 +140,31 @@ export const Mobile: Story = {
 function PopupSurface() {
   const slots = combobox();
   return (
-    <div className="w-56 rounded-surface border border-line bg-paper-raised py-1.5 shadow-card-hover">
-      <div className={slots.item()}>
+    <div
+      role="listbox"
+      aria-readonly="true"
+      aria-label="Skills"
+      className="w-56 rounded-surface border border-line bg-paper-raised py-1.5 shadow-card-hover"
+    >
+      <div role="option" aria-selected="false" className={slots.item()}>
         <span className={slots.itemText()}>writing-shape</span>
       </div>
-      <div className={slots.item()} data-highlighted>
+      <div role="option" aria-selected="false" className={slots.item()} data-highlighted>
         <span className={slots.itemText()}>reasoning-receipt (highlighted)</span>
       </div>
-      <div className={slots.item()} data-selected>
+      <div role="option" aria-selected="true" className={slots.item()} data-selected>
         <span className={slots.indicator()} aria-hidden="true">
           ✓
         </span>
         <span className={slots.itemText()}>progress-ledger (selected)</span>
       </div>
-      <div className={slots.item()} data-disabled>
+      <div
+        role="option"
+        aria-selected="false"
+        aria-disabled="true"
+        className={slots.item()}
+        data-disabled
+      >
         <span className={slots.itemText()}>retired-skill (disabled)</span>
       </div>
     </div>

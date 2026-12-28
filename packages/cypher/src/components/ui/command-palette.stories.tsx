@@ -327,6 +327,9 @@ function Row({
 }) {
   return (
     <div
+      role="option"
+      aria-selected="false"
+      aria-disabled={disabled}
       className={slots.item()}
       data-highlighted={highlighted ? '' : undefined}
       data-disabled={disabled ? '' : undefined}
@@ -370,10 +373,14 @@ function PaletteSurface({ empty = false }: { empty?: boolean }) {
           )}
         </div>
       </div>
-      {/* The live list is a Base UI listbox (role=listbox, roving tabindex on
-          real BaseCombobox.Item rows). This replica's rows are plain,
-          non-focusable divs, so the scroll surface carries the keyboard stop. */}
-      <div className={slots.list()} role="group" aria-label="Commands" tabIndex={0}>
+      {/* Keep the scroll stop on the surface, not on each static row. */}
+      <div
+        className={slots.list()}
+        role={empty ? 'group' : 'listbox'}
+        aria-readonly={empty ? undefined : true}
+        aria-label="Commands"
+        tabIndex={0}
+      >
         {empty ? (
           <div className={slots.emptyBox()}>
             <span aria-hidden="true" className={slots.emptyMark()}>

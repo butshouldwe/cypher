@@ -164,21 +164,32 @@ export const Interactions: Story = {
 function PopupSurface() {
   const slots = select();
   return (
-    <div className="w-64 rounded-surface border border-line bg-paper-raised py-1.5 shadow-card-hover">
+    <div
+      role="listbox"
+      aria-label="Records"
+      aria-readonly="true"
+      className="w-64 rounded-surface border border-line bg-paper-raised py-1.5 shadow-card-hover"
+    >
       <div className={slots.groupLabel()}>Records</div>
-      <div className={slots.item()}>
+      <div role="option" aria-selected="false" className={slots.item()}>
         <span className={slots.itemText()}>Decision log</span>
       </div>
-      <div className={slots.item()} data-highlighted>
+      <div role="option" aria-selected="false" className={slots.item()} data-highlighted>
         <span className={slots.itemText()}>Essays (highlighted)</span>
       </div>
-      <div className={slots.item()} data-selected>
+      <div role="option" aria-selected="true" className={slots.item()} data-selected>
         <span className={slots.indicator()} aria-hidden="true">
           ✓
         </span>
         <span className={slots.itemText()}>Skills registry (selected)</span>
       </div>
-      <div className={slots.item()} data-disabled>
+      <div
+        role="option"
+        aria-selected="false"
+        aria-disabled="true"
+        className={slots.item()}
+        data-disabled
+      >
         <span className={slots.itemText()}>Eval runs (disabled)</span>
       </div>
     </div>

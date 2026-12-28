@@ -51,3 +51,32 @@ for (const id of [
     assert.deepEqual(broken, []);
   });
 }
+
+// R3: the static popups must expose the same inactive rows as the live controls.
+for (const [id, role, name] of [
+  ['complex-combobox', 'option', /retired-skill/iu],
+  ['complex-select', 'option', /Eval runs/iu],
+  ['complex-command-palette', 'option', /Archive workspace/iu],
+  ['overlays-dropdown-menu', 'menuitem', /Retract/iu],
+]) {
+  for (const variant of ['snapshot', 'themes']) {
+    test(`${id} ${variant} identifies disabled rows`, async () => {
+      await openStory(`${id}--${variant}`);
+      const rows = page.getByRole(role, { name, disabled: true });
+      const count = await rows.count();
+      console.log(`disabled ${id} ${variant}: ${count}`);
+      assert.equal(count, variant === 'snapshot' ? 1 : 10);
+    });
+  }
+}
+
+for (const variant of ['states', 'snapshot']) {
+  test(`Label ${variant} names a disabled field`, async () => {
+    await openStory(`primitives-label--${variant}`);
+    const count = await page
+      .getByRole('textbox', { name: /Archived field/iu, disabled: true })
+      .count();
+    console.log(`disabled label ${variant}: ${count}`);
+    assert.equal(count, 1);
+  });
+}
