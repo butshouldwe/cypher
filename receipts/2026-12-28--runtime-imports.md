@@ -8,8 +8,7 @@ kind: fix
 control:
   base: 50f9b1341a28dea0cd63e1090c9be8446d746887
   head: 009aa8050d65b8fedad67270855929697cdf91b7
-  run: >-
-    set -o pipefail; node --test scripts/*imports.test.mjs | awk '!NF{done=1} !done'
+  run: 'set -o pipefail; node --test scripts/*imports.test.mjs | awk ''!NF{done=1} !done'''
   base_transcript: receipts/evidence/runtime-imports/base.txt
   head_transcript: receipts/evidence/runtime-imports/head.txt
 files:
@@ -29,8 +28,7 @@ risk_surface:
     - .github/workflows/quality.yml
 probes:
   - name: runtime-imports
-    run: >-
-      set -o pipefail; node --test scripts/*imports.test.mjs | awk '!NF{done=1} !done'
+    run: 'set -o pipefail; node --test scripts/*imports.test.mjs | awk ''!NF{done=1} !done'''
     transcript: receipts/evidence/runtime-imports/head.txt
 ---
 
