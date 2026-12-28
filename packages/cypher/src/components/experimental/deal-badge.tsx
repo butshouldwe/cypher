@@ -24,7 +24,7 @@ export const DealBadge = forwardRef<HTMLDivElement, DealBadgeProps>(
             'inline-flex w-fit items-center gap-1.5 rounded-control border px-2.5 py-0.5 font-mono text-[0.62rem] font-medium tracking-[0.1em] uppercase',
             express
               ? 'border-transparent bg-accent text-on-accent'
-              : 'border-line-strong text-ink-muted',
+              : 'border-line-strong bg-paper-raised text-ink-muted',
           )}
         >
           {express ? `⚡ Express Deal${savings ? ` · −${savings}%` : ''}` : 'Retail rate'}

@@ -92,7 +92,7 @@ export const StayCard = forwardRef<HTMLElement, StayCardProps>(
           <ReviewScorecard
             scores={scores}
             totalReviews={totalReviews}
-            className="[&>div:first-child]:hidden"
+            className="md:[&>.grid]:grid-cols-1 [&>div:first-child]:hidden"
           />
           <ValueVerdict trail={priceTrail} compact />
         </div>
