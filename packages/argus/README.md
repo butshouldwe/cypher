@@ -1,39 +1,15 @@
 # Argus
 
-A focused lightbox for seeing what the first glance hides.
+Argus is internal to Cypher. Use `LightboxV2` from `@butshouldwe/cypher`
+in your app. Cypher bundles Argus, so there is nothing else to install.
+Existing versions of `@butshouldwe/argus` stay available on npm for apps
+that depend on them.
 
-> From glance to gaze.
+## Working on Argus
 
-**Status:** pre-release. APIs are not yet stable.
-
-## Install
-
-```sh
-npm install @butshouldwe/argus
-```
-
-## What it is
-
-Argus is a headless, unstyled lightbox primitive: it owns focus
-management, keyboard navigation, and accessible state, and hands you
-compound components to render however you like. No visual CSS ships
-with the package. Bring your own styles, or wire it into a design
-system.
-
-The API follows the Base UI compound-component convention: a `Root`
-that owns state, paired with unstyled parts you compose in markup.
-
-```tsx
-import * as Argus from '@butshouldwe/argus'
-
-function Gallery({ items }) {
-  return (
-    <Argus.Root items={items}>
-      {/* triggers, viewport, filmstrip, captions, composed by you */}
-    </Argus.Root>
-  )
-}
-```
+Argus handles focus, keyboard navigation and accessible state. Its `Root`
+shares state with the unstyled parts. `LightboxV2` supplies the styles.
+See `apps/argus-demo` for examples that use the parts directly.
 
 ## License
 

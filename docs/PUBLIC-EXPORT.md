@@ -90,11 +90,10 @@ pnpm -C packages/cypher size
 pnpm publish:check
 ```
 
-Sibling packages link from the workspace (`linkWorkspacePackages: true`). Their
-manifest dependency versions remain ordinary semver, compatible with npm and
-Forgejo publishing. This makes a source checkout buildable before the public
-packages exist. For git-dependent Storybook identity tests, run from a normal
-clone, or initialize and commit the exported tree before testing.
+Cypher builds Argus from a `workspace:*` development dependency. The bundled
+lightbox needs no separate package at runtime. For git-dependent Storybook
+identity tests, run from a normal clone, or initialize and commit the exported
+tree before testing.
 
 The export includes no project npm configuration or credentials. Public npm is
 the default, and GitHub workflows use it explicitly. The private Forgejo
@@ -104,9 +103,8 @@ configuration. No internal registry is pinned in a package's `publishConfig`.
 
 ## Release boundary
 
-All three publishable packages (`@butshouldwe/argus-base`, `@butshouldwe/argus`,
-`@butshouldwe/cypher`) include license, repository, bugs, homepage, and public
-access metadata. Tokens and apps are private workspace packages.
+Only `@butshouldwe/cypher` is published. It includes license, repository,
+bugs, homepage and public access metadata.
 
 The manual GitHub workflow defaults to dry run. It packs and checks the release
 tarballs, then keeps the exact bytes for inspection. A real run uses npm OIDC
@@ -114,11 +112,10 @@ Trusted Publishing and the protected `npm-release` environment to stage those
 tarballs without a stored npm write token. GitHub approval does not make a
 version public.
 
-A maintainer approves staged versions in dependency order (Argus Base, Argus,
-then Cypher) with `npm stage approve` or on npmjs.com, using npm 2FA. After each
-approval, the maintainer reads the version metadata and downloads the published
-tarball anonymously, then compares both with the build record before approving
-the next version. Do not assume a public provenance attestation exists. See
+A maintainer approves the staged Cypher version with `npm stage approve` or
+on npmjs.com, using npm 2FA. After approval, the maintainer reads the version
+metadata and downloads the published tarball anonymously, then compares both
+with the build record. Do not assume a public provenance attestation exists. See
 [NPM-RELEASE.md](NPM-RELEASE.md) for settings and the approval and readback steps.
 
 Dry runs and source verification do not prove that npm has authorized staging.

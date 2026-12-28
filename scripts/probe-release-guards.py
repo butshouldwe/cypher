@@ -11,8 +11,8 @@ ROOT = Path(__file__).resolve().parent.parent
 RELEASE = 'scripts/release-npm.mjs'
 TESTS = 'scripts/release-npm.test.mjs'
 WORKFLOW = '.github/workflows/publish.yml'
-STAGE_ORDER = (
-    'stage sends each absent package in order without approving or reading it back'
+STAGE_COMMAND = (
+    'stage sends Cypher without approving or reading it back'
 )
 OIDC_JOB = 'workflow: only the gated publish job can mint an OIDC token'
 PINNED_NPM = (
@@ -45,7 +45,7 @@ MUTANTS = {
         ('output-empty', 'if (existsSync(dir) && readdirSync(dir).length)', 'if (false)',
          'pack refuses an output directory that already holds files'),
         ('sha256', "if (hash(bytes, 'sha256', 'hex') !== e.sha256)", 'if (false)',
-         'stage refuses every package when one tarball does not match the build digest'),
+         'stage refuses a tarball that does not match the build digest'),
         ('tarball-name', 'if (p.name !== e.name || p.version !== e.version)', 'if (false)',
          'stage refuses a tarball whose package.json disagrees with the manifest'),
         ('token',
@@ -63,14 +63,14 @@ MUTANTS = {
         ('registry-integrity', 'if (dist?.integrity !== entry.integrity)', 'if (false)',
          'stage refuses an existing version with mismatched metadata'),
         ('stage-command', "            'stage',\n            'publish',",
-         "            'stage',\n            'list',", STAGE_ORDER),
-        ('stage-no-scripts', "            '--ignore-scripts',\n", '', STAGE_ORDER),
+         "            'stage',\n            'list',", STAGE_COMMAND),
+        ('stage-no-scripts', "            '--ignore-scripts',\n", '', STAGE_COMMAND),
         ('stage-id', 'stagedPackages?.[e.name]?.stageId', 'stagedPackages?.stageId',
-         STAGE_ORDER),
+         STAGE_COMMAND),
         ('stage-id-rejection',
          "        if (typeof stageId !== 'string' || !stageId) "
          'fail(`${spec}: staging returned no ID`);\n', '',
-         tuple(f'stage stops before the next package when the stage ID is {label}'
+         tuple(f'stage stops when the stage ID is {label}'
                for label in ('missing', 'empty', 'non-string'))),
         ('dry-no-npm', '    if (!dry) {', '    if (true) {',
          'dry run checks the tarballs locally without invoking npm'),
@@ -145,6 +145,9 @@ def main():
         for file in MUTANTS:
             (root / file).parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(ROOT / file, root / file)
+        manifest = Path('packages/cypher/package.json')
+        (root / manifest).parent.mkdir(parents=True)
+        shutil.copyfile(ROOT / manifest, root / manifest)
         baseline = run_tests(root, 'baseline')
         print(f'baseline: {len(baseline)} tests pass', flush=True)
         killed = 0

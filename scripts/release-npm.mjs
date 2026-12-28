@@ -1,4 +1,4 @@
-// Stage the exact tarballs inspected by the build job, without stored npm tokens.
+// Stage the exact Cypher tarball inspected by the build job, without stored npm tokens.
 // No third-party imports or package lifecycle scripts.
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
@@ -30,7 +30,7 @@ function one(value) {
   return value;
 }
 function validate(p, repository) {
-  if (!/^@butshouldwe\/[a-z0-9-]+$/.test(p.name)) fail('unexpected package name');
+  if (p.name !== '@butshouldwe/cypher') fail('release only @butshouldwe/cypher');
   if (!/^\d+\.\d+\.\d+$/.test(p.version)) fail('invalid or prerelease version');
   if (p.private) fail(`${p.name} is private`);
   if (p.publishConfig?.registry) fail(`${p.name} pins a publish registry`);
@@ -100,8 +100,8 @@ try {
   const dir = resolve(output);
   if (mode === 'pack') {
     const i = args.indexOf('--repository');
-    if (i !== 0 || !args[1] || args.length < 3)
-      fail('pack requires --repository <owner/repo> <packages...>');
+    if (i !== 0 || !args[1] || args.length !== 3)
+      fail('pack requires --repository <owner/repo> and one package');
     if (existsSync(dir) && readdirSync(dir).length) fail('release directory is not empty');
     mkdirSync(dir, { recursive: true });
     const entries = [];
@@ -132,7 +132,12 @@ try {
     // output bound to this workflow run, not from inside the artifact.
     if (!process.env.RELEASE_MANIFEST) fail('RELEASE_MANIFEST is required');
     const entries = json(process.env.RELEASE_MANIFEST);
-    if (!Array.isArray(entries) || !entries.length) fail('empty release manifest');
+    if (
+      !Array.isArray(entries) ||
+      entries.length !== 1 ||
+      entries[0]?.name !== '@butshouldwe/cypher'
+    )
+      fail('release only @butshouldwe/cypher');
     for (const e of entries) {
       if (!/^[a-z0-9.-]+\.tgz$/.test(e.file)) fail('invalid manifest file');
       const bytes = readFileSync(join(dir, e.file));
@@ -145,6 +150,7 @@ try {
       );
       if (p.name !== e.name || p.version !== e.version)
         fail('tarball package.json disagrees with manifest');
+      validate(p, 'butshouldwe/cypher');
     }
     for (const [key, value] of Object.entries(process.env)) {
       if (value && /^(NODE_AUTH_TOKEN|NPM_TOKEN|NPM_AUTH_TOKEN)$|authToken/i.test(key))

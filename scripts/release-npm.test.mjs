@@ -25,8 +25,7 @@ const root = join(here, '..');
 const script = join(here, 'release-npm.mjs');
 const workflowPath = join(root, '.github/workflows/publish.yml');
 const REPO = 'butshouldwe/cypher';
-// Publish order matters: dependencies first, then the umbrella package.
-const RELEASE_PACKAGES = ['packages/argus-base', 'packages/argus', 'packages/cypher'];
+const RELEASE_PACKAGES = ['packages/cypher'];
 const fixtureHome = scratch();
 
 function run(args, { env = {}, cwd = root } = {}) {
@@ -80,14 +79,11 @@ function makePackage(base, name, overrides = {}) {
   return dir;
 }
 
-async function packTwo() {
+async function packCypher() {
   const base = scratch();
-  const a = makePackage(base, '@butshouldwe/alpha');
-  const b = makePackage(base, '@butshouldwe/beta', {
-    dependencies: { '@butshouldwe/alpha': '^1.2.3' },
-  });
+  const pkg = makePackage(base, '@butshouldwe/cypher');
   const out = join(base, 'release');
-  const r = await run(['pack', out, '--repository', REPO, a, b]);
+  const r = await run(['pack', out, '--repository', REPO, pkg]);
   assert.equal(r.code, 0, r.stderr);
   const manifest = JSON.parse(readFileSync(join(out, 'manifest.json'), 'utf8'));
   return { base, out, manifest };
@@ -163,11 +159,11 @@ const stageCalls = (calls) => calls().filter((a) => a[0] === 'stage' && a[1] ===
 
 // ---------------------------------------------------------------- pack
 
-test('pack writes tarballs, a manifest and SHA256SUMS in the given order', async () => {
-  const { out, manifest } = await packTwo();
+test('pack records the Cypher tarball in the manifest and SHA256SUMS', async () => {
+  const { out, manifest } = await packCypher();
   assert.deepEqual(
     manifest.map((e) => e.name),
-    ['@butshouldwe/alpha', '@butshouldwe/beta'],
+    ['@butshouldwe/cypher'],
   );
   for (const e of manifest) {
     const bytes = readFileSync(join(out, e.file));
@@ -197,16 +193,32 @@ for (const [label, overrides, reason] of [
 ]) {
   test(`pack refuses ${label}`, async () => {
     const base = scratch();
-    const dir = makePackage(base, '@butshouldwe/alpha', overrides);
+    const dir = makePackage(base, '@butshouldwe/cypher', overrides);
     const r = await run(['pack', join(base, 'release'), '--repository', REPO, dir]);
     assert.notEqual(r.code, 0);
     assert.match(r.stderr, reason);
   });
 }
 
+test('pack refuses a public package other than Cypher', async () => {
+  const base = scratch();
+  const dir = makePackage(base, '@butshouldwe/other');
+  const r = await run(['pack', join(base, 'release'), '--repository', REPO, dir]);
+  assert.equal(r.code, 1);
+  assert.match(r.stderr, /only @butshouldwe\/cypher/);
+});
+
+test('pack refuses more than one release target', async () => {
+  const base = scratch();
+  const dir = makePackage(base, '@butshouldwe/cypher');
+  const r = await run(['pack', join(base, 'release'), '--repository', REPO, dir, dir]);
+  assert.equal(r.code, 1);
+  assert.match(r.stderr, /one package/);
+});
+
 test('pack refuses an output directory that already holds files', async () => {
   const base = scratch();
-  const dir = makePackage(base, '@butshouldwe/alpha');
+  const dir = makePackage(base, '@butshouldwe/cypher');
   const out = join(base, 'release');
   mkdirSync(out);
   writeFileSync(join(out, 'stale.tgz'), 'old');
@@ -218,7 +230,7 @@ test('pack refuses an output directory that already holds files', async () => {
 // ------------------------------------------------------------- publish
 
 test('stage fixtures ignore ambient setup-node credentials but explicit tokens still fail', async () => {
-  const { base, out, manifest } = await packTwo();
+  const { base, out, manifest } = await packCypher();
   const npm = stubNpm(base);
   const prior = process.env.NODE_AUTH_TOKEN;
   try {
@@ -245,7 +257,7 @@ test('stage fixtures ignore ambient setup-node credentials but explicit tokens s
 });
 
 test('stage refuses malformed successful registry dist answers before publishing', async () => {
-  const { base, out, manifest } = await packTwo();
+  const { base, out, manifest } = await packCypher();
   for (const present of [
     null,
     false,
@@ -259,7 +271,7 @@ test('stage refuses malformed successful registry dist answers before publishing
     { integrity: 'wrong' },
   ]) {
     const npm = stubNpm(base, {
-      state: { '@butshouldwe/alpha@1.2.3': { present }, '@butshouldwe/beta@1.2.3': 'E404' },
+      state: { '@butshouldwe/cypher@1.2.3': { present } },
     });
     const r = await run(['stage', out], {
       env: { ...npm.env, RELEASE_MANIFEST: JSON.stringify(manifest) },
@@ -270,8 +282,8 @@ test('stage refuses malformed successful registry dist answers before publishing
   }
 });
 
-test('stage sends each absent package in order without approving or reading it back', async () => {
-  const { base, out, manifest } = await packTwo();
+test('stage sends Cypher without approving or reading it back', async () => {
+  const { base, out, manifest } = await packCypher();
   const npm = stubNpm(base);
   const r = await run(['stage', out], {
     env: { ...npm.env, RELEASE_MANIFEST: JSON.stringify(manifest) },
@@ -301,12 +313,12 @@ test('stage sends each absent package in order without approving or reading it b
       ],
     ]),
   ]);
-  assert.match(r.stdout, /staged @butshouldwe\/beta@1\.2\.3: stage-fixture-id/);
-  assert.match(r.stdout, /staged=2 skipped=0 dry_run=false/);
+  assert.match(r.stdout, /staged @butshouldwe\/cypher@1\.2\.3: stage-fixture-id/);
+  assert.match(r.stdout, /staged=1 skipped=0 dry_run=false/);
 });
 
-test('stage stops on a rejected upload without trying later packages', async () => {
-  const { base, out, manifest } = await packTwo();
+test('stage stops on a rejected upload', async () => {
+  const { base, out, manifest } = await packCypher();
   const npm = stubNpm(base, { failStage: true });
   const r = await run(['stage', out], {
     env: { ...npm.env, RELEASE_MANIFEST: JSON.stringify(manifest) },
@@ -323,8 +335,8 @@ for (const [label, response] of [
   ['empty', { stageId: '' }],
   ['non-string', { stageId: 123 }],
 ]) {
-  test(`stage stops before the next package when the stage ID is ${label}`, async () => {
-    const { base, out, manifest } = await packTwo();
+  test(`stage stops when the stage ID is ${label}`, async () => {
+    const { base, out, manifest } = await packCypher();
     const [first] = manifest;
     const npm = stubNpm(base, { staged: { [first.name]: response } });
     const r = await run(['stage', out], {
@@ -335,15 +347,15 @@ for (const [label, response] of [
       [first.file],
     );
     assert.notEqual(r.code, 0);
-    assert.match(r.stderr, /@butshouldwe\/alpha@1\.2\.3: staging returned no ID/);
+    assert.match(r.stderr, /@butshouldwe\/cypher@1\.2\.3: staging returned no ID/);
   });
 }
 
-test('stage refuses every package when one tarball does not match the build digest', async () => {
-  const { base, out, manifest } = await packTwo();
-  writeFileSync(join(out, manifest[1].file), 'tampered');
+test('stage refuses a tarball that does not match the build digest', async () => {
+  const { base, out, manifest } = await packCypher();
+  writeFileSync(join(out, manifest[0].file), 'tampered');
   const npm = stubNpm(base, {
-    state: { '@butshouldwe/alpha@1.2.3': 'E404', '@butshouldwe/beta@1.2.3': 'E404' },
+    state: { '@butshouldwe/cypher@1.2.3': 'E404' },
   });
   const r = await run(['stage', out], {
     env: { ...npm.env, RELEASE_MANIFEST: JSON.stringify(manifest) },
@@ -354,8 +366,8 @@ test('stage refuses every package when one tarball does not match the build dige
 });
 
 test('stage refuses a tarball whose package.json disagrees with the manifest', async () => {
-  const { base, out, manifest } = await packTwo();
-  const lying = manifest.map((e, i) => (i === 0 ? { ...e, name: '@butshouldwe/gamma' } : e));
+  const { base, out, manifest } = await packCypher();
+  const lying = manifest.map((e, i) => (i === 0 ? { ...e, version: '1.2.4' } : e));
   const npm = stubNpm(base);
   const r = await run(['stage', out], {
     env: { ...npm.env, RELEASE_MANIFEST: JSON.stringify(lying) },
@@ -365,8 +377,22 @@ test('stage refuses a tarball whose package.json disagrees with the manifest', a
   assert.equal(stageCalls(npm.calls).length, 0);
 });
 
+test('stage accepts only one Cypher entry before calling npm', async () => {
+  const { base, out, manifest } = await packCypher();
+  const npm = stubNpm(base);
+  const [entry] = manifest;
+  for (const entries of [[entry, entry], [{ ...entry, name: '@butshouldwe/other' }]]) {
+    const r = await run(['stage', out], {
+      env: { ...npm.env, RELEASE_MANIFEST: JSON.stringify(entries) },
+    });
+    assert.equal(r.code, 1);
+    assert.match(r.stderr, /only @butshouldwe\/cypher/);
+    assert.deepEqual(npm.calls(), []);
+  }
+});
+
 test('stage refuses a manifest file name that leaves the release directory', async () => {
-  const { base, out, manifest } = await packTwo();
+  const { base, out, manifest } = await packCypher();
   copyFileSync(join(out, manifest[0].file), join(base, 'alpha.tgz'));
   const escaping = manifest.map((e, i) => (i === 0 ? { ...e, file: '../alpha.tgz' } : e));
   const npm = stubNpm(base);
@@ -379,7 +405,7 @@ test('stage refuses a manifest file name that leaves the release directory', asy
 });
 
 test('stage refuses to run without the build manifest', async () => {
-  const { base, out } = await packTwo();
+  const { base, out } = await packCypher();
   const npm = stubNpm(base);
   const r = await run(['stage', out], { env: { ...npm.env, RELEASE_MANIFEST: '' } });
   assert.notEqual(r.code, 0);
@@ -393,9 +419,9 @@ for (const name of [
   'npm_config_//registry.npmjs.org/:_authToken',
 ]) {
   test(`stage refuses a long-lived token in ${name}`, async () => {
-    const { base, out, manifest } = await packTwo();
+    const { base, out, manifest } = await packCypher();
     const npm = stubNpm(base, {
-      state: { '@butshouldwe/alpha@1.2.3': 'E404', '@butshouldwe/beta@1.2.3': 'E404' },
+      state: { '@butshouldwe/cypher@1.2.3': 'E404' },
     });
     const r = await run(['stage', out], {
       env: { ...npm.env, RELEASE_MANIFEST: JSON.stringify(manifest), [name]: 'npm_canary_value' },
@@ -408,8 +434,8 @@ for (const name of [
 }
 
 test('stage refuses an npm older than trusted publishing needs', async () => {
-  const { base, out, manifest } = await packTwo();
-  const npm = stubNpm(base, { version: '11.14.9', state: { '@butshouldwe/alpha@1.2.3': 'E404' } });
+  const { base, out, manifest } = await packCypher();
+  const npm = stubNpm(base, { version: '11.14.9', state: { '@butshouldwe/cypher@1.2.3': 'E404' } });
   const r = await run(['stage', out], {
     env: { ...npm.env, RELEASE_MANIFEST: JSON.stringify(manifest) },
   });
@@ -418,35 +444,31 @@ test('stage refuses an npm older than trusted publishing needs', async () => {
   assert.equal(stageCalls(npm.calls).length, 0);
 });
 
-test('stage skips a version already on the registry and stages the rest', async () => {
-  const { base, out, manifest } = await packTwo();
+test('stage skips an identical version already on the registry', async () => {
+  const { base, out, manifest } = await packCypher();
   const srv = await tarballServer(out);
   try {
     const npm = stubNpm(base, {
       state: {
-        '@butshouldwe/alpha@1.2.3': {
+        '@butshouldwe/cypher@1.2.3': {
           present: { integrity: manifest[0].integrity, tarball: srv.registry + manifest[0].file },
         },
-        '@butshouldwe/beta@1.2.3': 'E404',
       },
     });
     const r = await run(['stage', out, '--registry', srv.registry], {
       env: { ...npm.env, GITHUB_ACTIONS: '', RELEASE_MANIFEST: JSON.stringify(manifest) },
     });
     assert.equal(r.code, 0, r.stderr);
-    assert.deepEqual(
-      stageCalls(npm.calls).map((a) => basename(a[2])),
-      [manifest[1].file],
-    );
-    assert.match(r.stdout, /@butshouldwe\/alpha@1\.2\.3 already published \(same bytes\)/);
+    assert.deepEqual(stageCalls(npm.calls), []);
+    assert.match(r.stdout, /@butshouldwe\/cypher@1\.2\.3 already published \(same bytes\)/);
   } finally {
     await srv.close();
   }
 });
 
 test('stage stops when the registry state is unknown, not absent', async () => {
-  const { base, out, manifest } = await packTwo();
-  const npm = stubNpm(base, { state: { '@butshouldwe/alpha@1.2.3': 'EBROKEN' } });
+  const { base, out, manifest } = await packCypher();
+  const npm = stubNpm(base, { state: { '@butshouldwe/cypher@1.2.3': 'EBROKEN' } });
   const r = await run(['stage', out], {
     env: { ...npm.env, RELEASE_MANIFEST: JSON.stringify(manifest) },
   });
@@ -456,15 +478,15 @@ test('stage stops when the registry state is unknown, not absent', async () => {
 
 for (const mismatch of ['metadata', 'bytes', 'origin']) {
   test(`stage refuses an existing version with mismatched ${mismatch}`, async () => {
-    const { base, out, manifest } = await packTwo();
-    const [first, second] = manifest;
+    const { base, out, manifest } = await packCypher();
+    const [first] = manifest;
     const srv = await tarballServer(out, mismatch === 'bytes' ? first.file : undefined);
     try {
       const npm = stubNpm(base, {
         state: {
-          '@butshouldwe/alpha@1.2.3': {
+          '@butshouldwe/cypher@1.2.3': {
             present: {
-              integrity: mismatch === 'metadata' ? second.integrity : first.integrity,
+              integrity: mismatch === 'metadata' ? 'wrong' : first.integrity,
               tarball:
                 (mismatch === 'origin' ? 'https://example.invalid/' : srv.registry) + first.file,
             },
@@ -484,7 +506,7 @@ for (const mismatch of ['metadata', 'bytes', 'origin']) {
 }
 
 test('dry run checks the tarballs locally without invoking npm', async () => {
-  const { base, out, manifest } = await packTwo();
+  const { base, out, manifest } = await packCypher();
   const npm = stubNpm(base);
   const r = await run(['stage', out, '--dry-run'], {
     env: { ...npm.env, RELEASE_MANIFEST: JSON.stringify(manifest) },
@@ -495,7 +517,7 @@ test('dry run checks the tarballs locally without invoking npm', async () => {
 });
 
 test('legacy direct publishing mode is not available', async () => {
-  const { base, out, manifest } = await packTwo();
+  const { base, out, manifest } = await packCypher();
   const npm = stubNpm(base);
   const r = await run(['publish', out], {
     env: { ...npm.env, RELEASE_MANIFEST: JSON.stringify(manifest) },
@@ -506,7 +528,7 @@ test('legacy direct publishing mode is not available', async () => {
 });
 
 test('real staging to public npm is confined to the main release workflow', async () => {
-  const { base, out, manifest } = await packTwo();
+  const { base, out, manifest } = await packCypher();
   const npm = stubNpm(base);
   for (const context of [
     { GITHUB_ACTIONS: '' },
@@ -600,12 +622,17 @@ test('workflow: no caches and every action pinned to a commit', () => {
   }
 });
 
-test('workflow: packs exactly the release packages, in dependency order', () => {
+test('workflow: packs only Cypher', () => {
   const m =
     /node scripts\/release-npm\.mjs pack "\$RUNNER_TEMP\/release" --repository "\$GITHUB_REPOSITORY" \\\n((?:\s+\S+ \\\n)*\s+\S+)\n/.exec(
       code,
     );
   assert.ok(m, 'pack invocation not found');
-  assert.deepEqual(m[1].split(/\s*\\\n\s*|\s+/).filter(Boolean), RELEASE_PACKAGES);
+  const packages = m[1].split(/\s*\\\n\s*|\s+/).filter(Boolean);
+  for (const dir of packages) {
+    const pkg = JSON.parse(readFileSync(join(root, dir, 'package.json'), 'utf8'));
+    assert.ok(!pkg.private, `${dir} is private`);
+  }
+  assert.deepEqual(packages, RELEASE_PACKAGES);
   assert.doesNotMatch(code, /--registry/);
 });

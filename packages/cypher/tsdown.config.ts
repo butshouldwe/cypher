@@ -21,10 +21,8 @@ export default defineConfig({
   platform: 'browser',
   deps: {
     neverBundle: ['react', 'react-dom', 'tailwindcss'],
-    // @butshouldwe/argus is a workspace package no registry serves — leaving
-    // it external makes every packed tarball uninstallable outside the
-    // monorepo (bun/npm try to resolve argus@0.1.0 and fail). Inline it into
-    // the one module that uses it (media/lightbox-v2).
+    // LightboxV2 ships with the workspace copy of Argus, including its types.
+    // Consumers should not have to install a separate lightbox package.
     alwaysBundle: ['@butshouldwe/argus'],
   },
 });

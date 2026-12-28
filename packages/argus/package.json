@@ -1,6 +1,7 @@
 {
   "name": "@butshouldwe/argus",
   "version": "0.1.4",
+  "private": true,
   "description": "Argus — a focused, accessible, headless lightbox primitive. From glance to gaze.",
   "homepage": "https://github.com/butshouldwe/cypher#readme",
   "bugs": {
@@ -30,9 +31,6 @@
       "types": "./dist/*.d.ts",
       "import": "./dist/*.js"
     }
-  },
-  "publishConfig": {
-    "access": "public"
   },
   "scripts": {
     "build": "tsdown",
