@@ -1,12 +1,12 @@
 ---
 slice: argus-internal
-branch: fix/argus-private
+branch: fix/argus-lightbox-internal
 pr: 0
 repository: butshouldwe/cypher
 created: '2026-12-28'
 kind: fix
 control:
-  base: 5c1bde83d895ea34c28ba00a1d2107aa1fa0b957
+  base: 74650b96815c86b644200e9744910490702d461d
   head: 7f313ada5ff2a7deb04566173fc619b8be87c651
   run: "set -o pipefail; node --test --test-name-pattern='other than Cypher|more than one release|only one Cypher|private package' scripts/release-npm.test.mjs | awk '!NF{done=1} !done'"
   base_transcript: receipts/evidence/argus-internal/base.txt
