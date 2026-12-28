@@ -7,7 +7,9 @@ import type { AppShellProps, SidebarGroup, SidebarNavItem } from './app-shell';
 import { families, familyRoots, isFamilyModule, namedExports } from '../scripts/families';
 import * as chat from './components/ai/chat';
 import * as experimental from './components/experimental';
+import { DrawerClose } from './components/ui/drawer';
 import * as diagrams from './diagrams';
+import * as uiEntry from './entries/ui';
 import * as publicApi from './index';
 
 const sourceRoot = resolve('src');
@@ -99,6 +101,12 @@ const sourceModules = (directory = sourceRoot): string[] =>
 const fromSourceRoot = (path: string) => relative(sourceRoot, path).split(sep).join('/');
 
 describe('public barrel contract', () => {
+  it('R2: exposes DrawerClose and its props from the root and /ui', () => {
+    expect(publicApi.DrawerClose).toBe(DrawerClose);
+    expect(uiEntry.DrawerClose).toBe(DrawerClose);
+    expectTypeOf<publicApi.DrawerCloseProps>().toEqualTypeOf<uiEntry.DrawerCloseProps>();
+  });
+
   it('uses explicit named exports only', () => {
     for (const module of sourceModules()) {
       expect(readFileSync(module, 'utf8')).not.toMatch(/^\s*export\s+(?:type\s+)?\*/m);

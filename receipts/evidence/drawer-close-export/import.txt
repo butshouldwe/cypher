@@ -1,0 +1,3 @@
+$ cd packages/cypher && node --input-type=module -e 'import { DrawerClose } from "@butshouldwe/cypher"; import { DrawerClose as ui } from "@butshouldwe/cypher/ui"; if (!DrawerClose || DrawerClose !== ui) throw Error("DrawerClose mismatch"); console.log("Same DrawerClose");'
+Same DrawerClose
+# exit: 0

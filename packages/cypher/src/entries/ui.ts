@@ -92,7 +92,12 @@ export {
   type AlertDialogProps,
 } from '../components/ui/alert-dialog';
 export { alertDialog, type AlertDialogVariants } from '../components/ui/alert-dialog.variants';
-export { Drawer, type DrawerProps } from '../components/ui/drawer';
+export {
+  Drawer,
+  DrawerClose,
+  type DrawerCloseProps,
+  type DrawerProps,
+} from '../components/ui/drawer';
 export { drawer, type DrawerVariants } from '../components/ui/drawer.variants';
 export { Popover, type PopoverProps } from '../components/ui/popover';
 export { popover, type PopoverVariants } from '../components/ui/popover.variants';

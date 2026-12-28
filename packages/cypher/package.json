@@ -201,5 +201,8 @@
     "@types/react": {
       "optional": true
     }
+  },
+  "engines": {
+    "node": ">=22"
   }
 }
