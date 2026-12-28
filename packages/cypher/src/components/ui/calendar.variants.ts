@@ -63,11 +63,13 @@ export const calendar = tv({
       'hover:border-line-strong hover:bg-state-hover',
       'focus-visible:z-[2] focus-visible:shadow-[var(--cy-focus-ring)]',
       'active:scale-[calc(1-0.05*var(--cy-motion))]',
-      'data-[weekend]:text-ink-muted',
+      // Muted weekends must not override selected pills or in-month range ink.
+      '[&[data-weekend]:where(:not([data-selected],[data-range-band]>*),[data-outside]:not([data-selected]),[aria-disabled])]:text-ink-muted',
       'data-[outside]:text-ink-faint',
       'data-[today]:border-line-strong data-[today]:font-semibold',
       'data-[selected]:border-transparent data-[selected]:bg-accent data-[selected]:font-semibold data-[selected]:text-on-accent',
-      'data-[selected]:hover:bg-accent-deep',
+      // Deep accent can lose contrast with on-accent. Keep the pair on hover.
+      'data-[selected]:hover:bg-accent data-[selected]:not-aria-disabled:hover:underline',
       'aria-disabled:cursor-default aria-disabled:font-normal aria-disabled:text-ink-faint aria-disabled:line-through aria-disabled:opacity-45',
       'aria-disabled:hover:border-transparent aria-disabled:hover:bg-transparent',
     ],

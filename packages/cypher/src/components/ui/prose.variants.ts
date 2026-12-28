@@ -59,9 +59,11 @@ export const prose = tv({
 
     // Inline code: the theme's dedicated code surface, tinted off the running text.
     '[&_code]:rounded-plate [&_code]:bg-[var(--cy-code-bg)] [&_code]:px-[0.4em] [&_code]:py-[0.15em] [&_code]:font-mono [&_code]:text-[0.85em] [&_code]:normal-nums',
+    // Let highlighted blocks inherit from pre, not the inline code rule.
+    '[&_code:not(pre_code)]:text-[color:var(--cy-code-fg)] [&_a_code]:underline',
     // Code block: a bordered plate that scrolls rather than overflowing the page.
     // The inline-code chrome is neutralised so <pre><code> reads as one surface.
-    '[&_pre]:mt-6 [&_pre]:overflow-x-auto [&_pre]:rounded-plate [&_pre]:border [&_pre]:border-line [&_pre]:bg-[var(--cy-code-bg)] [&_pre]:p-4 [&_pre]:font-mono [&_pre]:text-[0.85em] [&_pre]:leading-[1.7] [&_pre]:[tab-size:2] [&_pre]:normal-nums',
+    '[&_pre]:mt-6 [&_pre]:overflow-x-auto [&_pre]:rounded-plate [&_pre]:border [&_pre]:border-line [&_pre]:bg-[var(--cy-code-bg)] [&_pre]:text-[color:var(--cy-code-fg)] [&_pre]:p-4 [&_pre]:font-mono [&_pre]:text-[0.85em] [&_pre]:leading-[1.7] [&_pre]:[tab-size:2] [&_pre]:normal-nums',
     '[&_pre_code]:rounded-none [&_pre_code]:border-0 [&_pre_code]:bg-transparent [&_pre_code]:p-0 [&_pre_code]:text-[1em]',
 
     // Lists: the dash bullet, mono accent ordinal, and mid-dot nesting are
