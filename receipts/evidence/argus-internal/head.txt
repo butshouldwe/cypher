@@ -1,0 +1,14 @@
+$ set -o pipefail; node --test --test-name-pattern='other than Cypher|more than one release|only one Cypher|private package' scripts/release-npm.test.mjs | awk '!NF{done=1} !done'
+✔ pack refuses a private package (56.965863ms)
+✔ pack refuses a public package other than Cypher (35.517393ms)
+✔ pack refuses more than one release target (43.86873ms)
+✔ stage accepts only one Cypher entry before calling npm (19867.544236ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 20087.88935
+# exit: 0

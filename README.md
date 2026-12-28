@@ -192,8 +192,8 @@ your service worker, or keep the eager import.
 ## Repository
 
 - `packages/cypher`: the design system and the published package.
-- `packages/argus`, `packages/argus-base`: Argus, the accessible lightbox
-  primitive, and its zero-dependency base layer. Both publish to npm.
+- `packages/argus`: the internal lightbox that Cypher bundles into `LightboxV2`.
+- `packages/argus-base`: a zero-dependency lightbox primitive.
 - `packages/tokens`: token pipeline internals.
 - `apps/*`: demos and the Storybook docs. These are not published to npm.
 

@@ -23,8 +23,9 @@ All timelines start when we receive the report.
 
 ## Scope
 
-Advisory scope covers the publishable packages (`@butshouldwe/cypher`,
-`@butshouldwe/argus`, `@butshouldwe/argus-base`), the repo tooling in
+Advisory scope covers `@butshouldwe/cypher` (including its bundled Argus
+lightbox), existing npm versions of `@butshouldwe/argus` and
+`@butshouldwe/argus-base`, the repo tooling in
 `scripts/` (token emission, publish checks), and the CI workflows under
 `.github/workflows/`.
 

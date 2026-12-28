@@ -46,8 +46,9 @@ The same review and checks apply as for any other contribution.
 
 - `packages/cypher`: the design system (`@butshouldwe/cypher`): tokens,
   themes, components, diagrams, motion.
-- `packages/argus`, `packages/argus-base`: lightbox primitives. Cypher
-  depends on `argus`.
+- `packages/argus`: an internal lightbox. Cypher builds it from the workspace
+  and bundles it into `LightboxV2`.
+- `packages/argus-base`: a zero-dependency lightbox primitive.
 - `apps/*`: demos and Storybook docs. Not published; they prove the library
   in real surfaces.
 

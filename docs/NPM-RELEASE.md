@@ -1,11 +1,7 @@
 # Public npm release
 
 The npm registry is the record of what is published. The Publish workflow
-processes this repository's packages in this order:
-
-1. `@butshouldwe/argus-base`
-2. `@butshouldwe/argus`
-3. `@butshouldwe/cypher`
+packs and stages only `@butshouldwe/cypher`. Argus is bundled at build time.
 
 ## Protect the release environment
 
@@ -36,7 +32,7 @@ processes this repository's packages in this order:
 
 ## Configure Trusted Publishing
 
-1. In each package's npm settings, add a GitHub Actions publisher under
+1. In Cypher's npm settings, add a GitHub Actions publisher under
    **Trusted publishing**. Use these values:
 
    | Field                | Value                  |
@@ -80,18 +76,18 @@ processes this repository's packages in this order:
    Use `npm stage view <stage-id>` or the **Staged Packages** tab on npmjs.com.
    Download the staged tarball and compare its SHA-256 with `SHA256SUMS` before
    approving. Stop if any version or checksum differs.
-3. Approve each staged version, in the package order above, with
+3. Approve the staged Cypher version with
    `npm stage approve <stage-id>` or **Approve** on npmjs.com. Complete npm's
    2FA prompt. GitHub environment approval only lets CI stage the package;
    it does not make the version public.
 4. After each approval, use an unauthenticated HTTPS request to read the exact
    version's `dist` from `https://registry.npmjs.org/` (for example,
-   `/@butshouldwe%2fargus/0.1.2`). Compare `dist.integrity` with the manifest.
+   `/@butshouldwe%2fcypher/0.4.0`). Compare `dist.integrity` with the manifest.
    Confirm `dist.tarball` points to that registry, then download it without
    credentials or redirects. Compare its SHA-256 with `SHA256SUMS`. Also read
    the package's `/latest` endpoint and confirm its `version` is expected.
    If npm is still processing the approval, retry the anonymous read before
-   proceeding. Do not approve the next package if verification fails.
+   proceeding. Stop if verification fails.
 
 ## Tag every release
 
@@ -139,8 +135,6 @@ are on GitHub. Tag only after the anonymous reads pass for every package.
      --verify-tag --title 'Cypher 0.4.0' --notes-file <notes> --latest
    ```
 
-   The notes name the other packages released with it. Their tags have no
-   separate GitHub Release.
 4. Run `git ls-remote --tags https://github.com/butshouldwe/cypher`. Confirm
    that each released version has a tag and that each tag peels (`^{}`) to
    the source commit.

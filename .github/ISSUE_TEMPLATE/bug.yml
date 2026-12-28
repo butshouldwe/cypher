@@ -15,7 +15,6 @@ body:
       label: Package
       options:
         - '@butshouldwe/cypher'
-        - '@butshouldwe/argus'
         - '@butshouldwe/argus-base'
     validations:
       required: true

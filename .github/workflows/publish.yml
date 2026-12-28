@@ -36,18 +36,13 @@ jobs:
       - run: pnpm build
       - run: pnpm publish:check
       - name: No undeclared runtime imports
-        run: |
-          set -euo pipefail
-          for dir in packages/argus-base packages/argus packages/cypher; do
-            ( cd "$dir" && node ../../scripts/check-undeclared-imports.mjs )
-          done
+        working-directory: packages/cypher
+        run: node ../../scripts/check-undeclared-imports.mjs
       - name: Pack and record exact release bytes
         id: pack
         run: |
           set -euo pipefail
           node scripts/release-npm.mjs pack "$RUNNER_TEMP/release" --repository "$GITHUB_REPOSITORY" \
-            packages/argus-base \
-            packages/argus \
             packages/cypher
           echo "manifest=$(cat "$RUNNER_TEMP/release/manifest.json")" >> "$GITHUB_OUTPUT"
       - name: Inspect without uploading
@@ -83,7 +78,7 @@ jobs:
         with:
           name: npm-release
           path: ${{ runner.temp }}/release/
-      - name: Stage inspected tarballs with OIDC
+      - name: Stage the inspected tarball with OIDC
         env:
           RELEASE_MANIFEST: ${{ needs.build.outputs.manifest }}
         run: node scripts/release-npm.mjs stage "$RUNNER_TEMP/release"

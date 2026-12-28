@@ -2,8 +2,7 @@ packages:
   - 'packages/*'
   - 'apps/*'
 
-# Build sibling packages from source, including before their public npm launch.
-# Manifest versions remain ordinary semver for npm/Forgejo publish compatibility.
+# Build sibling packages from the workspace.
 linkWorkspacePackages: true
 
 onlyBuiltDependencies:
@@ -11,7 +10,6 @@ onlyBuiltDependencies:
   - esbuild
 
 minimumReleaseAgeExclude:
-  - '@butshouldwe/argus'
   - '@butshouldwe/argus-base'
 
 allowBuilds:
