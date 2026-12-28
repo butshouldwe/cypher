@@ -1,0 +1,28 @@
+$ set -o pipefail; node apps/docs/visual/examples.check.mjs 2>&1 | awk "/^(phone|disabled) |^ℹ (tests|pass|fail) /"
+phone primitives-badge--emphases: 375px, 0 broken
+phone primitives-card--mobile: 375px, 0 broken
+phone layout-aspect-ratio--ratios: 375px, 0 broken
+phone content-alert--tones: 375px, 0 broken
+phone content-alert--title-only: 375px, 0 broken
+phone content-alert--dismissible: 375px, 0 broken
+phone content-list--markers: 375px, 0 broken
+phone complex-table--default: 375px, 0 broken
+phone complex-table--sortable: 375px, 0 broken
+phone complex-table--financial: 375px, 0 broken
+phone complex-table--dense: 375px, 0 broken
+phone complex-table--empty: 375px, 0 broken
+phone complex-table--themes: 375px, 0 broken
+disabled complex-combobox snapshot: 1
+disabled complex-combobox themes: 10
+disabled complex-select snapshot: 1
+disabled complex-select themes: 10
+disabled complex-command-palette snapshot: 1
+disabled complex-command-palette themes: 10
+disabled overlays-dropdown-menu snapshot: 1
+disabled overlays-dropdown-menu themes: 10
+disabled label states: 1
+disabled label snapshot: 1
+ℹ tests 23
+ℹ pass 23
+ℹ fail 0
+# exit: 0
