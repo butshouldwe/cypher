@@ -94,7 +94,7 @@ jobs:
       - name: No undeclared runtime imports
         run: |
           set -euo pipefail
-          for dir in packages/argus-base packages/argus packages/cypher; do
+          for dir in packages/argus packages/cypher; do
             ( cd "$dir" && node ../../scripts/check-undeclared-imports.mjs )
           done
       - name: README quickstart regression tests

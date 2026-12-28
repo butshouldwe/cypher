@@ -6,15 +6,11 @@ packs and stages only `@butshouldwe/cypher`. Argus is bundled at build time.
 ## Protect the release environment
 
 1. Verify that this is the public GitHub repository that owns the packages.
-2. In Settings > Environments, create `npm-release`. Verify the release
-   approver's GitHub account and add it as a required reviewer.
-3. Stop if the repository plan cannot enforce a required reviewer. Naming an
-   environment in the workflow does not enforce reviewer approval.
-4. Set deployment branches to selected branches and allow only `main`. Disable
-   administrator bypass. Enable prevent self-review when a separate maintainer
-   dispatches releases. Leave it off only if the same maintainer must dispatch
-   and approve.
-5. Check repository, organization, and environment secrets. Do not store or
+2. In Settings > Environments, create `npm-release`. Restrict deployment
+   branches to `main` and disable administrator bypass. The workflow stages
+   the package. A maintainer approves the staged version on npm with
+   two-factor authentication (2FA), not in GitHub.
+3. Check repository, organization, and environment secrets. Do not store or
    pass `NPM_TOKEN`, `NODE_AUTH_TOKEN`, or any other npm write token.
 
 ## Inspect a dry run
@@ -22,7 +18,7 @@ packs and stages only `@butshouldwe/cypher`. Argus is bundled at build time.
 1. Dispatch **Publish** from `main` with `dry_run: true`. Verify the source
    commit and confirm that the build and package checks pass. The build job
    has no OIDC permission. A dry run checks the artifact locally. It does not contact
-   npm to stage anything or prove OIDC authorization or reviewer enforcement.
+   npm to stage anything or prove OIDC authorization or npm approval.
 2. Download the `npm-release` artifact from that run. Extract it into an empty
    directory. Read `manifest.json` and `SHA256SUMS`. Compare the package names
    and versions with the approved release.
@@ -60,8 +56,9 @@ packs and stages only `@butshouldwe/cypher`. Argus is bundled at build time.
 
 1. Get approval for the version changes and every package in the workflow.
    Dispatch **Publish** from `main` with `dry_run: false`.
-2. Have the release approver verify the source commit, checks, and artifact
-   from that run before approving the waiting `npm-release` job.
+2. After the build passes, the `publish` job uses the `npm-release` environment
+   to stage the package. Verify the source commit, checks and artifact from
+   that run before approving the stage on npm.
 3. Read the stage IDs from the job log. The job pins npm 11.21.3, installs no
    project dependencies, and runs no package lifecycle scripts. It stages the
    same checksummed tarballs with OIDC. A version already on the public registry
@@ -78,8 +75,7 @@ packs and stages only `@butshouldwe/cypher`. Argus is bundled at build time.
    approving. Stop if any version or checksum differs.
 3. Approve the staged Cypher version with
    `npm stage approve <stage-id>` or **Approve** on npmjs.com. Complete npm's
-   2FA prompt. GitHub environment approval only lets CI stage the package;
-   it does not make the version public.
+   2FA prompt. Staging alone does not make the version public.
 4. After each approval, use an unauthenticated HTTPS request to read the exact
    version's `dist` from `https://registry.npmjs.org/` (for example,
    `/@butshouldwe%2fcypher/0.4.0`). Compare `dist.integrity` with the manifest.

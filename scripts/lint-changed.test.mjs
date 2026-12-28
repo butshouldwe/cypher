@@ -26,22 +26,19 @@ function fixture(t) {
     ).trim();
   const write = (path, text) => writeFileSync(join(cwd, path), text);
   git('init', '-q');
-  for (const pkg of ['cypher', 'argus-base']) {
+  for (const pkg of ['cypher', 'fixture']) {
     const dir = `packages/${pkg}`;
-    cpSync(join(root, dir, 'oxlint.config.ts'), join(cwd, dir, 'oxlint.config.ts'), {
+    cpSync(join(root, 'packages/cypher/oxlint.config.ts'), join(cwd, dir, 'oxlint.config.ts'), {
       recursive: true,
     });
     write(`${dir}/package.json`, '{"type":"module"}');
+    write(`${dir}/tsconfig.json`, '{"compilerOptions":{"strict":true,"types":[]}}');
   }
   cpSync(join(root, 'scripts/oxlint-library.mts'), join(cwd, 'scripts/oxlint-library.mts'), {
     recursive: true,
   });
   symlinkSync(join(root, 'node_modules'), join(cwd, 'node_modules'), 'dir');
-  for (const pkg of ['cypher', 'argus-base']) {
-    const dir = `packages/${pkg}`;
-    write(`${dir}/tsconfig.json`, '{"compilerOptions":{"strict":true,"types":[]}}');
-  }
-  write('packages/argus-base/src.ts', 'export const value = 1;\n');
+  write('packages/fixture/src.ts', 'export const value = 1;\n');
   write('packages/cypher/src.ts', 'export const value = 1;\n');
   const old = 'packages/cypher/old.ts';
   const prefix = '// This fixture keeps enough unchanged context to identify a rename.\n'.repeat(4);
@@ -88,9 +85,9 @@ test('the changed-file gate reports new diagnostics but not inherited debt', (t)
   assert.equal([...output.matchAll(/error anti-slop\(no-runtime-typeof\)/gu)].length, 1);
 
   write('packages/cypher/renamed file.ts', prefix + debt);
-  write('packages/argus-base/new.ts', 'export function start() { Promise.resolve(1); }\n');
-  lint(1, /argus-base\/new\.ts:.*typescript\(no-floating-promises\)/);
-  write('packages/argus-base/oxlint.config.ts', 'not valid config');
+  write('packages/fixture/new.ts', 'export function start() { Promise.resolve(1); }\n');
+  lint(1, /fixture\/new\.ts:.*typescript\(no-floating-promises\)/);
+  write('packages/fixture/oxlint.config.ts', 'not valid config');
   lint(2);
 });
 

@@ -11,8 +11,6 @@ follow both files.
   public surface. A component that is not exported from it is not public.
 - `packages/argus`: an accessible, headless lightbox primitive. Cypher
   depends on it.
-- `packages/argus-base`: a zero-dependency lightbox primitive that follows
-  Base UI conventions.
 - `apps/docs`: the Storybook for every component. It is not published.
 - `apps/*`: demos that prove the library on real surfaces. They are not
   published.

@@ -43,8 +43,7 @@ experiments
 brand-exploration
 # Brand-site app embeds internal ADRs and a staff ledger; public library demos remain included.
 apps/landing
-# One-off capture script and committed debug output, not contributor tooling.
-apps/argus-base-demo/vv.mjs
+# Debug output, not contributor tooling.
 apps/docs/debug-storybook.log
 # Internal registry operations; public registry instructions are in docs/PUBLIC-EXPORT.md.
 docs/REGISTRY.md

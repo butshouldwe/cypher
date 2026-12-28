@@ -193,9 +193,14 @@ your service worker, or keep the eager import.
 
 - `packages/cypher`: the design system and the published package.
 - `packages/argus`: the internal lightbox that Cypher bundles into `LightboxV2`.
-- `packages/argus-base`: a zero-dependency lightbox primitive.
 - `packages/tokens`: token pipeline internals.
 - `apps/*`: demos and the Storybook docs. These are not published to npm.
+
+Argus Base was an experiment with the native `<dialog>` element. It is retired
+but remains installable from [npm](https://www.npmjs.com/package/@butshouldwe/argus-base).
+[Commit `e30cc07a`][src] is the last revision with its source.
+
+[src]: https://github.com/butshouldwe/cypher/tree/e30cc07a227b53b9ad32c2e6e5f26d9310eeb1f6
 
 The public tree is a subset of the source repository.
 [docs/PUBLIC-EXPORT.md](docs/PUBLIC-EXPORT.md) describes what it includes.
@@ -217,7 +222,7 @@ pnpm publish:check  # publint + attw across the publishable packages
 ```
 
 `pnpm dev` starts Vite for `apps/demo`, Storybook for `apps/docs` on port 6006,
-and the Argus demos. Chromatic is the visual gate.
+and the Argus demo. Chromatic is the visual gate.
 
 Token and theme CSS is generated. Edit the token sources and run
 `pnpm -C packages/cypher generate:tokens`. Do not edit `*.gen.*` files by hand.

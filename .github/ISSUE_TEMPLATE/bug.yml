@@ -9,19 +9,10 @@ body:
         For a security problem, do not open an issue: [report it privately][advisory].
 
         [advisory]: https://github.com/butshouldwe/cypher/security/advisories/new
-  - type: dropdown
-    id: package
-    attributes:
-      label: Package
-      options:
-        - '@butshouldwe/cypher'
-        - '@butshouldwe/argus-base'
-    validations:
-      required: true
   - type: input
     id: version
     attributes:
-      label: Package version
+      label: Cypher version
       description: From your lockfile, for example `pnpm why @butshouldwe/cypher`.
       placeholder: '0.3.9'
     validations:
