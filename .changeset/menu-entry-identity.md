@@ -2,4 +2,4 @@
 '@butshouldwe/cypher': patch
 ---
 
-Keeps focus, choices and open submenus with their entries when a menu changes order.
+Give menu entries a stable `id` to keep focus, choices and open submenus when entries change order.

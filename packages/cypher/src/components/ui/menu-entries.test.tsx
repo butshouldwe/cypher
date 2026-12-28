@@ -65,9 +65,14 @@ function focus(item: HTMLElement) {
   expect(document.activeElement).toBe(item);
 }
 
+// Base UI registers items in their new DOM order after the commit.
+async function waitForMenuOrder() {
+  await act(() => new Promise<void>((resolve) => requestAnimationFrame(() => resolve())));
+}
+
 function group(name: string, enabled: boolean): MenuEntry[] {
   return [
-    { type: 'label', label: name },
+    { type: 'label', id: name, label: name },
     { type: 'checkbox', label: `Show ${name}`, defaultChecked: enabled },
     {
       type: 'radio',
@@ -92,6 +97,7 @@ describe('R3: changes to an open menu', () => {
       if (host === 'ContextMenu') fireEvent.contextMenu(screen.getByText('Record'));
       focus(await screen.findByRole('menuitem', { name: 'Run A' }));
       rerender(menu([...group('B', false), ...group('A', true)]));
+      await waitForMenuOrder();
       expect(screen.getByRole('menuitemcheckbox', { checked: true }).textContent).toBe('Show A');
       expect(
         screen.getAllByRole('menuitemradio', { checked: true }).map((item) => item.textContent),
@@ -100,11 +106,12 @@ describe('R3: changes to an open menu', () => {
     },
   );
 
-  it('keeps checkbox and radio choices with their own rows', () => {
+  it('keeps checkbox and radio choices with their own rows', async () => {
     const rows: MenuEntry[] = ['A', 'B'].flatMap((label): MenuEntry[] => [
-      { type: 'checkbox', label, defaultChecked: label === 'A' },
+      { type: 'checkbox', id: `show-${label}`, label, defaultChecked: label === 'A' },
       {
         type: 'radio',
+        id: `choice-${label}`,
         label,
         defaultValue: label === 'A' ? 'Y' : 'N',
         options: ['Y', 'N'].map((value) => ({ value, label: `${label} ${value}` })),
@@ -112,13 +119,14 @@ describe('R3: changes to an open menu', () => {
     ]);
     const { rerender } = render(dropdown(rows));
     rerender(dropdown([...rows.slice(2), ...rows.slice(0, 2)]));
+    await waitForMenuOrder();
     expect.soft(screen.getByRole('menuitemcheckbox', { checked: true }).textContent).toBe('A');
     expect(
       screen.getAllByRole('menuitemradio', { checked: true }).map((item) => item.textContent),
     ).toEqual(['B N', 'A Y']);
   });
 
-  it('keeps focus on a radio value when options move and change labels', () => {
+  it('keeps focus on a radio value when options move and change labels', async () => {
     const { rerender } = render(
       dropdown([
         {
@@ -142,60 +150,76 @@ describe('R3: changes to an open menu', () => {
         },
       ]),
     );
+    await waitForMenuOrder();
     expect(document.activeElement?.textContent).toBe('Sort by A');
   });
 
   it('keeps the same submenu focused and open when its trigger moves', async () => {
-    const share = { label: 'Share', items: [{ label: 'Copy link' }] };
-    const move = { label: 'Move', items: [{ label: 'Archive' }] };
+    const share = { id: 'share', label: 'Share', items: [{ label: 'Copy link' }] };
+    const move = { id: 'move', label: 'Move', items: [{ label: 'Archive' }] };
     const { rerender } = render(dropdown([share, move]));
     const trigger = screen.getByRole('menuitem', { name: /Share/ });
     focus(trigger);
     rerender(dropdown([move, share]));
+    await waitForMenuOrder();
     expect.soft(document.activeElement?.textContent).toContain('Share');
     fireEvent.click(screen.getByRole('menuitem', { name: /Share/ }));
     const leaf = await screen.findByRole('menuitem', { name: 'Copy link' });
     focus(leaf);
     rerender(dropdown([share, move]));
+    await waitForMenuOrder();
     expect(document.activeElement?.textContent).toBe('Copy link');
   });
 
   it('keeps action focus across reorder, insertion and removal above it', () => {
-    const run = { label: 'Run' };
-    const edit = { label: 'Edit' };
+    const run = { id: 'run', label: 'Run' };
+    const edit = { id: 'edit', label: 'Edit' };
     const { rerender } = render(dropdown([run, edit]));
     focus(screen.getByRole('menuitem', { name: 'Run' }));
-    for (const rows of [[edit, run], [{ label: 'New' }, edit, run], [run]]) {
+    for (const rows of [[edit, run], [{ id: 'new', label: 'New' }, edit, run], [run]]) {
       rerender(dropdown(rows));
       expect(document.activeElement?.textContent).toBe('Run');
     }
   });
 
   it('navigates from the moved action rather than the old row number', async () => {
-    const rows = [{ label: 'Run' }, { label: 'Edit' }, { label: 'Save' }];
+    const rows = ['Run', 'Edit', 'Save'].map((label) => ({ id: label, label }));
     const { rerender } = render(dropdown(rows));
     const run = screen.getByRole('menuitem', { name: 'Run' });
     focus(run);
     rerender(dropdown(rows.toReversed()));
-    // The menu registers items in their new DOM order after the commit.
-    await act(() => new Promise<void>((resolve) => requestAnimationFrame(() => resolve())));
+    await waitForMenuOrder();
     expect.soft(run.tabIndex).toBe(0);
     fireEvent.keyDown(run, { key: 'ArrowUp' });
     expect(document.activeElement?.textContent).toBe('Edit');
   });
 
-  it('keeps a renamed checkbox by id but treats new text alone as a new entry', () => {
+  it('keeps focus when an action without an id changes its text in place', () => {
+    const { rerender } = render(dropdown([{ label: 'Inbox (3)' }, { label: 'Sent' }]));
+    focus(screen.getByRole('menuitem', { name: 'Inbox (3)' }));
+    rerender(dropdown([{ label: 'Inbox (4)' }, { label: 'Sent' }]));
+    expect(document.activeElement?.textContent).toBe('Inbox (4)');
+  });
+
+  it('keeps an uncontrolled check when its text changes in place without an id', () => {
+    const { rerender } = render(dropdown([{ type: 'checkbox', label: 'Show gutters' }]));
+    fireEvent.click(screen.getByRole('menuitemcheckbox'));
+    rerender(dropdown([{ type: 'checkbox', label: 'Hide gutters' }]));
+    expect(screen.getByRole('menuitemcheckbox').getAttribute('aria-checked')).toBe('true');
+  });
+
+  it('keeps a renamed checkbox by id when it moves beside a new checkbox', () => {
     const { rerender } = render(
       dropdown([
         { type: 'checkbox', id: 'wrap', label: <strong>Wrap</strong> },
-        { type: 'checkbox', label: 'Wrap' },
+        { type: 'checkbox', id: 'old', label: 'Wrap' },
       ]),
     );
     for (const item of screen.getAllByRole('menuitemcheckbox')) fireEvent.click(item);
     expect(screen.getAllByRole('menuitemcheckbox', { checked: true })).toHaveLength(2);
     rerender(
       dropdown([
-        { type: 'checkbox', label: 'Wrap lines' },
+        { type: 'checkbox', id: 'new', label: 'Wrap lines' },
         { type: 'checkbox', id: 'wrap', label: 'Wrap lines' },
       ]),
     );
@@ -213,10 +237,18 @@ describe('R3: changes to an open menu', () => {
         { label: 'Run' },
         { id: 'Run', label: 'One' },
         { id: 'Run', label: 'Two' },
-        { label: 'Run:1' },
+        { id: '0', label: 'Run:1' },
       ];
-      const { rerender } = render(dropdown(rows));
-      rerender(dropdown(rows.toReversed()));
+      const radio: MenuEntry = {
+        type: 'radio',
+        options: [
+          { value: 'same', label: 'First' },
+          { value: 'same', label: 'Second' },
+        ],
+      };
+      const { rerender } = render(dropdown([...rows, radio]));
+      rerender(dropdown([...rows.toReversed(), radio]));
+      expect(screen.getAllByRole('menuitemradio')).toHaveLength(2);
       expect(screen.getAllByRole('menuitem').map((item) => item.textContent)).toEqual([
         'Run:1',
         'Two',

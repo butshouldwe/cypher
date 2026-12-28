@@ -47,14 +47,13 @@ const GRAMMAR: MenuEntry[] = [
 ];
 
 /**
- * Open the menu to try each entry kind. Reorder entries with distinct text
- * labels without losing focus or choices. Radio options follow their `value`.
- * Give an entry a stable `id` (like `wrap` below) for JSX, missing or repeated
- * labels, or to keep state when renaming it. The id overrides the label and
- * never becomes a DOM id. Otherwise a new text label means a new entry.
- * Within one group or menu, entries of the same kind with duplicate ids,
- * repeated text without ids, or no text or id match by occurrence, not by
- * which copy moved. Use distinct ids to tell those copies apart.
+ * Give each entry that can move a stable `id`, like `wrap` below, to keep
+ * its choices, open submenu and focus through a reorder. For a group that
+ * moves as a unit, set the id on its label entry. The id stays out of the DOM.
+ * Without an id, state follows position: renaming an entry in place is safe,
+ * but reordering can transfer its state to a different entry. Labels may repeat.
+ * Radio options follow their `value`. Among siblings, repeated ids of the same
+ * kind and repeated option values match in occurrence order.
  */
 export const EveryEntryKind: Story = {
   render: () => (

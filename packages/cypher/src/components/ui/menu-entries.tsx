@@ -12,9 +12,10 @@ export interface MenuRadioOption {
 }
 
 /**
- * Set `id` to keep an entry's state across renames or when the label is JSX.
- * It identifies siblings, not a DOM element. Without it, changing text creates
- * a new entry. Repeated identities of the same kind match in occurrence order.
+ * Give each moving entry a stable, unique `id` to keep focus and state when
+ * siblings reorder. Without an id, state stays at the same position even if
+ * the label changes. Repeated ids of the same kind match in occurrence order.
+ * The id is not a DOM attribute. Radio options follow their `value`.
  */
 export type MenuEntry =
   | {
@@ -72,8 +73,8 @@ function Shortcut({ combo, className }: { combo: string; className: string }) {
   return <Kbd className={className}>{combo}</Kbd>;
 }
 
-// Count only matching siblings. Prefix the occurrence so punctuation in a label
-// cannot collide with a suffix added to disambiguate another label.
+// Prefix the occurrence so even repeated ids and radio values produce distinct
+// keys. The colon keeps these keys separate from numeric positions.
 function siblingKeys() {
   const counts = new Map<string, number>();
   return (identity: string) => {
@@ -81,18 +82,6 @@ function siblingKeys() {
     counts.set(identity, occurrence + 1);
     return `${occurrence}:${identity}`;
   };
-}
-
-// Only primitive text identifies a row. Object leaves elements, portals and
-// iterables intact, so we never stringify or consume them to build a key.
-function isTextLabel(label: ReactNode): label is string | number | bigint {
-  return label != null && label !== true && label !== false && Object(label) !== label;
-}
-
-function entryIdentity(entry: Exclude<MenuEntry, { type: 'separator' }>) {
-  const kind = entry.type ?? 'item';
-  if (entry.id !== undefined) return `${kind}:id:${entry.id}`;
-  return isTextLabel(entry.label) ? `${kind}:text:${entry.label}` : kind;
 }
 
 /** Shared renderer: one items model for DropdownMenu, ContextMenu and Menubar. */
@@ -126,7 +115,7 @@ export function MenuEntries({ entries }: { entries: MenuEntry[] }) {
       continue;
     }
 
-    const key = nextKey(entryIdentity(entry));
+    const key = entry.id === undefined ? index : nextKey(`${entry.type ?? 'item'}:${entry.id}`);
     if (entry.type === 'label') {
       // A label heads a group: swallow the run of items that follows it so
       // Base UI gets the <Group><GroupLabel/>…</Group> shape it requires.
