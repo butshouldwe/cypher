@@ -1,0 +1,4 @@
+$ pnpm -C packages/cypher exec vitest run src/index.test.ts
+ Test Files  1 passed (1)
+      Tests  54 passed (54)
+# exit: 0
