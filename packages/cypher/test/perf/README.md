@@ -87,3 +87,53 @@ animation, or browser interaction latency. Local timings are not CI budgets.
 
 The separate CodSpeed job in Quality runs the same benchmarks in simulation
 mode. Benchmark or upload failures do not fail the required Quality job.
+
+## Interaction benchmarks
+
+`pnpm -C packages/cypher exec vitest bench --run interactions` runs the six
+updates below. Omit `interactions` for the full suite. The `interactions`
+list in the manifest is separate from mount, size and commit budgets. It
+records design intent and source locations, not measured traffic.
+
+| Surface | Timed work per sample | Small → large control |
+| --- | --- | --- |
+| StreamingText | Append 8 tokens to one busy reply, committing each prefix | 1 → 8 text mutations and the full reply |
+| CommandPalette | Input `s`, then `sa`, over 32 open commands | 4 → 32 commands, all but Save removed |
+| DataTable | Click Rank on one page of 64 descending rows | 4 → 64 changed positions, all ranks ascending |
+| CypherBarChart | Deliver 400 → 800 px to an existing 16-bar plot | 2 → 16 wider bars and an 800 px SVG |
+| cn | Merge 1,024 distinct spacing overrides and a custom radius | 1 → 1,024 resolved strings without losing `flex` |
+| Badge | Update 16 existing warning badges with `className="px-6"` | 1 → 16 updated roots without `px-2.5` |
+
+The direct case calls the `cn` function exported by the package, not the
+underlying merge library. Badge includes React reconciliation, variant slot
+resolution and the final `cn` call. Compare each with itself across revisions;
+subtracting the two would not isolate the cost of `tv`.
+
+At collection, each case rejects a skipped action, runs the registered
+callback on both sizes, checks the result and requires more changed output
+on the larger fixture. This is a work check, not a timing assertion. Plain
+Vitest 4 skips suite hooks in bench mode, so `setup` installs per-iteration
+hooks on the Tinybench task. CodSpeed simulation calls the suite hooks
+instead. Both create a fresh sample before timing and clean it up afterwards.
+Recheck these boundaries when upgrading either runner.
+
+The React samples include synchronous test-driver and commit work. For the
+chart, an observer double sends a content rectangle to the real visx
+`ParentSize`. Advancing the fake frame and debounce timers is timed, but the
+wait is not. The clock used for benchmark durations stays real. This measures
+SVG updates in jsdom, not browser layout, paint or input latency.
+
+### Repeatability
+
+On a clean, fixed revision, run the full command ten times in fresh processes.
+Add `--outputJson <file>` with a different file outside the checkout each time.
+Group by suite and operation. Use the median sample duration in milliseconds
+from each run (`median`), then report the minimum, median, maximum and
+`100 × (maximum − minimum) / median` across runs. Keep the raw reports,
+revision, host class and versions together. Do not commit a local baseline.
+
+A plugin setup message does not prove simulation ran. Collect ten separate
+successful simulation runs on the same revision in the Quality job, with the
+runner and tool versions, all benchmark identifiers, metric units, raw values
+and upload status. Check completeness even when the workflow is green. Report
+that spread separately; local durations cannot set simulation thresholds.
