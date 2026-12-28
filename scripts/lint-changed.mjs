@@ -3,7 +3,6 @@ import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 
-const packages = ['packages/cypher', 'packages/argus-base'];
 const source = /\.(?:[cm]?[jt]s|[jt]sx)$/u;
 const configInput =
   /(?:^|\/)(?:tsconfig[^/]*\.jsonc?|jsconfig[^/]*\.jsonc?|package\.json|pnpm-(?:lock|workspace)\.yaml|\.oxlint(?:rc(?:\.[^/]+)?|ignore)|oxlint[.-][^/]+|\.gitignore)$/u;
@@ -161,8 +160,11 @@ function lintBase() {
 function main() {
   const base = lintBase();
   const changes = changedFiles(base);
-  // Include both strict-lint packages: a shared config or dependency can
-  // introduce a diagnostic even outside the package containing the change.
+  // A shared input can affect any strict package. Keep Cypher mandatory
+  // so removing its config fails the check instead of disabling it.
+  const packages = readdirSync('packages')
+    .map((name) => `packages/${name}`)
+    .filter((pkg) => pkg === 'packages/cypher' || existsSync(join(pkg, 'oxlint.config.ts')));
   const affected = changes.some(({ path, before }) => !path || lintInput(path) || lintInput(before))
     ? packages
     : [];

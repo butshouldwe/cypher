@@ -87,15 +87,7 @@ export async function withStorybook(tree, log, visit) {
 }
 
 function buildDependencies(tree) {
-  run(
-    tree,
-    'pnpm',
-    '--filter',
-    '@butshouldwe/argus',
-    '--filter',
-    '@butshouldwe/argus-base',
-    'build',
-  );
+  run(tree, 'pnpm', '--filter', '@butshouldwe/argus', 'build');
 }
 
 export async function inventory(page) {

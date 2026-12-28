@@ -76,7 +76,7 @@ for the normal check). This does not extend any individual capture stage.
 To exercise the resize race after setup, run:
 
 ```sh
-pnpm --filter @butshouldwe/argus --filter @butshouldwe/argus-base build
+pnpm --filter @butshouldwe/argus build
 node apps/docs/visual/core.check.mjs --resize
 ```
 

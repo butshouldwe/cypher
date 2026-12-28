@@ -1,0 +1,19 @@
+$ node --test scripts/lint-changed.test.mjs
+✔ the changed-file gate reports new diagnostics but not inherited debt (7028.270553ms)
+✔ making an export async reports a finding in its unchanged caller (1089.677625ms)
+ℹ caller.ts:2:1: error typescript(no-floating-promises): Promises must be awaited, add void operator to ignore.
+✔ deleting an imported module reports a finding in its unchanged importer (1110.473125ms)
+ℹ caller.ts:1:23: error typescript(TS2307): Cannot find module './service' or its corresponding type declarations.
+✔ a TypeScript config change reports a finding without source edits (1691.825088ms)
+ℹ caller.ts:2:1: error typescript(no-floating-promises): Promises must be awaited, add void operator to ignore.
+✔ a lint policy change uses each tree’s own config when both have one (1096.543767ms)
+✔ base resolves explicitly or from the newest common ancestor of remote mains (4403.737593ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 16459.293001
+# exit: 0

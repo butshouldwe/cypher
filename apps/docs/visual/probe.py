@@ -155,12 +155,11 @@ def expressive_control(root, base):
 
 
 def output_mtimes(root):
-    outputs = [root / "packages" / package / "dist" for package in ("argus", "argus-base")]
-    for output in outputs:
-        if not output.is_dir() or not any(output.iterdir()):
-            raise SystemExit(f"Expected pre-existing build output for {output.parent.name}")
+    output = root / "packages" / "argus" / "dist"
+    if not output.is_dir() or not any(output.iterdir()):
+        raise SystemExit(f"Expected pre-existing build output for {output.parent.name}")
     return {path.relative_to(root): path.stat().st_mtime_ns
-            for output in outputs for path in [output, *output.rglob("*")]}
+            for path in [output, *output.rglob("*")]}
 
 
 def checkout_snapshot(root):
@@ -307,8 +306,7 @@ def main():
             return
         snapshot = None
         if mode == "isolation":
-            run(root, "pnpm", "--filter", "@butshouldwe/argus", "--filter", "@butshouldwe/argus-base",
-                "build", capture_output=True)
+            run(root, "pnpm", "--filter", "@butshouldwe/argus", "build", capture_output=True)
             snapshot = (checkout_snapshot(root), output_mtimes(root))
         result, report = compare(root, base)
         story = "visual-regression-choice-controls--snapshot-selection"

@@ -48,7 +48,6 @@ The same review and checks apply as for any other contribution.
   themes, components, diagrams, motion.
 - `packages/argus`: an internal lightbox. Cypher builds it from the workspace
   and bundles it into `LightboxV2`.
-- `packages/argus-base`: a zero-dependency lightbox primitive.
 - `apps/*`: demos and Storybook docs. Not published; they prove the library
   in real surfaces.
 
@@ -63,9 +62,10 @@ for example `LINT_BASE=upstream/main pnpm lint`. An unusable explicit base
 never falls back silently.
 
 A package source edit (including an untracked file), lint or project config
-edit, or deletion triggers a comparison of the full Cypher and Argus Base
-lint reports at the merge base and in the working tree. The command reports
-new errors and warnings even in files that did not change. Existing findings
+edit, or deletion triggers a comparison of full lint reports for Cypher and
+any other package with an `oxlint.config.ts`. The command compares the merge
+base with the working tree. It reports new errors and warnings even in files
+that did not change. Existing findings
 do not block; new errors do. Other workspaces keep their existing lint checks.
 
 `pnpm lint:all` runs the full checks, including existing debt. The comparison

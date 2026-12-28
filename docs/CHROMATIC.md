@@ -209,7 +209,7 @@ Net: **you cannot pull an existing build's results or diff images out-of-band.**
 
 ## Reference
 
-- Published Storybook (this project): `https://main--6a4f9e396f41e74fc90bf312.chromatic.com`
+- Published Storybook: [storybook.butshouldwe.com](https://storybook.butshouldwe.com)
 - Error-fetch script: [`scripts/chromatic-errors.mjs`](../scripts/chromatic-errors.mjs)
 - CI workflow: [`.github/workflows/chromatic.yml`](../.github/workflows/chromatic.yml)
 - Chromatic API endpoint: `https://index.chromatic.com/graphql` (Bearer = token; introspection off; project token = session-scoped only)

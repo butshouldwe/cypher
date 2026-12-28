@@ -10,7 +10,6 @@
     "apps/docs/visual/run.mjs",
     "eslint.config.mjs",
     "evals/{runner,runner.test,history.test}.mjs",
-    "packages/argus-base/oxlint.config.ts",
     "packages/cypher/oxlint.config.ts",
     "packages/cypher/scripts/emit-dashboard-themes.mjs",
     "packages/cypher/scripts/emit-design-md.mjs",

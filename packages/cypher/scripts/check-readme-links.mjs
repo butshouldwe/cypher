@@ -8,10 +8,7 @@ import { unified } from 'unified';
 const repo = new URL('../../../', import.meta.url);
 const github = 'https://github.com/butshouldwe/cypher/blob/main/';
 const raw = 'https://raw.githubusercontent.com/butshouldwe/cypher/main/';
-const readmes = [
-  'README.md',
-  ...['cypher', 'argus', 'argus-base'].map((pkg) => `packages/${pkg}/README.md`),
-];
+const readmes = ['README.md', ...['cypher', 'argus'].map((pkg) => `packages/${pkg}/README.md`)];
 const live = process.argv.includes('--live');
 const parser = unified().use(remarkParse).use(remarkGfm);
 

@@ -334,8 +334,7 @@ export const Filmstrip = ({
     if (Math.abs(pos - drag.startPos) > 8 && !dragMovedRef.current) {
       dragMovedRef.current = true;
       // Capture only once the gesture is a real drag: capturing on pointerdown
-      // retargets a tap's release/click away from the thumb (see argus-base's
-      // identical note in filmstrip-engine.ts).
+      // retargets a tap's release/click away from the thumb.
       track.setPointerCapture?.(drag.pointerId);
     }
     const desired = drag.startScroll - (pos - drag.startPos);
