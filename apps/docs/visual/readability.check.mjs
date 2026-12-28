@@ -264,3 +264,44 @@ for (const check of [selected, scores, retail, weekends, code]) {
     assert.equal(failures.length, 0, JSON.stringify(failures[0]));
   });
 }
+
+// R3: a wide viewport can still contain a phone-sized picker.
+test('ThemeSwitcher keeps every choice inside its container', async () => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await story('foundations-theme-switcher--full', '[role="group"]');
+  const group = page.getByRole('group', { name: 'Theme' });
+  assert.equal(await group.getByRole('button').count(), 10);
+  await page.evaluate(() => document.fonts.ready);
+  for (const width of [320, 375, 768]) {
+    const outside = await group.evaluate((el, size) => {
+      const parent = el.parentElement;
+      parent.style.cssText = `width: ${size}px; padding: 0`;
+      const box = parent.getBoundingClientRect();
+      return [...el.querySelectorAll('button')]
+        .filter((button) => {
+          const rect = button.getBoundingClientRect();
+          return (
+            !rect.width ||
+            rect.left < box.left ||
+            rect.right > box.right ||
+            button.scrollWidth > button.clientWidth
+          );
+        })
+        .map((button) => button.textContent);
+    }, width);
+    console.log(`picker ${width}: ${outside.length} choices outside`);
+    assert.deepEqual(outside, []);
+  }
+});
+
+test('ThemeSwitcher docs fit after the controls load', async () => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto(
+    'http://127.0.0.1:6006/iframe.html?id=foundations-theme-switcher--docs&viewMode=docs',
+  );
+  await page.getByText('storageKey', { exact: true }).first().waitFor();
+  await page.evaluate(() => document.fonts.ready);
+  const width = await page.evaluate(() => document.documentElement.scrollWidth);
+  console.log(`docs 375: ${width}px`);
+  assert.equal(width, 375);
+});

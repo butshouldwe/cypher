@@ -9,9 +9,11 @@ export const themeSwitcher = tv({
       'transition-colors duration-[var(--cy-dur-productive)] ease-productive hover:border-ink hover:text-ink',
     ],
     dot: 'inline-block size-2 rounded-full bg-accent',
-    group: 'flex gap-0.5 rounded-control border border-line-strong p-0.5',
+    // Cap pill corners so the border stays outside the first and last rows.
+    group:
+      'flex flex-wrap gap-0.5 rounded-[min(var(--cy-radius-control),--spacing(4))] border border-line-strong p-0.5',
     segment: [
-      'cursor-pointer rounded-[calc(var(--cy-radius-control)-2px)] border-0 px-2.5 py-1',
+      'cursor-pointer rounded-[calc(var(--cy-radius-control)-2px)] border-0 px-2.5 py-1 focus-visible:z-10',
       'font-mono text-[0.6rem] tracking-[0.08em] uppercase',
       'transition-colors duration-[var(--cy-dur-productive)] ease-productive',
     ],

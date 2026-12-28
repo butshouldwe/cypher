@@ -23,6 +23,10 @@
     border-radius: 8px;
     overflow: hidden;
   }
+  /* The generated controls need more room than the picker itself. */
+  .sbdocs-content:has(#anchor--foundations-theme-switcher--full) div:has(> .docblock-argstable) {
+    overflow-x: auto;
+  }
   .sbdocs table thead th {
     background: #f1eee4;
     border-bottom: 1.5px solid #a89f8e;
