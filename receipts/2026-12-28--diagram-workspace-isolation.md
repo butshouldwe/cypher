@@ -4,6 +4,13 @@ branch: fix/diagram-workspace-isolation
 pr: 0
 repository: butshouldwe/cypher
 created: '2026-12-28'
+kind: fix
+control:
+  base: 7204a5bc7a0b3271190f5bbd8a9d4757ce6ec5c2
+  head: 2a452466214f5c683e4cd13c6af98d584d0037b5
+  run: "set -o pipefail; pnpm -C packages/cypher exec vitest run src/diagrams/use-node-overrides.test.tsx --reporter=verbose 2>&1 | awk '/ > |AssertionError:|^ +Tests  /'"
+  base_transcript: receipts/evidence/diagram-workspace-isolation/base.txt
+  head_transcript: receipts/evidence/diagram-workspace-isolation/head.txt
 files:
   - .changeset/diagram-workspace-isolation.md
   - packages/cypher/src/diagrams/use-node-overrides.test.tsx
