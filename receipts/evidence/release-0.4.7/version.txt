@@ -1,0 +1,3 @@
+$ grep -Fxc '## 0.4.7' packages/cypher/CHANGELOG.md
+1
+# exit: 0

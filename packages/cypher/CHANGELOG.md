@@ -1,5 +1,17 @@
 # @butshouldwe/cypher
 
+## 0.4.7
+
+### Patch Changes
+
+- f553f96: In Calendar and DatePicker, a selected Saturday or Sunday could be
+  hard or impossible to read. Selected dates now keep their contrast, even on
+  hover. Weekends inside a date range are easier to read too.
+
+  StayCard stacks review scores beside the price chart so numbers no longer
+  overlap labels. Retail rate badges have a solid background over photos.
+  In Prose, inline code uses the theme's code text color. Linked code is underlined.
+
 ## 0.4.6
 
 ### Patch Changes
