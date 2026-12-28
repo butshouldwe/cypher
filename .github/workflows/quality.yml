@@ -33,6 +33,8 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - name: Public npm release regression tests
         run: node --test scripts/release-npm.test.mjs
+      - name: Runtime import regression tests
+        run: node --test scripts/check-undeclared-imports.test.mjs
       - name: Changed-file lint regression tests
         run: node --test scripts/lint-changed.test.mjs
       - name: Chromatic workflow boundary tests
@@ -89,6 +91,12 @@ jobs:
       # turbo runs package builds first (test dependsOn build), which the
       # size step needs anyway.
       - run: pnpm test
+      - name: No undeclared runtime imports
+        run: |
+          set -euo pipefail
+          for dir in packages/argus-base packages/argus packages/cypher; do
+            ( cd "$dir" && node ../../scripts/check-undeclared-imports.mjs )
+          done
       - name: README quickstart regression tests
         run: node --test packages/cypher/scripts/readme-quickstart.test.mjs
       - name: Install Chromium for the README quickstart
