@@ -4,6 +4,13 @@ branch: fix/table-row-identity
 pr: 0
 repository: butshouldwe/cypher
 created: '2026-12-28'
+kind: fix
+control:
+  base: 7204a5bc7a0b3271190f5bbd8a9d4757ce6ec5c2
+  head: 0edcec78936c63bf86828b71c780b52fc61b2e29
+  run: "pnpm -C packages/cypher exec vitest run src/components/ui/table.test.tsx -t 'keeps an edit and focus on the same occurrence through a sort cycle'"
+  base_transcript: receipts/evidence/table-row-identity/base.txt
+  head_transcript: receipts/evidence/table-row-identity/head.txt
 files:
   - .changeset/table-row-identity.md
   - packages/cypher/src/components/ui/table.test.tsx
