@@ -1,4 +1,4 @@
-import { tv, type VariantProps } from 'tailwind-variants';
+import { tv, type VariantProps } from '../../lib/tv';
 
 /** The ledger-row pattern: children separated by printed hairlines. */
 export const divided = tv({

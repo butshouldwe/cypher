@@ -1,4 +1,4 @@
-import { tv, type VariantProps } from 'tailwind-variants';
+import { tv, type VariantProps } from '../../lib/tv';
 
 const accent = { mark: 'text-accent', root: 'border-accent/30' };
 const affirm = { mark: 'text-affirm', root: 'border-affirm/30' };

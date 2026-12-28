@@ -1,4 +1,4 @@
-import { tv, type VariantProps } from 'tailwind-variants';
+import { tv, type VariantProps } from '../../lib/tv';
 
 /** Escape the container gutters — full-bleed plates and canvases. */
 export const bleed = tv({

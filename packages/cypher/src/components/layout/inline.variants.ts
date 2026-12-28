@@ -1,4 +1,4 @@
-import { tv, type VariantProps } from 'tailwind-variants';
+import { tv, type VariantProps } from '../../lib/tv';
 
 /** Horizontal run of items that wraps — tags, chips, meta rows. */
 export const inline = tv({

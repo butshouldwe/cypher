@@ -1,4 +1,4 @@
-import { tv, type VariantProps } from 'tailwind-variants';
+import { tv, type VariantProps } from '../../lib/tv';
 
 /*
  * Printed borders, not filled SaaS gray (warm-ink canon). Error styling

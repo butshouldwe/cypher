@@ -1,4 +1,4 @@
-import { tv, type VariantProps } from 'tailwind-variants';
+import { tv, type VariantProps } from '../../lib/tv';
 
 /**
  * The pulled claim set as editorial pull-quote. A hanging quotation mark

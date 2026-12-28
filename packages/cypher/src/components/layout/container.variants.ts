@@ -1,4 +1,4 @@
-import { tv, type VariantProps } from 'tailwind-variants';
+import { tv, type VariantProps } from '../../lib/tv';
 
 /** The page frame: max width + theme gutters (page-frame/page-gutter pattern). */
 export const container = tv({

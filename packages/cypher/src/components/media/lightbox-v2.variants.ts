@@ -1,4 +1,4 @@
-import { tv, type VariantProps } from 'tailwind-variants';
+import { tv, type VariantProps } from '../../lib/tv';
 
 /*
  * The ambience axis (ARGUS-PRD §4, §11.B item 6 — prop name fixed at

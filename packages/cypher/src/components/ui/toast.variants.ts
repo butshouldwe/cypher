@@ -1,4 +1,4 @@
-import { tv, type VariantProps } from 'tailwind-variants';
+import { tv, type VariantProps } from '../../lib/tv';
 
 /**
  * Transient notification. Each severity resolves from semantic --cy-* tokens,

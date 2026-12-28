@@ -49,6 +49,8 @@ const intentionalInternalModules = [
   'components/charts/chart-reader.tsx',
   'components/charts/chart-svg.tsx',
   'components/charts/fit-row-labels.ts',
+  // Recipes are public, but their class merge adapter is not.
+  'lib/tv.ts',
   'stories/plates.ts',
   'stories/snapshot.tsx',
   // Each renderer checks its own registry, not a public list of themes.
