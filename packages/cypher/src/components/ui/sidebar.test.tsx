@@ -1,15 +1,20 @@
 // TODO(token): allow 44px — fixture and contract values have no semantic token equivalent.
 import { render, screen, fireEvent, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import { AppShell, type SidebarNavItem } from './sidebar';
+import { AppShell as OnDemand } from '../../app-shell';
+import { AppShell as Eager, type SidebarNavItem } from './sidebar';
 
 const nav = [
   { group: 'Records', items: [{ id: 'a', label: 'The ledger', href: '#', active: true }] },
 ];
 
-describe('AppShell', () => {
+describe.each([
+  ['eager', Eager],
+  ['on demand', OnDemand],
+] as const)('AppShell %s', (_, AppShell) => {
   it('passes the click and the original item to the router before navigation', () => {
     const onSelect = vi.fn<NonNullable<SidebarNavItem['onSelect']>>();
+    onSelect.mockImplementation((event) => event.preventDefault());
     const item = { id: 'x', label: 'Skills', href: '#skills', onSelect };
     render(<AppShell nav={[{ items: [item] }]}>content</AppShell>);
     const link = screen.getByRole('link', { name: 'Skills' });
@@ -83,8 +88,10 @@ describe('AppShell', () => {
     expect(toggle.getAttribute('aria-haspopup')).toBe('dialog');
     expect(toggle.getAttribute('aria-expanded')).toBe('false');
     fireEvent.click(toggle);
-    expect(toggle.getAttribute('aria-expanded')).toBe('true');
+    expect(toggle.getAttribute('aria-expanded')).toBe(String(AppShell === Eager));
     const dialog = await screen.findByRole('dialog');
+    expect(toggle.getAttribute('aria-expanded')).toBe('true');
+    expect(toggle.getAttribute('aria-busy')).not.toBe('true');
     expect(within(dialog).getByRole('link', { name: /the ledger/i })).toBeDefined();
   });
   it('closes the drawer and fires onSelect when a nav item is chosen', async () => {
@@ -116,4 +123,26 @@ describe('AppShell', () => {
     const link = within(dialog).getByRole('link', { name: /the ledger/i });
     expect(link.className).toContain('min-h-[var(--cy-target-min)]');
   });
+});
+
+it('keeps one pending menu across repeated presses', async () => {
+  render(<OnDemand nav={nav}>content</OnDemand>);
+  const toggle = screen.getByRole('button', { name: 'Open navigation' });
+  fireEvent.click(toggle);
+  expect(toggle.getAttribute('aria-busy')).toBe('true');
+  expect(screen.getByRole('status').textContent).toMatch(/opening menu/i);
+  fireEvent.click(toggle);
+  expect(toggle.getAttribute('aria-expanded')).toBe('false');
+  expect(await screen.findByRole('dialog')).toBeDefined();
+});
+
+it('abandons a pending open when the router navigates', async () => {
+  render(<OnDemand nav={nav}>content</OnDemand>);
+  const toggle = screen.getByRole('button', { name: 'Open navigation' });
+  fireEvent.click(toggle);
+  fireEvent(window, new PopStateEvent('popstate'));
+  await vi.dynamicImportSettled();
+  expect(toggle.getAttribute('aria-busy')).toBe('false');
+  expect(toggle.getAttribute('aria-expanded')).toBe('false');
+  expect(screen.queryByRole('dialog')).toBeNull();
 });

@@ -2,7 +2,8 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { dirname, extname, join, relative, resolve, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, expectTypeOf, it } from 'vitest';
+import type { AppShellProps, SidebarGroup, SidebarNavItem } from './app-shell';
 import { families, familyRoots, isFamilyModule, namedExports } from '../scripts/families';
 import * as chat from './components/ai/chat';
 import * as experimental from './components/experimental';
@@ -117,6 +118,8 @@ describe('public barrel contract', () => {
 
   it('makes every source module public or records it as intentionally internal', () => {
     const reachable = reachableModules();
+    // The standalone shell must not be re-exported from the eager barrel.
+    reachable.add(join(sourceRoot, 'app-shell.tsx'));
     const unreachable = sourceModules()
       .filter((module) => !fromSourceRoot(module).startsWith('entries/'))
       .filter((module) => !reachable.has(module))
@@ -148,7 +151,7 @@ describe('family entry contract', () => {
     const directory = join(sourceRoot, 'entries');
     expect(existsSync(directory), 'missing src/entries').toBe(true);
     expect(readdirSync(directory).sort()).toEqual(
-      [...families.map((family) => `${family}.ts`), 'reading.ts'].sort(),
+      [...families.map((family) => `${family}.ts`), 'reading.ts', 'internal'].sort(),
     );
   });
 
@@ -211,17 +214,21 @@ const resolvePackageExport = (subpath: string) =>
   ).trim();
 
 describe('package subpath resolution (R2)', () => {
-  it.each(['/entries/reading', '/entries/text', '/entries/providers'])(
-    'rejects the private artifact alias %s',
-    (subpath) => {
-      expect(resolvePackageExport(subpath)).toBe('ERR_PACKAGE_PATH_NOT_EXPORTED');
-    },
-  );
+  it.each([
+    '/entries/reading',
+    '/entries/text',
+    '/entries/providers',
+    '/entries/internal/shell',
+    '/entries/internal/menu',
+  ])('rejects the private artifact alias %s', (subpath) => {
+    expect(resolvePackageExport(subpath)).toBe('ERR_PACKAGE_PATH_NOT_EXPORTED');
+  });
 
   it.each([
     ['', 'index.js'],
     ['/reading', 'entries/reading.js'],
     ['/ui', 'entries/ui.js'],
+    ['/app-shell', 'app-shell.js'],
     ['/text', 'entries/text.js'],
     ['/providers', 'entries/providers.js'],
     ['/components/ui/scroll-progress', 'components/ui/scroll-progress.js'],
@@ -252,4 +259,16 @@ describe('reading entry contract', () => {
       import: './dist/entries/reading.js',
     });
   });
+});
+
+// R2: the standalone shell must not replace the eager barrel export.
+it('keeps the on-demand AppShell separate from the root and /ui', async () => {
+  const entry = await import('./app-shell');
+  const ui = await import('./entries/ui');
+  expect(Object.keys(entry)).toEqual(['AppShell']);
+  expectTypeOf<AppShellProps>().toEqualTypeOf<publicApi.AppShellProps>();
+  expectTypeOf<SidebarGroup>().toEqualTypeOf<publicApi.SidebarGroup>();
+  expectTypeOf<SidebarNavItem>().toEqualTypeOf<publicApi.SidebarNavItem>();
+  expect(entry.AppShell).not.toBe(ui.AppShell);
+  expect(ui.AppShell).toBe(publicApi.AppShell);
 });

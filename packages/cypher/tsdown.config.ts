@@ -5,6 +5,7 @@ export default defineConfig({
   entry: [
     './src/index.ts',
     './src/icons.ts',
+    './src/app-shell.tsx',
     ...entries.map((entry) => `./src/entries/${entry}.ts`),
   ],
   format: ['esm'],

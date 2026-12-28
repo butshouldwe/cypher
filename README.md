@@ -155,6 +155,30 @@ export function Workspace({ navigate }: { navigate: (href: string) => void }) {
 }
 ```
 
+### Load the phone menu on demand
+
+For a desktop-heavy app, switch only the import. The props stay the same.
+The root and `/ui` still include the drawer up front.
+
+```tsx
+import { AppShell } from '@butshouldwe/cypher/app-shell';
+```
+
+On narrow screens the menu preloads when idle after hydration. Hovering,
+focusing or pressing the button also starts the download. The first press
+may have to wait. If it fails, press again to retry.
+
+In a Vite 8 production build with React external, the shell alone went from
+46,056 bytes via `/ui` to 23,810 bytes of initial JavaScript (gzip). Loading
+`Drawer` or other overlays up front can reduce or erase the saving. Measure
+first with esbuild splitting: even a `Badge` from `/ui` pulled the drawer
+into a shared initial chunk in our test.
+
+For offline use, preload while online with
+`await import('@butshouldwe/cypher/components/ui/drawer')`. For offline
+reloads, also precache the emitted drawer chunk and its dependencies in
+your service worker, or keep the eager import.
+
 ## For agents
 
 - `@butshouldwe/cypher/surface-facts.json` ships in the package. It holds the
