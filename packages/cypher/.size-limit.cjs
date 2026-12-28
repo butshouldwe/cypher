@@ -27,6 +27,7 @@ const families = {
 };
 
 module.exports = [
+  { name: 'app-shell entry', path: 'dist/app-shell.js', limit: '60 KB' },
   ...barrel.map(([component, limit]) => ({
     name: `${component} via barrel`,
     path: 'dist/index.js',

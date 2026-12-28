@@ -1,0 +1,6 @@
+$ cd packages/cypher && node --test scripts/native-import.test.mjs
+✔ AppShell can retry a failed drawer load (1006.906688ms)
+ℹ tests 5
+ℹ pass 5
+ℹ fail 0
+# exit: 0
