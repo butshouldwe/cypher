@@ -1,0 +1,27 @@
+$ set -o pipefail; node --test scripts/*imports.test.mjs | awk '!NF{done=1} !done'
+✖ ignores import in quoted example (28.574371ms)
+✖ ignores import in line comment (20.703702ms)
+✖ ignores import in block comment (21.475054ms)
+✖ ignores import in JSDoc example (27.623771ms)
+✔ reports undeclared static import (20.371555ms)
+✔ reports undeclared side-effect import (27.528592ms)
+✔ reports undeclared re-export (20.660801ms)
+✖ reports undeclared dynamic import (24.169242ms)
+✖ reports undeclared dynamic import with a fixed template (26.630288ms)
+✔ reports undeclared require (19.719577ms)
+✔ reports undeclared import after a comment (18.901546ms)
+✔ reports undeclared import after a string (23.22327ms)
+✔ reports undeclared import after a template (21.062517ms)
+✔ reports a real self-import (21.232087ms)
+✔ accepts declared, relative and builtin imports (24.414343ms)
+✔ rejects a missing build (19.822732ms)
+✖ names the file on a parse error (24.976112ms)
+ℹ tests 17
+ℹ suites 0
+ℹ pass 10
+ℹ fail 7
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 444.796789
+# exit: 1
