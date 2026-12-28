@@ -102,6 +102,20 @@ the pull request and never accepts them.
 4. **Define done, then prove it.** Turn the request into a check that can
    fail, such as a test or a story, and make it pass. Put the commands you ran
    and what they printed in the pull request.
+5. **Prove that a check can fail.** Run a new check against a broken version of
+   what it protects, and keep that case as a test.
+6. **Use a real parser.** When a check reads Markdown, CSS or another format,
+   do not match it with a homemade pattern.
+7. **Recheck what used to pass.** When you make a check stricter, rerun it on
+   inputs the old version accepted. Treat each new rejection as a regression
+   unless it is the point of the change.
+8. **Interrupt gestures.** Test a second pointer, `pointercancel`, lost capture
+   and a move outside the element, as well as one clean drag.
+9. **Check contrast everywhere.** Cover every theme and every state the
+   component can show. A color the check cannot read is a failure.
+10. **Keep internal names out.** Do not put internal agent or tool names in
+    commits, receipts, fixtures or pull requests. Deleting them later does not
+    remove them from history.
 
 ## Pull requests
 
