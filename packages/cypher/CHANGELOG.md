@@ -1,5 +1,44 @@
 # @butshouldwe/cypher
 
+## 0.4.5
+
+### Patch Changes
+
+- 98f4fa6: Adds `series` to `Badge` for labeled categories that match chart colors 0 to 4.
+  Use `tone` for status instead. If JavaScript passes both, `series` wins.
+  `BadgeProps` remains extendable. `BadgeSeriesProps` accepts labels that mix
+  text and numbers, such as `<Badge series={0}>Team {n}</Badge>`.
+- 813cd64: Dense text sizes now follow the theme’s compact scale in Alert, Autocomplete,
+  large Button, Callout, Combobox, CommandPalette, DatePicker, Drawer, Menu,
+  Popover, Prose tables, Select, Sidebar, Toast and TreeView. This also applies to
+  CitationCard, PromptInput, Reasoning, FileUpload, InlineEdit, KanbanBoard,
+  PDFViewer, TagInput, Timeline, Checkpoint, Playground, Walkthrough, Refrain,
+  ComparisonBout, PriceAnatomy and ReviewScorecard.
+
+  Custom themes without the compact role keep the old sizes. To opt in, set
+  `--cy-type-compact-size` and `--cy-type-compact-leading`. On touch screens,
+  editable fields never go below their previous font size.
+- f02a207: Adds `<Text variant="compact">` for dense prose in the body font and color.
+  Existing variants keep their sizes. Add `compact` to exhaustive Text variant maps.
+  Custom themes must define `typography.scale.compact` with `size`, `leading`,
+  `tracking` and `weight`. CSS themes need the four `--cy-type-compact-*` properties.
+  Keep the size between annotation and body, or match both if they are equal.
+- f640202: Add `variant="chip"` to `RadioGroup` for a wrapping row of single-select
+  filters. Use `RadioItem` children for chip labels. The default dot still uses a
+  separate label. In a React Server Component, importing `components/ui/radio-group`
+  by path now needs a client boundary.
+- 3cd0ed0: Documents `className` and `children` for `Prose` and `ScrollProgress` in
+  Storybook. `Prose` renders its children. `ScrollProgress` ignores them and draws
+  its own bar.
+- 4f46595: Use one `StatusTone` map for Badge, Text and Alert: `neutral`, `accent`,
+  `affirm`, `warning` and `flag`. Alert keeps its default and its deprecated aliases:
+  `info` → `accent`, `success` → `affirm`, `error` → `flag`. Neutral Alert announces
+  an update politely. Neutral Text uses full ink; `default` keeps the role's color.
+  Tailwind now maps `--color-warning` to `--cy-status-proposed`. Keep custom warning
+  colors in your app's `@theme` after the Cypher stylesheet import.
+- d657e58: Adds `Icon` and `IconData` for decorative inline SVGs. Import `search` from
+  `@butshouldwe/cypher/icons` and use `<Icon icon={search} />` without an icon font.
+
 ## 0.4.4
 
 ### Patch Changes
