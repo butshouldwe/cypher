@@ -1,3 +1,4 @@
+import { parseSync, types as t } from '@babel/core';
 import fs from 'node:fs';
 import path from 'node:path';
 import { isBuiltin } from 'node:module';
@@ -9,8 +10,52 @@ const declared = new Set([
   ...Object.keys(pkg.optionalDependencies ?? {}),
 ]);
 
+const jsType = pkg.type ?? 'unambiguous';
 const found = new Map();
-const IMPORT_RE = /(?:\bfrom\s*|\bimport\s*|\brequire\s*\(\s*)["']([^"'\n]+)["']/g;
+
+function importSource(node) {
+  if (
+    t.isImportDeclaration(node) ||
+    t.isExportNamedDeclaration(node) ||
+    t.isExportAllDeclaration(node) ||
+    t.isImportExpression(node)
+  ) {
+    return node.source;
+  }
+  if (t.isCallExpression(node) && t.isIdentifier(node.callee, { name: 'require' })) {
+    return node.arguments[0];
+  }
+}
+
+function sourceType(file) {
+  if (file.endsWith('.mjs')) return 'module';
+  if (file.endsWith('.cjs')) return 'commonjs';
+  return jsType;
+}
+
+function imports(file) {
+  const src = fs.readFileSync(file, 'utf8');
+  const specs = new Set();
+  try {
+    // Parse the emitted JavaScript as-is, independent of project transforms.
+    const ast = parseSync(src, {
+      babelrc: false,
+      configFile: false,
+      sourceType: sourceType(file),
+    });
+    t.traverseFast(ast, (node) => {
+      const source = importSource(node);
+      if (t.isStringLiteral(source)) specs.add(source.value);
+      if (t.isTemplateLiteral(source) && source.expressions.length === 0) {
+        specs.add(source.quasis[0].value.cooked);
+      }
+    });
+  } catch (error) {
+    console.error(`::error::${pkg.name}: cannot parse ${file}: ${error.message}`);
+    process.exit(1);
+  }
+  return specs;
+}
 
 const walk = (dir) => {
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -20,8 +65,7 @@ const walk = (dir) => {
       continue;
     }
     if (!/\.(mjs|cjs|js)$/.test(e.name)) continue;
-    const src = fs.readFileSync(p, 'utf8');
-    for (const [, spec] of src.matchAll(IMPORT_RE)) {
+    for (const spec of imports(p)) {
       if (spec.startsWith('.') || spec.startsWith('/') || spec.startsWith('node:')) continue;
       if (isBuiltin(spec)) continue;
       const name = spec.startsWith('@')
