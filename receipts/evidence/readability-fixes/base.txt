@@ -1,0 +1,11 @@
+$ set -o pipefail; node apps/docs/visual/readability.check.mjs 2>&1 | awk "/^(parents|selected|scores|retail|weekends|code):|^ℹ (tests|pass|fail) /"
+parents: 600, 600, 264, 264, 264 px
+selected: 525/575 failed; worst 1.02:1
+scores: 100/350 failed; worst 6.5px overlap
+retail: 25/25 failed; worst 4.33:1
+weekends: 37/75 failed; worst 1.02:1
+code: 10/225 failed; worst 1.01:1
+ℹ tests 6
+ℹ pass 1
+ℹ fail 5
+# exit: 1
