@@ -1,0 +1,18 @@
+$ set -o pipefail; pnpm -C packages/cypher exec vitest run src/diagrams/use-node-overrides.test.tsx --reporter=verbose 2>&1 | awk '/ > |AssertionError:|^ +Tests  /'
+ ✓ src/diagrams/use-node-overrides.test.tsx > ignores inherited properties that match node ids 2ms
+ ✓ src/diagrams/use-node-overrides.test.tsx > reloads on key changes and commits only the current key 109ms
+ × src/diagrams/use-node-overrides.test.tsx > saves moves to the visible workspace until a suspended switch commits 18ms
+ × src/diagrams/use-node-overrides.test.tsx > resets only the visible workspace during a suspended switch 8ms
+ × src/diagrams/use-node-overrides.test.tsx > keeps a drag when a suspended switch is abandoned before save 8ms
+ × src/diagrams/use-node-overrides.test.tsx > saves a Flowchart arrow key move during a suspended switch 32ms
+ ✓ src/diagrams/use-node-overrides.test.tsx > keeps moves in memory without a key or when storage is unavailable 14ms
+ FAIL  src/diagrams/use-node-overrides.test.tsx > saves moves to the visible workspace until a suspended switch commits
+AssertionError: expected { a: { x: 1, y: 2 } } to deeply equal { a: { x: 1, y: 2 }, …(1) }
+ FAIL  src/diagrams/use-node-overrides.test.tsx > resets only the visible workspace during a suspended switch
+AssertionError: expected '{"a":{"x":1,"y":2}}' to be null
+ FAIL  src/diagrams/use-node-overrides.test.tsx > keeps a drag when a suspended switch is abandoned before save
+AssertionError: expected { a: { x: 1, y: 2 } } to deeply equal { a: { x: 1, y: 2 }, …(1) }
+ FAIL  src/diagrams/use-node-overrides.test.tsx > saves a Flowchart arrow key move during a suspended switch
+AssertionError: expected { a: { x: 1, y: 2 } } to deeply equal { a: { x: 9, y: 2 } }
+      Tests  4 failed | 3 passed (7)
+# exit: 1

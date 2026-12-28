@@ -4,7 +4,7 @@
  * compositions. Overrides merge OVER layout output, keyed by node id, so
  * they survive re-layout when the model changes.
  */
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useLayoutEffect, useRef, useState } from 'react';
 import type { DiagramModel } from './model';
 
 export type NodeOverrides = Record<string, { x: number; y: number }>;
@@ -25,50 +25,57 @@ function readOverrides(persistKey?: string): NodeOverrides {
 }
 
 export function useNodeOverrides(persistKey?: string) {
-  const [overrides, setOverrides] = useState<NodeOverrides>(() => readOverrides(persistKey));
-  // Mirror kept in sync inside the callbacks (not render) so a move + commit
-  // within one event handler sees the fresh positions despite state batching.
-  const latest = useRef(overrides);
-  const activeKey = useRef(persistKey);
-  // eslint-disable-next-line react-hooks/refs -- Detect a key change before children render the old workspace positions.
-  if (activeKey.current !== persistKey) {
-    // eslint-disable-next-line react-hooks/refs -- Switch persistence keys atomically with the override reset.
-    activeKey.current = persistKey;
-    // eslint-disable-next-line react-hooks/refs -- Keep immediate move-and-commit handlers on the new workspace.
-    latest.current = readOverrides(persistKey);
-    // eslint-disable-next-line react-hooks/refs -- Render the same snapshot that immediate move-and-commit handlers read.
-    setOverrides(latest.current);
+  const [workspace, setWorkspace] = useState(() => ({
+    key: persistKey,
+    overrides: readOverrides(persistKey),
+  }));
+  // React retries this render before rendering children, without changing the
+  // handlers of the visible diagram if the new workspace suspends.
+  if (workspace.key !== persistKey) {
+    setWorkspace({ key: persistKey, overrides: readOverrides(persistKey) });
   }
 
-  const move = useCallback((id: string, x: number, y: number) => {
-    latest.current = Object.assign(emptyOverrides(), latest.current, { [id]: { x, y } });
-    setOverrides(latest.current);
+  const latest = useRef(workspace);
+  useLayoutEffect(() => {
+    latest.current = workspace;
+  }, [workspace]);
+
+  // A keyboard move commits in the same event, before React flushes state.
+  const update = useCallback((overrides: NodeOverrides) => {
+    latest.current = { key: latest.current.key, overrides };
+    setWorkspace(latest.current);
   }, []);
+
+  const move = useCallback(
+    (id: string, x: number, y: number) => {
+      update(Object.assign(emptyOverrides(), latest.current.overrides, { [id]: { x, y } }));
+    },
+    [update],
+  );
 
   /** Persist the current overrides — call when a move gesture settles. */
   const commit = useCallback(() => {
-    const key = activeKey.current;
+    const { key, overrides } = latest.current;
     if (!key || typeof window === 'undefined') return;
     try {
-      window.localStorage.setItem(storageKey(key), JSON.stringify(latest.current));
+      window.localStorage.setItem(storageKey(key), JSON.stringify(overrides));
     } catch {
       // Storage full or blocked — the session keeps its in-memory positions.
     }
   }, []);
 
   const reset = useCallback(() => {
-    latest.current = emptyOverrides();
-    setOverrides(latest.current);
-    const key = activeKey.current;
+    const { key } = latest.current;
+    update(emptyOverrides());
     if (!key || typeof window === 'undefined') return;
     try {
       window.localStorage.removeItem(storageKey(key));
     } catch {
       // Ignore — nothing to clear.
     }
-  }, []);
+  }, [update]);
 
-  return { overrides, move, commit, reset };
+  return { overrides: workspace.overrides, move, commit, reset };
 }
 
 export function applyNodeOverrides(model: DiagramModel, overrides: NodeOverrides): DiagramModel {
