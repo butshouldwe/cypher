@@ -32,7 +32,7 @@ const exceptions = {
   DecryptedTextProps DiagramCanvasProps DiagramEdgeModel DiagramEdgeProps DiagramGrammar
   DiagramGroupModel DiagramLens DiagramModel DiagramNodeModel DiagramNodeProps
   DiagramViewport DialogProps DialogVariants DividedProps DividedVariants DonutSlice
-  DrawerProps DrawerVariants DropdownMenuProps ERDiagramProps EREntity ERRelation
+  DrawerCloseProps DrawerProps DrawerVariants DropdownMenuProps ERDiagramProps EREntity ERRelation
   ElevationVariants EmptyStateProps EmptyStateVariants ErrorStateProps
   ErrorStateVariants EventCalendarProps EventHorizonProps FIGCanvasProps FIGNodeProps
   FieldProps FieldState FigureProps FileUploadProps FlexProps FlexVariants
@@ -118,7 +118,7 @@ const missingEntries = names(`
   ArtifactPreview AudioPlayer BloomMenu BorderBeam CardContent CardFooter CardHeader
   Checkpoint CitationCard CodeBlock CodeDiff ColorPicker ComparisonBout Conversation
   CypherMap DealBadge DiagramCanvas DiagramEdge DiagramGroup DiagramLabel DiagramLegend
-  DiagramMinimap DiagramNode DiagramToolbar DialogClose ERDiagram EventCalendar
+  DiagramMinimap DiagramNode DiagramToolbar DialogClose DrawerClose ERDiagram EventCalendar
   FIGAnnotation FIGCanvas FIGEdge FIGKey FIGNode Figure FileUpload Flowchart Footnote
   Footnotes GanttChart GradientText HeroCanvas IdleTheatre InlineEdit InteractiveGrid
   KanbanBoard LampHeading Marquee Message MindMap MotionProvider OrgChart PDFViewer

@@ -90,5 +90,6 @@ export const Drawer = forwardRef<HTMLDivElement, DrawerProps>(
 
 /** Wrap a footer button to make it dismiss the drawer. */
 export const DrawerClose = BaseDrawer.Close;
+export type DrawerCloseProps = BaseDrawer.Close.Props;
 
 Drawer.displayName = 'Drawer';
