@@ -191,7 +191,7 @@ function Face({ children }: { children: ReactNode }) {
   // tabindex on real BaseMenu.Item rows); this replica's rows are plain,
   // non-focusable divs, so the surface itself carries the keyboard stop.
   return (
-    <div className={s.popup()} role="group" aria-label="Menu" tabIndex={0}>
+    <div className={s.popup()} role="menu" aria-label="Menu example" tabIndex={0}>
       {children}
     </div>
   );
@@ -210,6 +210,8 @@ function ActionRow({
 }) {
   return (
     <div
+      role="menuitem"
+      aria-disabled={state === 'disabled'}
       className={s.item()}
       data-highlighted={state === 'highlighted' ? '' : undefined}
       data-disabled={state === 'disabled' ? '' : undefined}
@@ -229,15 +231,22 @@ function TickRow({
   label,
   shortcut,
   tick,
+  radio = false,
   state,
 }: {
   label: string;
   shortcut?: string;
   tick: ReactNode;
+  radio?: boolean;
   state?: 'highlighted';
 }) {
   return (
-    <div className={s.item()} data-highlighted={state === 'highlighted' ? '' : undefined}>
+    <div
+      role={radio ? 'menuitemradio' : 'menuitemcheckbox'}
+      aria-checked={Boolean(tick)}
+      className={s.item()}
+      data-highlighted={state === 'highlighted' ? '' : undefined}
+    >
       <span aria-hidden="true" className={s.indicator()}>
         {tick}
       </span>
@@ -276,9 +285,9 @@ export const Snapshot: Story = {
           <TickRow label="Highlight active row" tick={checkTick} state="highlighted" />
           <div className={s.separator()} />
           <div className={s.groupLabel()}>Sort by</div>
-          <TickRow label="Most recent" tick={radioDot} />
-          <TickRow label="Confidence" tick={null} />
-          <TickRow label="Alphabetical" tick={null} />
+          <TickRow radio label="Most recent" tick={radioDot} />
+          <TickRow radio label="Confidence" tick={null} />
+          <TickRow radio label="Alphabetical" tick={null} />
         </Face>
       </Specimen>
     </Gallery>
@@ -314,7 +323,7 @@ export const Themes: Story = {
             <ActionRow label="Annotate" shortcut="⌘A" state="highlighted" />
             <div className={s.separator()} />
             <TickRow label="Wrap long lines" tick={checkTick} />
-            <TickRow label="Most recent" tick={radioDot} />
+            <TickRow radio label="Most recent" tick={radioDot} />
             <div className={s.separator()} />
             <ActionRow label="Move to" submenu />
             <ActionRow label="Retract" shortcut="⌫" state="disabled" />

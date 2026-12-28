@@ -14,7 +14,7 @@ type Story = StoryObj<typeof meta>;
 
 export const Markers: Story = {
   render: () => (
-    <div className="flex w-[26rem] flex-col gap-8">
+    <div className="flex w-[26rem] max-w-[calc(100vw-2rem)] flex-col gap-8">
       <List items={['Frame the question', 'Map the system', 'Pressure test']} />
       <List marker="number" items={['Parse the brief', 'Name the risks', 'Decide']} />
       <List marker="check" items={['Sources verified', 'Counterargument heard']} />

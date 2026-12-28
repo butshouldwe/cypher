@@ -28,7 +28,7 @@ const claimColumns: TableColumn<Claim>[] = [
     key: 'status',
     header: 'Status',
     render: (row) => (
-      <Badge tone={statusTone[row.status]} dot>
+      <Badge tone={statusTone[row.status]} dot className="max-sm:whitespace-nowrap">
         {row.status}
       </Badge>
     ),
@@ -50,7 +50,7 @@ type Story = StoryObj<typeof meta>;
 export const Default: Story = {
   render: () => (
     <Table
-      className="w-[42rem] max-w-full"
+      className="w-[42rem] max-w-[calc(100vw-2rem)]"
       caption="The ledger · 4 records"
       rows={claims}
       rowKey={(row) => row.no}
@@ -63,7 +63,7 @@ export const Default: Story = {
 export const Sortable: Story = {
   render: () => (
     <Table
-      className="w-[42rem] max-w-full"
+      className="w-[42rem] max-w-[calc(100vw-2rem)]"
       caption="The ledger · sort any column"
       striped
       rows={claims}
@@ -94,7 +94,7 @@ const usd = (n: number) => `$${n.toLocaleString('en-US', { minimumFractionDigits
 export const Financial: Story = {
   render: () => (
     <Table
-      className="w-[42rem] max-w-full"
+      className="w-[42rem] max-w-[calc(100vw-2rem)]"
       caption="Token ledger · March"
       dividers
       rows={spend}
@@ -126,7 +126,7 @@ export const Financial: Story = {
 export const Dense: Story = {
   render: () => (
     <Table
-      className="w-[40rem] max-w-full"
+      className="w-[40rem] max-w-[calc(100vw-2rem)]"
       caption="Registry · compact"
       dividers
       density="compact"
@@ -207,7 +207,7 @@ export const Scrolling: Story = {
 export const Empty: Story = {
   render: () => (
     <Table
-      className="w-[40rem] max-w-full"
+      className="w-[40rem] max-w-[calc(100vw-2rem)]"
       caption="The ledger"
       rows={[]}
       emptyMessage="The ledger is young. The first record is being written."

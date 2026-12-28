@@ -1,5 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react';
 import { Gallery, Specimen } from '@/stories/snapshot';
+import { useId } from 'react';
+import { Input } from './input';
 import { Label } from './label';
 
 const meta = {
@@ -11,12 +13,24 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
+function ArchivedField() {
+  const id = useId();
+  return (
+    <div className="grid gap-2">
+      <Label htmlFor={id} disabled>
+        Archived field
+      </Label>
+      <Input id={id} disabled />
+    </div>
+  );
+}
+
 export const States: Story = {
   render: () => (
     <div className="flex flex-col gap-3">
       <Label>Your question</Label>
       <Label required>Email</Label>
-      <Label disabled>Archived field</Label>
+      <ArchivedField />
     </div>
   ),
 };
@@ -24,7 +38,7 @@ export const States: Story = {
 export const Snapshot: Story = {
   parameters: { chromatic: { disableSnapshot: true } },
   render: () => (
-    <Gallery cols={3}>
+    <Gallery cols={3} stackOnMobile>
       <Specimen label="default">
         <Label>Your question</Label>
       </Specimen>
@@ -32,7 +46,7 @@ export const Snapshot: Story = {
         <Label required>Email</Label>
       </Specimen>
       <Specimen label="disabled">
-        <Label disabled>Archived field</Label>
+        <ArchivedField />
       </Specimen>
     </Gallery>
   ),

@@ -15,7 +15,7 @@ type Story = StoryObj<typeof meta>;
 
 export const Ratios: Story = {
   render: () => (
-    <div className="grid w-[40rem] grid-cols-3 gap-4">
+    <div className="grid w-[40rem] max-w-[calc(100vw-2rem)] grid-cols-1 gap-4 sm:grid-cols-3">
       {(['video', 'photo', 'square'] as const).map((ratio) => (
         <AspectRatio
           key={ratio}

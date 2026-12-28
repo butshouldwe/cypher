@@ -367,7 +367,7 @@ export const WarningThemes: Story = {
 export const Emphases: Story = {
   parameters: { layout: 'padded' },
   render: () => (
-    <Gallery cols={3} caption="One tone, three emphases.">
+    <Gallery cols={3} stackOnMobile caption="One tone, three emphases.">
       <Specimen label="soft">
         <Badge tone="accent" dot>
           accent

@@ -12,6 +12,8 @@ const { baseCacheKey, canAffectPreview, selectCaptures } = core;
 // Readability checks use a running contributor preview, not the comparison port.
 if (process.argv.includes('--readability')) await import('./readability.check.mjs');
 
+if (process.argv.includes('--examples')) await import('./examples.check.mjs');
+
 // The resize control needs a built workspace, Chromium and the preview port.
 if (process.argv.includes('--resize')) {
   test('the same Charts story matches after a late resize', async () => {
