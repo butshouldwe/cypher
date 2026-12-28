@@ -5,6 +5,12 @@ pr: 0
 repository: butshouldwe/cypher
 created: '2026-12-28'
 kind: fix
+control:
+  base: bb6f4adb6c0801b793f2c968b7b9f99ff8b21d2c
+  head: 453f8ebd0d0ba19b97a56860ae0c3d1bc30cecbd
+  run: 'set -o pipefail; node apps/docs/visual/readability.check.mjs 2>&1 | awk "/^(parents|selected|scores|retail|weekends|code):|^ℹ (tests|pass|fail) /"'
+  base_transcript: receipts/evidence/readability-fixes/base.txt
+  head_transcript: receipts/evidence/readability-fixes/head.txt
 files:
   - .changeset/readability-fixes.md
   - apps/docs/visual/core.check.mjs
