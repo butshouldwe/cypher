@@ -7,8 +7,8 @@ created: '2026-12-28'
 kind: fix
 control:
   base: 7204a5bc7a0b3271190f5bbd8a9d4757ce6ec5c2
-  head: a29b36b1171c6ce979525b4d26a9cc6617a22249
-  run: 'set -eo pipefail; pnpm install --offline --package-import-method=copy --frozen-lockfile >/dev/null 2>&1; f=packages/cypher/src/components/ui/menu-entries.test.tsx; if [ "$(git rev-parse HEAD)" = 7204a5bc7a0b3271190f5bbd8a9d4757ce6ec5c2 ]; then git show a29b36b1171c6ce979525b4d26a9cc6617a22249:$f > $f; fi; cd packages/cypher; NO_COLOR=1 node_modules/.bin/vitest run menu-entries.test.tsx --reporter=verbose 2>&1 | awk "/AssertionError:| Tests  |[✓×] src.components.ui.menu-entries/"'
+  head: b4665f1937a463bb6df0e452404ecec86b997c76
+  run: 'set -eo pipefail; pnpm install --offline --package-import-method=copy --frozen-lockfile >/dev/null 2>&1; f=packages/cypher/src/components/ui/menu-entries.test.tsx; if [ "$(git rev-parse HEAD)" = 7204a5bc7a0b3271190f5bbd8a9d4757ce6ec5c2 ]; then git show b4665f1937a463bb6df0e452404ecec86b997c76:$f > $f; fi; cd packages/cypher; NO_COLOR=1 node_modules/.bin/vitest run menu-entries.test.tsx --reporter=verbose 2>&1 | awk "/AssertionError:| Tests  |[✓×] src.components.ui.menu-entries/"'
   base_transcript: receipts/evidence/menu-entry-identity/base-id.txt
   head_transcript: receipts/evidence/menu-entry-identity/head-id.txt
 files:
@@ -24,7 +24,7 @@ supersedes: []
 gate_config: []
 probes:
   - name: menu-entries
-    run: 'set -eo pipefail; pnpm install --offline --package-import-method=copy --frozen-lockfile >/dev/null 2>&1; f=packages/cypher/src/components/ui/menu-entries.test.tsx; if [ "$(git rev-parse HEAD)" = 7204a5bc7a0b3271190f5bbd8a9d4757ce6ec5c2 ]; then git show a29b36b1171c6ce979525b4d26a9cc6617a22249:$f > $f; fi; cd packages/cypher; NO_COLOR=1 node_modules/.bin/vitest run menu-entries.test.tsx --reporter=verbose 2>&1 | awk "/AssertionError:| Tests  |[✓×] src.components.ui.menu-entries/"'
+    run: 'set -eo pipefail; pnpm install --offline --package-import-method=copy --frozen-lockfile >/dev/null 2>&1; f=packages/cypher/src/components/ui/menu-entries.test.tsx; if [ "$(git rev-parse HEAD)" = 7204a5bc7a0b3271190f5bbd8a9d4757ce6ec5c2 ]; then git show b4665f1937a463bb6df0e452404ecec86b997c76:$f > $f; fi; cd packages/cypher; NO_COLOR=1 node_modules/.bin/vitest run menu-entries.test.tsx --reporter=verbose 2>&1 | awk "/AssertionError:| Tests  |[✓×] src.components.ui.menu-entries/"'
     transcript: receipts/evidence/menu-entry-identity/head-id.txt
 ---
 
@@ -55,7 +55,7 @@ still has focus and has lost the tab stop. This avoids blurring the row.
 - Focus, the next arrow step, choices and open submenus follow entries with
   stable ids. Renaming in place without an id retains focus and checks.
   Radio options follow values. Duplicate ids, labels and values still render.
-  probe: `set -eo pipefail; pnpm install --offline --package-import-method=copy --frozen-lockfile >/dev/null 2>&1; f=packages/cypher/src/components/ui/menu-entries.test.tsx; if [ "$(git rev-parse HEAD)" = 7204a5bc7a0b3271190f5bbd8a9d4757ce6ec5c2 ]; then git show a29b36b1171c6ce979525b4d26a9cc6617a22249:$f > $f; fi; cd packages/cypher; NO_COLOR=1 node_modules/.bin/vitest run menu-entries.test.tsx --reporter=verbose 2>&1 | awk "/AssertionError:| Tests  |[✓×] src.components.ui.menu-entries/"`
+  probe: `set -eo pipefail; pnpm install --offline --package-import-method=copy --frozen-lockfile >/dev/null 2>&1; f=packages/cypher/src/components/ui/menu-entries.test.tsx; if [ "$(git rev-parse HEAD)" = 7204a5bc7a0b3271190f5bbd8a9d4757ce6ec5c2 ]; then git show b4665f1937a463bb6df0e452404ecec86b997c76:$f > $f; fi; cd packages/cypher; NO_COLOR=1 node_modules/.bin/vitest run menu-entries.test.tsx --reporter=verbose 2>&1 | awk "/AssertionError:| Tests  |[✓×] src.components.ui.menu-entries/"`
 
 ## Verification
 
