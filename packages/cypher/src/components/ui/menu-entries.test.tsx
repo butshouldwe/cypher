@@ -172,11 +172,12 @@ describe('R3: changes to an open menu', () => {
   });
 
   it('keeps action focus across reorder, insertion and removal above it', () => {
-    const run = { id: 'run', label: 'Run' };
+    // A numeric-looking id must not collide with a new row at position zero.
+    const run = { id: '0', label: 'Run' };
     const edit = { id: 'edit', label: 'Edit' };
     const { rerender } = render(dropdown([run, edit]));
     focus(screen.getByRole('menuitem', { name: 'Run' }));
-    for (const rows of [[edit, run], [{ id: 'new', label: 'New' }, edit, run], [run]]) {
+    for (const rows of [[edit, run], [{ label: 'New' }, edit, run], [run]]) {
       rerender(dropdown(rows));
       expect(document.activeElement?.textContent).toBe('Run');
     }
@@ -229,7 +230,7 @@ describe('R3: changes to an open menu', () => {
     expect(document.getElementById('wrap')).toBeNull();
   });
 
-  it('renders every repeated label and id without duplicate key warnings', () => {
+  it('renders repeated labels, ids and radio values without duplicate key warnings', () => {
     const errors = vi.spyOn(console, 'error');
     try {
       const rows = [
