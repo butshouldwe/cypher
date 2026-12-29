@@ -57,6 +57,47 @@ describe('Table: sorting', () => {
     expect(th.hasAttribute('aria-sort')).toBe(false);
   });
 
+  // R3: a draft must not appear on another row, even when two rows are the same object.
+  it('keeps an edit and focus on the same occurrence through a sort cycle', () => {
+    const repeated = { title: 'B', rank: 2 };
+    const data = [
+      repeated,
+      repeated,
+      { title: 'A', rank: 1 },
+      { title: 'C', rank: 3 },
+      { title: 'D', rank: 3 },
+    ];
+    render(
+      <Table
+        rows={data}
+        columns={[
+          { key: 'title', header: 'Title' },
+          { key: 'rank', header: 'Rank', sortable: true },
+          {
+            key: 'draft',
+            header: 'Draft',
+            render: (row) => <input aria-label={row.title} defaultValue={row.title} />,
+          },
+        ]}
+      />,
+    );
+    const editor = screen.getAllByRole('textbox', { name: 'B' })[1]!;
+    editor.focus();
+    fireEvent.change(editor, { target: { value: 'edited B' } });
+    const sort = screen.getByRole('button', { name: 'Rank' });
+    const checkSort = (titles: string[], editedIndex: number) => {
+      // Activate without moving focus to the header first.
+      fireEvent.click(sort);
+      const inputs = screen.getAllByRole<HTMLInputElement>('textbox');
+      expect(inputs.map((input) => input.getAttribute('aria-label'))).toEqual(titles);
+      expect(inputs[editedIndex]?.value).toBe('edited B');
+      expect(document.activeElement).toBe(inputs[editedIndex]);
+    };
+    checkSort(['A', 'B', 'B', 'C', 'D'], 2);
+    checkSort(['C', 'D', 'B', 'B', 'A'], 3);
+    checkSort(['B', 'B', 'A', 'C', 'D'], 1);
+  });
+
   it('never puts aria-sort on the button, only on its cell', () => {
     render(<Table rows={rows} columns={columns} />);
     const btn = screen.getByRole('button', { name: /No\./ });

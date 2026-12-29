@@ -18,7 +18,10 @@ export interface TableProps<Row extends Record<string, unknown>> extends Omit<
 > {
   columns: TableColumn<Row>[];
   rows: Row[];
-  /** Stable row key; defaults to the row index. */
+  /**
+   * Defaults to the index in `rows` before Table sorts.
+   * Supply a stable key if you reorder, insert or remove rows.
+   */
   rowKey?: (row: Row) => string;
   caption?: ReactNode;
   emptyMessage?: ReactNode;
@@ -63,11 +66,12 @@ export function Table<Row extends Record<string, unknown>>({
   const [sort, setSort] = useState<SortState>(null);
 
   const sorted = useMemo(() => {
-    if (!sort) return rows;
+    const indexed = rows.map((row, sourceIndex) => ({ row, sourceIndex }));
+    if (!sort) return indexed;
     const column = columns.find((c) => c.key === sort.key);
     const valueOf = (row: Row) => column?.sortValue?.(row) ?? (row[sort.key] as string | number);
-    return [...rows].sort((a, b) => {
-      const [va, vb] = [valueOf(a), valueOf(b)];
+    return indexed.sort((a, b) => {
+      const [va, vb] = [valueOf(a.row), valueOf(b.row)];
       const cmp =
         typeof va === 'number' && typeof vb === 'number'
           ? va - vb
@@ -142,8 +146,8 @@ export function Table<Row extends Record<string, unknown>>({
               </td>
             </tr>
           ) : (
-            sorted.map((row, index) => (
-              <tr key={rowKey?.(row) ?? index} className={slots.row()}>
+            sorted.map(({ row, sourceIndex }) => (
+              <tr key={rowKey?.(row) ?? sourceIndex} className={slots.row()}>
                 {columns.map((column) => (
                   <td
                     key={column.key}
