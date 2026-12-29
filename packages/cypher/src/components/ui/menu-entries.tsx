@@ -1,5 +1,5 @@
 import { Menu as BaseMenu } from '@base-ui/react/menu';
-import { type ReactNode } from 'react';
+import { type FocusEventHandler, type ReactNode, useLayoutEffect, useRef } from 'react';
 import { Kbd } from './kbd';
 import { menu } from './menu.variants';
 
@@ -11,9 +11,16 @@ export interface MenuRadioOption {
   shortcut?: string;
 }
 
+/**
+ * Give each moving entry a stable, unique `id` to keep focus and state when
+ * siblings reorder. Without an id, state stays at the same position even if
+ * the label changes. Repeated ids of the same kind match in occurrence order.
+ * The id is not a DOM attribute. Radio options follow their `value`.
+ */
 export type MenuEntry =
   | {
       type?: 'item';
+      id?: string;
       label: ReactNode;
       icon?: ReactNode;
       shortcut?: string;
@@ -24,6 +31,7 @@ export type MenuEntry =
     }
   | {
       type: 'checkbox';
+      id?: string;
       label: ReactNode;
       checked?: boolean;
       defaultChecked?: boolean;
@@ -33,6 +41,7 @@ export type MenuEntry =
     }
   | {
       type: 'radio';
+      id?: string;
       /** Optional heading rendered above the options. */
       label?: ReactNode;
       value?: string;
@@ -41,7 +50,7 @@ export type MenuEntry =
       options: MenuRadioOption[];
     }
   | { type: 'separator' }
-  | { type: 'label'; label: ReactNode };
+  | { type: 'label'; id?: string; label: ReactNode };
 
 /** Decorative tick for a checked checkbox row. */
 const checkGlyph = (
@@ -64,10 +73,39 @@ function Shortcut({ combo, className }: { combo: string; className: string }) {
   return <Kbd className={className}>{combo}</Kbd>;
 }
 
+// Prefix the occurrence so even repeated ids and radio values produce distinct
+// keys. The colon keeps these keys separate from numeric positions.
+function siblingKeys() {
+  const counts = new Map<string, number>();
+  return (identity: string) => {
+    const occurrence = counts.get(identity) ?? 0;
+    counts.set(identity, occurrence + 1);
+    return `${occurrence}:${identity}`;
+  };
+}
+
 /** Shared renderer: one items model for DropdownMenu, ContextMenu and Menubar. */
 export function MenuEntries({ entries }: { entries: MenuEntry[] }) {
+  const focused = useRef<HTMLElement | null>(null);
+  const rememberFocus: FocusEventHandler<HTMLElement> = (event) => {
+    focused.current = event.currentTarget;
+  };
+  useLayoutEffect(() => {
+    // React preserves DOM focus, but Base UI tracks the highlighted row by
+    // index. Let its collection reindex before syncing without a blur/refocus.
+    const item = focused.current;
+    if (!item || item !== item.ownerDocument.activeElement) return undefined;
+    const frame = requestAnimationFrame(() => {
+      if (item === item.ownerDocument.activeElement && item.tabIndex < 0) {
+        item.dispatchEvent(new FocusEvent('focusin', { bubbles: true }));
+      }
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [entries]);
+
   const slots = menu();
   const nodes: ReactNode[] = [];
+  const nextKey = siblingKeys();
   for (let index = 0; index < entries.length; index++) {
     const entry = entries[index];
     if (!entry) continue;
@@ -77,6 +115,7 @@ export function MenuEntries({ entries }: { entries: MenuEntry[] }) {
       continue;
     }
 
+    const key = entry.id === undefined ? index : nextKey(`${entry.type ?? 'item'}:${entry.id}`);
     if (entry.type === 'label') {
       // A label heads a group: swallow the run of items that follows it so
       // Base UI gets the <Group><GroupLabel/>…</Group> shape it requires.
@@ -89,7 +128,7 @@ export function MenuEntries({ entries }: { entries: MenuEntry[] }) {
         next++;
       }
       nodes.push(
-        <BaseMenu.Group key={index}>
+        <BaseMenu.Group key={key}>
           <BaseMenu.GroupLabel className={slots.groupLabel()}>{entry.label}</BaseMenu.GroupLabel>
           <MenuEntries entries={grouped} />
         </BaseMenu.Group>,
@@ -101,7 +140,8 @@ export function MenuEntries({ entries }: { entries: MenuEntry[] }) {
     if (entry.type === 'checkbox') {
       nodes.push(
         <BaseMenu.CheckboxItem
-          key={index}
+          key={key}
+          onFocus={rememberFocus}
           className={slots.item()}
           checked={entry.checked}
           defaultChecked={entry.defaultChecked}
@@ -119,9 +159,10 @@ export function MenuEntries({ entries }: { entries: MenuEntry[] }) {
     }
 
     if (entry.type === 'radio') {
+      const optionKey = siblingKeys();
       nodes.push(
         <BaseMenu.RadioGroup
-          key={index}
+          key={key}
           value={entry.value}
           defaultValue={entry.defaultValue}
           onValueChange={entry.onValueChange}
@@ -129,9 +170,10 @@ export function MenuEntries({ entries }: { entries: MenuEntry[] }) {
           {entry.label && (
             <BaseMenu.GroupLabel className={slots.groupLabel()}>{entry.label}</BaseMenu.GroupLabel>
           )}
-          {entry.options.map((option, optionIndex) => (
+          {entry.options.map((option) => (
             <BaseMenu.RadioItem
-              key={optionIndex}
+              key={optionKey(option.value)}
+              onFocus={rememberFocus}
               className={slots.item()}
               value={option.value}
               disabled={option.disabled}
@@ -152,8 +194,12 @@ export function MenuEntries({ entries }: { entries: MenuEntry[] }) {
 
     if (entry.items && entry.items.length > 0) {
       nodes.push(
-        <BaseMenu.SubmenuRoot key={index}>
-          <BaseMenu.SubmenuTrigger className={slots.item()} disabled={entry.disabled}>
+        <BaseMenu.SubmenuRoot key={key}>
+          <BaseMenu.SubmenuTrigger
+            onFocus={rememberFocus}
+            className={slots.item()}
+            disabled={entry.disabled}
+          >
             {entry.icon && (
               <span aria-hidden="true" className={slots.icon()}>
                 {entry.icon}
@@ -178,7 +224,8 @@ export function MenuEntries({ entries }: { entries: MenuEntry[] }) {
 
     nodes.push(
       <BaseMenu.Item
-        key={index}
+        key={key}
+        onFocus={rememberFocus}
         className={slots.item()}
         disabled={entry.disabled}
         onClick={entry.onSelect}

@@ -26,7 +26,7 @@ const GRAMMAR: MenuEntry[] = [
   { label: 'Open', shortcut: '↵' },
   { label: 'Annotate', shortcut: '⌘A' },
   { type: 'separator' },
-  { type: 'checkbox', label: 'Wrap long lines', defaultChecked: true, shortcut: '⌘L' },
+  { type: 'checkbox', id: 'wrap', label: 'Wrap long lines', defaultChecked: true, shortcut: '⌘L' },
   { type: 'checkbox', label: 'Show line gutters' },
   { type: 'separator' },
   {
@@ -46,7 +46,15 @@ const GRAMMAR: MenuEntry[] = [
   { label: 'Retract', shortcut: '⌫', disabled: true },
 ];
 
-/** Every entry kind in one model: label group, shortcut items, checkboxes, a radio group, separators, a submenu and a disabled row. Open the menu to walk the grammar. */
+/**
+ * Give each entry that can move a stable `id`, like `wrap` below, to keep
+ * its choices, open submenu and focus through a reorder. For a group that
+ * moves as a unit, set the id on its label entry. The id stays out of the DOM.
+ * Without an id, state follows position: renaming an entry in place is safe,
+ * but reordering can transfer its state to a different entry. Labels may repeat.
+ * Radio options follow their `value`. Among siblings, repeated ids of the same
+ * kind and repeated option values match in occurrence order.
+ */
 export const EveryEntryKind: Story = {
   render: () => (
     <DropdownMenu
