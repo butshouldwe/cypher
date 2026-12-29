@@ -1,5 +1,25 @@
 # @butshouldwe/cypher
 
+## 0.4.8
+
+### Patch Changes
+
+- 09d865b: When `Table` sorts, unsaved edits and focus now follow the row
+  you were editing, even without a `rowKey`.
+- 0fd2973: Moving or resetting a diagram while another workspace loads now
+  changes only the workspace you can see.
+- e236a08: Give each menu entry a stable `id` to keep focus, selections and
+  open submenus with the right entry when the menu reorders. For a group,
+  set the `id` on its label.
+- ddd2d9b: The full `ThemeSwitcher` wraps its buttons to fit narrow containers.
+- 85d40b6: Cypher now exports `DrawerClose` and the `DrawerCloseProps` type
+  from `@butshouldwe/cypher` and `@butshouldwe/cypher/ui`. Cypher now declares
+  support for Node.js 22 or newer.
+- a3ff7e0: Cypher bundles Argus and no longer installs `@butshouldwe/argus`
+  separately. Keep using `LightboxV2` with the same imports and props.
+- 7204a5b: Components and variant recipes now share one class merger, `cnfast`.
+  This trims component bundles and removes the direct `tailwind-merge` dependency.
+
 ## 0.4.7
 
 ### Patch Changes
