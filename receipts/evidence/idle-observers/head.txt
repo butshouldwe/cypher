@@ -1,0 +1,17 @@
+$ set -o pipefail; pnpm -C packages/cypher test prose.test interactive-grid.test --maxWorkers=2 --reporter=verbose 2>&1 | awk '/ > |AssertionError:|^ +Tests  /'
+ ✓ src/components/ui/prose.test.tsx > Prose > caps the measure and applies the container reading defaults 24ms
+ ✓ src/components/ui/prose.test.tsx > Prose > forwards the ref and merges caller className over the base 2ms
+ ✓ src/components/ui/prose.test.tsx > Prose > renders arbitrary markup (headings, table, pre, figure, nested list) without crashing 22ms
+ ✓ src/components/ui/prose.test.tsx > Prose > styles every heading level, not just h2/h3 0ms
+ ✓ src/components/ui/prose.test.tsx > Prose > guards wide content from overflowing the page at 375px 0ms
+ ✓ src/components/ui/prose.test.tsx > Prose > draws code surfaces from the theme code tokens, not a generic surface 0ms
+ ✓ src/components/ui/prose.test.tsx > Prose > keeps links distinguishable by more than colour 0ms
+ ✓ src/components/ui/prose.test.tsx > Prose > runs single-direction rhythm: flush first child, tight gap after a heading 0ms
+ ✓ src/components/ui/prose.test.tsx > Prose > reads numerals as oldstyle in prose and tabular in tables 0ms
+ ✓ src/components/ui/prose.test.tsx > Prose > references the shipped .cy-prose list contract instead of re-declaring it 0ms
+ ✓ src/components/ui/prose.test.tsx > Prose > styles figures and table captions 0ms
+ ✓ src/components/ui/prose.test.tsx > Prose > references the shipped .cy-prose blockquote contract instead of re-declaring it 0ms
+ ✓ src/components/ui/prose.test.tsx > keeps one observer and tracks scrolling when only the text changes 5ms
+ ✓ src/components/expressive/interactive-grid.test.tsx > paints once at rest and coalesces pointer updates without starting an idle loop 83ms
+      Tests  14 passed (14)
+# exit: 0

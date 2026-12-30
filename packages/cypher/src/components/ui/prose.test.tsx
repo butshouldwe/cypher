@@ -1,7 +1,7 @@
 // TODO(token): allow 375px — fixture and contract values have no semantic token equivalent.
 import { createRef } from 'react';
 import { render, screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { Prose } from './prose';
 import { prose } from './prose.variants';
 
@@ -130,4 +130,32 @@ describe('Prose', () => {
     expect(classes).toContain('cy-prose');
     expect(classes).not.toContain('[&_blockquote]:');
   });
+});
+
+const content = (text: string) => (
+  <Prose>
+    <pre>{text}</pre>
+  </Prose>
+);
+
+it('keeps one observer and tracks scrolling when only the text changes', async () => {
+  const observe = vi.spyOn(ResizeObserver.prototype, 'observe');
+  try {
+    const { container, rerender } = render(content('short'));
+    const pre = container.querySelector('pre')!;
+    Object.defineProperties(pre, {
+      clientWidth: { value: 100 },
+      scrollWidth: { get: () => (pre.textContent === 'wide' ? 200 : 80) },
+    });
+    rerender(content('short'));
+    expect(observe).toHaveBeenCalledTimes(1);
+    pre.textContent = 'wide';
+    await Promise.resolve();
+    expect(pre.tabIndex).toBe(0);
+    pre.textContent = 'short';
+    await Promise.resolve();
+    expect(pre.hasAttribute('tabindex')).toBe(false);
+  } finally {
+    observe.mockRestore();
+  }
 });

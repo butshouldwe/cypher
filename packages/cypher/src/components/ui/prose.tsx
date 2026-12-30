@@ -30,7 +30,7 @@ export const Prose = forwardRef<HTMLDivElement, ProseProps>(({ className, ...pro
   // that actually overflow here, and keep it in sync as the column reflows.
   useEffect(() => {
     const root = rootRef.current;
-    if (!root) return;
+    if (!root) return undefined;
     const sync = () => {
       for (const el of root.querySelectorAll<HTMLElement>('pre, table')) {
         const scrolls = el.scrollWidth > el.clientWidth || el.scrollHeight > el.clientHeight;
@@ -44,8 +44,22 @@ export const Prose = forwardRef<HTMLDivElement, ProseProps>(({ className, ...pro
     sync();
     const observer = new ResizeObserver(sync);
     observer.observe(root);
-    return () => observer.disconnect();
-  });
+    // Text and markup can change the scroll extent without resizing the
+    // column. Exclude tabindex so the observer never reacts to its own writes.
+    const mutations = new MutationObserver(sync);
+    mutations.observe(root, {
+      childList: true,
+      characterData: true,
+      subtree: true,
+      attributeFilter: ['class', 'style', 'hidden', 'width', 'height'],
+    });
+    root.addEventListener('load', sync, true);
+    return () => {
+      root.removeEventListener('load', sync, true);
+      mutations.disconnect();
+      observer.disconnect();
+    };
+  }, []);
 
   return <div ref={setRef} className={cn(prose(), className)} {...props} />;
 });
