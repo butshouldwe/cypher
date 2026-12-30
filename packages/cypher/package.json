@@ -150,6 +150,7 @@
     "@visx/responsive": "^4.0.0",
     "@visx/scale": "^4.0.0",
     "@visx/shape": "^4.0.0",
+    "@visx/vendor": "^4.0.0",
     "cnfast": "^0.1.0",
     "d3-sankey": "^0.12.3",
     "motion": "^12.43.0",

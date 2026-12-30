@@ -1,0 +1,40 @@
+Vitest output excerpts, in development order. Each pair used the same test
+file. The file grew from one to four tests. The failing implementations
+were intermediate states, not the base (which had no time series chart).
+Machine-specific output, DOM dumps and stack frames are omitted.
+
+gap (red)
+$ vitest run src/components/charts/cypher-time-series-chart.test.tsx
+ FAIL  src/components/charts/cypher-time-series-chart.test.tsx > R2: draws real intervals on a common clock, breaking at nulls but keeping zero and isolated samples
+AssertionError: expected 'M35.2,150L70.4,50L105.6,200L176,100L2…' to be 'M35.2,150L70.4,50M176,100ZM281.6,100L…' // Object.is equality
+Expected: "M35.2,150L70.4,50M176,100ZM281.6,100L316.8,200"
+Received: "M35.2,150L70.4,50L105.6,200L176,100L211.2,200L281.6,100L316.8,200"
+      Tests  1 failed (1)
+
+gap (green)
+$ vitest run src/components/charts/cypher-time-series-chart.test.tsx
+      Tests  1 passed (1)
+
+reader (red)
+$ vitest run src/components/charts/cypher-time-series-chart.test.tsx
+ FAIL  src/components/charts/cypher-time-series-chart.test.tsx > R2: keeps the selected time, open reading and focus when the window slides
+TestingLibraryElementError: Unable to find role="application"
+      Tests  1 failed | 1 passed (2)
+
+reader (green)
+$ vitest run src/components/charts/cypher-time-series-chart.test.tsx
+      Tests  2 passed (2)
+
+annotations (red)
+$ vitest run src/components/charts/cypher-time-series-chart.test.tsx
+ FAIL  src/components/charts/cypher-time-series-chart.test.tsx > R2: holds until the next reading, keeps the band off gaps and exposes annotations without hover
+AssertionError: expected 'M35.2,150L70.4,50M176,100ZM281.6,100L…' to match /^M35.2,150L70.4,150L70.4,50M/
+ FAIL  src/components/charts/cypher-time-series-chart.test.tsx > R2: scales fractional readings and labels a week by calendar date in the selected zone
+AssertionError: expected '1,780,400,000,0001,780,450,000,0001,7…' to contain '1 Jun'
+Expected: "1 Jun"
+Received: "1,780,400,000,0001,780,450,000,0001,780,500,000,0001,780,550,000,0001,780,600,000,0001,780,650,000,0001,780,700,000,0001,780,750,000,0001,780,800,000,0001,780,850,000,0001,780,900,000,0001,780,950,000,000"
+      Tests  2 failed | 2 passed (4)
+
+annotations (green)
+$ vitest run src/components/charts/cypher-time-series-chart.test.tsx
+      Tests  4 passed (4)

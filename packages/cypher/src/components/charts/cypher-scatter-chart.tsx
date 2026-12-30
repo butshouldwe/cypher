@@ -1,4 +1,4 @@
-import { scaleLinear } from '@visx/scale';
+import { scaleLinear } from '@visx/vendor/d3-scale';
 import { forwardRef, type ComponentPropsWithoutRef } from 'react';
 import { chartColor } from './chart-color-scale';
 import { ChartFrame } from './chart-frame';
@@ -50,16 +50,14 @@ export const CypherScatterChart = forwardRef<HTMLDivElement, CypherScatterChartP
         {...props}
       >
         {({ xMax, yMax, axes }) => {
-          const xScale = scaleLinear({
-            domain: [Math.min(...points.map((p) => p.x)), Math.max(...points.map((p) => p.x))],
-            range: [0, xMax],
-            nice: true,
-          });
-          const yScale = scaleLinear({
-            domain: [Math.min(...points.map((p) => p.y)), Math.max(...points.map((p) => p.y))],
-            range: [yMax, 0],
-            nice: true,
-          });
+          const xScale = scaleLinear(
+            [Math.min(...points.map((p) => p.x)), Math.max(...points.map((p) => p.x))],
+            [0, xMax],
+          ).nice();
+          const yScale = scaleLinear(
+            [Math.min(...points.map((p) => p.y)), Math.max(...points.map((p) => p.y))],
+            [yMax, 0],
+          ).nice();
           return (
             <>
               {points.map((p, i) => (

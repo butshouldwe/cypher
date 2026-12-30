@@ -1,12 +1,12 @@
 import type { AxisScale } from '@visx/axis';
-import { scaleBand, scalePoint } from '@visx/scale';
+import { scaleBand, scalePoint } from '@visx/vendor/d3-scale';
 import { Group } from '@visx/group';
 import { forwardRef, useState, type ReactNode } from 'react';
 import { fitRowLabels } from './fit-row-labels';
 import { ChartAxisBottom, ChartAxisLeft, compact } from './chart-axis';
 import { ChartPanel, type ChartContainerProps, type ChartTableProps } from './chart-container';
 import { ChartReader, readerProps, type ChartReading } from './chart-reader';
-import type { ChartTooltipDatum } from './chart-tooltip';
+import type { ChartTooltipDatum, ChartTooltipProps } from './chart-tooltip';
 import { ChartSvg, type ChartAccessibilityProps } from './chart-svg';
 
 export interface ChartMargin {
@@ -50,6 +50,14 @@ export interface ChartFrameProps
   ariaLabel: string;
   margin?: Partial<ChartMargin>;
   svgTitle?: string | undefined;
+  timeline?: {
+    times: number[];
+    from: number;
+    to: number;
+    intervals: number;
+    tick: (at: number) => string;
+    read: (at: number) => ChartTooltipProps;
+  };
   categories?: {
     domain: string[];
     band?: boolean;
@@ -73,6 +81,7 @@ export const ChartFrame = forwardRef<HTMLDivElement, ChartFrameProps>(
       margin,
       svgTitle,
       categories,
+      timeline,
       tooltip,
       children,
       chartTitle,
@@ -175,6 +184,13 @@ export const ChartFrame = forwardRef<HTMLDivElement, ChartFrameProps>(
                 </>
               );
             }
+            const intervals = Math.max(
+              1,
+              Math.min(
+                timeline?.intervals ?? 1,
+                Math.floor(xMax / Math.max(88, inset.right * 2 + 8)),
+              ),
+            );
             return (
               <>
                 <ChartAxisLeft
@@ -182,9 +198,16 @@ export const ChartFrame = forwardRef<HTMLDivElement, ChartFrameProps>(
                   numTicks={yNumTicks}
                   {...(formatValue && { tickFormat: (value) => formatValue(Number(value)) })}
                 />
-                <ChartAxisBottom
+                <ChartAxisBottom<AxisScale>
                   top={yMax}
                   scale={xScale}
+                  {...(timeline && {
+                    tickValues: Array.from(
+                      { length: intervals + 1 },
+                      (_, i) => timeline.from + ((timeline.to - timeline.from) * i) / intervals,
+                    ),
+                    tickFormat: (at) => timeline.tick(Number(at)),
+                  })}
                   {...(formatLabel && { tickFormat: (value) => formatLabel(String(value)) })}
                   {...(xNumTicks !== undefined && { numTicks: xNumTicks })}
                 />
@@ -192,10 +215,10 @@ export const ChartFrame = forwardRef<HTMLDivElement, ChartFrameProps>(
             );
           };
           const range: [number, number] = [0, horizontal ? yMax : xMax];
-          const options = { domain: categories?.domain ?? [], range };
+          const domain = categories?.domain ?? [];
           const xScale = categories?.band
-            ? scaleBand({ ...options, padding: 0.25 })
-            : scalePoint(options);
+            ? scaleBand(domain, range).padding(0.25)
+            : scalePoint(domain, range);
           const svg = (
             <ChartSvg width={width} height={height} label={chartLabel} description={summary}>
               <Group
@@ -210,6 +233,27 @@ export const ChartFrame = forwardRef<HTMLDivElement, ChartFrameProps>(
               {!tooltip && svgTitle !== undefined && <title>{svgTitle}</title>}
             </ChartSvg>
           );
+          if (tooltip && timeline && timeline.times.length)
+            return (
+              <ChartReader
+                label={chartLabel}
+                tooltip={tooltip}
+                formatValue={formatValue}
+                width={width}
+                columns={timeline.times.length}
+                top={resolvedMargin.top}
+                rowHeight={yMax}
+                first={resolvedMargin.left}
+                step={xMax / (timeline.to - timeline.from)}
+                timeline={timeline}
+                read={(i) => {
+                  const at = timeline.times[i];
+                  return at === undefined ? undefined : { reading: timeline.read(at) };
+                }}
+              >
+                {svg}
+              </ChartReader>
+            );
           if (!tooltip || !categories) return svg;
           const labels = xScale.domain();
           const first = labels[0];

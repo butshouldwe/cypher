@@ -1,5 +1,5 @@
 import { Group } from '@visx/group';
-import { scaleLinear } from '@visx/scale';
+import { scaleLinear } from '@visx/vendor/d3-scale';
 import { forwardRef, useState, type ComponentPropsWithoutRef } from 'react';
 import { fitRowLabels } from './fit-row-labels';
 import { ChartPanel } from './chart-container';
@@ -159,7 +159,7 @@ export const CypherHeatmap = forwardRef<HTMLDivElement, CypherHeatmapProps>(
         if (value > max) max = value;
       }
     }
-    const opacity = scaleLinear({ domain: [0, max], range: [0.06, 1] });
+    const opacity = scaleLinear([0, max], [0.06, 1]);
     return (
       <ChartPanel
         caption={chartTitle || 'Heatmap'}
