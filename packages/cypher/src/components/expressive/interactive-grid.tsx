@@ -25,14 +25,14 @@ export function InteractiveGrid({
 
   useEffect(() => {
     const canvas = canvasRef.current;
-    if (!canvas) return;
+    if (!canvas) return undefined;
     const ctx = canvas.getContext('2d');
-    if (!ctx) return; // jsdom / no-2d-context: nothing to animate
+    if (!ctx) return undefined; // jsdom / no-2d-context: nothing to animate
     const reduced =
       typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     const pointer = { x: -9999, y: -9999 };
-    let raf = 0;
+    let raf: number | undefined;
 
     const style = getComputedStyle(document.documentElement);
     const line = style.getPropertyValue('--cy-line-grid').trim() || 'rgba(28,26,21,.08)';
@@ -42,8 +42,8 @@ export function InteractiveGrid({
       canvas.width = canvas.clientWidth * dpr;
       canvas.height = canvas.clientHeight * dpr;
       ctx.scale(dpr, dpr);
+      draw();
     };
-    resize();
 
     const draw = () => {
       const w = canvas.clientWidth,
@@ -67,26 +67,38 @@ export function InteractiveGrid({
         }
       }
       ctx.globalAlpha = 1;
-      if (!reduced) raf = requestAnimationFrame(draw);
+    };
+
+    const scheduleDraw = () => {
+      if (reduced) draw();
+      else if (raf === undefined) {
+        raf = requestAnimationFrame(() => {
+          raf = undefined;
+          draw();
+        });
+      }
     };
 
     const onMove = (e: PointerEvent) => {
       const rect = canvas.getBoundingClientRect();
       pointer.x = e.clientX - rect.left;
       pointer.y = e.clientY - rect.top;
-      if (reduced) draw();
+      scheduleDraw();
     };
     const onLeave = () => {
       pointer.x = -9999;
       pointer.y = -9999;
+      scheduleDraw();
     };
 
     window.addEventListener('resize', resize);
     canvas.addEventListener('pointermove', onMove);
     canvas.addEventListener('pointerleave', onLeave);
-    draw();
+    canvas.addEventListener('pointercancel', onLeave);
+    resize();
     return () => {
-      cancelAnimationFrame(raf);
+      if (raf !== undefined) cancelAnimationFrame(raf);
+      canvas.removeEventListener('pointercancel', onLeave);
       window.removeEventListener('resize', resize);
       canvas.removeEventListener('pointermove', onMove);
       canvas.removeEventListener('pointerleave', onLeave);
