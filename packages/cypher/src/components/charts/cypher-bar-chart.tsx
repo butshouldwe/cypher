@@ -1,4 +1,4 @@
-import { scaleLinear } from '@visx/scale';
+import { scaleLinear } from '@visx/vendor/d3-scale';
 import { Bar } from '@visx/shape';
 import { forwardRef, type ComponentPropsWithoutRef } from 'react';
 import { chartColor } from './chart-color-scale';
@@ -51,7 +51,7 @@ export const CypherBarChart = forwardRef<HTMLDivElement, CypherBarChartProps>(
       1,
       ...data.map((d) => (stacked ? d.values.reduce((a, b) => a + b, 0) : Math.max(...d.values))),
     );
-    const valueScale = scaleLinear<number>({ domain: [0, maxValue], nice: true });
+    const valueScale = scaleLinear().domain([0, maxValue]).nice();
     return (
       <ChartFrame
         ref={ref}

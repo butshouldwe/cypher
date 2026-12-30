@@ -27,7 +27,7 @@ const exceptions = {
   ConfettiBurstOptions ConfettiHandle ConfettiParticle ConfettiProps ContainerProps
   ContainerScrollProps ContainerVariants ContextMenuProps ConversationProps
   CpuPressureProps CypherAreaChartProps CypherBarChartProps CypherDonutChartProps
-  CypherHeatmapProps CypherLineChartProps CypherMapProps CypherScatterChartProps
+  CypherHeatmapProps CypherLineChartProps CypherMapProps CypherScatterChartProps CypherTimeSeriesChartProps
   DataTableProps DataTableViewProps DatePickerProps DatePickerVariants DateRange DealBadgeProps
   DecryptedTextProps DiagramCanvasProps DiagramEdgeModel DiagramEdgeProps DiagramGrammar
   DiagramGroupModel DiagramLens DiagramModel DiagramNodeModel DiagramNodeProps
@@ -72,7 +72,7 @@ const exceptions = {
   TagInputProps TextHoverEffectProps TextMetrics TextMetricsOptions TextProps
   TextRevealProps TextVariants TextareaProps TextareaVariants ThemeId ThemeShaderEntry
   ThemeShaderProps ThemeSwitcherProps ThemeSwitcherVariants ThinkingIndicatorProps
-  ThinkingIndicatorVariants ThreadProps TiltCardProps TiltCardVariants TimelineEvent
+  ThinkingIndicatorVariants ThreadProps TiltCardProps TiltCardVariants TimeSeries TimelineEvent
   TimelineProps TimelineVariants ToastOptions ToastProviderProps ToastVariants TocItem
   ToggleGroupItem ToggleGroupProps ToggleGroupVariants TokenSegment TokenUsageBarProps
   TokenUsageBarVariants ToolCall ToolCallTimelineProps ToolCallTimelineVariants

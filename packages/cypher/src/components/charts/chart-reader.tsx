@@ -1,7 +1,8 @@
+import { bisectCenter } from '@visx/vendor/d3-array';
 import { useLayoutEffect, useRef, useState, type PointerEvent, type ReactNode } from 'react';
 import { cn } from '@/lib/cn';
 import type { ChartContainerProps } from './chart-container';
-import { ChartTooltip, type ChartTooltipDatum } from './chart-tooltip';
+import { ChartTooltip, type ChartTooltipDatum, type ChartTooltipProps } from './chart-tooltip';
 
 export interface ChartReading {
   /** Show exact values, or supply the contents of the tooltip. */
@@ -33,7 +34,12 @@ interface ReaderProps {
   tooltip: Exclude<ChartReading['tooltip'], false | undefined>;
   formatValue: ((value: number) => string) | undefined;
   formatLabel?: ((label: string) => string) | undefined;
-  read: (column: number, row: number) => ChartTooltipDatum | undefined;
+  read: (
+    column: number,
+    row: number,
+  ) => ChartTooltipDatum | { reading: ChartTooltipProps } | undefined;
+  /** On a continuous axis keep the timestamp, not its transient column index. */
+  timeline?: { times: number[]; from: number };
   columns: number;
   rows?: number;
   width: number;
@@ -66,12 +72,17 @@ export function ChartReader({
   top,
   rowHeight,
   rowGuide,
+  timeline,
 }: ReaderProps) {
   const root = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState<number>();
-  const column = (active ?? 0) % columns;
-  const row = Math.floor((active ?? 0) / columns);
-  const center = first + column * step;
+  const index =
+    timeline && active !== undefined ? bisectCenter(timeline.times, active) : (active ?? 0);
+  const column = index % columns;
+  const row = Math.floor(index / columns);
+  const center =
+    first + (timeline ? (timeline.times[column] ?? timeline.from) - timeline.from : column) * step;
+  const select = (i: number) => setActive(timeline ? timeline.times[i] : i);
   const datum =
     active !== undefined && columns && row < (rows ?? 1) ? read(column, row) : undefined;
   const hide = () => setActive(undefined);
@@ -99,9 +110,13 @@ export function ChartReader({
   function point(event: PointerEvent<HTMLDivElement>) {
     const box = event.currentTarget.getBoundingClientRect();
     const position = rowGuide ? event.clientY - box.top : event.clientX - box.left;
-    const i = clamp(Math.round((position - first) / step), columns);
+    const distance = (position - first) / step;
+    const i = timeline
+      ? bisectCenter(timeline.times, timeline.from + distance)
+      : clamp(Math.round(distance), columns);
     const j = rows ? Math.floor((event.clientY - box.top - top) / rowHeight) : 0;
-    setActive(j < 0 || j >= (rows ?? 1) ? undefined : j * columns + i);
+    if (j < 0 || j >= (rows ?? 1)) hide();
+    else select(j * columns + i);
   }
   return (
     <div
@@ -110,7 +125,7 @@ export function ChartReader({
       role="application"
       aria-label={`${label}. Explore chart values with arrow keys`}
       tabIndex={0}
-      onFocus={() => setActive((current) => current ?? 0)}
+      onFocus={() => setActive((current) => current ?? timeline?.times[0] ?? 0)}
       onBlur={hide}
       onPointerMove={(event) => {
         if (event.pointerType !== 'touch') point(event);
@@ -136,7 +151,7 @@ export function ChartReader({
         else if (rows && key === 'ArrowDown') j++;
         else return;
         event.preventDefault();
-        setActive(clamp(j, rows ?? 1) * columns + clamp(i, columns));
+        select(clamp(j, rows ?? 1) * columns + clamp(i, columns));
       }}
     >
       {children}
@@ -166,7 +181,9 @@ export function ChartReader({
         style={rowGuide || center < width / 2 ? { right: 0 } : { left: 0 }}
       >
         {datum &&
-          (tooltip !== true ? (
+          ('reading' in datum ? (
+            <ChartTooltip {...datum.reading} />
+          ) : tooltip !== true ? (
             <ChartTooltip>{tooltip(datum)}</ChartTooltip>
           ) : (
             <ChartTooltip

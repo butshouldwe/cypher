@@ -26,6 +26,11 @@ export {
   type LineSeries,
 } from '../components/charts/cypher-line-chart';
 export {
+  CypherTimeSeriesChart,
+  type CypherTimeSeriesChartProps,
+  type TimeSeries,
+} from '../components/charts/cypher-time-series-chart';
+export {
   CypherAreaChart,
   type CypherAreaChartProps,
   type AreaDatum,
