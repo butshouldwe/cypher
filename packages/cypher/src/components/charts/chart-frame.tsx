@@ -2,7 +2,7 @@ import type { AxisScale } from '@visx/axis';
 import { scaleBand, scalePoint } from '@visx/vendor/d3-scale';
 import { Group } from '@visx/group';
 import { forwardRef, useState, type ReactNode } from 'react';
-import { fitRowLabels } from './fit-row-labels';
+import { fitRowLabels, measureLabel } from './fit-row-labels';
 import { ChartAxisBottom, ChartAxisLeft, compact } from './chart-axis';
 import { ChartPanel, type ChartContainerProps, type ChartTableProps } from './chart-container';
 import { ChartReader, readerProps, type ChartReading } from './chart-reader';
@@ -71,6 +71,12 @@ export interface ChartFrameProps
 const widest = (ticks: NodeListOf<SVGTextElement>) =>
   Array.from(ticks).reduce((max, tick) => Math.max(max, tick.getComputedTextLength?.() ?? 0), 0);
 
+function timeTicks({ from, to }: NonNullable<ChartFrameProps['timeline']>, count: number) {
+  return Array.from({ length: count + 1 }, (_, i) =>
+    i === count ? to : from + ((to - from) * i) / count,
+  );
+}
+
 const DEFAULT_MARGIN: ChartMargin = { top: 12, right: 8, bottom: 28, left: 40 };
 
 /** Cartesian chart frame: responsive plot geometry, SVG chrome, and optional standard axes. */
@@ -92,7 +98,12 @@ export const ChartFrame = forwardRef<HTMLDivElement, ChartFrameProps>(
     },
     ref,
   ) => {
-    const [inset, setInset] = useState<{ left: number; right: number; names?: string[] }>({
+    const [inset, setInset] = useState<{
+      left: number;
+      right: number;
+      intervals?: number;
+      names?: string[];
+    }>({
       left: 0,
       right: 0,
     });
@@ -136,11 +147,36 @@ export const ChartFrame = forwardRef<HTMLDivElement, ChartFrameProps>(
           return;
         }
         // Value ticks end 12px before the axis. Point scales center their outer ticks on the edges.
-        const right = Math.ceil(widest(bottomTicks) / 2) + 2;
-        const left = Math.max(right, Math.ceil(widest(leftTicks)) + 14);
-        setInset((current) =>
-          current.left === left && current.right === right ? current : { left, right },
-        );
+        let left = Math.ceil(widest(leftTicks)) + 14;
+        let right: number;
+        let intervals = 1;
+        const sample = bottomTicks[0];
+        if (timeline && sample?.getComputedTextLength) {
+          // Only the endpoints need margins. Test each grid independently:
+          // coarser intervals can produce wider labels than finer ones.
+          const length = measureLabel(sample);
+          if (!length) return;
+          const size = (at: number) => length(timeline.tick(at));
+          // An unrenderably long endpoint must not consume the whole plot.
+          const edge = (at: number) => {
+            const label = size(at);
+            return label > width ? width / 4 : Math.ceil(label / 2) + 2;
+          };
+          left = Math.max(left, edge(timeline.from));
+          right = edge(timeline.to);
+          const space =
+            width - Math.max(DEFAULT_MARGIN.left, left) - Math.max(DEFAULT_MARGIN.right, right);
+          for (intervals = timeline.intervals; intervals > 1; intervals--) {
+            const step = space / intervals;
+            if (step >= 88 && timeTicks(timeline, intervals).every((at) => size(at) + 12 <= step))
+              break;
+          }
+        } else {
+          right = Math.ceil(widest(bottomTicks) / 2) + 2;
+          left = Math.max(left, right);
+        }
+        if (left !== inset.left || right !== inset.right || intervals !== inset.intervals)
+          setInset({ left, right, intervals });
       }
       measure();
       const observer = new ResizeObserver(measure);
@@ -161,7 +197,8 @@ export const ChartFrame = forwardRef<HTMLDivElement, ChartFrameProps>(
         {...(tooltip && readerProps(props))}
       >
         {({ width, height }) => {
-          const xMax = width - resolvedMargin.left - resolvedMargin.right;
+          // A resize can shrink the SVG below the previous frame's insets before measurement.
+          const xMax = Math.max(0, width - resolvedMargin.left - resolvedMargin.right);
           const yMax = height - resolvedMargin.top - resolvedMargin.bottom;
           const axes: RenderChartAxes = ({ xScale, yScale, xNumTicks, yNumTicks = 4 }) => {
             if (horizontal) {
@@ -184,13 +221,6 @@ export const ChartFrame = forwardRef<HTMLDivElement, ChartFrameProps>(
                 </>
               );
             }
-            const intervals = Math.max(
-              1,
-              Math.min(
-                timeline?.intervals ?? 1,
-                Math.floor(xMax / Math.max(88, inset.right * 2 + 8)),
-              ),
-            );
             return (
               <>
                 <ChartAxisLeft
@@ -202,10 +232,7 @@ export const ChartFrame = forwardRef<HTMLDivElement, ChartFrameProps>(
                   top={yMax}
                   scale={xScale}
                   {...(timeline && {
-                    tickValues: Array.from(
-                      { length: intervals + 1 },
-                      (_, i) => timeline.from + ((timeline.to - timeline.from) * i) / intervals,
-                    ),
+                    tickValues: timeTicks(timeline, inset.intervals ?? 1),
                     tickFormat: (at) => timeline.tick(Number(at)),
                   })}
                   {...(formatLabel && { tickFormat: (value) => formatLabel(String(value)) })}
