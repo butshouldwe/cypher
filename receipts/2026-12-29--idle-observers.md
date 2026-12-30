@@ -62,6 +62,10 @@ clears before and zero after, both on mount and after pointer exit.
 
 ## Accepted risks
 
+`packages/cypher/src/components/ui/prose.test.tsx` adds `vi` to the import
+containing `expect`. No assertion was removed. The new test checks observer
+reuse and both keyboard focus transitions.
+
 Content mutations arrive on the next mutation delivery. The observer watches text,
 child lists and common geometry attributes. It does not poll external stylesheets.
 
