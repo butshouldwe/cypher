@@ -1,6 +1,8 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { expect, it, vi } from 'vitest';
-import { DiagramCanvas } from './diagram-canvas';
+import { DiagramCanvas, useDiagram } from './diagram-canvas';
+import { DiagramNode } from './diagram-node';
+import { DiagramEdge } from './diagram-edge';
 const setup = () => {
   // oxlint-disable-next-line react/no-children-prop -- required prop keeps this fixture one line
   const view = render(<DiagramCanvas width={400} height={240} label="C" children={null} />);
@@ -223,4 +225,41 @@ it('pans when the press lands on the SVG surface', () => {
   fireEvent.pointerDown(svg, { pointerId: 1, button: 0, buttons: 1, clientX: 10, clientY: 10 });
   fireEvent.pointerMove(host, { pointerId: 1, buttons: 1, clientX: 50, clientY: 10 });
   expect(transform()).not.toBe(initial);
+});
+function Readout() {
+  const { viewport } = useDiagram();
+  return <output>{`${viewport.x}:${viewport.y}:${viewport.zoom}`}</output>;
+}
+
+it('pans and zooms without rendering the nodes or edges again', () => {
+  // Both parts read their dim treatment once per render, even when React
+  // has no DOM changes to commit.
+  const reads = vi.fn<() => boolean>(() => false);
+  const treatment = {
+    get dim() {
+      return reads();
+    },
+  };
+  const a = { id: 'a', label: 'Start', x: 100, y: 50 };
+  const b = { id: 'b', label: 'End', x: 100, y: 180 };
+  const nodes = new Map([
+    ['a', a],
+    ['b', b],
+  ]);
+  render(
+    <DiagramCanvas width={400} height={240} label="Viewport" controls={<Readout />}>
+      <DiagramNode node={a} treatment={treatment} />
+      <DiagramEdge treatment={treatment} nodes={nodes} edge={{ id: 'ab', from: 'a', to: 'b' }} />
+    </DiagramCanvas>,
+  );
+  const host = screen.getByRole('application');
+  const readout = screen.getByRole('status');
+  expect(reads).toHaveBeenCalled();
+  reads.mockClear();
+  for (const key of ['ArrowRight', 'ArrowDown', '+', '-']) {
+    const before = readout.textContent;
+    fireEvent.keyDown(host, { key });
+    expect(readout.textContent).not.toBe(before);
+  }
+  expect(reads.mock.calls.length).toBe(0);
 });

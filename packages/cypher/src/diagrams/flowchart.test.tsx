@@ -2,6 +2,7 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 import { ArchitectureDiagram } from './architecture-diagram';
 import { Flowchart } from './flowchart';
+import { parseDrawio } from './drawio';
 import { TopologyMap } from './topology-map';
 
 const content = (container: HTMLElement) => container.querySelector('svg[data-cy-content]')!;
@@ -81,4 +82,27 @@ it('rejects oversized source and traces ancestors reached after the downstream w
   );
   fireEvent.click(screen.getByRole('img', { name: 'Selected' }));
   expect(screen.getByRole('img', { name: 'Parent' }).style.opacity).toBe('1');
+});
+it('retains imported geometry, including negative positions', () => {
+  const model = parseDrawio(`<mxGraphModel><root>
+    <mxCell id="a" vertex="1" value="Source"><mxGeometry x="-60" y="40" width="120" height="40"/></mxCell>
+    <mxCell id="b" vertex="1" value="Target"><mxGeometry x="240" y="40" width="120" height="40"/></mxCell>
+  </root></mxGraphModel>`);
+  render(<Flowchart draggable model={model} />);
+  expect(transform(screen.getByRole('button', { name: 'Source' }))).toEqual([-60, 40]);
+  expect(transform(screen.getByRole('button', { name: 'Target' }))).toEqual([240, 40]);
+});
+
+const position = (name: string) => transform(screen.getByRole('button', { name }));
+
+it('fills only missing coordinates from the original layered layout', () => {
+  const a = { id: 'a', label: 'Start' };
+  const b = { id: 'b', label: 'End' };
+  const edges = [{ id: 'ab', from: 'a', to: 'b' }];
+  const { rerender } = render(<Flowchart draggable model={{ nodes: [a, b], edges }} />);
+  expect(position('Start')).toEqual([24, 28]);
+  expect(position('End')).toEqual([24, 158]);
+  rerender(<Flowchart draggable model={{ nodes: [{ ...a, x: 0 }, b], edges }} />);
+  expect(position('Start')).toEqual([-74, 28]);
+  expect(position('End')).toEqual([24, 158]);
 });

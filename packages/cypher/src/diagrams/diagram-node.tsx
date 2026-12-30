@@ -6,7 +6,7 @@ import {
   type PointerEvent,
 } from 'react';
 import { nodePath } from './shapes';
-import { useDiagram } from './diagram-canvas';
+import { useDiagramParts } from './diagram-canvas';
 import type { LensTreatment } from './lens';
 import type { DiagramNodeModel } from './model';
 
@@ -50,7 +50,7 @@ export function DiagramNode({
   onMoveEnd,
   ...props
 }: DiagramNodeProps) {
-  const { grammar, viewport } = useDiagram();
+  const { grammar, zoomRef } = useDiagramParts();
   const [focused, setFocused] = useState(false);
   const drag = useRef<{
     pointer: number;
@@ -98,7 +98,11 @@ export function DiagramNode({
         const dy = event.clientY - state.clientY;
         if (!state.moved && Math.hypot(dx, dy) < 3) return;
         state.moved = true;
-        onMove!(node.id, state.originX + dx / viewport.zoom, state.originY + dy / viewport.zoom);
+        onMove!(
+          node.id,
+          state.originX + dx / zoomRef.current,
+          state.originY + dy / zoomRef.current,
+        );
       }
     : undefined;
   const endDrag = canMove
