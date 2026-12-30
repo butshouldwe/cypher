@@ -34,6 +34,8 @@ describe('AudioPlayer', () => {
     // A construction throw used to escape the effect (crashing the tree); the guarded
     // block must swallow it and leave the player interactive with no waveform.
     expect(() => render(<AudioPlayer src="episode.mp3" />)).not.toThrow();
+    fireEvent.play(screen.getByLabelText('Audio'));
+    fireEvent.pause(screen.getByLabelText('Audio'));
     await Promise.resolve();
     expect(screen.getByLabelText('Audio')).toBeDefined();
     expect(screen.getByRole('button', { name: 'Play' })).toBeDefined();
@@ -69,7 +71,17 @@ describe('AudioPlayer', () => {
     vi.stubGlobal('fetch', fetchMock);
 
     const { rerender } = render(<AudioPlayer src="first.mp3" />);
+    expect(contexts).toHaveLength(0);
+    expect(fetchMock).not.toHaveBeenCalled();
+    const audio = screen.getByLabelText('Audio');
+    fireEvent.play(audio);
+    fireEvent.pause(audio);
+    fireEvent.play(audio);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
     rerender(<AudioPlayer src="second.mp3" />);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    fireEvent.play(audio);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
 
     expect(contexts).toHaveLength(2);
     expect(controllers).toHaveLength(2);

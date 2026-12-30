@@ -1,0 +1,40 @@
+$ set -o pipefail; pnpm -C packages/cypher test audio-player.test lightbox.test masonry.test --maxWorkers=2 --reporter=verbose 2>&1 | awk '/ > |AssertionError:|^ +Tests  /'
+ ✓ src/components/media/masonry.test.tsx > masonrySpan > covers the item height plus the gap in row units 1ms
+ ✓ src/components/media/masonry.test.tsx > Masonry > runs a forwarded callback ref cleanup when the container detaches 86ms
+ ✓ src/components/media/masonry.test.tsx > Masonry > DOM order = reading order = tab order: children stay in source order 6ms
+ ✓ src/components/media/masonry.test.tsx > Masonry > keeps the v1 prop surface: columnWidth and gap become the layout vars 3ms
+ ✓ src/components/media/masonry.test.tsx > Masonry > observes the container and every item, and spans follow measured heights 5ms
+ ✓ src/components/media/masonry.test.tsx > Masonry > leaves spans alone while heights are unknown (no jank before layout) 3ms
+ × src/components/media/masonry.test.tsx > measures every item before writing spans and reuses observations on rerender 7ms
+ ✓ src/components/media/masonry.test.tsx > follows a replacement item inside the same wrapper 6ms
+ ✓ src/components/media/lightbox.test.tsx > Lightbox > opens as a WAI dialog with stage image, apparatus, and plate counter 138ms
+ ✓ src/components/media/lightbox.test.tsx > Lightbox > always reserves the caption row so paging never shifts the stage 15ms
+ ✓ src/components/media/lightbox.test.tsx > Lightbox > paging swaps the active stage image both ways 30ms
+ ✓ src/components/media/lightbox.test.tsx > Lightbox > stays closed at null and renders nothing for empty items 2ms
+ ✓ src/components/media/lightbox.test.tsx > Lightbox > deep-links: uncontrolled mount reads ?media=<id> 14ms
+ ✓ src/components/media/lightbox.test.tsx > Lightbox > ignores a deep link to an unknown id 1ms
+ ✓ src/components/media/lightbox.test.tsx > Lightbox > keeps the URL in sync while navigating and clears it on close 24ms
+ ✓ src/components/media/lightbox.test.tsx > Lightbox > arrows navigate and disable honestly at the ends 20ms
+ ✓ src/components/media/lightbox.test.tsx > Lightbox > filmstrip jumps anywhere and marks the active plate 17ms
+ ✓ src/components/media/lightbox.test.tsx > Lightbox > keyboard: arrows, Home, End on the dialog itself 17ms
+ ✓ src/components/media/lightbox.test.tsx > Lightbox > escape closes through Base UI and reports null 10ms
+ ✓ src/components/media/lightbox.test.tsx > Lightbox > preloads exactly the neighbors 9ms
+ ✓ src/components/media/lightbox.test.tsx > Lightbox > drag-down past the distance threshold dismisses 16ms
+ ✓ src/components/media/lightbox.test.tsx > Lightbox > a short pull springs back instead of dismissing 10ms
+ ✓ src/components/media/lightbox.test.tsx > Lightbox > double-tap zooms in anchored at the tap, double-tap again resets 10ms
+ ✓ src/components/media/lightbox.test.tsx > Lightbox > when zoomed, a single-pointer drag pans instead of dismissing 10ms
+ ✓ src/components/media/lightbox.test.tsx > Lightbox > wheel zooms toward the cursor 10ms
+ ✓ src/components/media/lightbox.test.tsx > Lightbox > pinch zooms with two pointers 13ms
+ ✓ src/components/media/lightbox.test.tsx > Lightbox > navigating resets the zoom for the fresh plate 17ms
+ × src/components/media/lightbox.test.tsx > defers distant filmstrip images without removing keyboard targets 44ms
+ ✓ src/components/stretch/audio-player.test.tsx > AudioPlayer > composes consumer media callbacks with its playback state updates 100ms
+ ✓ src/components/stretch/audio-player.test.tsx > AudioPlayer > falls back quietly when AudioContext construction throws 12ms
+ × src/components/stretch/audio-player.test.tsx > AudioPlayer > aborts the waveform fetch and closes its AudioContext when the source changes 8ms
+ FAIL  src/components/media/lightbox.test.tsx > defers distant filmstrip images without removing keyboard targets
+AssertionError: expected null to be 'lazy' // Object.is equality
+ FAIL  src/components/media/masonry.test.tsx > measures every item before writing spans and reuses observations on rerender
+AssertionError: expected 'span 50' to be '' // Object.is equality
+ FAIL  src/components/stretch/audio-player.test.tsx > AudioPlayer > aborts the waveform fetch and closes its AudioContext when the source changes
+AssertionError: expected [ MockAudioContext{ …(2) } ] to have a length of +0 but got 1
+      Tests  3 failed | 28 passed (31)
+# exit: 1

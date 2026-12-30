@@ -209,3 +209,16 @@ describe('Lightbox', () => {
     expect(frame().style.transform).toBe('');
   });
 });
+it('defers distant filmstrip images without removing keyboard targets', () => {
+  const gallery = Array.from({ length: 100 }, (_, index) => ({
+    id: String(index),
+    src: `/photo-${index}.jpg`,
+    thumb: `/thumb-${index}.jpg`,
+  }));
+  render(<Lightbox items={gallery} open="0" />);
+  const strip = screen.getByRole('group', { name: 'All media' });
+  const buttons = strip.querySelectorAll('button');
+  expect(buttons).toHaveLength(100);
+  expect(buttons[0]!.querySelector('img')?.getAttribute('src')).toBe('/thumb-0.jpg');
+  expect(buttons[99]!.querySelector('img')?.getAttribute('loading')).toBe('lazy');
+});
