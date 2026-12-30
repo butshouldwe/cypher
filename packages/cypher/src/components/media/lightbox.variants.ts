@@ -45,7 +45,7 @@ export const lightbox = tv({
     apparatusCredit:
       'text-[length:var(--cy-type-meta-size)] tracking-[var(--cy-type-meta-tracking)] text-[var(--cy-lb-chrome-soft)]',
     filmstrip:
-      'flex items-center justify-center gap-2 overflow-x-auto px-5 pt-2 pb-[max(1rem,env(safe-area-inset-bottom))] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden',
+      'flex items-center justify-center-safe gap-2 overflow-x-auto px-5 pt-2 pb-[max(1rem,env(safe-area-inset-bottom))] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden',
     thumb: [
       'relative h-14 w-20 shrink-0 cursor-pointer overflow-hidden rounded-control border border-[var(--cy-lb-line)] p-0',
       'opacity-60 transition-opacity duration-[var(--cy-dur-fast)] ease-cy',

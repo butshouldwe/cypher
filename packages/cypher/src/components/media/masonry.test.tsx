@@ -12,8 +12,13 @@ class ManualResizeObserver {
   observe(element: Element) {
     observed.push(element);
   }
-  unobserve() {}
-  disconnect() {}
+  unobserve(element: Element) {
+    const index = observed.indexOf(element);
+    if (index !== -1) observed.splice(index, 1);
+  }
+  disconnect() {
+    observed.length = 0;
+  }
 }
 
 beforeEach(() => {
@@ -109,4 +114,46 @@ describe('Masonry', () => {
     act(() => fire?.());
     expect(wrapper.style.gridRowEnd).toBe('');
   });
+});
+
+const content = () => (
+  <Masonry>
+    <p>first</p>
+    <p>second</p>
+  </Masonry>
+);
+
+it('measures every item before writing spans and reuses observations on rerender', () => {
+  const { container, rerender } = render(content());
+  const [first, second] = container.querySelectorAll('p');
+  setHeight(first!, 100);
+  const wrapper = first!.parentElement!;
+  let duringRead = '';
+  second!.getBoundingClientRect = () => {
+    duringRead = wrapper.style.gridRowEnd;
+    return new DOMRect(0, 0, 80, 90);
+  };
+  act(() => fire?.());
+  expect(duringRead).toBe('');
+  expect(wrapper.style.gridRowEnd).toBe(`span ${masonrySpan(100, 0)}`);
+  const resize = fire;
+  rerender(content());
+  expect(fire).toBe(resize);
+  expect(observed).toHaveLength(3);
+});
+it('follows a replacement item inside the same wrapper', async () => {
+  const { container, rerender } = render(
+    <Masonry>
+      <p>first</p>
+    </Masonry>,
+  );
+  const original = container.querySelector('p');
+  rerender(
+    <Masonry>
+      <section>second</section>
+    </Masonry>,
+  );
+  await Promise.resolve();
+  expect(observed).not.toContain(original);
+  expect(observed).toContain(container.querySelector('section'));
 });

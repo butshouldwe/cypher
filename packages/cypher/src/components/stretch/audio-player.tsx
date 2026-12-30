@@ -11,7 +11,7 @@ export interface AudioPlayerProps extends ComponentPropsWithoutRef<'audio'> {
 
 /**
  * Audio under ledger chrome: play/seek/time plus a real waveform —
- * decoded via WebAudio when the source allows it, a quiet rule when not.
+ * decoded on first play when the source allows it, a quiet rule when not.
  */
 export const AudioPlayer = forwardRef<HTMLAudioElement, AudioPlayerProps>(
   (
@@ -37,10 +37,15 @@ export const AudioPlayer = forwardRef<HTMLAudioElement, AudioPlayerProps>(
     useEffect(() => {
       let cancelled = false;
       const canvas = canvasRef.current;
-      if (!canvas || typeof AudioContext === 'undefined') return;
+      const audio = audioRef.current;
+      if (!audio || !canvas || !src || typeof AudioContext === 'undefined') return undefined;
       const controller = new AbortController();
       let audioContext: AudioContext | null = null;
-      (async () => {
+      const closeContext = () => {
+        void audioContext?.close();
+        audioContext = null;
+      };
+      const drawWaveform = async () => {
         try {
           // Construction can throw (e.g. exhausted browser context quota) — keep it inside
           // the guarded block so the component still takes its quiet waveform fallback.
@@ -74,12 +79,19 @@ export const AudioPlayer = forwardRef<HTMLAudioElement, AudioPlayerProps>(
           }
         } catch {
           /* CORS or decode failure — the seek rule carries the interaction */
+        } finally {
+          closeContext();
         }
-      })();
+      };
+      // Autoplay can start before the effect attaches. Pausing and resuming
+      // must not fetch the same source again.
+      if (audio.paused) audio.addEventListener('play', drawWaveform, { once: true });
+      else void drawWaveform();
       return () => {
+        audio.removeEventListener('play', drawWaveform);
         cancelled = true;
         controller.abort();
-        void audioContext?.close();
+        closeContext();
       };
     }, [src]);
 
@@ -136,6 +148,7 @@ export const AudioPlayer = forwardRef<HTMLAudioElement, AudioPlayerProps>(
         </button>
         <div className="relative min-w-0 flex-1 cy-tap-target">
           <canvas
+            key={src}
             ref={canvasRef}
             aria-hidden="true"
             width={480}

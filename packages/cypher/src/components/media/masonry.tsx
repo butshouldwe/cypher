@@ -68,24 +68,49 @@ export const Masonry = forwardRef<HTMLDivElement, MasonryProps>(
       const node = containerRef.current;
       if (!node) return;
       const gapPx = Number.parseFloat(getComputedStyle(node).columnGap) || 0;
-      for (const wrapper of Array.from(node.children) as HTMLElement[]) {
-        const height = wrapper.firstElementChild?.getBoundingClientRect().height ?? 0;
-        if (height) wrapper.style.gridRowEnd = `span ${masonrySpan(height, gapPx)}`;
-      }
+      // A grid write invalidates the next layout read, so measure the whole
+      // batch before applying any spans.
+      const wrappers = Array.from(node.children) as HTMLElement[];
+      const heights = wrappers.map(
+        (wrapper) => wrapper.firstElementChild?.getBoundingClientRect().height,
+      );
+      wrappers.forEach((wrapper, index) => {
+        const height = heights[index];
+        if (!height) return;
+        const span = `span ${masonrySpan(height, gapPx)}`;
+        if (wrapper.style.gridRowEnd !== span) wrapper.style.gridRowEnd = span;
+      });
     }, []);
 
     useEffect(() => {
       const node = containerRef.current;
-      if (!node || typeof ResizeObserver === 'undefined') return;
+      if (!node || typeof ResizeObserver === 'undefined') return undefined;
       const observer = new ResizeObserver(applySpans);
       observer.observe(node);
-      for (const wrapper of Array.from(node.children)) {
-        if (wrapper.firstElementChild) observer.observe(wrapper.firstElementChild);
-      }
-      applySpans();
-      return () => observer.disconnect();
-      // children: re-wire the observer when the item set changes
-    }, [applySpans, children]);
+      let observed = new Set<Element>();
+      const syncItems = () => {
+        const items = new Set<Element>();
+        for (const wrapper of Array.from(node.children)) {
+          const item = wrapper.firstElementChild;
+          if (!item) continue;
+          items.add(item);
+          if (!observed.has(item)) observer.observe(item);
+        }
+        for (const item of observed) {
+          if (!items.has(item)) observer.unobserve(item);
+        }
+        observed = items;
+        applySpans();
+      };
+      syncItems();
+      // An item can replace its root inside an unchanged wrapper.
+      const mutations = new MutationObserver(syncItems);
+      mutations.observe(node, { childList: true, subtree: true });
+      return () => {
+        mutations.disconnect();
+        observer.disconnect();
+      };
+    }, [applySpans, gap]);
 
     return (
       <div

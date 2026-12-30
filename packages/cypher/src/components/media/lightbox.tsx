@@ -518,7 +518,12 @@ export const Lightbox = forwardRef<HTMLDivElement, LightboxProps>(
                         className={slots.thumb()}
                         onClick={() => setActive(entry.id)}
                       >
-                        <img className={slots.thumbImg()} src={entry.thumb ?? entry.src} alt="" />
+                        <img
+                          className={slots.thumbImg()}
+                          loading={entry.id === activeId ? 'eager' : 'lazy'}
+                          src={entry.thumb ?? entry.src}
+                          alt=""
+                        />
                       </button>
                     ))}
                   </div>
