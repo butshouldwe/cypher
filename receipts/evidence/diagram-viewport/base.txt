@@ -1,0 +1,25 @@
+$ set -o pipefail; pnpm -C packages/cypher test diagram-canvas.test flowchart.test --maxWorkers=2 --reporter=verbose 2>&1 | awk '/ > |AssertionError:|^ +Tests  /'
+ ✓ src/diagrams/diagram-canvas.test.tsx > ends canvas panning for inactive, cancelled, lost, or outside pointers 90ms
+ ✓ src/diagrams/diagram-canvas.test.tsx > keeps the original pointer when a second pointer starts mid-pan 7ms
+ ✓ src/diagrams/diagram-canvas.test.tsx > keeps the pan when an unrelated pointer ends 5ms
+ ✓ src/diagrams/diagram-canvas.test.tsx > refits a deferred bounds update when the gesture ends via capture loss 4ms
+ ✓ src/diagrams/diagram-canvas.test.tsx > refits a deferred bounds update when the gesture ends via a buttons-0 move 3ms
+ ✓ src/diagrams/diagram-canvas.test.tsx > keeps a descendant gesture alive across an unrelated pointer release 4ms
+ ✓ src/diagrams/diagram-canvas.test.tsx > keeps the descendant owner when a canvas pointer starts mid-gesture 3ms
+ ✓ src/diagrams/diagram-canvas.test.tsx > pans when the press lands on the SVG surface 4ms
+ × src/diagrams/diagram-canvas.test.tsx > pans and zooms without rendering the nodes or edges again 17ms
+ ✓ src/diagrams/flowchart.test.tsx > publishes current negative flowchart bounds without moving the active viewport 115ms
+ ✓ src/diagrams/flowchart.test.tsx > publishes current topology bounds for a persisted negative position 4ms
+ ✓ src/diagrams/flowchart.test.tsx > includes moved architecture zones in current bounds 4ms
+ ✓ src/diagrams/flowchart.test.tsx > toggles trace selection once while preserving external notification 11ms
+ ✓ src/diagrams/flowchart.test.tsx > rejects oversized source and traces ancestors reached after the downstream walk 15ms
+ × src/diagrams/flowchart.test.tsx > retains imported geometry, including negative positions 17ms
+ × src/diagrams/flowchart.test.tsx > fills only missing coordinates from the original layered layout 10ms
+ FAIL  src/diagrams/diagram-canvas.test.tsx > pans and zooms without rendering the nodes or edges again
+AssertionError: expected 8 to be +0 // Object.is equality
+ FAIL  src/diagrams/flowchart.test.tsx > retains imported geometry, including negative positions
+AssertionError: expected [ 24, 28 ] to deeply equal [ -60, 40 ]
+ FAIL  src/diagrams/flowchart.test.tsx > fills only missing coordinates from the original layered layout
+AssertionError: expected [ 24, 28 ] to deeply equal [ -74, 28 ]
+      Tests  3 failed | 13 passed (16)
+# exit: 1
