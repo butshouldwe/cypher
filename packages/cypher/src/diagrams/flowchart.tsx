@@ -13,7 +13,7 @@ import { applyNodeOverrides, useNodeOverrides } from './use-node-overrides';
 const MAX_MERMAID_SOURCE = 200_000;
 
 export interface FlowchartProps extends Omit<ComponentPropsWithoutRef<'div'>, 'children'> {
-  /** Either a ready model or Mermaid flowchart source. */
+  /** Preserves each finite center coordinate. Layered layout fills missing axes. */
   model?: DiagramModel;
   mermaid?: string;
   label?: string;
@@ -81,11 +81,32 @@ export const Flowchart = forwardRef<HTMLDivElement, FlowchartProps>(
   ) => {
     const [selected, setSelected] = useState<string | null>(null);
     const [lensId, setLensId] = useState<string | null>(null);
-    const laid = useMemo(() => {
+    const { laid, edgeDirection } = useMemo(() => {
       if (!modelProp && mermaid && mermaid.length > MAX_MERMAID_SOURCE) {
         throw new RangeError(`Flowchart Mermaid source exceeds ${MAX_MERMAID_SOURCE} characters`);
       }
-      return layoutLayered(modelProp ?? parseMermaidFlowchart(mermaid ?? 'flowchart TD'));
+      const layout = layoutLayered(modelProp ?? parseMermaidFlowchart(mermaid ?? 'flowchart TD'));
+      // layoutLayered returns fresh nodes in input order. Restore coordinates
+      // after padding so zero and negative centers stay in the caller's frame.
+      let positioned = false;
+      if (modelProp) {
+        for (const [index, node] of layout.nodes.entries()) {
+          const { x, y } = modelProp.nodes[index]!;
+          if (x !== undefined && Number.isFinite(x)) {
+            node.x = x;
+            positioned = true;
+          }
+          if (y !== undefined && Number.isFinite(y)) {
+            node.y = y;
+            positioned = true;
+          }
+        }
+      }
+      // A positioned edge can approach any side, even in a top-down model.
+      return {
+        laid: layout,
+        edgeDirection: positioned ? ('radial' as const) : (layout.direction ?? 'TD'),
+      };
     }, [modelProp, mermaid]);
     const { overrides, move, commit, reset } = useNodeOverrides(persistKey);
     const model = useMemo(() => applyNodeOverrides(laid, overrides), [laid, overrides]);
@@ -191,7 +212,7 @@ export const Flowchart = forwardRef<HTMLDivElement, FlowchartProps>(
               key={edge.id}
               edge={edge}
               nodes={nodeMap}
-              {...(model.direction !== undefined && { direction: model.direction })}
+              direction={edgeDirection}
               {...(lens?.edge?.(edge, nodeMap) !== undefined && {
                 treatment: lens.edge(edge, nodeMap),
               })}

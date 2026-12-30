@@ -247,7 +247,7 @@ const DRAWIO_SAMPLE = `<mxGraphModel><root>
 export const FromDrawio: Story = {
   render: () => (
     <Flowchart
-      className="w-[42rem]"
+      className="w-[42rem] max-w-[calc(100vw-2rem)]"
       model={parseDrawio(DRAWIO_SAMPLE)}
       label="Imported from draw.io"
     />

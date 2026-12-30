@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useDiagram } from './diagram-canvas';
+import { useDiagramParts } from './diagram-canvas';
 import type { DiagramEdgeModel, DiagramNodeModel } from './model';
 
 const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)';
@@ -41,7 +41,7 @@ export function DiagramEdge({
   treatment,
   emphasis = 'normal',
 }: DiagramEdgeProps) {
-  const { grammar, ids } = useDiagram();
+  const { grammar, ids } = useDiagramParts();
   const reducedMotion = usePrefersReducedMotion();
   const edgeColor = treatment?.color ?? 'var(--cy-diagram-edge)';
   const faded = emphasis === 'dim' || treatment?.dim;

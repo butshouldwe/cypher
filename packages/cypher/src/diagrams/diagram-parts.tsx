@@ -10,7 +10,7 @@ import {
   type ReactNode,
 } from 'react';
 import { cn } from '@/lib/cn';
-import { useDiagram } from './diagram-canvas';
+import { useDiagram, useDiagramParts } from './diagram-canvas';
 import { exportSVG } from './exporter';
 import type { DiagramModel, LegendEntry } from './model';
 
@@ -167,7 +167,7 @@ export function DiagramToolbar({
   onResetLayout?: (() => void) | undefined;
   className?: string;
 }) {
-  const { zoomBy, fit, svgRef } = useDiagram();
+  const { zoomBy, fit, svgRef } = useDiagramParts();
   // size-7 visual, 44px effective tap target via the ::after inset.
   const button =
     "relative inline-flex size-7 cursor-pointer items-center justify-center rounded-control border border-line-strong bg-paper-raised font-mono text-[0.72rem] text-ink-muted transition-colors duration-[var(--cy-dur-fast)] ease-cy after:absolute after:-inset-2 after:content-[''] hover:border-ink hover:text-ink";

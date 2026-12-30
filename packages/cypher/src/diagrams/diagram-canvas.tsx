@@ -43,6 +43,16 @@ interface CanvasContextValue {
   svgRef: React.RefObject<SVGSVGElement | null>;
 }
 
+type DiagramParts = Pick<CanvasContextValue, 'grammar' | 'ids' | 'zoomBy' | 'fit' | 'svgRef'> & {
+  zoomRef: React.RefObject<number>;
+};
+const PartsContext = createContext<DiagramParts | null>(null);
+export function useDiagramParts(): DiagramParts {
+  const parts = useContext(PartsContext);
+  if (!parts) throw new Error('Diagram parts must render inside <DiagramCanvas>');
+  return parts;
+}
+
 const CanvasContext = createContext<CanvasContextValue | null>(null);
 export const useDiagram = () => {
   const value = useContext(CanvasContext);
@@ -289,6 +299,16 @@ export const DiagramCanvas = forwardRef<HTMLDivElement, DiagramCanvasProps>(
       zoomAt(px, py, event.deltaY < 0 ? 1.12 : 0.9);
     };
 
+    // The SVG transform moves the whole sheet. Only drag events need the
+    // committed zoom; reading it while rendering would subscribe every node.
+    const zoomRef = useRef(viewport.zoom);
+    useLayoutEffect(() => {
+      zoomRef.current = viewport.zoom;
+    }, [viewport.zoom]);
+    const parts = useMemo(
+      () => ({ grammar, ids, zoomRef, zoomBy, fit, svgRef }),
+      [grammar, ids, zoomBy, fit],
+    );
     const context = useMemo<CanvasContextValue>(
       () => ({
         grammar,
@@ -385,11 +405,11 @@ export const DiagramCanvas = forwardRef<HTMLDivElement, DiagramCanvasProps>(
               transform={`translate(${viewport.x + content.x * viewport.zoom},${viewport.y + content.y * viewport.zoom}) scale(${viewport.zoom})`}
             >
               <g data-cy-content-frame="" transform={`translate(${-content.x},${-content.y})`}>
-                {children}
+                <PartsContext.Provider value={parts}>{children}</PartsContext.Provider>
               </g>
             </g>
           </svg>
-          {controls}
+          <PartsContext.Provider value={parts}>{controls}</PartsContext.Provider>
         </div>
       </CanvasContext.Provider>
     );
