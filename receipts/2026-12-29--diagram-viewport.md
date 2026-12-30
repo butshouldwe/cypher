@@ -7,7 +7,7 @@ created: '2026-12-29'
 kind: fix
 control:
   base: 74e3d0c39ec3838636718cf11d7b4f387fde1253
-  head: c18367086af417ee7a7df5f1d579e9c389f67ff8
+  head: 9537c9f9652dec9dcbafbab9eabaf12599b1ae44
   run: "set -o pipefail; pnpm -C packages/cypher test diagram-canvas.test flowchart.test --maxWorkers=2 --reporter=verbose 2>&1 | awk '/ > |AssertionError:|^ +Tests  /'"
   base_transcript: receipts/evidence/diagram-viewport/base.txt
   head_transcript: receipts/evidence/diagram-viewport/head.txt
