@@ -25,7 +25,7 @@ gate_config: []
 control:
   run: "set -o pipefail; cd packages/cypher && node_modules/.bin/vitest run url-pill 2>&1 | awk '/Tests  |AssertionError:/'"
   base: 00e8b530a579d28099dbea18ede8ba9ff2d42e30
-  head: 55e9e3539dff3df800d45f1b06fb29d80a473980
+  head: 68c5a183ff6c6bbfede52558b706f055fc6b1a03
   base_transcript: receipts/evidence/url-pill-corners/base.txt
   head_transcript: receipts/evidence/url-pill-corners/head.txt
 probes:
@@ -64,7 +64,9 @@ same installed Vitest binary as the head. Both transcripts omit startup noise.
 
 ## Verification
 
-Results for the implementation in 55e9e353:
+The first push check rejected a control revision that preceded the screenshots.
+The same probe at 68c5a183, including the images, gave a byte-identical transcript.
+The implementation is unchanged from 55e9e353. Results for that implementation:
 
 - `receipts/evidence/url-pill-corners/base.txt` shows the missing breaks and 22 passes.
 - `receipts/evidence/url-pill-corners/head.txt` shows all 23 tests passing.
