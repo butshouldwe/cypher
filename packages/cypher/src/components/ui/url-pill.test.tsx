@@ -21,9 +21,9 @@ describe('UrlPill', () => {
   it.each([
     ['http://example.org', 'example.org', 'http://example.org/'],
     [
-      'https://example.org@archive.example.net:8443',
-      'archive.example.net:8443',
-      'https://example.org@archive.example.net:8443/',
+      'https://example.org@example.net:8443',
+      'example.net:8443',
+      'https://example.org@example.net:8443/',
     ],
     // The second a is Cyrillic. Keep the ASCII host used for navigation.
     ['https://ex\u0430mple.test', 'xn--exmple-4nf.test', 'https://xn--exmple-4nf.test/'],
