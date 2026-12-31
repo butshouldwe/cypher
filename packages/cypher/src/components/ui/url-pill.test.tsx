@@ -3,6 +3,26 @@ import { describe, expect, it } from 'vitest';
 import { UrlPill } from './url-pill';
 
 describe('UrlPill', () => {
+  it('R3: offers breaks after dots without changing the host or link name', () => {
+    const host = 'library.collections.archive.example.org:8443';
+    const href = `https://${host}/map`;
+    render(<UrlPill href={href} variant="site" />);
+    const link = screen.getByRole('link', { name: href });
+    expect(link.textContent).toBe(host);
+    const prefixes = Array.from(link.querySelectorAll('wbr'), (point) => {
+      const range = document.createRange();
+      range.selectNodeContents(link);
+      range.setEndBefore(point);
+      return range.toString();
+    });
+    expect(prefixes).toEqual([
+      'library.',
+      'library.collections.',
+      'library.collections.archive.',
+      'library.collections.archive.example.',
+    ]);
+  });
+
   it.each([
     'javascript:void(0)',
     'data:text/plain,test',
