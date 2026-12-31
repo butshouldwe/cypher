@@ -94,7 +94,11 @@ deepEqual(
 const failures: string[] = [];
 for (const [component, { fixture, output }] of Object.entries(workloads)) {
   const large = fixture(batchSize);
-  const runBatch = (inspect?: () => void) => mountCycle(large, inspect);
+  const runBatch = (inspect?: () => void) => {
+    // Negative control: charge Badge for a second complete mount and teardown.
+    if (component === 'Badge') mountCycle(large);
+    mountCycle(large, inspect);
+  };
   const checkOutput = (expected: number) => () => {
     const actual = document.body.querySelectorAll(output).length;
     if (actual !== expected)

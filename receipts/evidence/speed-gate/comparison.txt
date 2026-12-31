@@ -1,0 +1,13 @@
+$ python3 -B -m unittest -v scripts/test_speed_gate.py
+test_empty_incomplete_or_mismatched_samples_cannot_pass (scripts.test_speed_gate.SpeedTest.test_empty_incomplete_or_mismatched_samples_cannot_pass) ... ok
+test_limit_is_inclusive_and_one_nanosecond_over_fails (scripts.test_speed_gate.SpeedTest.test_limit_is_inclusive_and_one_nanosecond_over_fails) ... ok
+test_missing_file_explains_what_to_restore (scripts.test_speed_gate.SpeedTest.test_missing_file_explains_what_to_restore) ... ok
+test_missing_upload_never_uses_a_previous_run (scripts.test_speed_gate.SpeedTest.test_missing_upload_never_uses_a_previous_run) ... ok
+test_only_palette_mount_is_advisory (scripts.test_speed_gate.SpeedTest.test_only_palette_mount_is_advisory) ... ok
+test_only_the_uploaded_completed_simulation_can_pass (scripts.test_speed_gate.SpeedTest.test_only_the_uploaded_completed_simulation_can_pass) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.052s
+
+OK
+# exit: 0

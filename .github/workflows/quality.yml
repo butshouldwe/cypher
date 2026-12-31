@@ -167,9 +167,8 @@ jobs:
       - run: pnpm -C apps/docs test:stories
 
   codspeed:
-    name: CodSpeed (report only)
-    # Keep action setup, measurement, and upload failures out of the required job.
-    continue-on-error: true
+    name: Speed budgets (CodSpeed simulation)
+    timeout-minutes: 15
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -184,8 +183,28 @@ jobs:
           node-version: 26
           registry-url: https://registry.npmjs.org
       - run: pnpm install --frozen-lockfile
-      - uses: CodSpeedHQ/action@b1f28b5eccf7cb5bfe6a2a89cb3053eb67f1150c # v5.8.0
+      - name: Test the simulation comparison offline
+        run: python3 -B -m unittest -v scripts/test_speed_gate.py
+      - id: simulation
+        uses: CodSpeedHQ/action@b1f28b5eccf7cb5bfe6a2a89cb3053eb67f1150c # v5.8.0
         with:
           mode: simulation
           working-directory: packages/cypher
           run: pnpm exec vitest bench --run
+      - name: Compare the uploaded simulation with the frozen baseline
+        env:
+          SIMULATION_ID: ${{ steps.simulation.outputs.run-id }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: python3 -I scripts/speed_gate.py
+
+  missing-baseline:
+    name: Test missing simulation baseline (expect failure)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Withhold the baseline on this runner only
+        run: mv packages/cypher/test/perf/simulation.json "$RUNNER_TEMP/withheld.json"
+      - name: Reject a missing simulation baseline
+        run: python3 -I scripts/speed_gate.py

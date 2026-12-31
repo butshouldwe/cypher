@@ -1,0 +1,76 @@
+{
+  "commit": "3990b8f7d19799ac6f9f8c038e20047357a3e83d",
+  "workflowRun": 52894913166,
+  "jobs": [
+    164050619975, 164052675422, 164055144487, 164056462615, 164058145182, 164059532071,
+    164061186427, 164062946258, 164064617058, 164065993164
+  ],
+  "samplesNs": {
+    "packages/cypher/test/perf/hot-components.bench.tsx::Badge::mount and unmount (16 units)": [
+      27436578, 27389846, 27406211, 27465621, 27467059, 27449489, 27438282, 27407694, 27441544,
+      27392797
+    ],
+    "packages/cypher/test/perf/hot-components.bench.tsx::Button::mount and unmount (16 units)": [
+      47054078, 46970114, 47074257, 46993782, 47020064, 47034814, 47032095, 47071341, 46942741,
+      47005683
+    ],
+    "packages/cypher/test/perf/hot-components.bench.tsx::CommandPalette::mount and unmount (16 units)": [
+      158684426, 157954967, 157245739, 157875126, 157457918, 157961171, 157855262, 157504258,
+      157086386, 157444581
+    ],
+    "packages/cypher/test/perf/hot-components.bench.tsx::ErrorState::mount and unmount (16 units)": [
+      36712983, 36699030, 36712982, 36737203, 36768730, 36758276, 36736286, 36749519, 36724102,
+      36704495
+    ],
+    "packages/cypher/test/perf/hot-components.bench.tsx::Field::mount and unmount (16 units)": [
+      38283637, 38214940, 38229639, 38236359, 38350106, 38264438, 38255331, 38301578, 38241641,
+      38228512
+    ],
+    "packages/cypher/test/perf/hot-components.bench.tsx::PromptInput::mount and unmount (16 units)": [
+      50083996, 50022099, 50102933, 50118796, 50126635, 50100781, 50097710, 50085399, 50078333,
+      50035372
+    ],
+    "packages/cypher/test/perf/hot-components.bench.tsx::ScrollProgress::mount and unmount (16 units)": [
+      18595932, 18329000, 18346389, 18357640, 18386284, 18374297, 18368324, 18366418, 18335462,
+      18369944
+    ],
+    "packages/cypher/test/perf/hot-components.bench.tsx::Skeleton::mount and unmount (16 units)": [
+      13992361, 13703632, 13729986, 13726412, 13761499, 13753833, 13757205, 13752149, 13708864,
+      13726272
+    ],
+    "packages/cypher/test/perf/hot-components.bench.tsx::StreamingText::mount and unmount (16 units)": [
+      23655355, 23413360, 23433588, 23523661, 23484817, 23467060, 23465773, 23457124, 23430686,
+      23454507
+    ],
+    "packages/cypher/test/perf/hot-components.bench.tsx::TableOfContents::mount and unmount (16 units)": [
+      22084150, 21783392, 21825959, 21836186, 21867005, 21846825, 21860495, 21866992, 21808551,
+      21847861
+    ],
+    "packages/cypher/test/perf/hot-components.bench.tsx::ThinkingIndicator::mount and unmount (16 units)": [
+      30467602, 30426017, 30411516, 30563293, 30506265, 30503832, 30448541, 30477043, 30443532,
+      30456256
+    ],
+    "packages/cypher/test/perf/interactions.bench.tsx::Badge update::override 16 badges": [
+      8957401, 8911621, 8906117, 8935588, 9133810, 8913256, 8969589, 8919827, 9125222, 8916567
+    ],
+    "packages/cypher/test/perf/interactions.bench.tsx::cn update::merge 1024 overrides": [
+      36710239, 36965433, 36588333, 36727895, 36938011, 36999596, 36654451, 36781602, 36462972,
+      36626046
+    ],
+    "packages/cypher/test/perf/interactions.bench.tsx::CommandPalette update::type a query over 32 commands": [
+      68385957, 68469498, 68565406, 68482440, 68329925, 68458862, 68499948, 68266557, 68783198,
+      68339802
+    ],
+    "packages/cypher/test/perf/interactions.bench.tsx::CypherBarChart update::resize 16 bars": [
+      26912026, 26957854, 26966728, 26929945, 26906473, 26891525, 26965168, 26882478, 26933449,
+      26907888
+    ],
+    "packages/cypher/test/perf/interactions.bench.tsx::DataTable update::sort 64 rows": [
+      55114216, 54940402, 54955574, 54997240, 54886198, 54943498, 55028041, 54881894, 54896353,
+      54998005
+    ],
+    "packages/cypher/test/perf/interactions.bench.tsx::StreamingText update::append 8 chunks": [
+      7584927, 7557232, 7564566, 7555797, 7544105, 7552880, 7559879, 7552169, 7552930, 7537661
+    ]
+  }
+}
