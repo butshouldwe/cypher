@@ -1,0 +1,28 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import { Guidance } from './Guidance';
+import * as Stories from '../../../../packages/cypher/src/components/ui/alert-dialog.stories';
+
+<Meta of={Stories} name="Guidance" />
+
+<Guidance>
+
+# AlertDialog
+
+## When to use
+
+Pause before an action with consequences. Ask “Delete this article?” while the user can still cancel.
+
+## When not to use
+
+For an ordinary editing task, use [Dialog](?path=/docs/overlays-dialog--guidance). If the article is already gone and no decision remains, report the result with `useToast` under [ToastProvider](?path=/docs/overlays-toast--guidance).
+
+## Do’s and don’ts
+
+- **Do** spell out what will be lost in `description` and provide both Cancel and Delete in `footer`.
+- **Don’t** treat dismissal as confirmation. Escape can close the prompt. Run the deletion only from the explicit Delete action.
+
+## Related
+
+Use [Alert](?path=/docs/content-alert--guidance) for an inline warning that needs no answer.
+
+</Guidance>

@@ -1,0 +1,28 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import { Guidance } from './Guidance';
+import * as Stories from '../../../../packages/cypher/src/components/ui/dropdown-menu.stories';
+
+<Meta of={Stories} name="Guidance" />
+
+<Guidance>
+
+# DropdownMenu
+
+## When to use
+
+Offer actions on the current item from a button such as “More actions”. For example, a row can offer Rename, Duplicate and Archive.
+
+## When not to use
+
+If the selection should remain visible as a field value, use [Select](?path=/docs/complex-select--guidance). For a panel of explanatory text, use [Popover](?path=/docs/overlays-popover--guidance).
+
+## Do’s and don’ts
+
+- **Do** supply the button as `trigger` and the actions as `items`. Give each moving entry a stable, unique `id` so focus follows it when the order changes.
+- **Don’t** rely on a displayed `shortcut` to run a command. Connect the menu action with `onSelect`.
+
+## Related
+
+A menu can start a task. Open [Dialog](?path=/docs/overlays-dialog--guidance) when Rename needs a text field.
+
+</Guidance>

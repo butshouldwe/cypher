@@ -1,0 +1,28 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import { Guidance } from './Guidance';
+import * as Stories from '../../../../packages/cypher/src/components/ui/dialog.stories';
+
+<Meta of={Stories} name="Guidance" />
+
+<Guidance>
+
+# Dialog
+
+## When to use
+
+Give one task the user’s full attention. For example, let an editor correct a source URL without leaving the article.
+
+## When not to use
+
+For a panel that slides in from an edge, use [Drawer](?path=/docs/overlays-drawer--guidance). For a list of actions, use [DropdownMenu](?path=/docs/overlays-dropdown-menu--guidance). For a brief note beside a button, use [Popover](?path=/docs/overlays-popover--guidance).
+
+## Do’s and don’ts
+
+- **Do** name the task in `title` and put the form in the body so it can scroll between the header and footer.
+- **Don’t** assume a footer button dismisses the dialog. Use `DialogClose` for Cancel.
+
+## Related
+
+Use [AlertDialog](?path=/docs/overlays-alert-dialog--guidance) to ask for confirmation before deleting the article.
+
+</Guidance>

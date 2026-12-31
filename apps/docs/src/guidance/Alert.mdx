@@ -1,0 +1,28 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import { Guidance } from './Guidance';
+import * as Stories from '../../../../packages/cypher/src/components/ui/alert.stories';
+
+<Meta of={Stories} name="Guidance" />
+
+<Guidance>
+
+# Alert
+
+## When to use
+
+Keep a notice beside the content it explains. For example, show why an upload failed and how to correct the file before trying again.
+
+## When not to use
+
+For a brief confirmation that can disappear, call `useToast` under [ToastProvider](?path=/docs/overlays-toast--guidance).
+
+## Do’s and don’ts
+
+- **Do** put the problem in `title` and the next step in the body. If the notice can be dismissed, update your state in `onDismiss` to remove it.
+- **Don’t** choose `warning` or `flag` for routine success. Both interrupt with the alert role. Use `affirm` for a positive status.
+
+## Related
+
+Use [AlertDialog](?path=/docs/overlays-alert-dialog--guidance) when someone must decide whether to proceed.
+
+</Guidance>

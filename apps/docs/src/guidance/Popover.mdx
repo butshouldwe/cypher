@@ -1,0 +1,28 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import { Guidance } from './Guidance';
+import * as Stories from '../../../../packages/cypher/src/components/ui/popover.stories';
+
+<Meta of={Stories} name="Guidance" />
+
+<Guidance>
+
+# Popover
+
+## When to use
+
+Let someone open details beside the control they just used. For example, a “How we scored this” button can reveal the method without moving the reader away from the score.
+
+## When not to use
+
+Use [Tooltip](?path=/docs/overlays-tooltip--guidance) for a short hint on focus or hover, [HoverCard](?path=/docs/overlays-hover-card--guidance) for a link preview, or [DropdownMenu](?path=/docs/overlays-dropdown-menu--guidance) for a list of actions.
+
+## Do’s and don’ts
+
+- **Do** pass the actual button as `trigger` so it carries the expanded state.
+- **Don’t** leave a long note with a generic name. Set `bodyLabel` if the title isn’t a string or the scrolling area needs its own name.
+
+## Related
+
+For more room, use [Drawer](?path=/docs/overlays-drawer--guidance) at a screen edge or [Dialog](?path=/docs/overlays-dialog--guidance) for a modal task.
+
+</Guidance>

@@ -1,0 +1,28 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import { Guidance } from './Guidance';
+import * as Stories from '../../../../packages/cypher/src/components/ui/radio-group.stories';
+
+<Meta of={Stories} name="Guidance" />
+
+<Guidance>
+
+# RadioGroup
+
+## When to use
+
+Offer mutually exclusive choices that people should compare side by side or down a list. Once selected, a choice stays selected until another replaces it.
+
+## When not to use
+
+Use [Checkbox](?path=/docs/primitives-checkbox--guidance) for independent options. For buttons that can all be off, use [ToggleGroup](?path=/docs/navigation-toggle-group--guidance). To switch content panels, use [Tabs](?path=/docs/navigation-tabs--guidance).
+
+## Do’s and don’ts
+
+- **Do** give the group a name and each `RadioItem` its own value. Put the label inside the item for `variant="chip"`.
+- **Don’t** put label text inside a default dot item. The dot renders an indicator instead of its children. Wrap the dot and its text in a label.
+
+## Related
+
+Use [Select](?path=/docs/complex-select--guidance) to collapse a list or [Combobox](?path=/docs/complex-combobox--guidance) to filter it by typing.
+
+</Guidance>

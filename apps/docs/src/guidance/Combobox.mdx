@@ -1,0 +1,28 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import { Guidance } from './Guidance';
+import * as Stories from '../../../../packages/cypher/src/components/ui/combobox.stories';
+
+<Meta of={Stories} name="Guidance" />
+
+<Guidance>
+
+# Combobox
+
+## When to use
+
+Let people type part of a name to find a known option, such as a station in a long list of destinations.
+
+## When not to use
+
+For a compact list that needs no filtering, use [Select](?path=/docs/complex-select--guidance).
+
+## Do’s and don’ts
+
+- **Do** supply a flat list of options with string labels and values. Use `emptyMessage` to suggest what to try when nothing matches.
+- **Don’t** pass grouped options or treat a search query as a confirmed choice. The text narrows the list.
+
+## Related
+
+Use [RadioGroup](?path=/docs/primitives-radio-group--guidance) when seeing the options together matters more than searching.
+
+</Guidance>
