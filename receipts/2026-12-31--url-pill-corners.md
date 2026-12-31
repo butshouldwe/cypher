@@ -54,7 +54,7 @@ break-anywhere fallback for parts wider than the available space.
 
 - The four dots in the test host offer breaks without changing its text or the link name.
   probe: `set -o pipefail; cd packages/cypher && node_modules/.bin/vitest run url-pill 2>&1 | awk '/Tests  |AssertionError:/'`
-  red: `pnpm -C packages/cypher test url-pill` expect: "AssertionError: expected [] to deeply equal"
+- red: `pnpm -C packages/cypher test url-pill` expect: "AssertionError: expected [] to deeply equal"
 
 The red run used the new test against the base component. The base transcript
 replays it with the test file copied into a disposable base snapshot and the
