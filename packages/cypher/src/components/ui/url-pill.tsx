@@ -53,19 +53,24 @@ export function UrlPill({ href, label, icon, variant = 'path' }: UrlPillProps) {
           )}
         </span>
       </Link>
-      <button
-        type="button"
-        className={styles.toggle()}
-        aria-expanded={expanded}
-        aria-label={`${expanded ? 'Hide' : 'Show'} full address for ${url.host}`}
-        onClick={() => setExpanded(!expanded)}
-      >
-        {expanded ? '−' : '…'}
-      </button>
-      {expanded && (
-        <bdi dir="ltr" className={styles.address()}>
-          {url.href}
-        </bdi>
+      {/* Compare serialized URLs so even an empty ? or # stays discoverable. */}
+      {url.href !== `https://${url.host}/` && (
+        <>
+          <button
+            type="button"
+            className={styles.toggle()}
+            aria-expanded={expanded}
+            aria-label={`${expanded ? 'Hide' : 'Show'} full address for ${url.host}`}
+            onClick={() => setExpanded(!expanded)}
+          >
+            {expanded ? '−' : '…'}
+          </button>
+          {expanded && (
+            <bdi dir="ltr" className={styles.address()}>
+              {url.href}
+            </bdi>
+          )}
+        </>
       )}
     </span>
   );

@@ -39,6 +39,29 @@ describe('UrlPill', () => {
     expect(link.textContent).toBe(host);
   });
 
+  it.each(['https://example.org', 'https://example.org:8443/'])(
+    'R3: omits the redundant disclosure for %s',
+    (href) => {
+      render(<UrlPill href={href} />);
+      expect(screen.getByRole('link').getAttribute('href')).toBe(new URL(href).href);
+      expect(screen.queryByRole('button')).toBeNull();
+    },
+  );
+
+  it.each([
+    'http://example.org/',
+    'https://reader@example.org/',
+    'https://example.org/?page=2',
+    'https://example.org/#map',
+    'https://example.org/?',
+    'https://example.org/#',
+    'https://example.org/map',
+  ])('R2: keeps the full address available for %s', (href) => {
+    render(<UrlPill href={href} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Show full address for example.org' }));
+    expect(screen.getByText(href)).toBeTruthy();
+  });
+
   it('R2: shortens only the path and keeps the label, icon and site together', () => {
     const href = 'https://docs.example.org/field-notes/winter/shorebirds?year=2025#counts';
     const { rerender } = render(<UrlPill href={href} label="Counts" icon={<span>✦</span>} />);
