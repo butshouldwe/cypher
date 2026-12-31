@@ -170,6 +170,54 @@ export const ElapsedHours = meta.story({
     ],
   },
 });
+// R3: thirds produce much wider labels than halves. Measuring only the
+// displayed labels used to alternate between the two layouts until React quit.
+export const FractionalHours = meta.story({
+  render: (args) => (
+    <div style={{ width: 335, maxWidth: '100%' }}>
+      <CypherTimeSeriesChart {...args} />
+    </div>
+  ),
+  args: {
+    from: 0,
+    to: 10,
+    formatTime: (v) => `${v}h`,
+    chartTitle: 'Water flow',
+    dataTable: true,
+    series: [
+      {
+        id: 'garden',
+        label: 'Garden',
+        color: 0,
+        points: [
+          { at: 1, value: 2 },
+          { at: 2, value: 5 },
+          { at: 4, value: null },
+          { at: 7, value: 3 },
+          { at: 9, value: 4 },
+        ],
+      },
+    ],
+  },
+  play: async ({ canvas, canvasElement }) => {
+    await canvas.findByRole('application');
+    await document.fonts.ready;
+    const ticks = Array.from(
+      canvasElement.querySelectorAll<SVGTextElement>('.visx-axis-bottom text'),
+    );
+    await expect(ticks[0]?.textContent).toBe('0h');
+    await expect(ticks.at(-1)?.textContent).toBe('10h');
+    const plot = canvas.getByRole('img').getBoundingClientRect();
+    await expect(ticks.every((tick) => tick.getComputedTextLength() > 0)).toBe(true);
+    const boxes = ticks.map((tick) => tick.getBoundingClientRect());
+    await expect(
+      boxes.every(
+        (box, i) => box.left >= (boxes[i - 1]?.right ?? plot.left) && box.right <= plot.right,
+      ),
+    ).toBe(true);
+  },
+});
+
 export const Loading = meta.story({
   render: (args) => <CypherTimeSeriesChart {...args} />,
   args: { ...windowProps, series: [], loading: true },

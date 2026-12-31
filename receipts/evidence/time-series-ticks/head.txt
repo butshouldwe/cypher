@@ -1,0 +1,4 @@
+$ set -o pipefail; VITEST_STORYBOOK=true pnpm -C apps/docs exec vitest run --maxWorkers=1 cypher-time-series-chart.stories.tsx -t 'Fractional Hours' 2>&1 | awk '/^Error: Maximum update depth|^ +Tests  |^ +Test Files |^ +Errors  /'
+ Test Files  1 passed (1)
+      Tests  1 passed | 9 skipped (10)
+# exit: 0

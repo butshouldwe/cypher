@@ -1,0 +1,6 @@
+$ set -o pipefail; VITEST_STORYBOOK=true pnpm -C apps/docs exec vitest run --maxWorkers=1 cypher-time-series-chart.stories.tsx -t 'Fractional Hours' 2>&1 | awk '/^Error: Maximum update depth|^ +Tests  |^ +Test Files |^ +Errors  /'
+Error: Maximum update depth exceeded. This can happen when a component repeatedly calls setState inside componentWillUpdate or componentDidUpdate. React limits the number of nested updates to prevent infinite loops.
+ Test Files  1 failed (1)
+      Tests  1 failed | 9 skipped (10)
+     Errors  1 error
+# exit: 1
