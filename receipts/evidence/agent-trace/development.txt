@@ -1,0 +1,9 @@
+pnpm -C packages/cypher test src/components/ai/agent-trace.test.tsx
+
+Before the component existed (exit 1):
+Error: Failed to resolve import "./agent-trace" from "src/components/ai/agent-trace.test.tsx". Does the file exist?
+
+With local disclosure only, before controlled and initial state (exit 1):
+ ❯ src/components/ai/agent-trace.test.tsx (3 tests | 2 failed) 202ms
+AssertionError: expected "vi.fn()" to be called with arguments: [ [ 'review' ] ]
+TestingLibraryElementError: Unable to find an accessible element with the role "button" and name `/Find sources/`

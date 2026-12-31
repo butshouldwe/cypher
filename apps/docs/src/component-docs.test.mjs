@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 const names = (text) => text.trim().split(/\s+/);
 const exceptions = {
   types: `
-  AccordionItemProps AccordionProps AccordionVariants ActionsProps AlertDialogProps
+  AccordionItemProps AccordionProps AccordionVariants ActionsProps AgentTraceProps AgentTraceStep AgentTraceVariants AlertDialogProps
   AlertDialogVariants AlertProps AlertVariants AnimatedCounterProps AppShellProps ApplySavedThemeOptions
   ArchitectureDiagramProps AreaDatum ArtifactPreviewProps ArtifactPreviewVariants
   AspectRatioProps AspectRatioVariants AudioPlayerProps AutocompleteOption
@@ -83,7 +83,7 @@ const exceptions = {
   VelocityTextProps VideoPlayerProps WalkthroughProps
 `,
   variantRecipes: `
-  accordion alert alertDialog artifactPreview aspectRatio autocomplete avatar badge
+  accordion agentTrace alert alertDialog artifactPreview aspectRatio autocomplete avatar badge
   bleed blockquote borderBeam box breadcrumb button calendar callout card carousel
   center chartContainer checkbox citationCard cluster codeDiff combobox commandPalette
   compare container datePicker dialog divided drawer elevation emptyState errorState

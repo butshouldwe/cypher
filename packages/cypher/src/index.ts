@@ -324,6 +324,8 @@ export {
   toolCallTimeline,
   type ToolCallTimelineVariants,
 } from './components/ai/tool-call-timeline.variants';
+export { AgentTrace, type AgentTraceProps, type AgentTraceStep } from './components/ai/agent-trace';
+export { agentTrace, type AgentTraceVariants } from './components/ai/agent-trace.variants';
 export { TraceViewer, type TraceViewerProps } from './components/ai/trace-viewer';
 export { traceViewer, type TraceViewerVariants } from './components/ai/trace-viewer.variants';
 export { CitationCard, type CitationCardProps } from './components/ai/citation-card';
