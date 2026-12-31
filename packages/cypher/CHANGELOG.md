@@ -1,5 +1,22 @@
 # @butshouldwe/cypher
 
+## 0.4.9
+
+### Patch Changes
+
+- 1b688df: Use the new `CypherTimeSeriesChart` when readings arrive at uneven intervals.
+  It spaces points by elapsed time, leaves gaps for `null` readings and supports
+  range bands and annotations. Use `CypherLineChart` for evenly spaced categories.
+- fbdcfa9: `Flowchart` now keeps the node positions you supply and fills in only
+  missing coordinates. Imported diagrams can look different after the upgrade.
+  Omit both coordinates for automatic layout. Panning and zooming no longer
+  redraw every node and edge in React.
+- 1cbe1ba: `InteractiveGrid` stops drawing when idle. `Prose` reuses its resize
+  observer and updates keyboard access when content starts or stops overflowing.
+- 3579a2d: `AudioPlayer` waits until first play to load the waveform. `Lightbox`
+  lets the browser defer offscreen thumbnails. `Masonry` measures all items
+  before updating their layout.
+
 ## 0.4.8
 
 ### Patch Changes
