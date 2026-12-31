@@ -85,8 +85,44 @@ rows or links. The suite checks that actual DOM output scales from one to
 16 before timing the batch. It does not measure CSS layout, paint, scroll
 animation, or browser interaction latency. Local timings are not CI budgets.
 
-The separate CodSpeed job in Quality runs the same benchmarks in simulation
-mode. Benchmark or upload failures do not fail the required Quality job.
+## What blocks a pull request
+
+The **Speed budgets (CodSpeed simulation)** job runs the same benchmarks on
+GitHub's Linux runners. It reads the completed upload by the ID returned by
+CodSpeed, not the most recent green check. Setup, measurement, upload and
+report errors fail the job, as do a missing [baseline](simulation.json), a
+missing or extra benchmark, or an invalid sample. Public forks can use
+[tokenless uploads][forks]
+without secrets or OIDC. No privileged checkout is needed.
+
+The job compares simulated CPU time, not wall time or CodSpeed's aggregate
+impact. Each row contains ten measurements from one revision, rounded to
+nanoseconds. The inclusive ceiling is the largest sample plus the larger of
+one observed range (maximum minus minimum) and 3% of the median, rounded to
+the nearest nanosecond. The widest range was 2.5504% of its median (Badge
+update), rounded up to 3% for the shared margin. Each limit covers all ten
+observations and leaves room for another full range above the maximum. Ten runs
+cannot bound future variation. A result exactly at the ceiling passes.
+
+CommandPalette **mount** still has to run, but its duration is advisory:
+[system calls](https://codspeed.io/docs/instruments/cpu#system-calls) dominated
+several reports and simulation excludes them. Typing in the open palette is a
+separate, gated update.
+
+The separate **CodSpeed Performance Analysis** app compares a PR with the
+[latest measured base-branch commit][selection],
+which can predate a cancelled run. That comparison cannot replace this job's
+frozen sample. Acknowledging an app warning does not change the budget.
+
+For an intended slowdown, show the affected operation, the cost and the
+benefit in the PR. Ask a maintainer to approve that specific trade-off.
+Collect ten fresh successful simulations at one revision, preserve the old
+sample in Git, and submit the replacement measurements and job links for
+review. Explain any change to another ceiling. Never raise a limit to make a
+single run pass. Rerun the job against the reviewed sample before merging.
+
+[forks]: https://codspeed.io/docs/integrations/ci/github-actions/configuration#tokenless
+[selection]: https://codspeed.io/docs/features/understanding-the-metrics
 
 ## Interaction benchmarks
 
