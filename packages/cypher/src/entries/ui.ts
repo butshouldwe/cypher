@@ -75,6 +75,8 @@ export { Breadcrumb, type BreadcrumbProps, type BreadcrumbItem } from '../compon
 export { breadcrumb, type BreadcrumbVariants } from '../components/ui/breadcrumb.variants';
 export { Link, type LinkProps } from '../components/ui/link';
 export { link, type LinkVariants } from '../components/ui/link.variants';
+export { UrlPill, type UrlPillProps } from '../components/ui/url-pill';
+export { urlPill, type UrlPillVariants } from '../components/ui/url-pill.variants';
 export { Pagination, type PaginationProps } from '../components/ui/pagination';
 export { pagination, type PaginationVariants } from '../components/ui/pagination.variants';
 export {

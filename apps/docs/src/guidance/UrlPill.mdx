@@ -1,0 +1,28 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import { Guidance } from './Guidance';
+import * as Stories from '../../../../packages/cypher/src/components/ui/url-pill.stories';
+
+<Meta of={Stories} name="Guidance" />
+
+<Guidance>
+
+# UrlPill
+
+## When to use
+
+Show where a link goes before the reader follows it. In a list of sources, use the site variant to compare publishers. Keep the path preview when several sources share a site.
+
+## When not to use
+
+Use [Link](?path=/story/navigation-link--tones) when the words in a sentence already describe the destination. Use [Badge](?path=/story/primitives-badge--default) for a status that goes nowhere.
+
+## Do’s and don’ts
+
+- **Do** add a short label or a local icon to distinguish sources. The site name stays visible.
+- **Don’t** pass private addresses. Readers can reveal the full address, including user info and query parameters, without opening the site.
+
+## Related
+
+Use [CitationCard](?path=/story/ai-surfaces--citations) when readers also need a title and excerpt.
+
+</Guidance>

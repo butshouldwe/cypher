@@ -79,7 +79,7 @@ const exceptions = {
   ToolProps ToolStatus ToolbarButtonProps ToolbarGroupProps ToolbarProps ToolbarVariants
   TooltipProps TooltipVariants TopologyMapProps TraceViewerProps TraceViewerVariants
   TracingBeamProps TreeNode TreeViewProps TreeViewVariants TruncationTooltipProps
-  UploadedFile UseFieldOptions UseShakeOptions UseShakeResult ValueVerdictProps
+  UploadedFile UrlPillProps UrlPillVariants UseFieldOptions UseShakeOptions UseShakeResult ValueVerdictProps
   VelocityTextProps VideoPlayerProps WalkthroughProps
 `,
   variantRecipes: `
@@ -93,7 +93,7 @@ const exceptions = {
   reveal scrollArea section select separator sidebar skeleton slider spacer stack
   streamingText swipeStage switchControl table tabs text textReveal textarea
   themeSwitcher thinkingIndicator tiltCard timeline toast toggleGroup tokenUsageBar
-  toolCallTimeline toolbar tooltip traceViewer treeView
+  toolCallTimeline toolbar tooltip traceViewer treeView urlPill
 `,
   hooks: `
   useDiagram useField useFieldContext useIdleTheatre useLiveProps useNodeOverrides
