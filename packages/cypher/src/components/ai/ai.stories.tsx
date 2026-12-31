@@ -10,9 +10,14 @@ import { TokenUsageBar } from './token-usage-bar';
 import { ToolCallTimeline } from './tool-call-timeline';
 import { TraceViewer } from './trace-viewer';
 
+/** @summary Show streaming replies, citations, tool calls and token usage in an assistant thread. */
 const meta = {
   title: 'AI/Surfaces',
-  parameters: { chromatic: { disableSnapshot: true }, layout: 'centered' },
+  parameters: {
+    chromatic: { disableSnapshot: true },
+    docs: { description: { component: '' } },
+    layout: 'centered',
+  },
   tags: ['autodocs'],
 } satisfies Meta;
 export default meta;

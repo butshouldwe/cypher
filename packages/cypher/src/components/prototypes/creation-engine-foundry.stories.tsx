@@ -21,7 +21,7 @@ import { Figure } from '../teaching/figure';
 const meta = {
   title: 'Prototypes/Creation Engine Foundry',
   parameters: { chromatic: { disableSnapshot: true }, layout: 'fullscreen' },
-  tags: ['autodocs'],
+  tags: ['autodocs', '!manifest'],
 } satisfies Meta;
 export default meta;
 type Story = StoryObj<typeof meta>;

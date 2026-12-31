@@ -22,7 +22,7 @@ import { Textarea } from './textarea';
 const meta = {
   title: 'Complex/Form',
   parameters: { chromatic: { disableSnapshot: true }, layout: 'centered' },
-  tags: ['autodocs'],
+  tags: ['autodocs', '!manifest'],
 } satisfies Meta;
 export default meta;
 type Story = StoryObj<typeof meta>;

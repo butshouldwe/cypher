@@ -17,9 +17,14 @@ import { SignaturePad, type SignaturePadHandle } from './signature-pad';
 import { TagInput } from './tag-input';
 import { Timeline } from './timeline';
 
+/** @summary Collect tags, files and signatures or organize work on calendars and boards. */
 const meta = {
   title: 'Stretch/Data & Input',
-  parameters: { chromatic: { disableSnapshot: true }, layout: 'centered' },
+  parameters: {
+    chromatic: { disableSnapshot: true },
+    docs: { description: { component: '' } },
+    layout: 'centered',
+  },
   tags: ['autodocs'],
 } satisfies Meta;
 export default meta;

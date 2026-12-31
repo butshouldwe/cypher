@@ -15,6 +15,7 @@ import { Text } from './ui/text';
  */
 
 const meta = {
+  tags: ['!manifest'],
   title: 'Foundations/Theme Proof',
   parameters: { chromatic: { disableSnapshot: true }, layout: 'fullscreen' },
 } satisfies Meta;

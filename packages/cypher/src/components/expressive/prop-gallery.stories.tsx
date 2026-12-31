@@ -36,7 +36,7 @@ import { VelocityText } from './velocity-text';
 const meta = {
   title: 'Expressive/Showcase/Prop-For-That Gallery',
   parameters: { chromatic: { disableSnapshot: true }, layout: 'fullscreen' },
-  tags: ['autodocs'],
+  tags: ['autodocs', '!manifest'],
 } satisfies Meta;
 export default meta;
 type Story = StoryObj;

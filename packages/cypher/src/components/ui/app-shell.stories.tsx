@@ -28,6 +28,7 @@ export const PhoneMenu: Story = {
 
 // R3: hold the import until the pending state has been observed, then fail it.
 export const InterruptedDownload: Story = {
+  tags: ['!manifest'],
   play: async ({ mount, args, userEvent }) => {
     const download = Promise.withResolvers<never>();
     const Interrupted = createAppShell(() => download.promise);

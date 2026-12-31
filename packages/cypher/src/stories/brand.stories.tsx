@@ -5,7 +5,7 @@ import { FamilyMatrix, type FamilySpecimen } from './family-matrix.stories.helpe
 
 const meta = {
   title: 'Visual Regression/Brand',
-  tags: ['!autodocs'],
+  tags: ['!autodocs', '!manifest'],
   parameters: { layout: 'padded', chromatic: { disableSnapshot: true } },
 } satisfies Meta;
 export default meta;

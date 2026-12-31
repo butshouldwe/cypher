@@ -13,9 +13,14 @@ import { Reasoning } from './chat/reasoning';
 import { Suggestions } from './chat/suggestions';
 import { Tool } from './chat/tool';
 
+/** @summary Compose prompts with attachments and let readers follow or act on replies. */
 const meta = {
   title: 'AI/Chat Kit',
-  parameters: { chromatic: { disableSnapshot: true }, layout: 'centered' },
+  parameters: {
+    chromatic: { disableSnapshot: true },
+    docs: { description: { component: '' } },
+    layout: 'centered',
+  },
   tags: ['autodocs'],
 } satisfies Meta;
 export default meta;
@@ -252,7 +257,7 @@ const gap = (log: HTMLElement) => log.scrollHeight - log.clientHeight - log.scro
 
 export const WheelAtEnd: Story = {
   ...LongThread,
-  tags: ['!dev', '!autodocs'],
+  tags: ['!dev', '!autodocs', '!manifest'],
   play: async ({ canvas }) => {
     const { userEvent } = await import('vitest/browser');
     const panel = canvas.getByTestId('chat');
@@ -282,7 +287,7 @@ export const WheelAtEnd: Story = {
 
 export const ThreadLayout: Story = {
   ...LongThread,
-  tags: ['!dev', '!autodocs'],
+  tags: ['!dev', '!autodocs', '!manifest'],
   play: async ({ canvas }) => {
     const panel = canvas.getByTestId('chat');
     const log = canvas.getByRole('log');
@@ -346,7 +351,7 @@ const checkMaxHeight: NonNullable<Story['play']> = async ({ canvas, userEvent })
 
 export const CappedThread: Story = {
   render: () => <ThreadExample size="max-h-[36rem] w-[26rem] gap-3" className="px-4" />,
-  tags: ['!dev', '!autodocs'],
+  tags: ['!dev', '!autodocs', '!manifest'],
   play: checkMaxHeight,
 };
 
@@ -354,7 +359,7 @@ export const CappedWrapper: Story = {
   render: () => (
     <ThreadExample size="max-h-[70vh] w-[26rem] gap-3" className="min-h-0 flex-1 overflow-y-auto" />
   ),
-  tags: ['!dev', '!autodocs'],
+  tags: ['!dev', '!autodocs', '!manifest'],
   play: checkMaxHeight,
 };
 
@@ -371,7 +376,7 @@ async function stream(reply: HTMLElement, tick: () => Promise<void>) {
 
 export const ThreadUpdates: Story = {
   render: constrained,
-  tags: ['!dev', '!autodocs'],
+  tags: ['!dev', '!autodocs', '!manifest'],
   play: async ({ canvas, userEvent }) => {
     const panel = canvas.getByTestId('chat');
     const log = canvas.getByRole('log');
@@ -429,7 +434,7 @@ export const ThreadUpdates: Story = {
 // Measure the sentence, not scrollTop: the browser must adjust it as history arrives.
 export const ReadingHistory: Story = {
   ...LongThread,
-  tags: ['!dev', '!autodocs'],
+  tags: ['!dev', '!autodocs', '!manifest'],
   play: async ({ canvas }) => {
     const log = canvas.getByRole('log');
     const sentence = canvas.getByText(/Open your booking history/);
@@ -464,7 +469,7 @@ export const ReadingHistory: Story = {
 
 // A send can clear the composer before the new message reaches the log.
 export const DelayedMessage: Story = {
-  tags: ['!dev', '!autodocs'],
+  tags: ['!dev', '!autodocs', '!manifest'],
   render: function Render() {
     const [value, setValue] = useState('One\nTwo\nThree\nFour\nFive');
     return (
@@ -561,20 +566,20 @@ const checkReply: NonNullable<Story['play']> = async ({ canvas }) => {
 };
 
 export const ThinkingToReply: Story = {
-  tags: ['!dev', '!autodocs'],
+  tags: ['!dev', '!autodocs', '!manifest'],
   render: () => <IncomingReply />,
   play: checkReply,
 };
 
 export const StreamingWithDraft: Story = {
-  tags: ['!dev', '!autodocs'],
+  tags: ['!dev', '!autodocs', '!manifest'],
   render: () => <IncomingReply draft={'One\nTwo\nThree\nFour\nFive'} />,
   play: checkReply,
 };
 
 export const ReadingNearEnd: Story = {
   ...LongThread,
-  tags: ['!dev', '!autodocs'],
+  tags: ['!dev', '!autodocs', '!manifest'],
   play: async ({ canvas }) => {
     const log = canvas.getByRole('log');
     const sentence = canvas.getByText(/Look for May/);
@@ -599,7 +604,7 @@ export const ReadingNearEnd: Story = {
 };
 
 export const RestoredThread: Story = {
-  tags: ['!dev', '!autodocs'],
+  tags: ['!dev', '!autodocs', '!manifest'],
   render: function Render() {
     const [hidden, setHidden] = useState(false);
     return (
@@ -652,7 +657,7 @@ async function whileStreaming(reply: HTMLElement, move: () => Promise<void>) {
 
 export const ArrowDuringReply: Story = {
   ...LongThread,
-  tags: ['!dev', '!autodocs'],
+  tags: ['!dev', '!autodocs', '!manifest'],
   play: async ({ canvas }) => {
     // A native key press scrolls the viewport; dispatching a key event alone does not.
     const { userEvent } = await import('vitest/browser');
@@ -679,7 +684,7 @@ export const ArrowDuringReply: Story = {
 
 export const TrackpadDuringReply: Story = {
   ...LongThread,
-  tags: ['!dev', '!autodocs'],
+  tags: ['!dev', '!autodocs', '!manifest'],
   play: async ({ canvas }) => {
     const log = canvas.getByRole('log');
     await document.fonts.ready;
@@ -714,7 +719,7 @@ export const TrackpadDuringReply: Story = {
 
 export const JumpToLatest: Story = {
   render: constrained,
-  tags: ['!dev', '!autodocs'],
+  tags: ['!dev', '!autodocs', '!manifest'],
   play: async ({ canvas, userEvent }) => {
     const log = canvas.getByRole('log');
     const wrapper = log.parentElement!;

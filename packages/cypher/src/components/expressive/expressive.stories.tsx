@@ -11,9 +11,14 @@ import { ParallaxSection } from './parallax-section';
 import { SlotText } from './slot-text';
 import { SpotlightCard } from './spotlight-card';
 
+/** @summary Add motion to counters, menus, headlines and cards in response to user interaction. */
 const meta = {
   title: 'Expressive/Showcase/Felt UI',
-  parameters: { chromatic: { disableSnapshot: true }, layout: 'centered' },
+  parameters: {
+    chromatic: { disableSnapshot: true },
+    docs: { description: { component: '' } },
+    layout: 'centered',
+  },
   tags: ['autodocs'],
 } satisfies Meta;
 export default meta;

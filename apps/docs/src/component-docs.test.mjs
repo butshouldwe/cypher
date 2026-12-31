@@ -111,24 +111,50 @@ const exceptions = {
 `,
 };
 
-// These exports still have only shared examples. Compare the exact outstanding
-// set, rather than skipping a family or letting a new export join it silently.
-const missingEntries = names(`
-  AccordionItem Actions AlertDialogClose AnimatedCounter ArchitectureDiagram
-  ArtifactPreview AudioPlayer BloomMenu BorderBeam CardContent CardFooter CardHeader
-  Checkpoint CitationCard CodeBlock CodeDiff ColorPicker ComparisonBout Conversation
-  CypherMap DealBadge DiagramCanvas DiagramEdge DiagramGroup DiagramLabel DiagramLegend
-  DiagramMinimap DiagramNode DiagramToolbar DialogClose DrawerClose ERDiagram EventCalendar
-  FIGAnnotation FIGCanvas FIGEdge FIGKey FIGNode Figure FileUpload Flowchart Footnote
-  Footnotes GanttChart GradientText HeroCanvas IdleTheatre InlineEdit InteractiveGrid
-  KanbanBoard LampHeading Marquee Message MindMap MotionProvider OrgChart PDFViewer
-  ParallaxSection Playground PriceAnatomy PromptInput QRCode RadioItem Rating Reasoning
-  ReviewScorecard SankeyDiagram SequenceDiagram SignaturePad SlotText SpotlightCard
-  StayCard Step StreamingText Suggestions TLDR TableOfContents TagInput TextReveal
-  ThinkingIndicator Thread Timeline TokenUsageBar Tool ToolCallTimeline ToolbarButton
-  ToolbarGroup ToolbarSeparator TooltipProvider TopologyMap TraceViewer TracingBeam
-  ValueVerdict VideoPlayer Walkthrough
-`);
+// A shared export must be importable from its own family page, not just
+// mentioned incidentally by an unrelated example. New exports need a page.
+const shared = {
+  'primitives-card': `CardContent CardFooter CardHeader`,
+  'primitives-radio-group': `RadioItem`,
+  'navigation-accordion': `AccordionItem`,
+  'navigation-toolbar': `ToolbarButton ToolbarGroup ToolbarSeparator`,
+  'overlays-alert-dialog': `AlertDialogClose`,
+  'overlays-dialog': `DialogClose`,
+  'overlays-drawer': `DrawerClose`,
+  'overlays-tooltip': `TooltipProvider`,
+  'foundations-idle-theatre': `IdleTheatre`,
+  'content-teaching': `
+    Checkpoint CodeBlock Figure Footnote Footnotes Playground Step TLDR TableOfContents
+    Walkthrough
+  `,
+  'ai-surfaces': `
+    ArtifactPreview CitationCard CodeDiff Message StreamingText ThinkingIndicator Thread
+    TokenUsageBar ToolCallTimeline TraceViewer
+  `,
+  'ai-chat-kit': `Actions Conversation PromptInput Reasoning Suggestions Tool`,
+  'diagrams-batch-d': `
+    ArchitectureDiagram DiagramCanvas DiagramEdge DiagramGroup DiagramLabel DiagramLegend
+    DiagramMinimap DiagramNode DiagramToolbar ERDiagram FIGAnnotation FIGCanvas FIGEdge
+    FIGKey FIGNode Flowchart MindMap SankeyDiagram SequenceDiagram TopologyMap
+  `,
+  'expressive-ambient-gradients': `GradientText`,
+  'expressive-motion-reveal': `TextReveal`,
+  'expressive-motion-scroll-story': `TracingBeam`,
+  'expressive-showcase-felt-ui': `
+    AnimatedCounter BloomMenu BorderBeam HeroCanvas InteractiveGrid Marquee
+    ParallaxSection SlotText SpotlightCard
+  `,
+  'expressive-showcase-lamp-wordmark': `LampHeading`,
+  'stretch-media-maps': `AudioPlayer CypherMap OrgChart PDFViewer VideoPlayer`,
+  'stretch-data-input': `
+    ColorPicker EventCalendar FileUpload GanttChart InlineEdit KanbanBoard QRCode Rating
+    SignaturePad TagInput Timeline
+  `,
+  'experimental-relax-booking': `
+    ComparisonBout DealBadge PriceAnatomy ReviewScorecard StayCard ValueVerdict
+  `,
+  'expressive-motion-spring': `MotionProvider`,
+};
 
 function inventory() {
   const source = readFileSync('../../packages/cypher/src/index.ts', 'utf8');
@@ -156,17 +182,22 @@ function checkDocs({ values, components }, entries) {
   const problems = [];
   for (const { component, markdown } of entries) {
     const { name, id, summary } = component;
+    if (!summary?.trim() || /[\r\n]/.test(summary)) problems.push(`${name}: missing @summary`);
+    const examples = component.jsDocTags?.example ?? [];
+    // Only count imports the reader can see in docs.show. A family can also
+    // document lower-level parts in an @example rather than a rendered story.
     const source = ts.createSourceFile(
-      'imports.ts',
-      component.import ?? '',
+      'imports.tsx',
+      [component.import, ...examples].filter((code) => code && markdown.includes(code)).join('\n'),
       ts.ScriptTarget.Latest,
     );
     const imported = new Set();
+    const moduleName =
+      id === 'complex-on-demand-app-shell'
+        ? '@butshouldwe/cypher/app-shell'
+        : '@butshouldwe/cypher';
     for (const statement of source.statements) {
-      if (
-        !ts.isImportDeclaration(statement) ||
-        statement.moduleSpecifier.text !== '@butshouldwe/cypher'
-      )
+      if (!ts.isImportDeclaration(statement) || statement.moduleSpecifier.text !== moduleName)
         continue;
       const bindings = statement.importClause?.namedBindings;
       if (!bindings || !ts.isNamedImports(bindings) || statement.importClause.name) {
@@ -175,14 +206,18 @@ function checkDocs({ values, components }, entries) {
       }
       for (const spec of bindings.elements) {
         const symbol = (spec.propertyName ?? spec.name).text;
+        if (statement.importClause.isTypeOnly || spec.isTypeOnly) continue;
         if (!values.has(symbol)) problems.push(`${name}: unknown import ${symbol}`);
         if (symbol === 'Gallery' && id !== 'media-gallery')
           problems.push(`${name}: unrelated Gallery`);
         imported.add(symbol);
       }
     }
+    for (const symbol of names(shared[id] ?? '')) {
+      if (imported.has(symbol)) absent.delete(symbol);
+    }
     if (!components.has(name)) continue;
-    absent.delete(name);
+    if (moduleName === '@butshouldwe/cypher') absent.delete(name);
     if (!imported.has(name) || !markdown.includes(component.import))
       problems.push(`${name}: missing import`);
     // Storybook folds inherited DOM props into an extends clause with a count.
@@ -211,7 +246,6 @@ function checkDocs({ values, components }, entries) {
         if (!documented.test(table ?? '')) problems.push(`${name}: undocumented ${prop}`);
       }
     }
-    if (!summary?.trim() || summary.includes('\n')) problems.push(`${name}: missing @summary`);
   }
   return [...problems, ...[...absent].map((name) => `${name}: missing entry`)].sort();
 }
@@ -230,9 +264,7 @@ describe('R2: Storybook component documentation', () => {
           return { component: result.data.entry.component, markdown: result.markdown };
         }),
       );
-      expect(checkDocs(api, entries)).toEqual(
-        missingEntries.map((name) => `${name}: missing entry`).sort(),
-      );
+      expect(checkDocs(api, entries)).toEqual([]);
     } finally {
       await tools.close();
     }
@@ -249,6 +281,29 @@ describe('R2: Storybook component documentation', () => {
       },
     ];
   }
+  it('rejects a listed group without a summary', () => {
+    const group = { component: { id: 'examples', name: 'Examples' }, markdown: '' };
+    expect(checkDocs(api, [...example(), group])).toEqual(['Examples: missing @summary']);
+  });
+
+  it('rejects a missing public component even if another entry imports it', () => {
+    const [entry] = example();
+    const group = { ...entry, component: { ...entry.component, name: 'Examples', id: 'examples' } };
+    expect(checkDocs(api, [group])).toEqual(['Button: missing entry']);
+  });
+
+  it('rejects a shared public component missing from its family page', () => {
+    const family = { values: new Set(['Thread']), components: new Set(['Thread']) };
+    const statement = "import { Thread } from '@butshouldwe/cypher';";
+    const component = { name: 'Surfaces', id: 'ai-surfaces', summary: 'Displays chat messages.' };
+    expect(
+      checkDocs(family, [{ component: { ...component, import: statement }, markdown: statement }]),
+    ).toEqual([]);
+    expect(
+      checkDocs(family, [{ component: { ...component, import: statement }, markdown: 'Thread' }]),
+    ).toEqual(['Thread: missing entry']);
+  });
+
   it.each([
     ['missing entry', []],
     ['empty props', example('', ' ')],

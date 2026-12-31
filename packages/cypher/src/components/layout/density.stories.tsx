@@ -1,9 +1,14 @@
 import type { Meta, StoryObj } from '@storybook/react';
 import { Stack } from './stack';
 
+/** @summary Compare data-density settings to tighten vertical spacing without shrinking tap targets. */
 const meta = {
   title: 'Layout/Density',
-  parameters: { chromatic: { disableSnapshot: true }, layout: 'padded' },
+  parameters: {
+    chromatic: { disableSnapshot: true },
+    layout: 'padded',
+    docs: { description: { component: '' } },
+  },
   tags: ['autodocs'],
 } satisfies Meta;
 export default meta;

@@ -10,6 +10,7 @@ import { Label } from './ui/label';
 import { Text } from './ui/text';
 
 const meta = {
+  tags: ['!manifest'],
   id: 'foundations-theme-frontier-hexreign-warchiefs-table',
   title: "Foundations/Theme Frontier/Hexreign/Warchief's Table",
   parameters: { chromatic: { disableSnapshot: true }, layout: 'fullscreen' },

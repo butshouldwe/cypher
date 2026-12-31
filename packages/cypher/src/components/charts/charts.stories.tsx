@@ -9,9 +9,14 @@ import { CypherHeatmap } from './cypher-heatmap';
 import { CypherLineChart } from './cypher-line-chart';
 import { CypherScatterChart } from './cypher-scatter-chart';
 
+/** @summary Combine chart primitives to compare series, show stacked totals and handle empty data. */
 const meta = {
   title: 'Charts/Compositions',
-  parameters: { chromatic: { disableSnapshot: true }, layout: 'centered' },
+  parameters: {
+    chromatic: { disableSnapshot: true },
+    docs: { description: { component: '' } },
+    layout: 'centered',
+  },
   tags: ['autodocs'],
 } satisfies Meta;
 export default meta;

@@ -5,7 +5,7 @@ import { Input } from '../ui/input';
 const meta = {
   title: 'Expressive/Gauges/Focus Glow',
   parameters: { chromatic: { disableSnapshot: true }, layout: 'centered' },
-  tags: ['autodocs'],
+  tags: ['autodocs', '!manifest'],
 } satisfies Meta;
 export default meta;
 type Story = StoryObj;

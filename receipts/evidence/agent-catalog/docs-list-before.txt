@@ -1,0 +1,185 @@
+# Components
+
+- ThemeSwitcher (foundations-theme-switcher): Lets readers cycle through themes or choose one from a list.
+- ThemeFrontier (foundations-theme-frontier)
+- BloodCathedral (foundations-theme-frontier-hexreign-blood-cathedral)
+- MasqueofKnives (foundations-theme-frontier-hexreign-masque-of-knives)
+- TapestryofClaims (foundations-theme-frontier-hexreign-tapestry-of-claims)
+- Warchief'sTable (foundations-theme-frontier-hexreign-warchiefs-table)
+- ThemeProof (foundations-theme-proof)
+- IdleStage (foundations-idle-theatre): Displays idle visuals in a portal without blocking page input.
+- BrandMark (brand-mark-exploration): Draws a selected brand mark in the current theme.
+- LivingMark (brand-living-mark): Animates the mark in response to scroll, page focus or a CSS variable.
+- Avatar (primitives-avatar): Shows a profile image with an initials fallback.
+- Badge (primitives-badge): Labels an item with a status, count or category.
+- Button (primitives-button): Triggers an action and can show progress while it runs.
+- Card (primitives-card): Groups related content on a surface with optional interaction and accent styles.
+- Checkbox (primitives-checkbox): Marks an option as checked, unchecked or partially selected.
+- Field (primitives-field): Associates a form control with its label, hint and validation feedback.
+- Gauge (primitives-gauge): Shows a measurement against a bounded scale as a needle or an arc.
+- Icon (primitives-icon): Draws a Material Symbol inline in the surrounding text color.
+- Input (primitives-input): Accepts a single line of text.
+- Kbd (primitives-kbd): Identifies a keyboard key or shortcut in text.
+- Label (primitives-label): Names a form control.
+- Progress (primitives-progress): Shows how much of a task is complete or indicates an unknown duration.
+- RadioGroup (primitives-radio-group): Lets users choose one option from a set of radio buttons.
+- Separator (primitives-separator): Divides adjacent groups of content with a rule.
+- Skeleton (primitives-skeleton): Reserves space for content that is still loading.
+- Slider (primitives-slider): Selects a value or range by moving handles along a track.
+- Switch (primitives-switch): Toggles a setting on or off.
+- Text (primitives-text): Applies the theme's type scale by text role.
+- Textarea (primitives-textarea): Accepts multiple lines of text.
+- Bleed (layout-bleed): Extends content into the surrounding container's gutters.
+- Box (layout-box): Applies themed padding, borders and background to a semantic element.
+- Center (layout-center): Centers content within its parent.
+- Cluster (layout-cluster): Pairs a heading with controls that wrap on narrow screens.
+- Container (layout-container): Constrains page width and sets horizontal gutters.
+- Density (layout-density)
+- Divided (layout-divided): Separates stacked items with thin rules.
+- Elevation (layout-elevation)
+- Flex (layout-flex): Arranges children on one axis with themed spacing.
+- Frame (layout-frame): Places a diagram, chart or image in a numbered figure with a caption.
+- Grid (layout-grid): Arranges children in columns that can adapt to available width.
+- Inline (layout-inline): Lays out short items in a row that wraps.
+- Rail (layout-rail): Places annotations or tools beside the main content.
+- Section (layout-section): Groups page content with vertical spacing and an optional divider.
+- Spacer (layout-spacer): Adds fixed or flexible space between elements.
+- Stack (layout-stack): Arranges children vertically with consistent gaps.
+- AspectRatio (layout-aspect-ratio): Reserves a fixed proportion of width to height for its content.
+- ScrollArea (layout-scroll-area): Provides a scrollable region with a themed scrollbar.
+- Accordion (navigation-accordion): Expands and collapses sections of related content.
+- Breadcrumb (navigation-breadcrumb): Shows the path from an ancestor page to the current page.
+- Link (navigation-link): Navigates to another page or location.
+- Menubar (navigation-menubar): Groups application commands into a row of menus.
+- NavigationMenu (navigation-navigation-menu): Combines site links and expandable navigation panels.
+- Pagination (navigation-pagination): Navigates between numbered pages of results.
+- ScrollProgress (navigation-scroll-progress): Tracks reading progress along the top edge of the viewport.
+- Tabs (navigation-tabs): Switches between panels using a row of labelled tabs.
+- ToggleGroup (navigation-toggle-group): Lets users select one or more options in a segmented control.
+- Toolbar (navigation-toolbar): Groups controls with arrow-key navigation.
+- AlertDialog (overlays-alert-dialog): Asks for an explicit response to a consequential action.
+- ContextMenu (overlays-context-menu): Offers actions for the item the user right-clicked.
+- Dialog (overlays-dialog): Opens a modal with a title, content and optional footer actions.
+- Drawer (overlays-drawer): Slides a panel into view from a chosen edge of the screen.
+- DropdownMenu (overlays-dropdown-menu): Opens a list of actions from a trigger.
+- HoverCard (overlays-hover-card): Previews related content when the user hovers over a trigger.
+- MenuEntries (overlays-menu-entries): Shared renderer: one items model for DropdownMenu, ContextMenu and Menubar.
+- Popover (overlays-popover): Opens a floating panel anchored to a trigger.
+- ToastProvider (overlays-toast): Hosts transient notifications for the application.
+- Tooltip (overlays-tooltip): Explains a control on hover or keyboard focus.
+- EmptyState (feedback-empty-state): Explains why a collection is empty and what to do next.
+- ErrorState (feedback-error-state): Describes a failure and offers a recovery action.
+- LoadingState (feedback-loading-state): Signals work in progress with an animated stroke and a label.
+- NetworkBadge (feedback-network-badge): Shows connectivity, connection quality and data-saving status.
+- Teaching (content-teaching)
+- Alert (content-alert): Calls attention to a message with a severity indicator.
+- Blockquote (content-blockquote): Sets a quotation apart from the surrounding text.
+- Callout (content-callout): Highlights an aside or question within an article.
+- List (content-list): Formats a sequence with numbers, dashes, checks or flags.
+- Prose (content-prose): Styles rendered Markdown or other article markup as a reading column.
+- TruncationTooltip (content-truncation-tooltip): Offers the full text when its visible label is truncated.
+- Carousel (media-carousel): Browses a sequence of items with native scroll snapping.
+- CloudflareImage (media-cloudflareimage): Builds responsive image sources using Cloudflare image transformations.
+- Gallery (media-gallery): Opens images from a grid or masonry layout in a shared lightbox.
+- LightboxV2 (media-lightboxv2): Presents media in the Argus-based lightbox with Cypher styling.
+- Lightbox (media-lightbox): Shows an enlarged media item in a modal viewer.
+- Masonry (media-masonry): Balances items across columns while preserving reading order.
+- MediaFrame (media-media-frame): Reserves an aspect ratio for media before it loads.
+- AppShell (complex-on-demand-app-shell): Defers the phone drawer until the menu is visible or activated.
+- Autocomplete (complex-autocomplete): Suggests matches while allowing free-form text.
+- Calendar (complex-calendar): Selects dates in a keyboard-navigable month grid.
+- Combobox (complex-combobox): Filters a known set of options as the user types.
+- CommandPalette (complex-command-palette): Finds and runs commands from a searchable dialog.
+- DataTableView (complex-data-table-view): Renders a caller-owned TanStack table with Cypher controls.
+- DataTable (complex-data-table): Displays tabular data using TanStack row models for sorting and filtering.
+- DatePicker (complex-date-picker): Opens a calendar from a date field.
+- Form (complex-form)
+- Select (complex-select): Chooses an option from a dropdown with optional grouping.
+- AppShell (complex-app-shell): Combines responsive navigation with the main application workspace.
+- Table (complex-table): Displays rows and columns with sortable headers and an empty state.
+- TreeView (complex-tree-view): Navigates and expands hierarchical data with the keyboard.
+- ChartAxisBottom (charts-chartaxisbottom): Labels the horizontal scale along the bottom of an SVG plot.
+- ChartAxisLeft (charts-chartaxisleft): Labels a vertical scale with compact numbers on the left of an SVG plot.
+- ChartContainer (charts-chartcontainer): Measures the plot area and handles loading, error and empty states.
+- ChartLegend (charts-chartlegend): Connects series labels to colors and optionally handles selection.
+- ChartTooltip (charts-charttooltip): Shows a heading and rows of values for a point on a chart.
+- Compositions (charts-compositions)
+- CypherAreaChart (charts-cypherareachart): Shows how contributions to a total change over time.
+- CypherBarChart (charts-cypherbarchart): Compares categories with grouped or stacked bars.
+- CypherDonutChart (charts-cypherdonutchart): Shows parts of a whole as a ring or pie.
+- CypherHeatmap (charts-cypherheatmap): Maps the values of a numeric matrix to color intensity.
+- CypherLineChart (charts-cypherlinechart): Plots series as lines with an optional area fill.
+- CypherScatterChart (charts-cypherscatterchart): Plots pairs of numbers with an optional weight for bubble size.
+- Surfaces (ai-surfaces)
+- ChatKit (ai-chat-kit)
+- BatchD (diagrams-batch-d)
+- ClockFace (expressive-ambient-clock-face): Displays the time on an analog dial.
+- EventHorizon (expressive-ambient-event-horizon): Renders a black hole with a camera the user can orbit by dragging.
+- GradientField (expressive-ambient-gradient-field): Layers rotating gradients behind content.
+- Gradients (expressive-ambient-gradients)
+- OrbitCloud (expressive-ambient-orbit-cloud): Arranges items on rotating rings around a central element.
+- OrbitalAtom (expressive-ambient-orbital-atom): Draws a nucleus with particles moving along elliptical paths.
+- PagePresence (expressive-ambient-page-presence): Changes the appearance of content when the page loses focus.
+- PaletteFromImage (expressive-ambient-palette-from-image): Displays an image alongside colors sampled from it.
+- ShaderCanvas (expressive-ambient-shader-canvas): Renders a fragment shader on a canvas.
+- ThemeShader (expressive-ambient-theme-shader): Displays the shader associated with a theme.
+- Compare (expressive-interaction-compare): Reveals two views side by side with an adjustable divider.
+- FluidCursor (expressive-interaction-fluid-cursor): Simulates fluid motion along the pointer's path.
+- Lens (expressive-interaction-lens): Magnifies content beneath a movable lens.
+- Pixelate (expressive-interaction-pixelate): Breaks an image into raised tiles around a pointer or touch.
+- ScratchToReveal (expressive-interaction-scratch-to-reveal): Lets the user scratch away a covering to uncover content.
+- TextHoverEffect (expressive-interaction-text-hover-effect): Fills outlined text with color near the pointer.
+- TiltCard (expressive-interaction-tilt-card): Tilts a surface toward the pointer.
+- ContainerScroll (expressive-motion-container-scroll): Moves a tilted panel upright as it scrolls into view.
+- DecryptedText (expressive-motion-decrypted-text): Reveals text one letter at a time from scrambled characters.
+- Refrain (expressive-motion-refrain): Scrolls lines across a band that users can pause to read.
+- Reveal (expressive-motion-reveal): Brings content into view as the reader scrolls.
+- Spring (expressive-motion-spring)
+- ScrollStory (expressive-motion-scroll-story)
+- VelocityText (expressive-motion-velocity-text): Tilts text in response to scroll speed.
+- BatteryMeter (expressive-gauges-battery-meter): Displays the reported battery level as a filled cell.
+- CpuPressure (expressive-gauges-cpu-pressure): Indicates the browser's current compute pressure level.
+- FocusGlow (expressive-gauges-focus-glow)
+- Confetti (expressive-showcase-confetti): Celebrates an event with a burst of animated particles.
+- FeltUI (expressive-showcase-felt-ui)
+- Lamp&Wordmark (expressive-showcase-lamp-wordmark)
+- LivePromotions (expressive-showcase-live-promotions)
+- Prop-For-ThatGallery (expressive-showcase-prop-for-that-gallery)
+- Media&Maps (stretch-media-maps)
+- Data&Input (stretch-data-input)
+- SwipeStage (stretch-swipe-stage): Pages vertically through full-screen sections with scroll snapping.
+- AuditPlanetarium (prototypes-audit-planetarium)
+- CreationEngineFoundry (prototypes-creation-engine-foundry)
+- FieldSystemsOps (prototypes-field-systems-ops)
+- PearlProtocolGarden (prototypes-pearl-protocol-garden)
+- TensionPressMonolith (prototypes-tension-press-monolith)
+- RelaxBooking (experimental-relax-booking)
+- CypherTimeSeriesChart (components-charts-cypher-time-series-chart): Compares readings on a common clock without interpolating across missing data.
+- control-typography (components-control-typography)
+- AI (visual-regression-ai)
+- AnchoredSurfaces (visual-regression-anchored-surfaces)
+- Brand (visual-regression-brand)
+- Charts (visual-regression-charts)
+- ChoiceControls (visual-regression-choice-controls)
+- ContentSurfaces (visual-regression-content-surfaces)
+- Diagrams (visual-regression-diagrams)
+- ExpressiveInteractions (visual-regression-expressive-interactions)
+- FeedbackMessages (visual-regression-feedback-messages)
+- LayoutFlow (visual-regression-layout-flow)
+- LayoutFraming (visual-regression-layout-framing)
+- Media (visual-regression-media)
+- ModalSurfaces (visual-regression-modal-surfaces)
+- Navigation (visual-regression-navigation)
+- Pickers (visual-regression-pickers)
+- StatusIndicators (visual-regression-status-indicators)
+- TextEntry (visual-regression-text-entry)
+- Typography (visual-regression-typography)
+
+# Docs
+
+- Overview/Welcome (overview-welcome--docs): # Cypher by butshouldwe? **A design system that asks whether it should.** Cypher is the vi...
+- Overview/Principles (overview-principles--docs): # Principles The rules that make Cypher _Cypher_. They're enforced, not aspirational — the...
+- Overview/Getting Started (overview-getting-started--docs): # Getting Started ## Install & import ```tsx export function Hero() ``` ## The split-file ...
+- Overview/AI Workflow (overview-ai-workflow--docs): # AI Workflow Cypher is built for agents as much as for people. This Storybook exposes an ...
+- Foundations/Design Tokens (foundations-design-tokens--docs): # Design Tokens The contract. Every component reads semantic `--cy-*` custom properties — ...
+- Foundations/Themes (foundations-themes--docs): # Many Worlds Cypher ships 25 complete themes: 10 **stable** worlds in the live **Theme** ...

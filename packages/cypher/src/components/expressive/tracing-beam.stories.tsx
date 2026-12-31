@@ -2,9 +2,14 @@ import type { Meta, StoryObj } from '@storybook/react';
 import { TracingBeam } from './tracing-beam';
 import { ContainerScroll } from './container-scroll';
 
+/** @summary Trace reading progress in the margin or reveal a panel as the reader scrolls. */
 const meta = {
   title: 'Expressive/Motion/Scroll Story',
-  parameters: { chromatic: { disableSnapshot: true }, layout: 'padded' },
+  parameters: {
+    chromatic: { disableSnapshot: true },
+    docs: { description: { component: '' } },
+    layout: 'padded',
+  },
   tags: ['autodocs'],
 } satisfies Meta;
 export default meta;

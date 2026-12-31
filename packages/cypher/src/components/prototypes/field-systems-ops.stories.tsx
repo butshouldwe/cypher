@@ -19,7 +19,7 @@ import { Figure } from '../teaching/figure';
 const meta = {
   title: 'Prototypes/Field Systems Ops',
   parameters: { chromatic: { disableSnapshot: true }, layout: 'fullscreen' },
-  tags: ['autodocs'],
+  tags: ['autodocs', '!manifest'],
 } satisfies Meta;
 export default meta;
 type Story = StoryObj<typeof meta>;

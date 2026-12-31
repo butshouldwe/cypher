@@ -16,7 +16,7 @@ const meta = {
   component: MenuEntries,
   args: { entries: [] },
   parameters: { chromatic: { disableSnapshot: true }, layout: 'centered' },
-  tags: ['autodocs'],
+  tags: ['autodocs', '!manifest'],
 } satisfies Meta<typeof MenuEntries>;
 export default meta;
 type Story = StoryObj<typeof meta>;
