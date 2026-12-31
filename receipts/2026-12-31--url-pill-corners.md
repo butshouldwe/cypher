@@ -23,7 +23,7 @@ gate_config: []
 control:
   run: "set -o pipefail; cd packages/cypher && node_modules/.bin/vitest run url-pill 2>&1 | awk '/Tests  |AssertionError:/'"
   base: 00e8b530a579d28099dbea18ede8ba9ff2d42e30
-  head: 55e9e3539dff3df800d45f1b06fb29d80a473980
+  head: 401850eb767a6c6878564e9e1d4c2f7bbfe59ad4
   base_transcript: receipts/evidence/url-pill-corners/base.txt
   head_transcript: receipts/evidence/url-pill-corners/head.txt
 probes:
