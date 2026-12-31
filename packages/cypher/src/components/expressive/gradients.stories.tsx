@@ -3,9 +3,14 @@ import type { Meta, StoryObj } from '@storybook/react';
 import { GradientField } from './gradient-field';
 import { GradientText } from './gradient-text';
 
+/** @summary Pair gradient text with a moving background derived from the active theme. */
 const meta = {
   title: 'Expressive/Ambient/Gradients',
-  parameters: { chromatic: { disableSnapshot: true }, layout: 'padded' },
+  parameters: {
+    chromatic: { disableSnapshot: true },
+    docs: { description: { component: '' } },
+    layout: 'padded',
+  },
   tags: ['autodocs'],
 } satisfies Meta;
 export default meta;
@@ -67,7 +72,7 @@ function MeshExplorations() {
 }
 
 /** Three exploration families over one token palette. */
-export const Explorations: Story = { render: () => <MeshExplorations /> };
+export const Explorations: Story = { tags: ['!manifest'], render: () => <MeshExplorations /> };
 
 /** Reduced motion: field holds still, ink pins centered, swaps are instant. */
 export const ReducedMotion: Story = {

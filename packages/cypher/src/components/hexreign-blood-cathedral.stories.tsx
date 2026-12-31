@@ -11,6 +11,7 @@ import { Progress } from './ui/progress';
 import { Text } from './ui/text';
 
 const meta = {
+  tags: ['!manifest'],
   title: 'Foundations/Theme Frontier/Hexreign/Blood Cathedral',
   parameters: { chromatic: { disableSnapshot: true }, layout: 'fullscreen' },
 } satisfies Meta;

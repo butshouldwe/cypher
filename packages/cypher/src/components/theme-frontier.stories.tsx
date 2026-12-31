@@ -17,6 +17,7 @@ import { Text } from './ui/text';
  * cycler; these stories are their only doorway until promotion.
  */
 const meta = {
+  tags: ['!manifest'],
   title: 'Foundations/Theme Frontier',
   parameters: { chromatic: { disableSnapshot: true }, layout: 'fullscreen' },
 } satisfies Meta;

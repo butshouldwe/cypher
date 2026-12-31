@@ -6,9 +6,14 @@ import { TruncationTooltip } from '../ui/truncation-tooltip';
 import { PaletteFromImage } from './palette-from-image';
 import { VelocityText } from './velocity-text';
 
+/** @summary Show reading progress, connection quality and text overflow as they change. */
 const meta = {
   title: 'Expressive/Showcase/Live Promotions',
-  parameters: { chromatic: { disableSnapshot: true }, layout: 'padded' },
+  parameters: {
+    chromatic: { disableSnapshot: true },
+    docs: { description: { component: '' } },
+    layout: 'padded',
+  },
   tags: ['autodocs'],
 } satisfies Meta;
 export default meta;

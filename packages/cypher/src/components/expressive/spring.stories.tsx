@@ -3,9 +3,19 @@ import { useState, type CSSProperties } from 'react';
 import type { Meta, StoryObj } from '@storybook/react';
 import { springPresets, springStyle, type SpringPreset } from '@/lib/spring';
 
+/**
+ * @summary Tune CSS springs and respect reduced motion with MotionProvider for Motion animations.
+ * @example
+ * import { MotionProvider } from '@butshouldwe/cypher';
+ * <MotionProvider><App /></MotionProvider>
+ */
 const meta = {
   title: 'Expressive/Motion/Spring',
-  parameters: { chromatic: { disableSnapshot: true }, layout: 'centered' },
+  parameters: {
+    chromatic: { disableSnapshot: true },
+    docs: { description: { component: '' } },
+    layout: 'centered',
+  },
   tags: ['autodocs'],
 } satisfies Meta;
 export default meta;

@@ -1,9 +1,14 @@
 import type { Meta, StoryObj } from '@storybook/react';
 import { elevation, type ElevationVariants } from './elevation.variants';
 
+/** @summary Choose an elevation level for a resting surface, floating panel or notification. */
 const meta = {
   title: 'Layout/Elevation',
-  parameters: { chromatic: { disableSnapshot: true }, layout: 'centered' },
+  parameters: {
+    chromatic: { disableSnapshot: true },
+    docs: { description: { component: '' } },
+    layout: 'centered',
+  },
   tags: ['autodocs'],
 } satisfies Meta;
 export default meta;

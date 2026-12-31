@@ -7,6 +7,7 @@ import { Label } from './ui/label';
 import { ToggleGroup } from './ui/toggle-group';
 
 const meta = {
+  tags: ['!manifest'],
   parameters: { layout: 'fullscreen', throwPlayFunctionExceptions: true },
 } satisfies Meta;
 

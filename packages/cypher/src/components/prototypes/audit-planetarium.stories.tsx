@@ -20,7 +20,7 @@ import { EventHorizon } from '../expressive/event-horizon';
 const meta = {
   title: 'Prototypes/Audit Planetarium',
   parameters: { chromatic: { disableSnapshot: true }, layout: 'fullscreen' },
-  tags: ['autodocs'],
+  tags: ['autodocs', '!manifest'],
 } satisfies Meta;
 export default meta;
 type Story = StoryObj<typeof meta>;

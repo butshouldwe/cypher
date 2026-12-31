@@ -5,9 +5,14 @@ import { OrgChart } from './org-chart';
 import { PDFViewer } from './pdf-viewer';
 import { VideoPlayer } from './video-player';
 
+/** @summary Embed media players, PDF documents, map markers and organization charts. */
 const meta = {
   title: 'Stretch/Media & Maps',
-  parameters: { chromatic: { disableSnapshot: true }, layout: 'centered' },
+  parameters: {
+    chromatic: { disableSnapshot: true },
+    docs: { description: { component: '' } },
+    layout: 'centered',
+  },
   tags: ['autodocs'],
 } satisfies Meta;
 export default meta;

@@ -20,7 +20,7 @@ import { ThemeShader } from '../expressive/theme-shader';
 const meta = {
   title: 'Prototypes/Pearl Protocol Garden',
   parameters: { chromatic: { disableSnapshot: true }, layout: 'fullscreen' },
-  tags: ['autodocs'],
+  tags: ['autodocs', '!manifest'],
 } satisfies Meta;
 export default meta;
 type Story = StoryObj<typeof meta>;

@@ -6,9 +6,14 @@ import { ReviewScorecard } from './review-scorecard';
 import { StayCard } from './stay-card';
 import { ValueVerdict } from './value-verdict';
 
+/** @summary Compare stays using experimental cards for prices, deals and review scores. */
 const meta = {
   title: 'Experimental/Relax Booking',
-  parameters: { chromatic: { disableSnapshot: true }, layout: 'centered' },
+  parameters: {
+    chromatic: { disableSnapshot: true },
+    docs: { description: { component: '' } },
+    layout: 'centered',
+  },
   tags: ['autodocs'],
 } satisfies Meta;
 export default meta;

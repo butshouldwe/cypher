@@ -2,9 +2,14 @@ import type { Meta, StoryObj } from '@storybook/react';
 import { LampHeading } from './lamp-heading';
 import { TextHoverEffect } from './text-hover-effect';
 
+/** @summary Spotlight a section heading or fill a wordmark as the pointer moves over it. */
 const meta = {
   title: 'Expressive/Showcase/Lamp & Wordmark',
-  parameters: { chromatic: { disableSnapshot: true }, layout: 'centered' },
+  parameters: {
+    chromatic: { disableSnapshot: true },
+    docs: { description: { component: '' } },
+    layout: 'centered',
+  },
   tags: ['autodocs'],
 } satisfies Meta;
 export default meta;

@@ -9,9 +9,14 @@ import { TableOfContents } from './table-of-contents';
 import { Step, Walkthrough } from './walkthrough';
 import { TLDR } from './tldr';
 
+/** @summary Build a tutorial with code samples, numbered steps, checkpoints and footnotes. */
 const meta = {
   title: 'Content/Teaching',
-  parameters: { chromatic: { disableSnapshot: true }, layout: 'padded' },
+  parameters: {
+    chromatic: { disableSnapshot: true },
+    docs: { description: { component: '' } },
+    layout: 'padded',
+  },
   tags: ['autodocs'],
 } satisfies Meta;
 export default meta;

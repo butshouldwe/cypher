@@ -17,13 +17,11 @@ const config: StorybookConfig = {
       async extract(input) {
         const docs = await next.extract(input);
         if (!docs?.import) return docs;
-        const internal = new Set([
-          'FamilyMatrix',
-          'PropMatrix',
-          'Specimen',
-          'MenuEntries',
-          'DrawerClose',
-        ]);
+        // The root AppShell loads its drawer eagerly, unlike the subpath example.
+        if (docs.id === 'complex-on-demand-app-shell') {
+          return { ...docs, import: "import { AppShell } from '@butshouldwe/cypher/app-shell';" };
+        }
+        const internal = new Set(['FamilyMatrix', 'PropMatrix', 'Specimen', 'MenuEntries']);
         // The snapshot layout and the media component have the same name.
         if (docs.id !== 'media-gallery') internal.add('Gallery');
         const imports = docs.import.replace(

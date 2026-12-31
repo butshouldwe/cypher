@@ -12,9 +12,35 @@ import { SankeyDiagram } from './sankey-diagram';
 import { SequenceDiagram } from './sequence-diagram';
 import { TopologyMap } from './topology-map';
 
+/**
+ * @summary Map decisions, network topology, message sequences and data flows with themed diagrams.
+ * @example
+ * import {
+ *   DiagramCanvas, DiagramEdge, DiagramGroup, DiagramLabel, DiagramMinimap,
+ *   DiagramNode, DiagramToolbar,
+ * } from '@butshouldwe/cypher';
+ *
+ * function Network({ model }) {
+ *   const nodes = new Map(model.nodes.map(node => [node.id, node]));
+ *   return (
+ *     <DiagramCanvas width={640} height={360} label="Service map"
+ *       controls={<><DiagramToolbar /><DiagramMinimap model={model} /></>}>
+ *       <DiagramGroup x={0} y={0} width={640} height={360} label="Services">
+ *         {model.edges.map(edge => <DiagramEdge key={edge.id} edge={edge} nodes={nodes} />)}
+ *         {model.nodes.map(node => <DiagramNode key={node.id} node={node} />)}
+ *         <DiagramLabel x={320} y={330}>Request path</DiagramLabel>
+ *       </DiagramGroup>
+ *     </DiagramCanvas>
+ *   );
+ * }
+ */
 const meta = {
   title: 'Diagrams/Batch D',
-  parameters: { chromatic: { disableSnapshot: true }, layout: 'centered' },
+  parameters: {
+    chromatic: { disableSnapshot: true },
+    docs: { description: { component: '' } },
+    layout: 'centered',
+  },
   tags: ['autodocs'],
 } satisfies Meta;
 export default meta;

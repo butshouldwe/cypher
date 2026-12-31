@@ -9,6 +9,7 @@ import { Progress } from './ui/progress';
 import { Text } from './ui/text';
 
 const meta = {
+  tags: ['!manifest'],
   title: 'Foundations/Theme Frontier/Hexreign/Tapestry of Claims',
   parameters: { chromatic: { disableSnapshot: true }, layout: 'fullscreen' },
 } satisfies Meta;
