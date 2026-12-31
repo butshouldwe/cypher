@@ -1,0 +1,4 @@
+$ set -o pipefail; cd packages/cypher && node_modules/.bin/vitest run url-pill 2>&1 | awk '/Tests  |AssertionError:/'
+AssertionError: expected [] to deeply equal [ 'library.', …(3) ]
+      Tests  1 failed | 22 passed (23)
+# exit: 1
