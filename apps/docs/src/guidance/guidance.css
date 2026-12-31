@@ -1,0 +1,35 @@
+/* Let the themed reading surface fill just the attached guidance pages. */
+.sbdocs.sbdocs-wrapper:has(.cy-guidance) {
+  padding: 0;
+}
+
+.sbdocs.sbdocs-content:has(.cy-guidance) {
+  max-width: none;
+}
+
+.cy-guidance {
+  background: var(--cy-surface-canvas);
+  min-height: 100vh;
+  padding: clamp(1rem, 4vw, 3rem);
+}
+
+/* Storybook's heading, link and code styles otherwise override Prose. */
+.sbdocs .cy-guidance :is(h1, h2) {
+  font-family: var(--cy-font-display);
+}
+
+.sbdocs .cy-guidance a {
+  color: var(--cy-accent);
+  font-family: inherit;
+}
+
+.sbdocs .cy-guidance a:focus-visible {
+  box-shadow: var(--cy-focus-ring);
+}
+
+.sbdocs .cy-guidance code {
+  color: var(--cy-code-fg);
+  background: var(--cy-code-bg);
+  border-color: var(--cy-line);
+  white-space: normal;
+}

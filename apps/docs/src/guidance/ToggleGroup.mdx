@@ -1,0 +1,28 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import { Guidance } from './Guidance';
+import * as Stories from '../../../../packages/cypher/src/components/ui/toggle-group.stories';
+
+<Meta of={Stories} name="Guidance" />
+
+<Guidance>
+
+# ToggleGroup
+
+## When to use
+
+Offer a row of buttons that can be pressed and released, such as filters for a list. Use `multiple` when several filters can apply at once.
+
+## When not to use
+
+Use [RadioGroup](?path=/docs/primitives-radio-group--guidance) for one choice that must stay selected. Use [Tabs](?path=/docs/navigation-tabs--guidance) if each button reveals its own panel.
+
+## Do’s and don’ts
+
+- **Do** name the group and give each item a value and a label. For example, name a status filter “Filter by status”.
+- **Don’t** pass a single string as `defaultValue`. Even in single selection mode the initial selection is an array.
+
+## Related
+
+Use [Switch](?path=/docs/primitives-switch--guidance) for one on/off setting.
+
+</Guidance>

@@ -1,0 +1,28 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import { Guidance } from './Guidance';
+import * as Stories from '../../../../packages/cypher/src/components/ui/switch.stories';
+
+<Meta of={Stories} name="Guidance" />
+
+<Guidance>
+
+# Switch
+
+## When to use
+
+Turn a single setting on or off, such as email notifications. The control represents the state of that setting.
+
+## When not to use
+
+If a parent control must show that only some items are selected, use [Checkbox](?path=/docs/primitives-checkbox--guidance).
+
+## Do’s and don’ts
+
+- **Do** wrap the switch and the setting name in a label so the visible text also names the control.
+- **Don’t** label several switches just “On” or “Off”. The state alone won’t tell people which setting they are changing.
+
+## Related
+
+Use [ToggleGroup](?path=/docs/navigation-toggle-group--guidance) for a row of related filter buttons.
+
+</Guidance>

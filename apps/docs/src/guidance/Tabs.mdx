@@ -1,0 +1,28 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import { Guidance } from './Guidance';
+import * as Stories from '../../../../packages/cypher/src/components/ui/tabs.stories';
+
+<Meta of={Stories} name="Guidance" />
+
+<Guidance>
+
+# Tabs
+
+## When to use
+
+Switch between related panels in the same space. For example, show an article’s draft in one panel and its revision history in another.
+
+## When not to use
+
+Use [RadioGroup](?path=/docs/primitives-radio-group--guidance) to record a choice in a form rather than change the visible content.
+
+## Do’s and don’ts
+
+- **Do** give each entry in `tabs` a distinct `value`, a `label` and the panel’s `content`. Name the tab list with `aria-label` or `aria-labelledby`.
+- **Don’t** set both `value` and `defaultValue`. If you supply `value`, update it through `onValueChange`.
+
+## Related
+
+A [ToggleGroup](?path=/docs/navigation-toggle-group--guidance) inside a panel can filter its contents without selecting a different tab.
+
+</Guidance>

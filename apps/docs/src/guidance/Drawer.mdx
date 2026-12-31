@@ -1,0 +1,28 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import { Guidance } from './Guidance';
+import * as Stories from '../../../../packages/cypher/src/components/ui/drawer.stories';
+
+<Meta of={Stories} name="Guidance" />
+
+<Guidance>
+
+# Drawer
+
+## When to use
+
+Open a panel from the edge of the screen for a secondary task, such as reviewing filters. A long list can scroll while the title and actions stay in view.
+
+## When not to use
+
+For a short explanation anchored to the filter button, use [Popover](?path=/docs/overlays-popover--guidance).
+
+## Do’s and don’ts
+
+- **Do** set `side` to the edge the panel should return to on dismissal. It defaults to the right.
+- **Don’t** make a swipe the only way out. Keep the header close button or provide a `DrawerClose` action in the footer.
+
+## Related
+
+Use [Dialog](?path=/docs/overlays-dialog--guidance) for a focused task that doesn’t need a particular screen edge.
+
+</Guidance>

@@ -1,0 +1,28 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import { Guidance } from './Guidance';
+import * as Stories from '../../../../packages/cypher/src/components/ui/toast.stories';
+
+<Meta of={Stories} name="Guidance" />
+
+<Guidance>
+
+# ToastProvider
+
+## When to use
+
+Acknowledge an action without asking for a reply. For example, show “Link copied” after a successful copy. Mount `ToastProvider` once near the app root and call `useToast` inside a descendant component.
+
+## When not to use
+
+Use [Alert](?path=/docs/content-alert--guidance) for instructions that must remain beside a problem. The provider’s default timeout is five seconds.
+
+## Do’s and don’ts
+
+- **Do** get `toast` from `useToast()` and supply a short `title`. For an optional Undo action, pair `actionLabel` with `onAction`.
+- **Don’t** make a disappearing notification the only way to complete a required step.
+
+## Related
+
+Use [AlertDialog](?path=/docs/overlays-alert-dialog--guidance) to confirm a consequential action before it happens.
+
+</Guidance>

@@ -1,0 +1,28 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import { Guidance } from './Guidance';
+import * as Stories from '../../../../packages/cypher/src/components/ui/select.stories';
+
+<Meta of={Stories} name="Guidance" />
+
+<Guidance>
+
+# Select
+
+## When to use
+
+Let someone pick a value from a list that can stay collapsed between choices. For example, group shipping methods by carrier and disable unavailable options.
+
+## When not to use
+
+Use [Combobox](?path=/docs/complex-combobox--guidance) if people need to type to narrow the list. Use [RadioGroup](?path=/docs/primitives-radio-group--guidance) if they should compare all the choices at once.
+
+## Do’s and don’ts
+
+- **Do** give each option a distinct string `value`, even across groups. Select looks up the displayed label by that value.
+- **Don’t** use `placeholder` as the field name. Connect a visible label to the trigger with `id` or `aria-labelledby`.
+
+## Related
+
+For commands like “Print label” rather than a saved value, use [DropdownMenu](?path=/docs/overlays-dropdown-menu--guidance).
+
+</Guidance>

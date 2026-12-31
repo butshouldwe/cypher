@@ -1,0 +1,28 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import { Guidance } from './Guidance';
+import * as Stories from '../../../../packages/cypher/src/components/ui/tooltip.stories';
+
+<Meta of={Stories} name="Guidance" />
+
+<Guidance>
+
+# Tooltip
+
+## When to use
+
+Explain a control on hover or keyboard focus. For example, show the keyboard shortcut for a labelled Save button.
+
+## When not to use
+
+If people need to open and read the explanation at their own pace, use [Popover](?path=/docs/overlays-popover--guidance).
+
+## Do’s and don’ts
+
+- **Do** wrap one focusable button or link. The child receives the hint as its accessible description.
+- **Don’t** use the hint as the only name for an icon button. Name the button itself.
+
+## Related
+
+Use [HoverCard](?path=/docs/overlays-hover-card--guidance) to preview the destination of a link.
+
+</Guidance>

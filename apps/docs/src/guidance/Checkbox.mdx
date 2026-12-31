@@ -1,0 +1,28 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import { Guidance } from './Guidance';
+import * as Stories from '../../../../packages/cypher/src/components/ui/checkbox.stories';
+
+<Meta of={Stories} name="Guidance" />
+
+<Guidance>
+
+# Checkbox
+
+## When to use
+
+Mark independent choices, such as which files to include in an export. A “Select all” checkbox can show when only some files are selected.
+
+## When not to use
+
+Use [RadioGroup](?path=/docs/primitives-radio-group--guidance) when choosing one option rules out the others.
+
+## Do’s and don’ts
+
+- **Do** wrap each checkbox and its text in a label. Use `indeterminate` on the parent for a partial selection.
+- **Don’t** expect `indeterminate` to select the files for you. Derive the parent state from the individual selections.
+
+## Related
+
+Use [Switch](?path=/docs/primitives-switch--guidance) to turn a single setting on or off.
+
+</Guidance>

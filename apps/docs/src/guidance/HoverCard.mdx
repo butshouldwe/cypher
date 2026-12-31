@@ -1,0 +1,28 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import { Guidance } from './Guidance';
+import * as Stories from '../../../../packages/cypher/src/components/ui/hover-card.stories';
+
+<Meta of={Stories} name="Guidance" />
+
+<Guidance>
+
+# HoverCard
+
+## When to use
+
+Give readers a preview before they follow a link. A citation can show the source title and a short excerpt on hover.
+
+## When not to use
+
+Use [Tooltip](?path=/docs/overlays-tooltip--guidance) to explain what a control does rather than what a link leads to.
+
+## Do’s and don’ts
+
+- **Do** keep the link as the child and put the excerpt in `content`. The reader can still follow the link directly.
+- **Don’t** hide an essential instruction in a hover preview. Someone on a touch screen may never see it.
+
+## Related
+
+Use [Popover](?path=/docs/overlays-popover--guidance) when readers should open the details with a button.
+
+</Guidance>

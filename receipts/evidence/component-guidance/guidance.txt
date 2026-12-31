@@ -1,0 +1,5 @@
+$ set -o pipefail; cd apps/docs && node_modules/.bin/vitest run src/component-guidance.test.mjs --reporter=verbose 2>&1 | awk '/R2:|Tests  /'
+ ✓ src/component-guidance.test.mjs > R2: docs.show includes guidance and reciprocal alternatives 6426ms
+ ✓ src/component-guidance.test.mjs > R2: rejects a broken destination and a missing return link 2ms
+      Tests  2 passed (2)
+# exit: 0
