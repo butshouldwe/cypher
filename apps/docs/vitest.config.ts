@@ -1,19 +1,33 @@
 import { storybookTest } from '@storybook/addon-vitest/vitest-plugin';
 import { playwright } from '@vitest/browser-playwright';
-import { defineConfig } from 'vitest/config';
+import tailwindcss from '@tailwindcss/vite';
+import { resolve } from 'node:path';
+import { configDefaults, defineConfig } from 'vitest/config';
 
 export default defineConfig(() => {
   // The addon sets VITEST_STORYBOOK for its runner. Plain `vitest run` must
   // keep using Vitest's defaults: CI runs it before installing Chromium.
-  if (process.env.VITEST_STORYBOOK !== 'true') return {};
+  const commits = process.env['CYPHER_COMMITS'] === 'true';
+  const suite = 'layout-commits.browser.test.tsx';
+  if (!commits && process.env['VITEST_STORYBOOK'] !== 'true') {
+    return { test: { exclude: [...configDefaults.exclude, suite] } };
+  }
 
   return {
-    plugins: [storybookTest({ initialGlobals: { shaderQuality: 0.2 } })],
+    // Keep the commit hook ahead of React DOM and out of the story renderer.
+    ...(commits
+      ? {
+          plugins: [tailwindcss()],
+          resolve: { alias: { '@': resolve(import.meta.dirname, '../../packages/cypher/src') } },
+        }
+      : { plugins: [storybookTest({ initialGlobals: { shaderQuality: 0.2 } })] }),
     test: {
-      ...(process.env.CYPHER_STORY_CI === 'true' && {
-        setupFiles: ['./story-setup.mjs'],
-        reporters: ['default', './story-reporter.mjs'],
-      }),
+      ...(commits && { include: [suite] }),
+      ...(!commits &&
+        process.env['CYPHER_STORY_CI'] === 'true' && {
+          setupFiles: ['./story-setup.mjs'],
+          reporters: ['default', './story-reporter.mjs'],
+        }),
       browser: {
         enabled: true,
         headless: true,
