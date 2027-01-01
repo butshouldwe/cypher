@@ -1,6 +1,6 @@
 # Hot-component budgets
 
-[`manifest.json`](manifest.json) is shared by the jsdom render tests,
+[`manifest.json`](manifest.json) is shared by the jsdom and Chromium commit tests,
 Size Limit, and the speed benchmarks. It lives under `test/` so Turbo
 invalidates the test cache when ceilings change, without treating the
 inventory as a library export or shipping it in the tarball.
@@ -75,6 +75,37 @@ run src/perf/hot-components.test.tsx --reporter=verbose` (run as one line).
 Inspect exact sizes with `pnpm -C packages/cypher size --json` after building.
 If an intentional interaction changes a ceiling, explain why and repeat the
 scenario ten times; do not raise the ceiling to absorb nondeterminism.
+
+## Chromium layout commits
+
+`pnpm -C apps/docs test:commits` runs in the Chromium project before the
+stories in `test:stories`. The separate Vitest invocation installs `bippy`
+before React DOM, without instrumenting the story renderer. Each case owns
+one root. Its ceiling includes mount and one interaction, not teardown.
+
+- **CypherTimeSeriesChart** narrows to the Fractional Hours story's 335 px.
+  Measuring long decimal labels used to feed back into the tick spacing.
+- **CypherBarChart** resizes the same 16 bars as the interaction benchmark.
+  Here a real observer has to deliver the width before the plot can redraw.
+- **Conversation** scrolls up from the bottom of an overflowing log. The
+  measured scroll range determines whether Jump to latest appears.
+
+Masonry writes measured spans directly to the DOM, not through React state.
+Table sorting exercises data order rather than layout. Neither is counted here.
+
+Each phase must produce a commit and reach its visible result. Allow at least
+three frames and 350 ms without another commit with fonts loaded, covering
+ParentSize's 300 ms debounce. A phase that cannot settle within two seconds
+fails. Later unrelated timers are outside this window.
+
+To refresh `chromiumCeilings`, run ten times from the repository root:
+
+```sh
+for i in {1..10}; do pnpm -C apps/docs test:commits || exit 1; done
+```
+
+Compare the printed counts by viewport, not durations. Keep only scenarios
+that repeat exactly. Explain any variation instead of adding headroom.
 
 ## What reports
 

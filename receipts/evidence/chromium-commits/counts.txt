@@ -1,0 +1,30 @@
+$ pnpm -C apps/docs test:commits
+$ CYPHER_COMMITS=true vitest run --maxWorkers=1 --reporter=verbose
+
+ RUN  v4.1.10 apps/docs
+
+stdout | layout-commits.browser.test.tsx > R2 CypherTimeSeriesChart at 375px stays within its layout commit ceiling
+CypherTimeSeriesChart 375: 5
+ ✓ |chromium| layout-commits.browser.test.tsx > R2 CypherTimeSeriesChart at 375px stays within its layout commit ceiling 821ms
+stdout | layout-commits.browser.test.tsx > R2 CypherTimeSeriesChart at 1280px stays within its layout commit ceiling
+CypherTimeSeriesChart 1280: 6
+ ✓ |chromium| layout-commits.browser.test.tsx > R2 CypherTimeSeriesChart at 1280px stays within its layout commit ceiling 832ms
+stdout | layout-commits.browser.test.tsx > R2 CypherBarChart at 375px stays within its layout commit ceiling
+CypherBarChart 375: 4
+ ✓ |chromium| layout-commits.browser.test.tsx > R2 CypherBarChart at 375px stays within its layout commit ceiling 817ms
+stdout | layout-commits.browser.test.tsx > R2 CypherBarChart at 1280px stays within its layout commit ceiling
+CypherBarChart 1280: 4
+ ✓ |chromium| layout-commits.browser.test.tsx > R2 CypherBarChart at 1280px stays within its layout commit ceiling 832ms
+stdout | layout-commits.browser.test.tsx > R2 Conversation at 375px stays within its layout commit ceiling
+Conversation 375: 3
+ ✓ |chromium| layout-commits.browser.test.tsx > R2 Conversation at 375px stays within its layout commit ceiling 933ms
+stdout | layout-commits.browser.test.tsx > R2 Conversation at 1280px stays within its layout commit ceiling
+Conversation 1280: 3
+ ✓ |chromium| layout-commits.browser.test.tsx > R2 Conversation at 1280px stays within its layout commit ceiling 917ms
+
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+   Start at  02:35:41
+   Duration  6.50s (transform 0ms, setup 0ms, import 356ms, tests 5.15s, environment 0ms)
+
+# exit: 0

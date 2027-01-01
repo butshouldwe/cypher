@@ -150,6 +150,11 @@
       "reason": "Repeated labels combine variant slots with consumer spacing."
     }
   ],
+  "chromiumCeilings": {
+    "CypherTimeSeriesChart": { "375": 5, "1280": 6 },
+    "CypherBarChart": { "375": 4, "1280": 4 },
+    "Conversation": { "375": 3, "1280": 3 }
+  },
   "excludedInteractions": [
     "Network delivery and typing delays would measure IO or the driver, not rendering.",
     "Layout and paint require a browser; jsdom can only deliver a synthetic resize."
