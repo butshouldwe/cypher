@@ -1,5 +1,22 @@
 # @butshouldwe/cypher
 
+## 0.4.10
+
+### Patch Changes
+
+- 71fb70f: Use the new `AgentTrace` when a run branches into nested tool calls
+  or sub-agents. A closed step shows “Failed inside” if a child failed. Keep
+  `TraceViewer` for a flat list of calls.
+- 34f8c6c, b2b7d4c: Use the new `UrlPill` in a source list or table cell when
+  readers need to see the site before following a link. Long hosts wrap, and
+  the ellipsis reveals the full address without opening the link. The focus
+  outline stays inside the border even in themes with round controls.
+- 7ce6165, 8c1e507: Storybook adds guidance for choosing between 16 components.
+  Its MCP catalog gives each entry a usage summary and leaves out test pages
+  and prototypes.
+- 00e8b53: The repository's speed check now fails when a benchmark exceeds
+  its budget or a required measurement is missing.
+
 ## 0.4.9
 
 ### Patch Changes
