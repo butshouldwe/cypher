@@ -55,7 +55,7 @@ const exceptions = {
   PaginationProps PaginationVariants PaletteFromImageProps ParallaxSectionProps
   PixelateProps PlaygroundControl PlaygroundProps PlaygroundValue PopoverProps
   PopoverVariants PriceAnatomyProps PriceAnatomyVariants ProgressProps ProgressVariants
-  PromptAttachment PromptInputProps ProseProps ProseVariants QRCodeProps RadioGroupProps
+  PromptAttachment PromptInputProps PromptSuggestion ProseProps ProseVariants QRCodeProps RadioGroupProps
   RadioGroupVariants RadioItemProps RailProps RailVariants RatingProps ReasoningProps
   RefrainItem RefrainProps RefrainVariants RevealProps RevealVariants ReviewScore
   ReviewScorecardProps SankeyDiagramProps SankeyLinkModel SankeyNodeModel ScatterPoint
@@ -96,7 +96,7 @@ const exceptions = {
   toolCallTimeline toolbar tooltip traceViewer treeView urlPill
 `,
   hooks: `
-  useDiagram useField useFieldContext useIdleTheatre useLiveProps useNodeOverrides
+  useDiagram useField useFieldContext useIdleTheatre useLiveProps useNodeOverrides usePromptSuggestion
   useShake useTextMetrics useToast
 `,
   constants: `

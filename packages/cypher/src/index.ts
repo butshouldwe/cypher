@@ -341,6 +341,8 @@ export { CodeDiff, type CodeDiffProps } from './components/ai/code-diff';
 // AI chat kit (Vercel AI-Elements patterns, Cypher-voiced)
 export {
   PromptInput,
+  usePromptSuggestion,
+  type PromptSuggestion,
   type PromptInputProps,
   type PromptAttachment,
   Conversation,

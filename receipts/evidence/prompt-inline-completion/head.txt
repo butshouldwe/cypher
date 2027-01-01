@@ -1,0 +1,3 @@
+$ set -o pipefail; cd packages/cypher && node_modules/.bin/vitest run src/components/ai/chat.test.tsx 2>&1 | awk '/Tests  |TypeError: usePromptSuggestion/'
+Tests  18 passed (18)
+# exit: 0

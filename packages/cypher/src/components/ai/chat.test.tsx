@@ -1,14 +1,87 @@
-import { createEvent, render, screen, fireEvent } from '@testing-library/react';
+import { act, createEvent, render, screen, fireEvent } from '@testing-library/react';
+import { useState } from 'react';
 import { renderToString } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 import { Actions } from './chat/actions';
 import { Conversation } from './chat/conversation';
-import { PromptInput } from './chat/prompt-input';
+import { PromptInput, usePromptSuggestion } from './chat/prompt-input';
 import { Reasoning } from './chat/reasoning';
 import { Tool } from './chat/tool';
 import { Suggestions } from './chat/suggestions';
 
+function setupSuggestion() {
+  const accept = vi.fn<(value: string) => void>();
+  const submit = vi.fn<(value: string) => void>();
+  function Composer() {
+    const [value, setValue] = useState('Sort');
+    const suggestion = usePromptSuggestion('Sort the pears 🍐', accept);
+    return (
+      <PromptInput
+        value={value}
+        onValueChange={setValue}
+        onSubmit={submit}
+        suggestion={suggestion}
+      />
+    );
+  }
+  render(<Composer />);
+  const field = screen.getByRole<HTMLTextAreaElement>('textbox');
+  act(() => field.focus());
+  fireEvent.select(field, { target: { selectionStart: 4, selectionEnd: 4 } });
+  return { field, accept, submit };
+}
+
 describe('PromptInput', () => {
+  it('R3: keeps a completion out of the message until plain Tab accepts it once', () => {
+    const { field, accept, submit } = setupSuggestion();
+    expect(screen.getByRole('status').textContent).toContain('Tab');
+    expect(field.value).toBe('Sort');
+    fireEvent.keyDown(field, { key: 'Enter' });
+    expect(submit).toHaveBeenCalledExactlyOnceWith('Sort');
+    expect(fireEvent.keyDown(field, { key: 'Tab', shiftKey: true })).toBe(true);
+    expect(fireEvent.keyDown(field, { key: 'Tab' })).toBe(false);
+    expect(field.value).toBe('Sort the pears 🍐');
+    expect(fireEvent.keyDown(field, { key: 'Tab' })).toBe(true);
+    expect(accept).toHaveBeenCalledExactlyOnceWith('Sort the pears 🍐');
+  });
+  it('R3: leaves Tab alone for selection, composition, dismissal and divergent input', () => {
+    const { field, accept } = setupSuggestion();
+    const select = (start: number, end = start) =>
+      fireEvent.select(field, { target: { selectionStart: start, selectionEnd: end } });
+    const skips = () => {
+      expect(screen.queryByRole('button', { name: /Accept/ })).toBeNull();
+      expect(fireEvent.keyDown(field, { key: 'Tab' })).toBe(true);
+    };
+    expect(screen.getByRole('button', { name: /Accept/ })).toBeTruthy();
+    select(2, 4);
+    skips();
+    select(1);
+    skips();
+    select(4);
+    fireEvent.compositionStart(field);
+    skips();
+    fireEvent.compositionEnd(field);
+    expect(fireEvent.keyDown(field, { key: 'Tab', isComposing: true })).toBe(true);
+    expect(fireEvent.keyDown(field, { key: 'Tab', keyCode: 229 })).toBe(true);
+    fireEvent.change(field, { target: { value: 'Sort!' } });
+    skips();
+    fireEvent.change(field, { target: { value: 'Sort' } });
+    expect(screen.getByRole('button', { name: /Accept/ })).toBeTruthy();
+    fireEvent.keyDown(field, { key: 'Escape' });
+    skips();
+    expect(accept).not.toHaveBeenCalled();
+  });
+
+  it('R3: accepts by touch and restores the draft without a native edit command', () => {
+    const { field } = setupSuggestion();
+    const button = screen.getByRole('button', { name: /Accept/ });
+    expect(fireEvent.pointerDown(button, { pointerType: 'touch' })).toBe(false);
+    fireEvent.click(button);
+    expect(field.value).toBe('Sort the pears 🍐');
+    fireEvent.keyDown(field, { key: 'z', ctrlKey: true });
+    expect(field.value).toBe('Sort');
+  });
+
   it.each([
     { isComposing: true, keyCode: 13 },
     { isComposing: false, keyCode: 229 },

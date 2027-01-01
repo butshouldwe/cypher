@@ -8,7 +8,7 @@ import { ThinkingIndicator } from './thinking-indicator';
 import { StreamingText } from './streaming-text';
 import { Actions } from './chat/actions';
 import { Conversation } from './chat/conversation';
-import { PromptInput, type PromptAttachment } from './chat/prompt-input';
+import { PromptInput, usePromptSuggestion, type PromptAttachment } from './chat/prompt-input';
 import { Reasoning } from './chat/reasoning';
 import { Suggestions } from './chat/suggestions';
 import { Tool } from './chat/tool';
@@ -18,7 +18,15 @@ const meta = {
   title: 'AI/Chat Kit',
   parameters: {
     chromatic: { disableSnapshot: true },
-    docs: { description: { component: '' } },
+    docs: {
+      description: {
+        component: `Use inline suggestions for one likely continuation of a draft. Use Suggestions chips for alternatives or starting points. Never suggest a commitment the writer has not made.
+
+Pass the full proposed message to \`usePromptSuggestion(message, onAccept)\` and pass its result as \`suggestion\` to PromptInput. Keep the hook mounted and pass undefined while waiting. Only the remainder of a matching, nonempty draft appears. Tab or Accept inserts it through onValueChange; onAccept receives the complete message. Escape dismisses that proposal. Enter sends only what is in the field.
+
+Keep the controlled value in sync without reformatting it. Native insertText keeps browser history where supported; otherwise Ctrl/Cmd+Z restores the last acceptance before the next edit. The fallback cannot populate platform undo menus.`,
+      },
+    },
     layout: 'centered',
   },
   tags: ['autodocs'],
@@ -57,6 +65,105 @@ export const Composer: Story = {
         />
       </div>
     );
+  },
+};
+
+const initialMessage = 'Pack the';
+const proposed = 'Pack the blue crate first.';
+
+function CompletionExample({
+  start = initialMessage,
+  message = proposed,
+  rtl = false,
+}: {
+  start?: string;
+  message?: string;
+  rtl?: boolean;
+}) {
+  const [value, setValue] = useState(start);
+  const suggestion = usePromptSuggestion(message);
+  return (
+    <div className="w-[min(34rem,calc(100vw-2rem))]" dir={rtl ? 'rtl' : 'ltr'}>
+      <PromptInput
+        value={value}
+        onValueChange={setValue}
+        suggestion={suggestion}
+        onSubmit={() => setValue('')}
+      />
+    </div>
+  );
+}
+
+async function showCompletion({ canvas, userEvent }: Parameters<NonNullable<Story['play']>>[0]) {
+  const field = canvas.getByRole('textbox');
+  await userEvent.click(field);
+  await userEvent.keyboard('{Control>}{End}{/Control}');
+  field.scrollTop = field.scrollHeight;
+  await expect(await canvas.findByRole('button', { name: /Accept/ })).toBeVisible();
+}
+
+/** Use for one predictable continuation, not a choice between prompts. */
+export const InlineSuggestion: Story = {
+  render: () => <CompletionExample />,
+  play: showCompletion,
+};
+
+const notes = 'Back shelf: 2 pears 🍐, 1 bent tin…\nRecheck the label on';
+export const WrappedSuggestion: Story = {
+  render: () => (
+    <CompletionExample
+      start={notes}
+      message={`${notes} crate-17b-theonewiththewobblyhandleandtheupsidedownstamp.\nLeave the lid loose, please!`}
+    />
+  ),
+  play: showCompletion,
+};
+
+const inventory = Array.from({ length: 12 }, (_, i) => `Box ${i + 1}: check the seal.`).join('\n');
+
+export const ScrolledSuggestion: Story = {
+  render: () => (
+    <CompletionExample start={inventory} message={`${inventory} Mark the last one in red.`} />
+  ),
+  play: async (context) => {
+    await showCompletion(context);
+    const field = context.canvas.getByRole('textbox');
+    field.scrollTop = 0;
+    await waitFor(() =>
+      expect(context.canvas.queryByRole('button', { name: /Accept/ })).toBeNull(),
+    );
+    field.scrollTop = field.scrollHeight;
+    await expect(await context.canvas.findByRole('button', { name: /Accept/ })).toBeVisible();
+  },
+};
+
+export const RightToLeftSuggestion: Story = {
+  render: () => (
+    <CompletionExample
+      rtl
+      start="ضع الصندوق"
+      message="ضع الصندوق الأزرق على الرف الثاني ثم أغلق الباب."
+    />
+  ),
+  play: showCompletion,
+};
+
+export const AcceptedSuggestion: Story = {
+  render: () => <CompletionExample />,
+  play: async (context) => {
+    await showCompletion(context);
+    await context.userEvent.keyboard('{Tab}');
+    await expect(context.canvas.getByRole('textbox')).toHaveValue(proposed);
+  },
+};
+
+export const DismissedSuggestion: Story = {
+  render: () => <CompletionExample />,
+  play: async (context) => {
+    await showCompletion(context);
+    await context.userEvent.keyboard('{Escape}');
+    await expect(context.canvas.queryByRole('button', { name: /Accept/ })).toBeNull();
+    await expect(context.canvas.getByRole('textbox')).toHaveValue(initialMessage);
   },
 };
 

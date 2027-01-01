@@ -49,6 +49,8 @@ export {
 export { CodeDiff, type CodeDiffProps } from '../components/ai/code-diff';
 export {
   PromptInput,
+  usePromptSuggestion,
+  type PromptSuggestion,
   type PromptInputProps,
   type PromptAttachment,
   Conversation,
