@@ -836,12 +836,7 @@ describe('generated facts stay true in canonical prose', () => {
     const inventoryPattern =
       /\*\*Public component inventory:\*\* (\d+) `components\/ui` modules;\s+barrel families:\s+((?:`[^`]+`(?:,\s+)?)+)\./;
 
-    // The public README is always required. Canonical-only context files are
-    // additionally checked when present, but are omitted by the export policy.
-    const docs = [
-      '../../README.md',
-      ...['../../CONTEXT.md', '../../CLAUDE.md'].filter((path) => existsSync(path)),
-    ];
+    const docs = ['../../README.md'];
     for (const path of docs) {
       const doc = readFileSync(path, 'utf8');
       const inventory = doc.match(inventoryPattern);

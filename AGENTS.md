@@ -17,11 +17,8 @@ follow both files.
 - `DESIGN.md`: the design language. Read it before you change how anything
   looks.
 
-**Public component inventory:** 62 `components/ui` modules;
-barrel families: `ai`, `brand`, `charts`, `diagrams`, `experimental`,
-`expressive`, `idle`, `layout`, `media`, `stretch`, `teaching`, `ui`.
-A test checks this line against `src/index.ts`. Update it when the barrel
-changes.
+The public component inventory is in `README.md`. A test checks it against
+`src/index.ts`. Update it there when the barrel changes.
 
 ## Commands
 
