@@ -11,6 +11,10 @@
   readers need to see the site before following a link. Long hosts wrap, and
   the ellipsis reveals the full address without opening the link. The focus
   outline stays inside the border even in themes with round controls.
+- e3dd7b8: Adds optional inline completions to PromptInput. Pass the result of
+  `usePromptSuggestion(message, onAccept)` as `suggestion`. Tab or the Accept
+  button inserts the remaining text. Escape dismisses it. Existing callers need
+  no changes.
 - 7ce6165, 8c1e507: Storybook adds guidance for choosing between 16 components.
   Its MCP catalog gives each entry a usage summary and leaves out test pages
   and prototypes.
