@@ -35,7 +35,8 @@ the root would double the inset around sections that already supply it.
 
 - Page basics names tokens declared in the built theme stylesheet.
   probe: `set -o pipefail; cd packages/cypher && node_modules/.bin/vitest run src/tokens/page-basics.test.ts 2>&1 | awk '/Tests  |AssertionError:/'`
-  red: `pnpm -C packages/cypher exec vitest run src/tokens/page-basics.test.ts` (replace the canvas token with `--cy-canvas` in the guide first)
+- Replacing the canvas token with `--cy-canvas` must fail the same check.
+  red: `pnpm -C packages/cypher exec vitest run src/tokens/page-basics.test.ts`
   expect: "expected [ '--cy-canvas' ] to deeply equal []"
 
 ## Verification
