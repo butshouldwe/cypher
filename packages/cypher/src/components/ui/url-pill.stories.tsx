@@ -4,6 +4,8 @@ import { UrlPill } from './url-pill';
 
 const guide = 'https://atlas.example.org/coast/field-guide/shorebirds?season=winter#plovers';
 
+const archive = 'https://library.catalogue.regional.collections.archive.example.org/observations';
+
 const meta = {
   title: 'Navigation/UrlPill',
   component: UrlPill,
@@ -35,7 +37,7 @@ export const Sources: Story = {
         <UrlPill href="http://charts.example.net:8080/tides/forecast" />
       </li>
       <li>
-        <UrlPill href="https://library.catalogue.regional.collections.archive.example.org/observations" />
+        <UrlPill href={archive} />
       </li>
       <li>
         <UrlPill href={'https://ex\u0430mple.test'} />
@@ -64,6 +66,39 @@ export const InTable: Story = {
 export const FullAddress: Story = {
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole('button', { name: /Show full address/ }));
+    await expect(canvas.getByText(guide)).toBeVisible();
+  },
+};
+
+export const Wrapping: Story = {
+  render: () => (
+    <ul className="grid max-w-sm gap-4">
+      <li>
+        <UrlPill href="https://example.org/map" />
+      </li>
+      <li>
+        <UrlPill href={archive} />
+      </li>
+      <li>
+        <UrlPill
+          href="https://birds.example.org/guide"
+          variant="site"
+          label="Birds"
+          icon={<span>✦</span>}
+        />
+      </li>
+      <li>
+        <UrlPill href={guide} />
+      </li>
+    </ul>
+  ),
+  play: async ({ canvas, userEvent }) => {
+    const link = canvas.getByRole('link', { name: archive });
+    await expect(link).toHaveAttribute('href', archive);
+    await expect(link.scrollWidth).toBeLessThanOrEqual(link.clientWidth);
+    await userEvent.click(
+      canvas.getByRole('button', { name: 'Show full address for atlas.example.org' }),
+    );
     await expect(canvas.getByText(guide)).toBeVisible();
   },
 };

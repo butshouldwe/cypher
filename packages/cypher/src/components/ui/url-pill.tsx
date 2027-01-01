@@ -20,6 +20,13 @@ function webAddress(href: string): URL | null {
   }
 }
 
+// A word break adds a wrapping opportunity without adding a character to copied text.
+function breakAfterDots(text: string) {
+  return text
+    .split('.')
+    .flatMap((part, index) => (index === 0 ? [part] : ['.', <wbr key={index} />, part]));
+}
+
 /**
  * Use when the destination itself matters, such as a source in a sentence or table.
  * Choose Link for prose navigation, Badge for status or CitationCard for a title
@@ -46,7 +53,7 @@ export function UrlPill({ href, label, icon, variant = 'path' }: UrlPillProps) {
         {label && <bdi className={styles.label()}>{label}</bdi>}
         <span className="flex min-w-0 items-baseline">
           <bdi dir="ltr" className={styles.host()}>
-            {url.host}
+            {breakAfterDots(url.host)}
           </bdi>
           {variant === 'path' && url.pathname !== '/' && (
             <span className={styles.path()}>{url.pathname}</span>
@@ -63,11 +70,11 @@ export function UrlPill({ href, label, icon, variant = 'path' }: UrlPillProps) {
             aria-label={`${expanded ? 'Hide' : 'Show'} full address for ${url.host}`}
             onClick={() => setExpanded(!expanded)}
           >
-            {expanded ? '−' : '…'}
+            {expanded ? '−' : <span className="relative -top-0.5">…</span>}
           </button>
           {expanded && (
             <bdi dir="ltr" className={styles.address()}>
-              {url.href}
+              {breakAfterDots(url.href)}
             </bdi>
           )}
         </>
