@@ -1,0 +1,4 @@
+$ set -o pipefail; cd packages/cypher && node_modules/.bin/vitest run src/tokens/a11y-gates.test.ts -t 'canonical docs state the component inventory exported by the public barrel' 2>&1 | awk '/Tests  |AssertionError:|Expected:|Received:/'
+AssertionError: ../../README.md has a stale components/ui count: expected 61 to be 62 // Object.is equality
+      Tests  1 failed | 87 skipped (88)
+# exit: 1

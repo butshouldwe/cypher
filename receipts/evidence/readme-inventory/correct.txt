@@ -1,0 +1,3 @@
+$ set -o pipefail; cd packages/cypher && node_modules/.bin/vitest run src/tokens/a11y-gates.test.ts -t 'canonical docs state the component inventory exported by the public barrel' 2>&1 | awk '/Tests  |AssertionError:|Expected:|Received:/'
+      Tests  1 passed | 87 skipped (88)
+# exit: 0
