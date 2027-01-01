@@ -8,6 +8,32 @@ import { Text } from './text';
 const meta = {
   title: 'Primitives/Card',
   component: Card,
+  render: (args) => (
+    <Card {...args} className="max-w-md">
+      <CardHeader>
+        <Text as="span" variant="label">
+          No. 001 · Mar 2026
+        </Text>
+        <Text as="span" variant="meta">
+          2 min read
+        </Text>
+      </CardHeader>
+      <CardContent>
+        <Text as="h3" variant="title">
+          LLM Integration Is a Risk Decision, Not a Technical One
+        </Text>
+        <Text variant="body" className="mt-2">
+          Most teams evaluate LLM integrations on latency, accuracy, and cost. The actual decision
+          is risk tolerance.
+        </Text>
+      </CardContent>
+      <CardFooter>
+        <Text as="span" variant="annotation">
+          evidence beats vibes.
+        </Text>
+      </CardFooter>
+    </Card>
+  ),
   parameters: { chromatic: { disableSnapshot: true }, layout: 'centered' },
   tags: ['autodocs'],
   argTypes: {
@@ -20,48 +46,14 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-const entry = (
-  <>
-    <CardHeader>
-      <Text as="span" variant="label">
-        No. 001 · Mar 2026
-      </Text>
-      <Text as="span" variant="meta">
-        2 min read
-      </Text>
-    </CardHeader>
-    <CardContent>
-      <Text as="h3" variant="title">
-        LLM Integration Is a Risk Decision, Not a Technical One
-      </Text>
-      <Text variant="body" className="mt-2">
-        Most teams evaluate LLM integrations on latency, accuracy, and cost. The actual decision is
-        risk tolerance.
-      </Text>
-    </CardContent>
-    <CardFooter>
-      <Text as="span" variant="annotation">
-        evidence beats vibes.
-      </Text>
-    </CardFooter>
-  </>
-);
-
-export const Raised: Story = {
-  render: (args) => (
-    <Card {...args} className="max-w-md">
-      {entry}
-    </Card>
-  ),
-};
+/**
+ * `Card` has no padding of its own. `CardHeader`, `CardContent` and `CardFooter`
+ * each add their own padding. For a card with only a body, use `CardContent`.
+ */
+export const Raised: Story = {};
 
 export const Interactive: Story = {
   args: { interactive: true },
-  render: (args) => (
-    <Card {...args} className="max-w-md">
-      {entry}
-    </Card>
-  ),
 };
 
 /**
@@ -98,11 +90,6 @@ export const Clickable: Story = {
 /** The accent spine on the inline-start edge marks a filed, categorized sheet. */
 export const Accent: Story = {
   args: { accent: true },
-  render: (args) => (
-    <Card {...args} className="max-w-md">
-      {entry}
-    </Card>
-  ),
 };
 
 export const Dashed: Story = {
@@ -123,11 +110,6 @@ export const Dashed: Story = {
 
 export const Flat: Story = {
   args: { variant: 'flat' },
-  render: (args) => (
-    <Card {...args} className="max-w-md">
-      {entry}
-    </Card>
-  ),
 };
 
 /**

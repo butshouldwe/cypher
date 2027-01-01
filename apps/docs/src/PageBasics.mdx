@@ -1,0 +1,40 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="Overview/Page basics" />
+
+# Page basics
+
+Use the active theme’s tokens for the page background (`--cy-surface-canvas`),
+text (`--cy-ink`) and borders (`--cy-line`). In CSS, read a token with
+`var(--cy-ink)`.
+
+## Title, width and spacing
+
+A bare `h1` inherits the surrounding type. Use `Text` with `as="h1"` for the
+heading level and `variant="headline"` for the title style.
+
+`Container` limits the width and adds side gutters. Use `width="page"` for a
+full layout or `width="prose"` for reading. `Section` adds space above and
+below the content. `Stack` sets the gap between items.
+
+```tsx
+import '@butshouldwe/cypher/styles.css';
+import { Container, Section, Stack, Text } from '@butshouldwe/cypher';
+
+export function FieldNotes() {
+  return (
+    <main>
+      <Section rule="none" rhythm="half">
+        <Container width="prose">
+          <Stack gap="base">
+            <Text as="h1" variant="headline">
+              Field notes
+            </Text>
+            <Text variant="body">The first pear trees are in bloom.</Text>
+          </Stack>
+        </Container>
+      </Section>
+    </main>
+  );
+}
+```
